@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff0f6">
+  <meta name="description" content="Aventura de Letilça — um jogo de sobrevivência cheio de referências pessoais.">
+  <title>Aventura de Letilça</title>
+  <link rel="stylesheet" href="./game.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Aventura de Letilça - início">
+        <span class="brand-mark">L</span>
+        <span><strong>AVENTURA DE LETILÇA</strong><small>sobreviva ao caos</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button data-screen="home" class="nav-link active">Início</button>
+        <button data-screen="prep" class="nav-link">Preparar</button>
+        <button data-screen="shop" class="nav-link">Loja</button>
+        <button data-screen="collection" class="nav-link">Coleção</button>
+        <button data-screen="stats" class="nav-link">Estatísticas</button>
+      </nav>
+      <div class="wallet"><span class="coin-glyph">✦</span><strong id="coinBalance">0</strong><span>moedas</span></div>
+    </header>
+    <main id="mainView" tabindex="-1"></main>
+    <footer class="site-foot">
+      <span>Protótipo jogável · versão 0.1</span>
+      <span>Feito para Letilça, com carinho e caos.</span>
+    </footer>
+  </div>
+  <div id="modalRoot"></div>
+  <script src="./game.js" defer></script>
+</body>
+</html>
