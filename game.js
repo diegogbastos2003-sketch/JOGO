@@ -2800,7 +2800,7 @@ function updateSkills(dt) {
     }
     if(id==="cuteGaze"){
       const level=game.skills.cuteGaze||0;if(!game.gazeNext)game.gazeNext=game.elapsed+.25;
-      if(game.elapsed>=game.gazeNext){const a=Math.atan2(game.aim.y,game.aim.x),range=430*game.stats.area;extDamageArc(a,range,.12,2.8+level*1.2,0);extEffect("cuteGaze",p.x+Math.cos(a)*15,p.y+Math.sin(a)*15,range,.14,{angle:a,length:range});if(game.skills.pepper)createPepperTrail(a);game.gazeNext=game.elapsed+.12/game.stats.attackSpeed;}return;
+      if(game.elapsed>=game.gazeNext){const a=Math.atan2(game.aim.y,game.aim.x),range=430*game.stats.area;extDamageArc(a,range,.12,2.8+level*1.2,0);extEffect("cuteGaze",p.x+Math.cos(a)*15,p.y+Math.sin(a)*15,range,.22,{angle:a,length:range});if(game.skills.pepper)createPepperTrail(a);game.gazeNext=game.elapsed+.12/game.stats.attackSpeed;}return;
     }
     if(id==="paintOrbit"){
       const level=game.skills.paintOrbit||0;game.paintHitTimers=game.paintHitTimers||new WeakMap();
@@ -3011,7 +3011,77 @@ function updateSkills(dt) {
     if(shot.type==="professorFail"){const x=shot.x-cx,y=shot.y-cy;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.fillStyle="#fff8f6";ctx.strokeStyle="#9b4e68";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-37,-12,74,24,5);ctx.fill();ctx.stroke();ctx.fillStyle="#a12d4d";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("REPROVADA",0,1);ctx.restore();}else if(shot.type==="hairPellet"){const x=shot.x-cx,y=shot.y-cy;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.lineCap="round";ctx.shadowColor="#b98b78";ctx.shadowBlur=9;for(let i=0;i<3;i++){ctx.strokeStyle=i===1?"#f0d7c5":"#b88e7c";ctx.lineWidth=i===1?2.8:3.6;ctx.beginPath();ctx.moveTo(-11,i*2-2);ctx.quadraticCurveTo(-3,-7+i*3,4,1-i*2);ctx.quadraticCurveTo(9,5-i*2,14,i*2-2);ctx.stroke();}ctx.restore();}else if(shot.type==="guacamoleAvocado"){ctx.save();ctx.shadowColor="#8fbd59";ctx.shadowBlur=18;ctx.fillStyle="#386d3d";ctx.strokeStyle="#1d492c";ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(0,0,16,11,-.32,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#9fc96a";ctx.beginPath();ctx.ellipse(0,0,11.8,7.6,-.32,0,Math.PI*2);ctx.fill();ctx.fillStyle="#79502f";ctx.beginPath();ctx.ellipse(2,0,4.2,5.2,-.32,0,Math.PI*2);ctx.fill();ctx.fillStyle="rgba(255,255,230,.8)";ctx.beginPath();ctx.ellipse(-6,-3,3.2,1.7,-.4,0,Math.PI*2);ctx.fill();ctx.restore();}};
   drawEffect=function(ctx,e,cx,cy){
     oldDrawEffect(ctx,e,cx,cy);const x=e.x-cx,y=e.y-cy,progress=1-e.life/e.max;ctx.save();ctx.translate(x,y);
-    if(e.type==="rageScream"){
+    if(e.type==="cuteGaze"){
+      ctx.rotate(e.angle||0);
+      const length=e.length||e.radius||430;
+      const fade=Math.min(1,e.life/.22)*Math.min(1,(1-progress)*5+.22);
+      const pulse=.88+.12*Math.sin(game.elapsed*34);
+      ctx.globalAlpha=fade*pulse;
+      ctx.lineCap="round";
+      ctx.lineJoin="round";
+
+      // Cone luminoso que acompanha a área real atingida pelo olhar.
+      const beam=ctx.createLinearGradient(0,0,length,0);
+      beam.addColorStop(0,"rgba(255,235,250,.34)");
+      beam.addColorStop(.18,"rgba(255,153,218,.36)");
+      beam.addColorStop(.72,"rgba(255,92,191,.22)");
+      beam.addColorStop(1,"rgba(245,135,255,.04)");
+      ctx.fillStyle=beam;
+      ctx.beginPath();
+      ctx.moveTo(0,-8);
+      ctx.quadraticCurveTo(length*.42,-12,length,-Math.max(22,length*.17));
+      ctx.lineTo(length,Math.max(22,length*.17));
+      ctx.quadraticCurveTo(length*.42,12,0,8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Três camadas de luz para o raio continuar visível na areia e no mar.
+      ctx.shadowColor="#ff4db8";
+      ctx.shadowBlur=30;
+      ctx.strokeStyle="rgba(192,42,143,.94)";
+      ctx.lineWidth=25;
+      ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
+
+      ctx.shadowColor="#ff8bd0";
+      ctx.shadowBlur=23;
+      ctx.strokeStyle="rgba(255,95,190,.98)";
+      ctx.lineWidth=15;
+      ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
+
+      ctx.shadowColor="#fff1fb";
+      ctx.shadowBlur=12;
+      ctx.strokeStyle="rgba(255,245,253,.98)";
+      ctx.lineWidth=5;
+      ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
+
+      // Brilhos móveis percorrem o feixe e destacam o sentido do disparo.
+      ctx.shadowBlur=13;
+      for(let i=0;i<8;i++){
+        const travel=(progress*1.7+i/8)%1;
+        const px=length*(.08+travel*.88);
+        const py=Math.sin(game.elapsed*13+i*2.1)*(4+i*.35);
+        const size=2.2+(i%3)*.7;
+        ctx.globalAlpha=fade*(.55+.35*Math.sin(game.elapsed*17+i));
+        ctx.fillStyle=i%2?"#fff4fb":"#ffe0f3";
+        ctx.beginPath();
+        ctx.moveTo(px,py-size*2.2);
+        ctx.lineTo(px+size*.72,py);
+        ctx.lineTo(px,py+size*2.2);
+        ctx.lineTo(px-size*.72,py);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Clarão na origem, junto aos olhos da personagem.
+      ctx.globalAlpha=fade;
+      ctx.shadowColor="#ff6fc5";
+      ctx.shadowBlur=22;
+      ctx.fillStyle="#fff8fd";
+      ctx.beginPath();ctx.arc(0,0,5.5,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="#ff9bd7";
+      ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(0,0,10+Math.sin(game.elapsed*28)*2,0,Math.PI*2);ctx.stroke();
+    }else if(e.type==="rageScream"){
       ctx.globalAlpha=1-progress;ctx.strokeStyle="#f3a5c3";ctx.lineWidth=12*(1-progress)+2;ctx.shadowColor="#ffd5e5";ctx.shadowBlur=24;
       ctx.beginPath();ctx.arc(0,0,e.radius*progress,0,Math.PI*2);ctx.stroke();
       ctx.fillStyle="rgba(243,165,195,.10)";ctx.beginPath();ctx.arc(0,0,e.radius*progress,0,Math.PI*2);ctx.fill();
