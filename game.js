@@ -2800,7 +2800,10 @@ function updateSkills(dt) {
     }
     if(id==="cuteGaze"){
       const level=game.skills.cuteGaze||0;if(!game.gazeNext)game.gazeNext=game.elapsed+.25;
-      if(game.elapsed>=game.gazeNext){const a=Math.atan2(game.aim.y,game.aim.x),range=430*game.stats.area;extDamageArc(a,range,.12,2.8+level*1.2,0);extEffect("cuteGaze",p.x+Math.cos(a)*15,p.y+Math.sin(a)*15,range,.22,{angle:a,length:range});if(game.skills.pepper)createPepperTrail(a);game.gazeNext=game.elapsed+.12/game.stats.attackSpeed;}return;
+      if(game.elapsed>=game.gazeNext){const a=Math.atan2(game.aim.y,game.aim.x),range=430*game.stats.area;extDamageArc(a,range,.12,2.8+level*1.2,0);// Origem no centro dos olhos do sprite (os olhos ficam a 39 px acima do centro do personagem).
+        const eyeX=p.x+Math.cos(a)*8;
+        const eyeY=p.y-39+Math.sin(a)*8;
+        extEffect("cuteGaze",eyeX,eyeY,range,.22,{angle:a,length:range});if(game.skills.pepper)createPepperTrail(a);game.gazeNext=game.elapsed+.12/game.stats.attackSpeed;}return;
     }
     if(id==="paintOrbit"){
       const level=game.skills.paintOrbit||0;game.paintHitTimers=game.paintHitTimers||new WeakMap();
@@ -3036,22 +3039,22 @@ function updateSkills(dt) {
       ctx.fill();
 
       // Três camadas de luz para o raio continuar visível na areia e no mar.
-      ctx.shadowColor="#ff4db8";
-      ctx.shadowBlur=30;
-      ctx.strokeStyle="rgba(192,42,143,.94)";
-      ctx.lineWidth=25;
+      ctx.shadowColor="#ff3fa9";
+      ctx.shadowBlur=34;
+      ctx.strokeStyle="rgba(255,65,166,.96)";
+      ctx.lineWidth=27;
       ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
 
-      ctx.shadowColor="#ff8bd0";
-      ctx.shadowBlur=23;
-      ctx.strokeStyle="rgba(255,95,190,.98)";
-      ctx.lineWidth=15;
+      ctx.shadowColor="#ff72bf";
+      ctx.shadowBlur=25;
+      ctx.strokeStyle="rgba(255,112,194,.99)";
+      ctx.lineWidth=16;
       ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
 
-      ctx.shadowColor="#fff1fb";
-      ctx.shadowBlur=12;
-      ctx.strokeStyle="rgba(255,245,253,.98)";
-      ctx.lineWidth=5;
+      ctx.shadowColor="#ffd2ed";
+      ctx.shadowBlur=15;
+      ctx.strokeStyle="rgba(255,220,241,.99)";
+      ctx.lineWidth=6;
       ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
 
       // Brilhos móveis percorrem o feixe e destacam o sentido do disparo.
@@ -3062,7 +3065,7 @@ function updateSkills(dt) {
         const py=Math.sin(game.elapsed*13+i*2.1)*(4+i*.35);
         const size=2.2+(i%3)*.7;
         ctx.globalAlpha=fade*(.55+.35*Math.sin(game.elapsed*17+i));
-        ctx.fillStyle=i%2?"#fff4fb":"#ffe0f3";
+        ctx.fillStyle=i%2?"#fff0fa":"#ffb5dc";
         ctx.beginPath();
         ctx.moveTo(px,py-size*2.2);
         ctx.lineTo(px+size*.72,py);
