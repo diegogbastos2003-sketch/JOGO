@@ -509,7 +509,7 @@
     game = {
       isBonusRun: isBonusRun,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
-      lastFrame: 0, elapsed: 0, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 30, nextBoss: 240, nextNaturalRegen: 3, nextProfessorAt: 480, bossCount: 0, carPass: null,
+      lastFrame: 0, elapsed: 0, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 3, nextProfessorAt: 480, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeBeachProps(),
       shotTimer: 0, autoTimer: 0, specialReadyAt: 0, specialActive: null,
@@ -822,7 +822,7 @@
     game.uiTimer -= dt;
 
     if (game.elapsed >= game.nextMinute) {
-      game.nextMinute += 30;
+      game.nextMinute += 45;
       queueChoice();
     }
     if (game.elapsed >= game.nextBoss) {
