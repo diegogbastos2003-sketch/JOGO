@@ -134,7 +134,9 @@
   let toastTimer = null;
   let pendingChoices = 0;
 
-  const BEACH = { rx: 2050, ry: 1580 };
+  const BEACH_BASE = { rx: 2050, ry: 1580 };
+  const BEACH_SCALE = 1.15;
+  const BEACH = { rx: BEACH_BASE.rx * BEACH_SCALE, ry: BEACH_BASE.ry * BEACH_SCALE };
   function coastFactor(a){return 1+.095*Math.sin(a*3+.42)+.058*Math.cos(a*5-.88)+.028*Math.sin(a*8+1.3);}
   function traceIsland(ctx,cx,cy,scale){for(let i=0;i<=220;i++){const a=i/220*Math.PI*2,f=coastFactor(a)*(scale||1),x=cx+Math.cos(a)*BEACH.rx*f,y=cy+Math.sin(a)*BEACH.ry*f;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();}
   let audioContext=null,audioEnabled=true,enemyDeathSoundNextAt=0;
@@ -205,8 +207,8 @@
       {type:"towel",x:-525,y:220,rot:.45,color:"#bca59f"},{type:"cooler",x:625,y:-300,rot:-.12,blockR:20},
       {type:"umbrella",x:600,y:245,rot:.4,blockR:22,color:"#7fa18d"},{type:"chair",x:105,y:535,rot:.26,blockR:24,color:"#b98c6f"},
       {type:"towel",x:-235,y:585,rot:-.18,color:"#a99ab0"},{type:"surfboard",x:760,y:10,rot:-.55,blockR:15},
-      {type:"palm",x:-1270,y:-620,rot:-.15,blockR:28},{type:"palm",x:-1450,y:160,rot:.35,blockR:27},
-      {type:"palm",x:1290,y:-940,rot:.2,blockR:27},{type:"palm",x:1470,y:520,rot:-.3,blockR:29},
+      {type:"palm",x:-1270,y:-620,rot:-.15,blockR:10},{type:"palm",x:-1450,y:160,rot:.35,blockR:10},
+      {type:"palm",x:1290,y:-940,rot:.2,blockR:10},{type:"palm",x:1470,y:520,rot:-.3,blockR:10},
       {type:"lifeguard",x:-1140,y:-1010,rot:-.06,blockR:34},{type:"bar",x:1040,y:850,rot:.02,blockR:48},
       {type:"volleyball",x:1320,y:-180,rot:.02},{type:"rock",x:-1650,y:-540,rot:.3,blockR:34},
       {type:"rock",x:1650,y:910,rot:-.2,blockR:32},{type:"rock",x:720,y:-1320,rot:.1,blockR:28},
@@ -222,13 +224,39 @@
     for(let i=0;i<9;i++){const x=-1450+(i%3)*270,y=-1120+Math.floor(i/3)*280;props.push({type:"umbrella",x,y,rot:i%2?-.18:.24,blockR:22,color:colors[i%5]});if(i%2===0)props.push({type:"chair",x:x+65,y:y+65,rot:-.25,blockR:24,color:colors[(i+2)%5]});}
     return props;
   }
-  function hitsBeachObstacle(x,y,r){
+  function resolveBeachPlayerPosition(nextX,nextY,fromX,fromY,r){
+    let x=nextX,y=nextY;
+    const obstacles=game&&Array.isArray(game.obstacles)?game.obstacles:[];
     const walls=game&&Array.isArray(game.claustroWalls)?game.claustroWalls:[];
-    for(const wall of walls){
-      if(wall.orientation==="vertical"&&y+r>wall.y1&&y-r<wall.y2&&Math.abs(x-wall.x)<r+wall.width*.5)return true;
-      if(wall.orientation==="horizontal"&&x+r>wall.x1&&x-r<wall.x2&&Math.abs(y-wall.y)<r+wall.width*.5)return true;
+    for(let pass=0;pass<7;pass++){
+      let corrected=false;
+      for(const prop of obstacles){
+        if(!prop.blockR)continue;
+        let dx=x-prop.x,dy=y-prop.y,dist=Math.hypot(dx,dy);
+        const minDist=r+prop.blockR;
+        if(dist<minDist){
+          if(dist<.001){
+            dx=fromX-prop.x;dy=fromY-prop.y;dist=Math.hypot(dx,dy);
+            if(dist<.001){dx=fromX-nextX;dy=fromY-nextY;dist=Math.hypot(dx,dy);}
+            if(dist<.001){dx=1;dy=0;dist=1;}
+          }
+          const push=minDist-dist+.2;
+          x+=dx/dist*push;y+=dy/dist*push;corrected=true;
+        }
+      }
+      for(const wall of walls){
+        const half=wall.width*.5;
+        if(wall.orientation==="vertical"&&y+r>wall.y1&&y-r<wall.y2&&Math.abs(x-wall.x)<r+half){
+          const side=Math.abs(x-wall.x)<.001?(fromX<=wall.x?-1:1):Math.sign(x-wall.x);
+          x=wall.x+side*(r+half+.2);corrected=true;
+        }else if(wall.orientation==="horizontal"&&x+r>wall.x1&&x-r<wall.x2&&Math.abs(y-wall.y)<r+half){
+          const side=Math.abs(y-wall.y)<.001?(fromY<=wall.y?-1:1):Math.sign(y-wall.y);
+          y=wall.y+side*(r+half+.2);corrected=true;
+        }
+      }
+      if(!corrected)break;
     }
-    return game.obstacles.some(function(p){return !!p.blockR&&Math.hypot(x-p.x,y-p.y)<r+p.blockR;});
+    return {x,y};
   }
   function clampPlayerToBeach(p){const nx=p.x/BEACH.rx,ny=p.y/BEACH.ry,d=Math.hypot(nx,ny),a=Math.atan2(ny,nx),limit=Math.max(.1,coastFactor(a)-p.r/Math.min(BEACH.rx,BEACH.ry)-.012);if(d>limit){const scale=limit/d;p.x*=scale;p.y*=scale;}}
 
@@ -923,10 +951,9 @@
       const statusSlow=(game.elapsed<(player.soapSlowUntil||0)?.68:1)*(game.elapsed<(player.nauseaUntil||0)?.72:1)*(game.elapsed<(player.bottleSlowUntil||0)?.62:1);
       const ciciSpeed=game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until?1.82:1;
       const moveSpeed = game.stats.move * coffeeSpeed * espressoPassive * skateSpeed * skateDash * statusSlow * ciciSpeed;
-      player.x += mx / len * moveSpeed * dt;
-      if (hitsBeachObstacle(player.x, player.y, player.r)) player.x = oldX;
-      player.y += my / len * moveSpeed * dt;
-      if (hitsBeachObstacle(player.x, player.y, player.r)) player.y = oldY;
+      const moveX=mx/len*moveSpeed*dt,moveY=my/len*moveSpeed*dt;
+      const resolved=resolveBeachPlayerPosition(oldX+moveX,oldY+moveY,oldX,oldY,player.r);
+      player.x=resolved.x;player.y=resolved.y;
       clampPlayerToBeach(player);
       player.walking = Math.hypot(player.x-oldX, player.y-oldY) > 0.1;
       if (player.walking) {
@@ -2968,7 +2995,7 @@ function updateSkills(dt) {
       if(!Array.isArray(game.claustroWalls)||!game.claustroBounds){game.claustroWalls=[];game.claustroWallCount=0;game.claustroBounds={left:-BEACH.rx*.9,right:BEACH.rx*.9,top:-BEACH.ry*.9,bottom:BEACH.ry*.9};game.claustroNextWallAt=game.elapsed+10;}
       if(game.elapsed>=(game.claustroNextWallAt||Infinity)){addClaustrophobiaWall();game.claustroNextWallAt=game.elapsed+10;}
     }else{game.claustroWalls=[];game.claustroBounds=null;game.claustroWallCount=0;game.claustroNextWallAt=0;}
-    BEACH.rx=2050;BEACH.ry=1580;
+    BEACH.rx=BEACH_BASE.rx*BEACH_SCALE;BEACH.ry=BEACH_BASE.ry*BEACH_SCALE;
     if(game.skills.dipirona&&game.elapsed<(p.dipironaUntil||0)&&p.hp<hpBefore){p.hp=hpBefore;burst(p.x,p.y,"#d6f2fa",5);}
     if(game.boss&&game.boss.type==="handBoss"&&!game.boss.dead&&game.elapsed<(p.stunnedUntil||0))p.walking=false;
   };
