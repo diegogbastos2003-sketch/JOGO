@@ -12,7 +12,7 @@
     zoltraak: { name: "Zoltraak", icon: "✧", desc: "Magia arcana de longo alcance: cada toque dispara um selo rúnico pesado, com impacto explosivo.", price: 120, mode: "manual" },
     water: { name: "Respiração da Água", icon: "〰", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 180, mode: "area" },
     clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 220, mode: "auto" },
-    hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon: "💇", desc: "Dispara uma rajada em cone: muito dano de perto e dano menor à distância.", price: 390, mode: "manual" },
+    hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon: "💇", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 390, mode: "manual" },
     turtleShell: { name: "Casquinha de Luchinha", icon: "🐢", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 430, mode: "manual" },
     cuteGaze: { name: "Olhar Fofo", icon: "🥺", desc: "Um olhar automático atinge os monstros à frente, na direção do movimento.", price: 460, mode: "auto" },
     paintOrbit: { name: "Órbitas de Tinta", icon: "🖌️", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 520, mode: "area" }
@@ -20,11 +20,11 @@
 
   const specialDefs = {
     bench: { name: "Banquinho da Superioridade", icon: "🪑", desc: "Letilça fica imóvel por alguns segundos e libera ondas de impacto ao redor.", price: 0, cooldown: 30 },
-    badu: { name: "Badu — Preguiça Contagiante", icon: "🐈", desc: "Badu se deita e deixa os monstros lentos por alguns segundos.", price: 160, cooldown: 38 },
+    badu: { name: "Badu — Preguiça Contagiante", icon: "🐈", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 160, cooldown: 38 },
     letisla: { name: "Fúria da Letilsa", icon: "😤", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 180, cooldown: 40 },
     pasta: { name: "Macarronada da Família", icon: "🍝", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 200, cooldown: 42 },
     barbie: { name: "Desfile da Barbie", icon: "💖", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 200, cooldown: 42 },
-    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon: "🚗", desc: "Um Fiat 500 atravessa o mapa em alta velocidade e atropela os monstros no caminho.", price: 0, cooldown: 42 },
+    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon: "🚗", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 0, cooldown: 42 },
     batman: { name: "Capa do Batman", icon: "🦇", desc: "Teletransporta Letilça para um ponto aleatório e seguro, longe da multidão.", price: 230, cooldown: 38 },
     invisibility: { name: "Capa da Invisibilidade", icon: "🪄", desc: "Fica invisível e atravessa monstros por 4 segundos. Recarga de 50 segundos.", price: 300, cooldown: 50 },
     ciciSkates: { name: "Patins da Cici", icon: "🛼", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 620, cooldown: 48 }
@@ -32,33 +32,33 @@
 
   const skillDefs = {
     peony: { name: "Peônia — Dança das Pétalas", icon: "🌸", desc: "Uma coroa ampla de pétalas protege Letilça e atinge quem se aproxima.", rarity: "Rara", color: "#f39bc5", max: 5 },
-    sunflower: { name: "Girassol — Chuva Solar", icon: "🌻", desc: "Raios solares caem sobre inimigos aleatórios e explodem em área.", rarity: "Rara", color: "#ffd36d", max: 5 },
+    sunflower: { name: "Girassol — Chuva Solar", icon: "🌻", desc: "Um raio cai em um ponto aleatório da arena, sem perseguir inimigos. A explosão é ampla e poderosa, mas acontece com menos frequência.", rarity: "Épica", color: "#ffd36d", max: 5 },
     lily: { name: "Lírio — Serenidade", icon: "🤍", desc: "Uma onda desacelera inimigos próximos e recupera um pouco de vida.", rarity: "Rara", color: "#c6e8ed", max: 5 },
-    rose: { name: "Rosa — Jardim de Espinhos", icon: "🌹", desc: "Espinhos rompem a areia, prendem os inimigos brevemente e causam dano.", rarity: "Rara", color: "#ed829c", max: 5 },
+    rose: { name: "Rosa — Jardim de Espinhos", icon: "🌹", desc: "Espinhos rompem a areia, prendem os inimigos brevemente e causam dano.", rarity: "Épica", color: "#ed829c", max: 5 },
     igual: { name: "IGUAL TU!", icon: "🪞", desc: "Copia a aparência do inimigo e aumenta a velocidade dos ataques em 30% enquanto ativa.", rarity: "Épica", color: "#bd9bea", max: 4 },
     fofoca: { name: "Fofoca — Língua Afiada", icon: "💌", desc: "De tempos em tempos, marca um monstro e espalha uma fofoca que causa dano leve aos inimigos próximos.", rarity: "Rara", color: "#c6a8c4", max: 5 },
     sushi: { name: "Festival de Sushi", icon: "🍣", desc: "Peças de sushi voam na direção de monstros próximos.", rarity: "Comum", color: "#f5a77d", max: 5 },
     espresso: { name: "Espresso — Sabrina", icon: "☕", desc: "Cada nível aumenta permanentemente a velocidade de movimento em 7%.", rarity: "Rara", color: "#cfa77d", max: 5 },
-    fairy: { name: "Pó de Fada — Tinker Bell", icon: "✨", desc: "Partículas mágicas perseguem monstros e reduzem sua velocidade.", rarity: "Rara", color: "#b9d88b", max: 5 },
+    fairy: { name: "Pó de Fada — Tinker Bell", icon: "✨", desc: "Dispara pó mágico contra vários monstros, desacelerando-os fortemente. Cada nível aumenta a desaceleração e a quantidade de alvos.", rarity: "Rara", color: "#b9d88b", max: 5 },
     perfume: { name: "Perfume da Destruição", icon: "🧴", desc: "Deixa um rastro perfumado pelo caminho; monstros que atravessam a névoa recebem dano e ficam lentos.", rarity: "Rara", color: "#e6a4cf", max: 5 },
-    rhinitis: { name: "Ataque de Rinite", icon: "🤧", desc: "Um espirro contagioso infecta os monstros e transmite a rinite para inimigos próximos, causando dano contínuo.", rarity: "Rara", color: "#b6d88f", max: 5 },
-    dryer: { name: "Secador Supersônico", icon: "💨", desc: "Rajadas de ar quente empurram os inimigos para longe em um cone de vento.", rarity: "Rara", color: "#b7dce5", max: 5 },
-    skateboard: { name: "Skate da Velocidade", icon: "🛹", desc: "Letilça anda de skate, ganha velocidade e faz arrancadas que derrubam monstros no caminho.", rarity: "Rara", color: "#e7bd77", max: 5 },
+    rhinitis: { name: "Ataque de Rinite", icon: "🤧", desc: "Um espirro contagioso infecta os monstros e transmite a rinite para inimigos próximos, causando dano contínuo.", rarity: "Épica", color: "#b6d88f", max: 5 },
+    dryer: { name: "Secador Supersônico", icon: "💨", desc: "Rajadas de ar quente empurram os inimigos para longe em um cone de vento.", rarity: "Comum", color: "#b7dce5", max: 5 },
+    skateboard: { name: "Skate da Velocidade", icon: "🛹", desc: "Letilça anda de skate, ganha velocidade e faz arrancadas que derrubam monstros no caminho.", rarity: "Épica", color: "#e7bd77", max: 5 },
     tennis: { name: "Bolinhas de Tênis", icon: "🎾", desc: "Bolinhas de tênis quicam pelo campo, atingem vários inimigos e respingam energia a cada impacto.", rarity: "Rara", color: "#c9d879", max: 5 },
     sal: { name: "Sal — Ataque Cardíaco", icon: "🧂", desc: "Uma pitada de sal pode provocar um ataque cardíaco nos monstros, causando dano crítico.", rarity: "Épica", color: "#e7d7b4", max: 5 },
     piercing: { name: "Fura-Fila", icon: "🎯", desc: "Os ataques básicos atravessam mais monstros antes de desaparecer.", rarity: "Rara", color: "#9fc5e5", max: 5 },
-    tears: { name: "Lágrimas Explosivas", icon: "😭", desc: "Quando um ataque básico derrota um monstro, ele explode em lágrimas e causa dano aos inimigos próximos.", rarity: "Rara", color: "#8fc9e8", max: 5 },
+    tears: { name: "Lágrimas Explosivas", icon: "😭", desc: "Quando um ataque básico derrota um monstro, ele explode em lágrimas e causa dano aos inimigos próximos.", rarity: "Épica", color: "#8fc9e8", max: 5 },
     impactWave: { name: "Onda de Impacto", icon: "💥", desc: "Ataques básicos liberam uma onda que atinge os monstros alinhados atrás do alvo.", rarity: "Rara", color: "#e8b97a", max: 5 },
     boomerang: { name: "Bumerangue Veloz", icon: "🪃", desc: "Arremessa um bumerangue que atravessa monstros e retorna até Letilça.", rarity: "Rara", color: "#d6ad6c", max: 5 },
-    stillWater: { name: "Beber Água", icon: "💧", desc: "Enquanto Letilça fica parada, seus ataques ficam mais rápidos.", rarity: "Comum", color: "#9bd9e7", max: 5 },
+    stillWater: { name: "Beber Água", icon: "💧", desc: "Enquanto Letilça fica parada, o dano de todos os ataques básicos aumenta 100% no nível 1; níveis seguintes ampliam o bônus.", rarity: "Épica", color: "#9bd9e7", max: 5 },
     pepper: { name: "Spray de Pimenta", icon: "🌶️", desc: "Os ataques básicos deixam uma faixa ardida que causa dano aos monstros que a atravessam.", rarity: "Rara", color: "#e88e71", max: 5 },
     tsukiClaws: { name: "Tsuki — Arranhões", icon: "🐾", desc: "Arranhões de Tsuki cruzam a tela e ferem os monstros em seu caminho.", rarity: "Épica", color: "#b8b0c9", max: 5 },
-    mirrorMakeup: { name: "Espelho de Maquiagem", icon: "🪞", desc: "Há 20% de chance de repetir o ataque básico na direção oposta.", rarity: "Rara", color: "#d8b5e8", max: 5 },
-    bite: { name: "Mordida", icon: "🦷", desc: "Uma boca surge à frente de Letilça e morde monstros próximos periodicamente.", rarity: "Rara", color: "#e6b0a6", max: 5 },
+    mirrorMakeup: { name: "Espelho de Maquiagem", icon: "🪞", desc: "Ataques básicos podem ser duplicados na direção oposta. A chance aumenta a cada nível.", rarity: "Rara", color: "#d8b5e8", max: 5 },
+    bite: { name: "Mordida", icon: "🦷", desc: "Uma boca surge à frente de Letilça e morde monstros próximos periodicamente.", rarity: "Comum", color: "#e6b0a6", max: 5 },
     pequi: { name: "Molho de Pequi", icon: "🫙", desc: "Arremessa um pote que se quebra e deixa uma poça venenosa no chão.", rarity: "Rara", color: "#d5bf68", max: 5 },
-    dipirona: { name: "Dipirona", icon: "💊", desc: "Cria automaticamente um escudo breve que bloqueia golpes periodicamente.", rarity: "Rara", color: "#b8d8e4", max: 5 },
+    dipirona: { name: "Dipirona", icon: "💊", desc: "Cria automaticamente um escudo breve que bloqueia golpes periodicamente.", rarity: "Comum", color: "#b8d8e4", max: 5 },
     guardianSpirit: { name: "Proteção Espiritual", icon: "🔮", desc: "Tem 25% de chance no nível 1 de refletir projéteis inimigos.", rarity: "Épica", color: "#b5a8ec", max: 5 },
-    guacamole: { name: "Guacamole", icon: "🥑", desc: "Aumenta a velocidade dos projéteis e reduz levemente seu dano.", rarity: "Comum", color: "#9bc779", max: 5 }
+    guacamole: { name: "Guacamole", icon: "🥑", desc: "Um abacate aparece a certa distância e é atraído até Letilça, causando dano nos inimigos que cruza pelo caminho.", rarity: "Rara", color: "#9bc779", max: 5 }
   };
 
   const enemyDefs = {
@@ -161,7 +161,7 @@
   function playSkillCue(id){
     const cues={
       peony:[784,988,1175],sunflower:[392,587,784],lily:[523,659,784],
-      rose:[220,330,440],water:[196,294,392],perfume:[660,784,988],rhinitis:[190,260,145],dryer:[196,247,330],skateboard:[330,440,660],tennis:[587,784,988],sal:[185,370,740],piercing:[392,587,784],stillWater:[523,659,880],pepper:[220,330,494],tsukiClaws:[740,587,440]
+      rose:[220,330,440],water:[196,294,392],perfume:[660,784,988],rhinitis:[190,260,145],dryer:[196,247,330],skateboard:[330,440,660],tennis:[587,784,988],sal:[185,370,740],piercing:[392,587,784],stillWater:[523,659,880],pepper:[220,330,494],tsukiClaws:[740,587,440],guacamole:[392,587,784]
     };
     const seq=cues[id]||[440,554,659];
     seq.forEach(function(f,i){playTone(f,.12,i===0?"triangle":"sine",.018,i*.065);});
@@ -217,7 +217,11 @@
     for(let i=0;i<9;i++){const x=-1450+(i%3)*270,y=-1120+Math.floor(i/3)*280;props.push({type:"umbrella",x,y,rot:i%2?-.18:.24,blockR:22,color:colors[i%5]});if(i%2===0)props.push({type:"chair",x:x+65,y:y+65,rot:-.25,blockR:24,color:colors[(i+2)%5]});}
     return props;
   }
-  function hitsBeachObstacle(x,y,r){return game.obstacles.some(function(p){return !!p.blockR&&Math.hypot(x-p.x,y-p.y)<r+p.blockR;});}
+  function hitsBeachObstacle(x,y,r){
+    const wall=game&&game.claustroWall;
+    if(wall&&y+r>wall.y1&&y-r<wall.y2&&Math.abs(x-wall.x)<r+wall.width*.5)return true;
+    return game.obstacles.some(function(p){return !!p.blockR&&Math.hypot(x-p.x,y-p.y)<r+p.blockR;});
+  }
   function clampPlayerToBeach(p){const nx=p.x/BEACH.rx,ny=p.y/BEACH.ry,d=Math.hypot(nx,ny),a=Math.atan2(ny,nx),limit=Math.max(.1,coastFactor(a)-p.r/Math.min(BEACH.rx,BEACH.ry)-.012);if(d>limit){const scale=limit/d;p.x*=scale;p.y*=scale;}}
 
   function persist() {
@@ -637,36 +641,39 @@
 
   function getChoiceOptions() {
     const options = [];
-    const skillIds = Object.keys(skillDefs).filter(function (id) {
-      return (game.skills[id] || 0) < skillDefs[id].max;
+    const pct = function(value,base){return Math.round((value/Math.max(.0001,base))*1000)/10;};
+    const baseDamage=1+save.upgrades.damage*.08;
+    const baseMove=(225+save.upgrades.speed*11)*.616;
+    const damageNow=pct(game.stats.damage,baseDamage);
+    const attackSpeedNow=pct(game.stats.baseAttackSpeed||1,1);
+    const areaNow=pct(game.stats.area||1,1);
+    const moveNow=pct(game.stats.move,baseMove);
+    const damageTakenNow=pct(game.stats.resistance||1,1);
+    const skills=Object.keys(skillDefs).filter(function(id){return (game.skills[id]||0)<skillDefs[id].max;}).map(function(id){
+      const skill=skillDefs[id],current=game.skills[id]||0;
+      return {id:id,type:"skill",name:skill.name,icon:skill.icon,desc:current?skill.desc+" Nível atual: "+current+" → após escolher: "+(current+1)+".":skill.desc,rarity:skill.rarity,color:skill.color};
     });
-    const pool = skillIds.map(function (id) {
-      const skill = skillDefs[id];
-      const current = game.skills[id] || 0;
-      return { id: id, type: "skill", name: skill.name, icon: skill.icon, desc: current ? "Aprimora esta habilidade para o nível " + (current + 1) + "." : skill.desc, rarity: current ? "Aprimoramento" : skill.rarity, color: skill.color };
-    }).concat([
-      { id: "damage", type: "stat", name: "Treino de Pilates", icon: "🧘", desc: "Um treino de pilates fortalece o corpo e aumenta o dano de todos os ataques em 15%.", rarity: "Comum" },
-      { id: "attackSpeed", type: "stat", name: "Barra de Chocolate", icon: "🍫", desc: "O chocolate dá energia e aumenta a frequência dos ataques em 10%.", rarity: "Comum" },
-      { id: "area", type: "stat", name: "Óculos de Grau", icon: "👓", desc: "Aumenta visualmente o tamanho das áreas, efeitos e projéteis em 12%.", rarity: "Comum" },
-      { id: "move", type: "stat", name: "Passos Rápidos", icon: "👟", desc: "Aumenta a velocidade de movimentação em 7%.", rarity: "Comum" },
-      { id: "hp", type: "stat", name: "Guaraná Zero", icon: "🥤", desc: "Um gole gelado aumenta a vida máxima em 40 pontos e recupera 40.", rarity: "Comum" },
-      { id: "resistance", type: "stat", name: "Cobertor", icon: "🛌", desc: "Letilça se protege com um cobertor quentinho, reduzindo o dano recebido em 8%.", rarity: "Comum" },
-      { id: "magnet", type: "stat", name: "Encomenda da Shopee", icon: "📦", desc: "A encomenda vem até Letilça: atrai moedas e XP de uma distância maior.", rarity: "Comum" }
-    ]);
-    const instantCards = [
-      { id: "chilique", type: "instant", name: "Chilique", icon: "😱", desc: "Um grito elimina todos os monstros presentes no mapa. Uso único.", rarity: "Épica", color: "#e99aa6" },
-      { id: "fortune", type: "instant", name: "Sorte ou Azar", icon: "🍀", desc: "50% de chance de ganhar +30% de dano ou ficar 15% mais lento pelo resto da partida.", rarity: "Rara", color: "#a8c98b" }
+    const stats=[
+      {id:"damage",type:"stat",name:"Treino de Pilates",icon:"🧘",desc:"Dano atual: "+damageNow+"% do valor inicial. Após +15% sobre o total atual: "+pct(game.stats.damage*1.15,baseDamage)+"%.",rarity:"Comum"},
+      {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"🍫",desc:"Frequência atual: "+attackSpeedNow+"% do valor inicial. Após +10% sobre o total atual: "+pct((game.stats.baseAttackSpeed||1)*1.10,1)+"%.",rarity:"Comum"},
+      {id:"area",type:"stat",name:"Óculos de Grau",icon:"👓",desc:"Área atual: "+areaNow+"% do valor inicial. Após +12% sobre o total atual: "+pct((game.stats.area||1)*1.12,1)+"%.",rarity:"Comum"},
+      {id:"move",type:"stat",name:"Passos Rápidos",icon:"👟",desc:"Velocidade atual: "+moveNow+"% do valor inicial. Após +7% sobre o total atual: "+pct(game.stats.move*1.07,baseMove)+"%.",rarity:"Comum"},
+      {id:"hp",type:"stat",name:"Guaraná Zero",icon:"🥤",desc:"Vida máxima atual: "+game.player.maxHp+". Após escolher: "+(game.player.maxHp+40)+".",rarity:"Comum"},
+      {id:"resistance",type:"stat",name:"Cobertor",icon:"🛌",desc:"Dano recebido atual: "+damageTakenNow+"% do normal. Após reduzir mais 15% sobre o valor atual: "+pct((game.stats.resistance||1)*.85,1)+"%.",rarity:"Comum"},
+      {id:"magnet",type:"stat",name:"Encomenda da Shopee",icon:"📦",desc:"Alcance de coleta atual: "+Math.round(game.stats.magnet)+". Após escolher: "+Math.round(game.stats.magnet+55)+".",rarity:"Comum"}
     ];
-    if (game.player.hp < game.player.maxHp) {
-      instantCards.push({ id: "medkit", type: "instant", name: "Kit Médico", icon: "🩹", desc: "Recupera 50 pontos de vida imediatamente. Não deixa efeito permanente.", rarity: "Comum", color: "#ef9c9c" });
-    }
-    if (instantCards.length && Math.random() < 0.32) {
-      options.push(instantCards[Math.floor(Math.random() * instantCards.length)]);
-    }
-    const copy = pool.slice();
-    while (options.length < 3 && copy.length) {
-      const index = Math.floor(Math.random() * copy.length);
-      options.push(copy.splice(index, 1)[0]);
+    const instant=[
+      {id:"chilique",type:"instant",name:"Chilique",icon:"😱",desc:"Um grito elimina todos os monstros presentes no mapa. Uso único.",rarity:"Épica",color:"#e99aa6"},
+      {id:"fortune",type:"instant",name:"Sorte ou Azar",icon:"🍀",desc:"50% de chance de ganhar +30% de dano ou ficar 15% mais lento pelo resto da partida.",rarity:"Épica",color:"#a8c98b"}
+    ];
+    if(game.player.hp<game.player.maxHp)instant.push({id:"medkit",type:"instant",name:"Kit Médico",icon:"🩹",desc:"Recupera 50 pontos de vida imediatamente. Não deixa efeito permanente.",rarity:"Comum",color:"#ef9c9c"});
+    const copy=skills.concat(stats,instant);
+    const weight=function(option){return option.rarity==="Comum"?9:option.rarity==="Rara"?3:.65;};
+    while(options.length<3&&copy.length){
+      const total=copy.reduce(function(sum,item){return sum+weight(item);},0);
+      let draw=Math.random()*total,index=0;
+      for(;index<copy.length-1;index++){draw-=weight(copy[index]);if(draw<=0)break;}
+      options.push(copy.splice(index,1)[0]);
     }
     return options;
   }
@@ -716,7 +723,7 @@
     if (option.id === "area") game.stats.area *= 1.12;
     if (option.id === "move") game.stats.move *= 1.07;
     if (option.id === "hp") { game.player.maxHp += 40; game.player.hp = Math.min(game.player.maxHp, game.player.hp + 40); }
-    if (option.id === "resistance") game.stats.resistance *= 0.92;
+    if (option.id === "resistance") game.stats.resistance *= 0.85;
     if (option.id === "magnet") game.stats.magnet += 55;
   }
 
@@ -724,13 +731,13 @@
     if(!game||game.paused||!game.running||game.elapsed<game.specialReadyAt)return;
     const id=save.selectedSpecial||"bench",def=specialDefs[id]||specialDefs.bench;
     game.specialReadyAt=game.elapsed+def.cooldown;
-    const duration=id==="bench"?4.6:id==="badu"?5.2:id==="fiat500"?1.95:id==="invisibility"?4:id==="batman"?.5:4.2;
+    const duration=id==="bench"?4.6:id==="badu"?5.2:id==="fiat500"?4.8:id==="invisibility"?4:id==="batman"?.5:4.2;
     const active={id:id,started:game.elapsed,duration:duration,until:game.elapsed+duration,nextPulse:game.elapsed};if(id==="invisibility"){active.lastSeenX=game.player.x;active.lastSeenY=game.player.y;}
     if(id==="barbie")active.angle=Math.atan2(game.player.facingY||1,game.player.facingX||0);
     if(id==="pasta"){active.plateX=game.player.x+(game.player.facingX||0)*82;active.plateY=game.player.y+(game.player.facingY||1)*82;}
-    game.specialActive=active;triggerPlayerAction("special_"+id,id==="bench"?.82:.72);
+    game.specialActive=active;triggerPlayerAction("special_"+id,id==="bench"?.82:.72);if(id==="badu")game.baduSlowUntil=game.elapsed+15;
     if(id==="fiat500"){
-      const span=game.width+300;game.carPass={x:game.player.x-span/2,y:game.player.y+26,vx:760,vy:0,life:span/760,maxLife:span/760,hit:[],phase:0};
+      const span=game.width+300,leftEdge=game.player.x-span/2,rightEdge=game.player.x+span/2,life=span/760*3+.8;game.carPass={x:leftEdge,y:game.player.y+26,vx:760,vy:0,life:life,maxLife:life,hit:[],phase:0,leftEdge:leftEdge,rightEdge:rightEdge,passesRemaining:3};
     }else if(id==="batman"){
       const ox=game.player.x,oy=game.player.y;let dest=null;
       for(let tries=0;tries<48&&!dest;tries++){
@@ -747,7 +754,7 @@
     }
     playSpecialCue(id);
     if(id==="bench"){game.player.onStool=true;toast("Banquinho da Superioridade!");}
-    else if(id==="badu")toast("Badu decretou a hora da soneca.");
+    else if(id==="badu")toast("Badu deixou todos os monstros 35% mais lentos por 15 segundos.");
     else if(id==="letisla")toast("NÃO ME CHAMA ASSIM!");
     else if(id==="pasta")toast("A macarronada está servida. Os monstros estão vindo!");
     else if(id==="barbie")toast("É hora do desfile! Caminhe pela passarela.");
@@ -893,13 +900,23 @@
     if (id === "pingpong" && manual && game.shotTimer <= 0) {
       const angle = Math.atan2(game.aim.y, game.aim.x);
       const speed = 820;
-      game.projectiles.push({
-        x: p.x + Math.cos(angle) * 22, y: p.y + Math.sin(angle) * 22,
-        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-        speed: speed, damage: 5 * game.stats.damage, radius: 6 * game.stats.area,
-        color: "#e9f1a3", type: "pingpong", life: 4.7, bounces: 9,
-        hitEnemies: [], basicAttack: true
-      });
+      const pingShot={
+        x:p.x+Math.cos(angle)*22,y:p.y+Math.sin(angle)*22,
+        vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+        speed:speed,damage:5*game.stats.damage*stillWaterDamageMultiplier(),radius:6*game.stats.area,
+        color:"#e9f1a3",type:"pingpong",life:4.7,bounces:9,
+        hitEnemies:[],basicAttack:true
+      };
+      game.projectiles.push(pingShot);
+      const mirrorLevel=game.skills.mirrorMakeup||0;
+      const mirrorChance=Math.min(.6,.20+(mirrorLevel-1)*.10);
+      if(mirrorLevel>0&&Math.random()<mirrorChance){
+        game.projectiles.push(Object.assign({},pingShot,{
+          x:p.x-Math.cos(angle)*22,y:p.y-Math.sin(angle)*22,
+          vx:-pingShot.vx,vy:-pingShot.vy,hitEnemies:[],mirrorEcho:true
+        }));
+        game.effects.push({type:"pingpongServe",x:p.x,y:p.y,angle:angle+Math.PI,radius:30,life:.25,max:.25});
+      }
       game.effects.push({ type: "pingpongServe", x: p.x, y: p.y, angle: angle, radius: 30, life: 0.25, max: 0.25 });
       triggerPlayerAction("singShot", 0.2, angle);
       if (game.skills.pepper) createPepperTrail(angle);
@@ -930,7 +947,7 @@
               const aim = Math.atan2(target.y - clone.y, target.x - clone.x);
               fireProjectile("kunai", 345, 22, 8, "#b9a5e8", 4, 0, aim, { x: clone.x, y: clone.y });
               if(game.projectiles.length)game.projectiles[game.projectiles.length-1].basicAttack=true;
-              if(game.skills.pepper)createPepperTrail(aim);
+              if(game.skills.pepper)createPepperTrail(aim,clone);
             });
             game.effects.push({ type: "cloneBurst", x: p.x, y: p.y, radius: 62, life: 0.46, max: 0.46 });
             triggerPlayerAction("jutsuRelease", 0.34, baseAngle);
@@ -990,11 +1007,17 @@
     }
   }
 
-  function createPepperTrail(angle){
+  function createPepperTrail(angle,originPoint,custom){
     const level=game.skills.pepper||0;if(!level)return;
-    const p=game.player,length=175+level*33,life=2.2+level*.28;
-    game.effects.push({type:"pepperTrail",x:p.x+Math.cos(angle)*16,y:p.y+Math.sin(angle)*16,angle:angle,length:length,width:17+level*3,life:life,max:life,nextTick:game.elapsed+.12});
-    game.effects.push({type:"pepperSprayBurst",x:p.x,y:p.y,angle:angle,radius:length,life:.38,max:.38});
+    const p=game.player,origin=originPoint||{x:p.x+Math.cos(angle)*16,y:p.y+Math.sin(angle)*16};
+    const options=custom||{},length=options.length||175+level*33,life=options.life||2.2+level*.28;
+    game.effects.push({type:"pepperTrail",x:origin.x,y:origin.y,angle:angle,length:length,width:options.width||17+level*3,life:life,max:life,nextTick:game.elapsed+.12});
+    if(!custom)game.effects.push({type:"pepperSprayBurst",x:origin.x,y:origin.y,angle:angle,radius:length,life:.38,max:.38});
+  }
+  function createPepperRing(x,y,radius){
+    const level=game.skills.pepper||0;if(!level)return;
+    const life=.95+level*.12;
+    game.effects.push({type:"pepperRing",x:x,y:y,radius:radius,life:life,max:life,nextTick:game.elapsed+.08});
   }
 
   function updateSkills(dt) {
@@ -1006,7 +1029,7 @@
         const last=game.perfumeTrailPoint;
         if(!last||Math.hypot(p.x-last.x,p.y-last.y)>=14){
           const life=6.2+perfumeLevel*.9;
-          game.effects.push({type:"perfumeTrail",x:p.x-(p.facingX||0)*8,y:p.y-(p.facingY||0)*8,radius:(29+perfumeLevel*5.4)*game.stats.area,life:life,max:life,nextTick:game.elapsed+.08,phase:Math.random()*6});
+          game.effects.push({type:"perfumeTrail",x:p.x-(p.facingX||0)*8,y:p.y-(p.facingY||0)*8,radius:(29+perfumeLevel*5.4)*1.2*game.stats.area,life:life,max:life,nextTick:game.elapsed+.08,phase:Math.random()*6});
           game.perfumeTrailPoint={x:p.x,y:p.y};
           if(game.elapsed>(game.perfumeCueAt||0)){playSkillCue("perfume");game.perfumeCueAt=game.elapsed+.8;}
         }
@@ -1087,7 +1110,7 @@
           const dx=enemy.x-p.x,dy=enemy.y-p.y,d=Math.hypot(dx,dy);
           const diff=Math.atan2(Math.sin(Math.atan2(dy,dx)-angle),Math.cos(Math.atan2(dy,dx)-angle));
           if(d<reach+enemy.r&&Math.abs(diff)<halfAngle){
-            damageEnemy(enemy,(15+dryerLevel*5)*game.stats.damage,35);
+            damageEnemy(enemy,(15+dryerLevel*5)*.5*game.stats.damage,35);
             const push=(54+dryerLevel*12)*(1-diff*diff*.18);
             enemy.x+=Math.cos(angle)*push;enemy.y+=Math.sin(angle)*push;
             enemy.stunUntil=Math.max(enemy.stunUntil||0,game.elapsed+.12);
@@ -1147,14 +1170,14 @@
     }
     const stillWaterLevel=game.skills.stillWater||0;
     const igualSpeed=game.disguise&&game.elapsed<game.disguise.until?(game.disguise.attackSpeedMultiplier||1):1;
-    game.stats.attackSpeed=(game.stats.baseAttackSpeed||1)*(p.walking||!stillWaterLevel?1:1+stillWaterLevel*.12)*igualSpeed;
+    game.stats.attackSpeed=(game.stats.baseAttackSpeed||1)*igualSpeed;
 
     const peony = game.skills.peony || 0;
     if (peony) {
       game.peonyAngle = (game.peonyAngle || 0) + dt * (1.6 + peony * 0.18);
       game.enemies.forEach(function (enemy) {
         const dist = Math.hypot(enemy.x - p.x, enemy.y - p.y);
-        if (dist < (105 + peony * 14) * game.stats.area && dist > 24 && game.elapsed - (enemy.peonyHit || -99) > Math.max(.34,.72-peony*.065)) {
+        if (dist < (105 + peony * 14) * 1.2 * game.stats.area && dist > 24 && game.elapsed - (enemy.peonyHit || -99) > Math.max(.34,.72-peony*.065)) {
           enemy.peonyHit = game.elapsed;
           damageEnemy(enemy, (5 + peony * 2.8) * game.stats.damage, 28 + peony * 5);
           if(game.elapsed>(game.peonySoundAt||0)){playSkillCue("peony");game.peonySoundAt=game.elapsed+.34;}
@@ -1164,24 +1187,20 @@
     }
     if ((game.skills.sunflower || 0) && game.elapsed >= (game.nextSunflower || 0)) {
       const level=game.skills.sunflower;
-      const targets=game.enemies.filter(function(enemy){return !enemy.dead;}).sort(function(a,b){
-        return Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y);
-      }).slice(0,1+Math.floor((level-1)/2));
-      if(targets.length){
-        triggerPlayerAction("sunflowerCast",.48,Math.atan2(targets[0].y-p.y,targets[0].x-p.x));
-        playSkillCue("sunflower");
-        targets.forEach(function(target){
-          const radius=(52+level*7)*game.stats.area;
-          game.effects.push({type:"sunbeam",x:target.x,y:target.y,life:.48,max:.48,radius:radius});
-          game.enemies.forEach(function(enemy){
-            if(!enemy.dead&&Math.hypot(enemy.x-target.x,enemy.y-target.y)<radius+enemy.r){
-              damageEnemy(enemy,(17+level*5)*game.stats.damage,38+level*4);
-            }
-          });
-          burst(target.x,target.y,"#ffdf77",10+level);
-        });
-      }
-      game.nextSunflower=game.elapsed+Math.max(.58,2.1-(level-1)*.25);
+      const x=Math.max(-BEACH.rx+90,Math.min(BEACH.rx-90,p.x+(Math.random()-.5)*game.width*.88));
+      const y=Math.max(-BEACH.ry+90,Math.min(BEACH.ry-90,p.y+(Math.random()-.5)*game.height*.82));
+      const radius=(88+level*14)*1.5*game.stats.area;
+      const angle=Math.atan2(y-p.y,x-p.x);
+      triggerPlayerAction("sunflowerCast",.48,angle);
+      playSkillCue("sunflower");
+      game.effects.push({type:"sunbeam",x:x,y:y,life:.68,max:.68,radius:radius});
+      game.enemies.forEach(function(enemy){
+        if(!enemy.dead&&Math.hypot(enemy.x-x,enemy.y-y)<radius+enemy.r){
+          damageEnemy(enemy,(35+level*12)*game.stats.damage,48+level*5);
+        }
+      });
+      burst(x,y,"#ffdf77",16+level*2);
+      game.nextSunflower=game.elapsed+Math.max(3.1,5.4-(level-1)*.38);
     }
     if ((game.skills.lily || 0) && game.elapsed >= (game.nextLily || 0)) {
       const level = game.skills.lily;
@@ -1241,7 +1260,7 @@
         const angle = Math.atan2(target.y - p.y, target.x - p.x);
         const level=game.skills.sushi;
         const count=1+Math.min(2,level-1)+(level>=5?1:0);
-        for(let i=0;i<count;i++) fireProjectile("sushi",235+level*8,12+level*2,8,"#f5a77d",level>=4?3:2,level>=5?28:0,angle+(i-(count-1)/2)*.18);
+        for(let i=0;i<count;i++) fireProjectile("sushi",235+level*8,(12+level*2)*1.3,8,"#f5a77d",level>=4?3:2,level>=5?28:0,angle+(i-(count-1)/2)*.18);
       }
       game.nextSushi=game.elapsed+Math.max(1.05,1.8-(game.skills.sushi-1)*.13);
     }
@@ -1249,18 +1268,21 @@
       const level=game.skills.fairy;
       const targets=game.enemies.filter(function(enemy){return !enemy.dead;}).sort(function(a,b){
         return Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y);
-      }).slice(0,1+Math.floor((level-1)/2));
+      }).slice(0,Math.min(6,1+level));
       if(targets.length){
         triggerPlayerAction("fairyPoint",.34,Math.atan2(targets[0].y-p.y,targets[0].x-p.x));
+        const slowFactor=Math.max(.12,.28-(level-1)*.035);
         targets.forEach(function(target){
-          target.slowUntil=game.elapsed+2.4+level*.28;
+          target.fairySlowUntil=Math.max(target.fairySlowUntil||0,game.elapsed+2.8+level*.38);
+          target.fairySlowFactor=Math.min(target.fairySlowFactor||1,slowFactor);
           damageEnemy(target,12+level*4,12+level*2);
-          game.effects.push({type:"fairySpark",x:target.x,y:target.y,radius:30+level*5,life:.42,max:.42});
-          burst(target.x,target.y,"#d8ef9e",9+level);
+          game.effects.push({type:"fairyBeam",x:p.x,y:p.y,targetX:target.x,targetY:target.y,radius:25+level*3,life:.56,max:.56});
+          game.effects.push({type:"fairySpark",x:target.x,y:target.y,radius:28+level*4,life:.56,max:.56});
+          burst(target.x,target.y,"#d8ef9e",3+Math.floor(level/2));
         });
         playFairySound();
       }
-      game.nextFairy=game.elapsed+Math.max(.82,1.35-(level-1)*.1);
+      game.nextFairy=game.elapsed+Math.max(.95,1.6-(level-1)*.12);
     }
     const tsukiLevel=game.skills.tsukiClaws||0;
     if(tsukiLevel&&game.elapsed>=(game.nextTsukiClaw||0)){
@@ -1280,13 +1302,22 @@
     const pepperLevel=game.skills.pepper||0;
     if(pepperLevel){
       game.effects.forEach(function(trail){
-        if(trail.type!=="pepperTrail"||game.elapsed<(trail.nextTick||0))return;
-        game.enemies.forEach(function(enemy){
-          if(enemy.dead)return;
-          const dx=enemy.x-trail.x,dy=enemy.y-trail.y,along=dx*Math.cos(trail.angle)+dy*Math.sin(trail.angle),across=Math.abs(-dx*Math.sin(trail.angle)+dy*Math.cos(trail.angle));
-          if(along>=0&&along<=trail.length&&across<=trail.width+enemy.r)damageEnemy(enemy,(8+pepperLevel*3)*game.stats.damage,2);
-        });
-        trail.nextTick=game.elapsed+.42;
+        if(game.elapsed<(trail.nextTick||0))return;
+        if(trail.type==="pepperTrail"){
+          game.enemies.forEach(function(enemy){
+            if(enemy.dead)return;
+            const dx=enemy.x-trail.x,dy=enemy.y-trail.y;
+            const along=dx*Math.cos(trail.angle)+dy*Math.sin(trail.angle);
+            const across=Math.abs(-dx*Math.sin(trail.angle)+dy*Math.cos(trail.angle));
+            if(along>=0&&along<=trail.length&&across<=trail.width+enemy.r)damageEnemy(enemy,(8+pepperLevel*3)*game.stats.damage,2);
+          });
+          trail.nextTick=game.elapsed+.42;
+        }else if(trail.type==="pepperRing"){
+          game.enemies.forEach(function(enemy){
+            if(!enemy.dead&&Math.hypot(enemy.x-trail.x,enemy.y-trail.y)<trail.radius+enemy.r)damageEnemy(enemy,(8+pepperLevel*3)*game.stats.damage,2);
+          });
+          trail.nextTick=game.elapsed+.42;
+        }
       });
     }
     if (game.disguise && game.elapsed > game.disguise.until) game.disguise = null;
@@ -1384,7 +1415,7 @@
     if(t>=120&&save.unlockedMonsters.includes("uber")&&Math.random()<.05)pool.push("uber");
     if(t>=240&&save.unlockedMonsters.includes("astigmatismo")&&Math.random()<.055)pool.push("astigmatismo");
     if(t>=(game.nextProfessorAt||480)&&save.unlockedMonsters.includes("professor")&&Math.random()<.008)pool.push("professor");
-    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000),snake:.36,soap:1.1,fart:1.05,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.18};
+    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000),snake:.36,soap:.55,fart:1.05,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.18};
     let type=typeOverride;
     if(!type){
       let roll=Math.random()*pool.reduce((sum,id)=>sum+(weights[id]||1),0);
@@ -1458,7 +1489,9 @@
       const dist=Math.max(1,Math.hypot(dx,dy));
       const playerDist=Math.hypot(p.x-enemy.x,p.y-enemy.y);
       let speed = enemy.speed;
-      if (game.elapsed < enemy.slowUntil) speed *= 0.43;
+      if (game.elapsed < (game.baduSlowUntil||0)) speed *= 0.65;
+      if (game.elapsed < (enemy.fairySlowUntil||0)) speed *= enemy.fairySlowFactor||0.28;
+      else if (game.elapsed < enemy.slowUntil) speed *= 0.43;
       if (game.elapsed < enemy.stunUntil || game.elapsed < (enemy.rootedUntil||0)) speed = 0;
       if(enemy.type==="bananinhaBoss"){
         if(dist<350){enemy.x-=dx/dist*speed*.95*dt;enemy.y-=dy/dist*speed*.95*dt;}else if(dist>485){enemy.x+=dx/dist*speed*.55*dt;enemy.y+=dy/dist*speed*.55*dt;}
@@ -1573,7 +1606,7 @@
         if(enemy.type==="migraine"){p.blurUntil=game.elapsed+1.15;p.nauseaUntil=game.elapsed+.9;}
         const contactDamage=enemy.type==="handBoss"?6:enemy.damage;
         p.hp -= contactDamage * game.stats.resistance; p.hurtUntil = game.elapsed + 0.82; p.invulnerable = true;
-        if(enemy.type==="handBoss")p.stunnedUntil=game.elapsed+1;
+        if(enemy.type==="handBoss"&&game.elapsed>=(p.handBossStunReadyAt||0)){p.stunnedUntil=Math.max(p.stunnedUntil||0,game.elapsed+.85);p.handBossStunReadyAt=game.elapsed+5.2;}
         triggerPlayerAction("hurt", 0.34, Math.atan2(p.y - enemy.y, p.x - enemy.x));
         const angle = Math.atan2(p.y - enemy.y, p.x - enemy.x);
         p.x += Math.cos(angle) * 23; p.y += Math.sin(angle) * 23; burst(p.x, p.y, "#f7a4ae", 8);
@@ -1599,7 +1632,18 @@
         burst(enemy.x, enemy.y, "#f5d7a1", enemy.boss ? 16 : 9);
       }
     });
-    if (car.life <= 0 || car.x > game.player.x + game.width / 2 + 180) game.carPass = null;
+    if (car.life <= 0) { game.carPass = null; return; }
+    if (car.vx > 0 && car.x >= car.rightEdge) {
+      car.x = car.rightEdge;
+      car.passesRemaining -= 1;
+      if (car.passesRemaining > 0) { car.vx = -Math.abs(car.vx); car.hit = []; }
+      else game.carPass = null;
+    } else if (car.vx < 0 && car.x <= car.leftEdge) {
+      car.x = car.leftEdge;
+      car.passesRemaining -= 1;
+      if (car.passesRemaining > 0) { car.vx = Math.abs(car.vx); car.hit = []; }
+      else game.carPass = null;
+    }
   }
 
   function updateProjectiles(dt) {
@@ -1665,6 +1709,22 @@
           }else shot.dead=true;
         }
         if(shot.life<=0)shot.dead=true;
+        return;
+      }
+      if(shot.type==="guacamoleAvocado"){
+        if(!shot.hitEnemies)shot.hitEnemies=[];
+        game.enemies.forEach(function(enemy){
+          if(enemy.dead||shot.hitEnemies.includes(enemy))return;
+          if(Math.hypot(enemy.x-shot.x,enemy.y-shot.y)<enemy.r+shot.radius){
+            shot.hitEnemies.push(enemy);
+            damageEnemy(enemy,shot.damage,10,false);
+            game.effects.push({type:"avocadoHit",x:enemy.x,y:enemy.y,radius:25,life:.32,max:.32});
+            burst(enemy.x,enemy.y,"#a6c96c",5);
+          }
+        });
+        const avocadoPlayer=game.player;
+        if(Math.hypot(avocadoPlayer.x-shot.x,avocadoPlayer.y-shot.y)<avocadoPlayer.r+shot.radius+4)shot.dead=true;
+        if(shot.dead||shot.life<=0)return;
         return;
       }
       game.enemies.forEach(function (enemy) {
@@ -1932,6 +1992,26 @@
     ctx.restore();
   }
 
+  function drawClaustrophobiaWall(ctx,camX,camY){
+    const wall=game&&game.claustroWall;
+    if(!wall)return;
+    const x=wall.x-camX,top=Math.max(-80,wall.y1-camY),bottom=Math.min(game.height+80,wall.y2-camY);
+    if(bottom<=top)return;
+    ctx.save();ctx.lineCap="round";
+    ctx.shadowColor="rgba(91,75,119,.48)";ctx.shadowBlur=16;
+    const stone=ctx.createLinearGradient(x-18,0,x+18,0);
+    stone.addColorStop(0,"#554e68");stone.addColorStop(.28,"#89809a");stone.addColorStop(.55,"#716981");stone.addColorStop(1,"#4d485f");
+    ctx.fillStyle=stone;ctx.fillRect(x-17,top,34,bottom-top);
+    ctx.shadowBlur=0;ctx.strokeStyle="#d1c4dc";ctx.lineWidth=3;ctx.strokeRect(x-17,top,34,bottom-top);
+    ctx.strokeStyle="rgba(232,220,244,.52)";ctx.lineWidth=2;
+    for(let y=top+32;y<bottom;y+=58){
+      ctx.beginPath();ctx.moveTo(x-14,y);ctx.lineTo(x+14,y);ctx.stroke();
+      const offset=Math.floor(y/58)%2?0:-7;
+      ctx.beginPath();ctx.moveTo(x+offset,y-28);ctx.lineTo(x+offset,y);ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawGame() {
     if (!game) return;
     const ctx = game.ctx, w = game.width, h = game.height, p = game.player;
@@ -1940,6 +2020,7 @@
     ctx.save();ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-w/2,-h/2);
     drawBeach(ctx, w, h, camX, camY);
     drawBeachProps(ctx, camX, camY, false);
+     if(game.claustroWall)drawClaustrophobiaWall(ctx,camX,camY);
     game.pickups.forEach(function (item) { drawPickup(ctx, item, camX, camY); });
     game.effects.forEach(function (effect) { drawEffect(ctx, effect, camX, camY); });
     game.projectiles.forEach(function (shot) { drawProjectile(ctx, shot, camX, camY); });
@@ -2060,6 +2141,7 @@
     if(actionType==="rhinitisCast")bodyTurn-=aimX*actionPulse*.13;
     if(actionType==="arcaneShot")bodyTurn+=aimX*actionPulse*.12;
     if(actionType==="waterSpin"||actionType==="special_pasta")bodyTurn+=Math.sin(actionProgress*Math.PI*2)*.34;
+    if(actionType==="waterSlashSwing")bodyTurn+=side*Math.sin(actionProgress*Math.PI)*.10;
     if(actionType==="special_barbie")bodyTurn+=Math.sin(actionProgress*Math.PI)*.14;
     if(actionType==="special_letisla")bodyTurn-=side*actionPulse*.09;
     if(game.skills.skateboard&&!ghost&&p.walking)bodyTurn+=p.facingX*.13+Math.sin(p.walkTime*2)*.045;
@@ -2161,6 +2243,12 @@
     }else if(actionType==="jutsu"){
       leftArm={ex:-13,ey:-15,hx:-2.2,hy:-17};
       rightArm={ex:13,ey:-15,hx:2.2,hy:-17};
+    }else if(actionType==="waterSlashSwing"){
+      const windup=actionProgress<.28?(1-actionProgress/.28):0;
+      const swing=actionProgress<.28?0:Math.sin(Math.min(1,(actionProgress-.28)/.72)*Math.PI);
+      const handX=side*(19+windup*5+swing*13),handY=-13-windup*12-swing*10+aimY*4;
+      if(side>0){rightArm={ex:14,ey:-17-windup*7-swing*3,hx:handX,hy:handY};leftArm={ex:-13,ey:-13,hx:-17,hy:-5};}
+      else{leftArm={ex:-14,ey:-17-windup*7-swing*3,hx:handX,hy:handY};rightArm={ex:13,ey:-13,hx:17,hy:-5};}
     }else if(actionType==="jutsuRelease"||actionType==="waterSpin"||actionType==="special_pasta"){
       const spread=actionType==="jutsuRelease"?19:22;
       leftArm={ex:-15,ey:-18-actionPulse*2,hx:-spread,hy:-10+actionPulse*3};
@@ -2202,6 +2290,18 @@
     }
     drawArm(leftArm,-8);
     drawArm(rightArm,8);
+    if(actionType==="waterSlashSwing"){
+      const hand=side>0?rightArm:leftArm;
+      const windup=actionProgress<.28?(1-actionProgress/.28):0;
+      const swing=actionProgress<.28?0:Math.sin(Math.min(1,(actionProgress-.28)/.72)*Math.PI);
+      const bladeAngle=(side>0?-.72:Math.PI+.72)+aimY*.35+windup*.9-swing*1.25;
+      ctx.save();ctx.translate(hand.hx,hand.hy);ctx.rotate(bladeAngle);
+      ctx.globalAlpha=.88;ctx.lineCap="round";ctx.shadowColor="#8fe2ed";ctx.shadowBlur=9;
+      ctx.strokeStyle="#d9fbff";ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-3,1);ctx.lineTo(2,-3);ctx.stroke();
+      ctx.strokeStyle="#78d9ed";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(1,-2);ctx.quadraticCurveTo(13,-14,31,-25);ctx.stroke();
+      ctx.strokeStyle="rgba(245,255,255,.95)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(2,-3);ctx.quadraticCurveTo(14,-14,30,-24);ctx.stroke();
+      ctx.strokeStyle="#8d9ba0";ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-5,3);ctx.lineTo(2,-3);ctx.stroke();ctx.restore();
+    }
     if(actionType==="perfumeCast"){
       ctx.save();ctx.translate(side*22,-21);ctx.rotate(-side*.35);
       ctx.fillStyle="#f7e9f1";ctx.strokeStyle="#986b91";ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(-4,-7,9,15,2);ctx.fill();ctx.stroke();
@@ -2416,7 +2516,7 @@
   }
   function drawFiat500(ctx, car, camX, camY) {
     const x=car.x-camX, y=car.y-camY;
-    ctx.save();ctx.translate(x,y);ctx.scale(1.22,1.22);
+    ctx.save();ctx.translate(x,y);ctx.scale(car.vx<0?-1.22:1.22,1.22);
     const bounce=Math.sin(car.phase)*1.1;ctx.translate(0,bounce);
     ctx.fillStyle="rgba(30,29,35,.25)";ctx.beginPath();ctx.ellipse(0,22,65,10,0,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle="rgba(255,245,224,.7)";ctx.lineWidth=2;ctx.setLineDash([13,12]);
@@ -2555,12 +2655,26 @@
       ctx.fillStyle="#d8e86e";ctx.beginPath();ctx.arc(0,0,7*(1-progress*.55),0,Math.PI*2);ctx.fill();
     }
     else if(effect.type==="espressoBurst"){ctx.globalAlpha=1-progress;ctx.strokeStyle="#c89d75";ctx.lineWidth=2.2;ctx.lineCap="round";for(let i=0;i<3;i++){const xx=(i-1)*13;ctx.beginPath();ctx.moveTo(xx,8);ctx.bezierCurveTo(xx-8,-3-progress*10,xx+8,-8-progress*15,xx,-20-progress*22);ctx.stroke();}ctx.beginPath();ctx.arc(0,8,effect.radius*progress,Math.PI,Math.PI*2);ctx.stroke();}
-    else if(effect.type==="fairySpark"){ctx.globalAlpha=1-progress;ctx.strokeStyle="#c2d99b";ctx.shadowColor="#e1f2b1";ctx.shadowBlur=16;ctx.lineWidth=2;for(let i=0;i<7;i++){const a=i*Math.PI*2/7+progress*.5,r=effect.radius*(.3+progress*.8),sx=Math.cos(a)*r,sy=Math.sin(a)*r;ctx.beginPath();ctx.moveTo(sx-4,sy);ctx.lineTo(sx+4,sy);ctx.moveTo(sx,sy-4);ctx.lineTo(sx,sy+4);ctx.stroke();}}
+    else if(effect.type==="fairyBeam"){
+      const tx=effect.targetX-effect.x,ty=effect.targetY-effect.y,mx=tx*.5+Math.sin(progress*8)*5,my=ty*.5+Math.cos(progress*7)*5;
+      ctx.globalAlpha=.48*(1-progress*.5);ctx.lineCap="round";ctx.strokeStyle="#bdd9a5";ctx.shadowColor="#d9eac7";ctx.shadowBlur=7;ctx.lineWidth=4.2;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(mx,my,tx,ty);ctx.stroke();
+      ctx.strokeStyle="rgba(246,250,224,.55)";ctx.shadowBlur=3;ctx.lineWidth=1.3;ctx.stroke();
+      for(let i=0;i<5;i++){const t=(i/5+progress*.35)%1,u=1-t,sx=2*u*t*mx+t*t*tx,sy=2*u*t*my+t*t*ty;ctx.fillStyle=i%2?"#e7f0ca":"#d2e5b8";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=5;ctx.beginPath();ctx.arc(sx,sy,1.5+(i%2)*.5,0,Math.PI*2);ctx.fill();}
+    }
+    else if(effect.type==="fairySpark"){
+      ctx.globalAlpha=.42*(1-progress);const halo=ctx.createRadialGradient(0,0,2,0,0,effect.radius);
+      halo.addColorStop(0,"rgba(225,241,202,.30)");halo.addColorStop(.55,"rgba(181,214,157,.13)");halo.addColorStop(1,"rgba(181,214,157,0)");
+      ctx.fillStyle=halo;ctx.beginPath();ctx.arc(0,0,effect.radius,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(203,224,174,.52)";ctx.shadowColor="#d8e8c2";ctx.shadowBlur=6;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(0,0,effect.radius*(.3+progress*.55),0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<5;i++){const a=i*Math.PI*2/5+progress*.6,r=effect.radius*(.35+.45*Math.sin(progress*Math.PI)),sx=Math.cos(a)*r,sy=Math.sin(a)*r;ctx.beginPath();ctx.arc(sx,sy,1.4,0,Math.PI*2);ctx.fillStyle="#e8f0d6";ctx.fill();}
+    }
     else if(effect.type.indexOf("special_")===0){drawSpecialEffect(ctx,effect.type.slice(8),effect,progress);}
     ctx.restore();
   }
 
-  function drawSkills(ctx,x,y){const peony=game.skills.peony||0;if(peony){const count=5+peony*2;for(let i=0;i<count;i++){const a=game.peonyAngle+i*Math.PI*2/count,r=68+peony*8+Math.sin(game.elapsed*3.1+i)*6;ctx.save();ctx.translate(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.rotate(a+Math.PI/2);ctx.scale(1+peony*.025,1+peony*.025);const g=ctx.createLinearGradient(-7,-14,7,13);g.addColorStop(0,"#fff4ec");g.addColorStop(.42,"#eda1c0");g.addColorStop(1,"#ad527b");ctx.shadowColor="#f0b4d0";ctx.shadowBlur=10;ctx.fillStyle=g;ctx.strokeStyle="#a85a7d";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,14);ctx.bezierCurveTo(-12,7,-10,-8,0,-15);ctx.bezierCurveTo(10,-8,12,7,0,14);ctx.fill();ctx.stroke();ctx.strokeStyle="rgba(255,245,234,.78)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,10);ctx.quadraticCurveTo(-1,-2,0,-11);ctx.stroke();ctx.restore();}ctx.save();ctx.globalAlpha=.3;ctx.strokeStyle="#f7c5d9";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,59+peony*12+Math.sin(game.elapsed*2)*4,0,Math.PI*2);ctx.stroke();ctx.restore();}if((game.skills.sunflower||0)>0){const rays=8+(game.skills.sunflower||0)*2;for(let i=0;i<rays;i++){const a=game.elapsed*.7+i*Math.PI*2/rays,r=67+Math.sin(game.elapsed*2+i)*4;ctx.save();ctx.translate(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.rotate(a);ctx.fillStyle="rgba(255,223,140,.9)";ctx.shadowColor="#fff0b2";ctx.shadowBlur=8;ctx.beginPath();ctx.ellipse(0,0,3,7,0,0,Math.PI*2);ctx.fill();ctx.restore();}}if((game.skills.lily||0)>0){ctx.save();ctx.globalAlpha=.24;ctx.strokeStyle="#e6fff4";ctx.lineWidth=2;ctx.shadowColor="#c6fff0";ctx.shadowBlur=13;ctx.beginPath();ctx.arc(x,y,38*(1+Math.sin(game.elapsed*2.4)*.04),0,Math.PI*2);ctx.stroke();ctx.restore();}if((game.skills.igual||0)&&game.disguise){ctx.strokeStyle="#bf9ae4";ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(x,y,31,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}}
+  function drawSkills(ctx,x,y){const peony=game.skills.peony||0;if(peony){const count=5+peony*2;for(let i=0;i<count;i++){const a=game.peonyAngle+i*Math.PI*2/count,r=(68+peony*8)*1.2+Math.sin(game.elapsed*3.1+i)*6;ctx.save();ctx.translate(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.rotate(a+Math.PI/2);ctx.scale(1+peony*.025,1+peony*.025);const g=ctx.createLinearGradient(-7,-14,7,13);g.addColorStop(0,"#fff4ec");g.addColorStop(.42,"#eda1c0");g.addColorStop(1,"#ad527b");ctx.shadowColor="#f0b4d0";ctx.shadowBlur=10;ctx.fillStyle=g;ctx.strokeStyle="#a85a7d";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,14);ctx.bezierCurveTo(-12,7,-10,-8,0,-15);ctx.bezierCurveTo(10,-8,12,7,0,14);ctx.fill();ctx.stroke();ctx.strokeStyle="rgba(255,245,234,.78)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,10);ctx.quadraticCurveTo(-1,-2,0,-11);ctx.stroke();ctx.restore();}ctx.save();ctx.globalAlpha=.3;ctx.strokeStyle="#f7c5d9";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,(59+peony*12)*1.2+Math.sin(game.elapsed*2)*4,0,Math.PI*2);ctx.stroke();ctx.restore();}if((game.skills.sunflower||0)>0){const rays=8+(game.skills.sunflower||0)*2;for(let i=0;i<rays;i++){const a=game.elapsed*.7+i*Math.PI*2/rays,r=67+Math.sin(game.elapsed*2+i)*4;ctx.save();ctx.translate(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.rotate(a);ctx.fillStyle="rgba(255,223,140,.9)";ctx.shadowColor="#fff0b2";ctx.shadowBlur=8;ctx.beginPath();ctx.ellipse(0,0,3,7,0,0,Math.PI*2);ctx.fill();ctx.restore();}}if((game.skills.lily||0)>0){ctx.save();ctx.globalAlpha=.24;ctx.strokeStyle="#e6fff4";ctx.lineWidth=2;ctx.shadowColor="#c6fff0";ctx.shadowBlur=13;ctx.beginPath();ctx.arc(x,y,38*(1+Math.sin(game.elapsed*2.4)*.04),0,Math.PI*2);ctx.stroke();ctx.restore();}if((game.skills.igual||0)&&game.disguise){ctx.strokeStyle="#bf9ae4";ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(x,y,31,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}}
 
     // Interação com as telas do jogo e da loja.
 
@@ -2568,25 +2682,47 @@
   const oldUpdateSpecial=updateSpecial,oldUseSpecial=useSpecial,oldSpawnEnemy=spawnEnemy,oldUpdateEnemies=updateEnemies;
   const oldUpdateProjectiles=updateProjectiles,oldShowNextChoice=showNextChoice,oldDrawEnemy=drawEnemy;
   const oldDrawProjectile=drawProjectile,oldDrawEffect=drawEffect,oldDrawSkills=drawSkills,oldDrawPlayer=drawPlayer;
+  function stillWaterDamageMultiplier(){const level=game&&game.skills?game.skills.stillWater||0:0;return level&&game.player&&!game.player.walking?2+(level-1)*.12:1;}
   function extAngleDelta(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
   function extNearest(x,y){let t=null,best=Infinity;game.enemies.forEach(e=>{if(e.dead)return;const d=Math.hypot(e.x-x,e.y-y);if(d<best){best=d;t=e;}});return t;}
   function extEffect(type,x,y,radius,life,extra){game.effects.push(Object.assign({type,x,y,radius,life,max:life},extra||{}));}
-  function extDamageArc(angle,range,halfAngle,damage,knockback){const p=game.player;game.enemies.forEach(e=>{if(e.dead)return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<range+e.r&&Math.abs(extAngleDelta(a,angle))<=halfAngle)damageEnemy(e,damage*game.stats.damage,knockback);});}
+  function extDamageArc(angle,range,halfAngle,damage,knockback){const p=game.player,bonus=(save.selectedAttack==="water"||save.selectedAttack==="cuteGaze")?stillWaterDamageMultiplier():1;game.enemies.forEach(e=>{if(e.dead)return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<range+e.r&&Math.abs(extAngleDelta(a,angle))<=halfAngle){const hitDamage=damage*game.stats.damage*bonus;damageEnemy(e,hitDamage,knockback,true);applyImpactWave(e,{vx:Math.cos(angle),vy:Math.sin(angle),damage:hitDamage});}});}
 
   fireProjectile=function(type,speed,damage,radius,color,pierce,splash,forcedAngle,originPoint){
-    const level=game&&game.skills.guacamole||0,boostedSpeed=speed*(1+level*.12),reducedDamage=damage*(1-level*.055),before=game?game.projectiles.length:0;
-    oldFireProjectile(type,boostedSpeed,reducedDamage,radius,color,pierce,splash,forcedAngle,originPoint);
+    const before=game?game.projectiles.length:0;
+    oldFireProjectile(type,speed,damage,radius,color,pierce,splash,forcedAngle,originPoint);
     if(!game||game.projectiles.length<=before)return;
-    const shot=game.projectiles[game.projectiles.length-1];
-    if(type==="note"&&save.selectedAttack==="taylor"){shot.basicAttack=true;shot.pierce=(game.skills.piercing||0)>0?game.skills.piercing:-1;}
-    if(type==="zoltraak"&&save.selectedAttack==="zoltraak")shot.basicAttack=true;
-    if(type==="kunai"&&save.selectedAttack==="clones")shot.basicAttack=true;
-    if(type==="hairPellet"&&save.selectedAttack==="hairShotgun"){shot.basicAttack=true;if(game.skills.piercing)shot.pierce=Math.max(shot.pierce,game.skills.piercing);}
-    if(type==="hairPellet"){shot.maxRange=430;shot.distanceTravelled=0;shot.initialDamage=shot.damage;}
-    const mirror=game.skills.mirrorMakeup||0;
-    if(!originPoint&&(type==="note"||type==="zoltraak")&&mirror>0&&Math.random()<Math.min(.6,.20+(mirror-1)*.08)){
-      const a=(typeof forcedAngle==="number"?forcedAngle:Math.atan2(game.aim.y,game.aim.x))+Math.PI,src=game.player;
-      game.projectiles.push({x:src.x+Math.cos(a)*23,y:src.y+Math.sin(a)*23,vx:Math.cos(a)*boostedSpeed,vy:Math.sin(a)*boostedSpeed,damage:reducedDamage*game.stats.damage,radius:radius*game.stats.area,color,type,life:2.5+(game.skills.piercing||0)*.62,pierce:-1,splash:splash*game.stats.area,areaScale:game.stats.area,mirrorEcho:true});
+    const shot=game.projectiles[game.projectiles.length-1],attackId=save.selectedAttack;
+    if(type==="note"&&attackId==="taylor"){
+      shot.basicAttack=true;shot.damage*=stillWaterDamageMultiplier();
+      shot.pierce=(game.skills.piercing||0)>0?game.skills.piercing:-1;
+    }
+    if(type==="zoltraak"&&attackId==="zoltraak"){
+      shot.basicAttack=true;shot.damage*=stillWaterDamageMultiplier();
+    }
+    if(type==="kunai"&&attackId==="clones"){
+      shot.basicAttack=true;shot.damage*=stillWaterDamageMultiplier();
+    }
+    if(type==="hairPellet"&&attackId==="hairShotgun"){
+      shot.basicAttack=true;shot.damage*=stillWaterDamageMultiplier();
+      if(game.skills.piercing)shot.pierce=Math.max(shot.pierce,game.skills.piercing);
+    }
+    if(type==="hairPellet"){
+      shot.maxRange=shot.maxRange||300;shot.distanceTravelled=0;shot.initialDamage=shot.damage;
+    }
+    const eligible=(type==="note"&&attackId==="taylor")||
+      (type==="zoltraak"&&attackId==="zoltraak")||
+      (type==="kunai"&&attackId==="clones")||
+      (type==="hairPellet"&&attackId==="hairShotgun");
+    const mirrorLevel=game.skills.mirrorMakeup||0;
+    const chance=Math.min(.6,.20+(mirrorLevel-1)*.10);
+    if(eligible&&!shot.mirrorEcho&&mirrorLevel>0&&Math.random()<chance){
+      const duplicate=Object.assign({},shot,{
+        x:shot.x,y:shot.y,vx:-shot.vx,vy:-shot.vy,
+        damage:shot.damage,hitEnemies:[],dead:false,mirrorEcho:true
+      });
+      if(type==="hairPellet"){duplicate.distanceTravelled=0;duplicate.initialDamage=shot.damage;}
+      game.projectiles.push(duplicate);
     }
   };
   damageEnemy=function(enemy,amount,knockback){if(game&&game.boss&&!game.boss.dead&&game.boss.type==="ignoradorBoss"&&enemy!==game.boss&&!enemy.boss)return;oldDamageEnemy(enemy,amount,knockback);};
@@ -2594,25 +2730,46 @@
   updateBasicAttack=function(dt){
     if(!game)return;const id=save.selectedAttack||"taylor",p=game.player;
     if(id==="water"){
-      if(game.autoTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x);extEffect("waterSlash",p.x,p.y,215*game.stats.area,.48,{angle:a});extDamageArc(a,215*game.stats.area,Math.PI/2,31,95);triggerPlayerAction("waterSpin",.48,a);game.autoTimer=1.35/game.stats.attackSpeed;playSkillCue("water");}return;
+      if(game.autoTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x);extEffect("waterSlash",p.x,p.y,215*game.stats.area,.48,{angle:a});extDamageArc(a,215*game.stats.area,Math.PI/2,31,95);if(game.skills.pepper)createPepperRing(p.x,p.y,215*game.stats.area);triggerPlayerAction("waterSlashSwing",.48,a);game.autoTimer=1.35/game.stats.attackSpeed;playSkillCue("water");}return;
     }
     if(id==="hairShotgun"){
       const manual=game.mouseDown||game.keyboardFire||game.touchFire;
-      if(manual&&game.shotTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x),pellets=11,spread=.58;for(let i=0;i<pellets;i++){const angle=a-spread/2+spread*i/(pellets-1);fireProjectile("hairPellet",440,24,5,"#d9b7a5",0,0,angle);}game.shotTimer=.86/game.stats.attackSpeed;triggerPlayerAction("singShot",.22,a);}return;
+      if(manual&&game.shotTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x),pellets=11,spread=.58;for(let i=0;i<pellets;i++){const angle=a-spread/2+spread*i/(pellets-1);fireProjectile("hairPellet",340,31,5,"#d9b7a5",0,0,angle);}if(game.skills.pepper)createPepperTrail(a);game.shotTimer=.86/game.stats.attackSpeed;triggerPlayerAction("singShot",.22,a);}return;
     }
     if(id==="turtleShell"){
       const manual=game.mouseDown||game.keyboardFire||game.touchFire;
-      if(manual&&game.shotTimer<=0&&!p.crouching){p.crouching=true;p.shellUntil=game.elapsed+1.12;p.shellImpactAt=p.shellUntil;p.shellImpacted=false;game.shotTimer=5.8;triggerPlayerAction("shellCrouch",1.12,Math.atan2(game.aim.y,game.aim.x));extEffect("shellCharge",p.x,p.y,70,1.12,{});}
+      if(manual&&game.shotTimer<=0&&!p.crouching){p.crouching=true;p.shellUntil=game.elapsed+1.12;p.shellImpactAt=p.shellUntil;p.shellImpacted=false;game.shotTimer=5.8/game.stats.attackSpeed;triggerPlayerAction("shellCrouch",1.12,Math.atan2(game.aim.y,game.aim.x));extEffect("shellCharge",p.x,p.y,70,1.12,{});}
       p.crouching=game.elapsed<(p.shellUntil||0);
-      if(p.shellImpactAt&&game.elapsed>=p.shellImpactAt&&!p.shellImpacted){p.shellImpacted=true;p.crouching=false;const radius=225*game.stats.area;game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<radius+e.r){damageEnemy(e,48*game.stats.damage,240);const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*58;e.y+=Math.sin(a)*58;e.stunUntil=Math.max(e.stunUntil||0,game.elapsed+.5);}});extEffect("shellWave",p.x,p.y,radius,.62,{});burst(p.x,p.y,"#e7d4aa",20);p.shellImpactAt=0;}return;
+      if(p.shellImpactAt&&game.elapsed>=p.shellImpactAt&&!p.shellImpacted){p.shellImpacted=true;p.crouching=false;const radius=225*game.stats.area;game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<radius+e.r){damageEnemy(e,48*game.stats.damage*stillWaterDamageMultiplier(),240,true);const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*58;e.y+=Math.sin(a)*58;e.stunUntil=Math.max(e.stunUntil||0,game.elapsed+.5);}});extEffect("shellWave",p.x,p.y,radius,.62,{});if(game.skills.pepper)createPepperRing(p.x,p.y,radius);burst(p.x,p.y,"#e7d4aa",20);p.shellImpactAt=0;}return;
     }
     if(id==="cuteGaze"){
       const level=game.skills.cuteGaze||0;if(!game.gazeNext)game.gazeNext=game.elapsed+.25;
-      if(game.elapsed>=game.gazeNext){const a=Math.atan2(game.aim.y,game.aim.x);extDamageArc(a,260,.48,12+level*5,0);extEffect("cuteGaze",p.x+Math.cos(a)*74,p.y+Math.sin(a)*74,48,.42,{angle:a});game.gazeNext=game.elapsed+.65;}return;
+      if(game.elapsed>=game.gazeNext){const a=Math.atan2(game.aim.y,game.aim.x);extDamageArc(a,260,.48,12+level*5,0);extEffect("cuteGaze",p.x+Math.cos(a)*74,p.y+Math.sin(a)*74,48,.42,{angle:a});if(game.skills.pepper)createPepperTrail(a);game.gazeNext=game.elapsed+.65/game.stats.attackSpeed;}return;
     }
     if(id==="paintOrbit"){
-      const level=game.skills.paintOrbit||0;game.paintHitTimers=game.paintHitTimers||new WeakMap();const radius=124*game.stats.area;
-      for(let i=0;i<2;i++){const a=game.elapsed*1.9+i*Math.PI,bx=p.x+Math.cos(a)*radius,by=p.y+Math.sin(a)*radius;extEffect("paintTrail",bx,by,12,.16,{hue:i});game.enemies.forEach(e=>{if(e.dead||Math.hypot(e.x-bx,e.y-by)>e.r+17)return;const last=game.paintHitTimers.get(e)||0;if(game.elapsed-last>.34){game.paintHitTimers.set(e,game.elapsed);damageEnemy(e,(17+level*5)*game.stats.damage,24);burst(e.x,e.y,i?"#ed80aa":"#66b8cf",3);}});}return;
+      const level=game.skills.paintOrbit||0;game.paintHitTimers=game.paintHitTimers||new WeakMap();
+      const radius=124*game.stats.area,orbitSpeed=1.9*game.stats.attackSpeed;
+      game.paintPepperNext=game.paintPepperNext||[0,0];
+      for(let i=0;i<2;i++){
+        const a=game.elapsed*orbitSpeed+i*Math.PI,bx=p.x+Math.cos(a)*radius,by=p.y+Math.sin(a)*radius;
+        extEffect("paintTrail",bx,by,12,.16,{hue:i});
+        if(game.skills.pepper&&game.elapsed>=(game.paintPepperNext[i]||0)){
+          createPepperTrail(a+Math.PI/2,{x:bx,y:by},{length:86,width:20+(game.skills.pepper||0)*3,life:1.1});
+          game.paintPepperNext[i]=game.elapsed+.13;
+        }
+        game.enemies.forEach(e=>{
+          if(e.dead||Math.hypot(e.x-bx,e.y-by)>e.r+17)return;
+          const last=game.paintHitTimers.get(e)||0;
+          if(game.elapsed-last>.34/game.stats.attackSpeed){
+            game.paintHitTimers.set(e,game.elapsed);
+            const hitDamage=(17+level*5)*game.stats.damage*stillWaterDamageMultiplier();
+            damageEnemy(e,hitDamage,24,true);
+            applyImpactWave(e,{vx:-Math.sin(a),vy:Math.cos(a),damage:hitDamage});
+            burst(e.x,e.y,i?"#ed80aa":"#66b8cf",3);
+          }
+        });
+      }
+      return;
     }
     oldUpdateBasicAttack(dt);
   };
@@ -2665,25 +2822,35 @@
     if(!game||game.boss&&!game.boss.dead)return;
     const bosses=["handBoss","tsukiBoss","snakeQueenBoss","bananinhaBoss","claustrophobiaBoss","ignoradorBoss"];if(!Array.isArray(game.bossQueue)||!game.bossQueue.length){game.bossQueue=bosses.slice();for(let i=game.bossQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[game.bossQueue[i],game.bossQueue[j]]=[game.bossQueue[j],game.bossQueue[i]];}if(game.bossQueue.length>1&&game.bossQueue[0]===game.lastBossType)[game.bossQueue[0],game.bossQueue[1]]=[game.bossQueue[1],game.bossQueue[0]];}const selected=game.bossQueue.shift()||bosses[0];
     oldSpawnEnemy(selected);game.boss=game.enemies[game.enemies.length-1];const def=enemyDefs[selected],scale=1+Math.floor((game.bossCount||0)/3)*.28;
-    game.boss.hp=def.hp*(1+game.elapsed/2000)*scale;game.boss.maxHp=game.boss.hp;game.bossCount=(game.bossCount||0)+1;game.lastBossType=selected;if(selected==="claustrophobiaBoss")game.boss.claustroStart=game.elapsed;
+    game.boss.hp=def.hp*(1+game.elapsed/2000)*scale;game.boss.maxHp=game.boss.hp;game.bossCount=(game.bossCount||0)+1;game.lastBossType=selected;if(selected==="claustrophobiaBoss"){
+      game.boss.claustroStart=game.elapsed;
+      const side=game.player.x>=0?-1:1;
+      game.claustroWall={x:side*180,y1:-BEACH.ry*1.25,y2:BEACH.ry*1.25,width:34,bossId:game.boss};
+    }
     toast("CHEFE: "+def.name.toUpperCase()+"!");updateGameHud();
   };
 
   updateEnemies=function(dt){
-    if(!game)return;const p=game.player,hpBefore=p.hp,controlled=game.enemies.filter(e=>e.type==="uber"||e.type==="professor"),prev=controlled.map(e=>{const v=e.speed;e.speed=0;return v;});
+    if(!game)return;const p=game.player,hpBefore=p.hp,baduFactor=game.elapsed<(game.baduSlowUntil||0)?0.65:1,controlled=game.enemies.filter(e=>e.type==="uber"||e.type==="professor"),prev=controlled.map(e=>{const v=e.speed;e.speed=0;return v;});
     oldUpdateEnemies(dt);controlled.forEach((e,i)=>{e.speed=prev[i];});
     controlled.forEach(e=>{
       if(e.dead)return;
       if(e.type==="uber"){
-        if(game.elapsed<e.uberWarnUntil)return;e.x+=e.uberVx*dt;e.y+=e.uberVy*dt;
+        if(game.elapsed<e.uberWarnUntil)return;e.x+=e.uberVx*dt*baduFactor;e.y+=e.uberVy*dt*baduFactor;
         if(!e.uberHit&&Math.hypot(e.x-p.x,e.y-p.y)<p.r+e.r+30){e.uberHit=true;if(game.elapsed>p.hurtUntil&&game.elapsed>=(p.dipironaUntil||0)){p.hp-=e.damage*game.stats.resistance;p.hurtUntil=game.elapsed+.9;p.invulnerable=true;triggerPlayerAction("hurt",.36,e.uberAngle);burst(p.x,p.y,"#e8d5aa",13);}}
         if(Math.hypot(e.x-p.x,e.y-p.y)>Math.max(game.width,game.height)*1.7)e.dead=true;
       }else if(e.type==="professor"){
-        e.attackTimer-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<230){const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*e.speed*.6*dt;e.y+=Math.sin(a)*e.speed*.6*dt;}
+        e.attackTimer-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<230){const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*e.speed*.6*dt*baduFactor;e.y+=Math.sin(a)*e.speed*.6*dt*baduFactor;}
         if(e.attackTimer<=0&&d<720){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=440;game.projectiles.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:e.damage,radius:12,color:"#e8dce7",type:"professorFail",life:2.7,fromEnemy:true});e.attackTimer=2.4+Math.random()*.5;}
       }
     });
-    if(game.boss&&game.boss.type==="claustrophobiaBoss"&&!game.boss.dead){const el=game.elapsed-(game.boss.claustroStart||game.elapsed),scale=Math.max(.68,1-Math.min(.32,el*.0025));BEACH.rx=2050*scale;BEACH.ry=1580*scale;}else{BEACH.rx=2050;BEACH.ry=1580;}
+    if(game.boss&&game.boss.type==="claustrophobiaBoss"&&!game.boss.dead){
+      if(!game.claustroWall||game.claustroWall.bossId!==game.boss){
+        const side=p.x>=0?-1:1;
+        game.claustroWall={x:side*180,y1:-BEACH.ry*1.25,y2:BEACH.ry*1.25,width:34,bossId:game.boss};
+      }
+    }else game.claustroWall=null;
+    BEACH.rx=2050;BEACH.ry=1580;
     if(game.skills.dipirona&&game.elapsed<(p.dipironaUntil||0)&&p.hp<hpBefore){p.hp=hpBefore;burst(p.x,p.y,"#d6f2fa",5);}
     if(game.boss&&game.boss.type==="handBoss"&&!game.boss.dead&&game.elapsed<(p.stunnedUntil||0))p.walking=false;
   };
@@ -2697,20 +2864,20 @@
         shot.x=p.x-Math.cos(inc)*(p.r+shot.radius+10);shot.y=p.y-Math.sin(inc)*(p.r+shot.radius+10);shot.vx=Math.cos(a)*Math.max(280,Math.hypot(shot.vx,shot.vy)*1.1);shot.vy=Math.sin(a)*Math.max(280,Math.hypot(shot.vx,shot.vy)*1.1);shot.fromEnemy=false;shot.reflected=true;shot.damage*=1.25;shot.life=2.4;burst(p.x,p.y,"#c9b8f4",8);
       }}
     });
-    game.projectiles.forEach(shot=>{if(shot.type==="hairPellet"){shot.distanceTravelled=(shot.distanceTravelled||0)+Math.hypot(shot.vx,shot.vy)*dt;const ratio=Math.min(1,shot.distanceTravelled/(shot.maxRange||430));shot.damage=Math.max(2,(shot.initialDamage||shot.damage)*(1-ratio*.72));if(shot.distanceTravelled>=(shot.maxRange||430))shot.dead=true;}});
+    game.projectiles.forEach(shot=>{if(shot.type==="hairPellet"){shot.distanceTravelled=(shot.distanceTravelled||0)+Math.hypot(shot.vx,shot.vy)*dt;const ratio=Math.min(1,shot.distanceTravelled/(shot.maxRange||300));shot.damage=Math.max(1.5,(shot.initialDamage||shot.damage)*(1-ratio*.94));if(shot.distanceTravelled>=(shot.maxRange||300))shot.dead=true;}});
     oldUpdateProjectiles(dt);if(game.skills.dipirona&&game.elapsed<(p.dipironaUntil||0)&&p.hp<hpBefore){p.hp=hpBefore;burst(p.x,p.y,"#d6f2fa",5);}
   };
 
   showNextChoice=function(){
-    oldShowNextChoice();if(!game||!game.paused||!modalRoot.querySelector(".level-modal")||Math.random()>=.4)return;
-    const host=modalRoot.querySelector(".level-modal");host.insertAdjacentHTML("beforeend",'<div class="reroll-offer"><span>Uma chance de trocar as três cartas.</span><button type="button" class="btn btn-secondary" id="rerollClockStart">Desafio do relógio · trocar opções</button></div>');
+    oldShowNextChoice();if(!game||!game.paused||!modalRoot.querySelector(".level-modal"))return;
+    const host=modalRoot.querySelector(".level-modal");host.insertAdjacentHTML("beforeend",'<div class="reroll-offer"><span>Troque as três cartas acertando o relógio.</span><button type="button" class="btn btn-secondary" id="rerollClockStart">Desafio do relógio · trocar opções</button></div>');
     host.querySelector("#rerollClockStart").addEventListener("click",function(){
       const h=1+Math.floor(Math.random()*12),m=Math.floor(Math.random()*12)*5,answer=h+":"+(m<10?"0":"")+m,choices=[answer];
       while(choices.length<4){const hh=1+Math.floor(Math.random()*12),mm=Math.floor(Math.random()*12)*5,v=hh+":"+(mm<10?"0":"")+mm;if(!choices.includes(v))choices.push(v);}choices.sort(()=>Math.random()-.5);
       const overlay=document.createElement("div"),ha=(h%12)*30+m*.5,ma=m*6;overlay.className="reroll-clock-overlay";
       overlay.innerHTML='<div class="reroll-clock-card"><div class="eyebrow">DESAFIO DE ATENÇÃO</div><h3>Que horas o relógio está marcando?</h3><div class="clock-face"><span class="clock-number n12">12</span><span class="clock-number n3">3</span><span class="clock-number n6">6</span><span class="clock-number n9">9</span><i class="clock-hour" style="transform:rotate('+ha+'deg)"></i><i class="clock-minute" style="transform:rotate('+ma+'deg)"></i><b></b></div><div class="clock-time-left">Tempo: <strong id="rerollClockTimer">7,0</strong>s</div><div class="clock-answer-list">'+choices.map(v=>'<button type="button" class="btn btn-secondary" data-clock-answer="'+v+'">'+v+'</button>').join("")+'</div><p class="muted">Acerto troca as cartas. Erro ou tempo esgotado mantém as originais.</p></div>';
       host.appendChild(overlay);let left=7,done=false;const timer=window.setInterval(()=>{left=Math.max(0,left-.1);const node=overlay.querySelector("#rerollClockTimer");if(node)node.textContent=left.toFixed(1).replace(".",",");if(left<=0)finish(false);},100);
-      function finish(ok){if(done)return;done=true;window.clearInterval(timer);overlay.remove();if(ok){game.paused=false;toast("Relógio correto. Novas cartas sorteadas.");oldShowNextChoice();}else toast("Relógio incorreto ou tempo esgotado. As cartas originais foram mantidas.");}
+      function finish(ok){if(done)return;done=true;window.clearInterval(timer);overlay.remove();if(ok){game.paused=false;toast("Relógio correto. Novas cartas sorteadas.");showNextChoice();}else toast("Relógio incorreto ou tempo esgotado. As cartas originais foram mantidas.");}
       overlay.querySelectorAll("[data-clock-answer]").forEach(btn=>btn.addEventListener("click",()=>finish(btn.dataset.clockAnswer===answer)));
     });
   };
@@ -2780,7 +2947,7 @@
       ctx.save();ctx.fillStyle="rgba(255,255,255,.92)";ctx.beginPath();ctx.arc(x-2,y-2,2,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle="rgba(244,255,183,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,shot.radius+3,0,Math.PI*2);ctx.stroke();ctx.restore();
     }
-    if(shot.type==="professorFail"){const x=shot.x-cx,y=shot.y-cy;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.fillStyle="#fff8f6";ctx.strokeStyle="#9b4e68";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-37,-12,74,24,5);ctx.fill();ctx.stroke();ctx.fillStyle="#a12d4d";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("REPROVADA",0,1);ctx.restore();}else if(shot.type==="hairPellet"){const x=shot.x-cx,y=shot.y-cy;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.fillStyle="#d8b8a8";ctx.beginPath();ctx.ellipse(0,0,6,3,0,0,Math.PI*2);ctx.fill();ctx.restore();}};
+    if(shot.type==="professorFail"){const x=shot.x-cx,y=shot.y-cy;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.fillStyle="#fff8f6";ctx.strokeStyle="#9b4e68";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-37,-12,74,24,5);ctx.fill();ctx.stroke();ctx.fillStyle="#a12d4d";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("REPROVADA",0,1);ctx.restore();}else if(shot.type==="hairPellet"){const x=shot.x-cx,y=shot.y-cy;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.lineCap="round";ctx.shadowColor="#b98b78";ctx.shadowBlur=9;for(let i=0;i<3;i++){ctx.strokeStyle=i===1?"#f0d7c5":"#b88e7c";ctx.lineWidth=i===1?2.8:3.6;ctx.beginPath();ctx.moveTo(-11,i*2-2);ctx.quadraticCurveTo(-3,-7+i*3,4,1-i*2);ctx.quadraticCurveTo(9,5-i*2,14,i*2-2);ctx.stroke();}ctx.restore();}else if(shot.type==="guacamoleAvocado"){ctx.save();ctx.shadowColor="#8fbd59";ctx.shadowBlur=18;ctx.fillStyle="#386d3d";ctx.strokeStyle="#1d492c";ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(0,0,16,11,-.32,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#9fc96a";ctx.beginPath();ctx.ellipse(0,0,11.8,7.6,-.32,0,Math.PI*2);ctx.fill();ctx.fillStyle="#79502f";ctx.beginPath();ctx.ellipse(2,0,4.2,5.2,-.32,0,Math.PI*2);ctx.fill();ctx.fillStyle="rgba(255,255,230,.8)";ctx.beginPath();ctx.ellipse(-6,-3,3.2,1.7,-.4,0,Math.PI*2);ctx.fill();ctx.restore();}};
   drawEffect=function(ctx,e,cx,cy){
     oldDrawEffect(ctx,e,cx,cy);const x=e.x-cx,y=e.y-cy,progress=1-e.life/e.max;ctx.save();ctx.translate(x,y);
     if(e.type==="rageScream"){
@@ -2809,7 +2976,18 @@
     else if(e.type==="paintTrail"){ctx.globalAlpha=.76;ctx.strokeStyle=e.hue?"#ef80aa":"#69b9d0";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-12,5);ctx.quadraticCurveTo(0,-8,13,5);ctx.stroke();}
     else if(e.type==="cuteGaze"){ctx.rotate(e.angle||0);ctx.globalAlpha=1-progress;ctx.strokeStyle="#f5b2cf";ctx.shadowColor="#ffe0ee";ctx.shadowBlur=17;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,-11);ctx.quadraticCurveTo(12,0,34,-3);ctx.quadraticCurveTo(13,10,-8,11);ctx.stroke();ctx.fillStyle="#fff5fb";ctx.font="bold 16px Georgia,serif";ctx.textAlign="center";ctx.fillText("♡",17,-14);}
     else if(e.type==="dipironaShield"){ctx.globalAlpha=.52;ctx.strokeStyle="#c5ebf7";ctx.lineWidth=4;ctx.shadowColor="#dff9ff";ctx.shadowBlur=15;ctx.beginPath();ctx.arc(0,0,45,0,Math.PI*2);ctx.stroke();}
-    else if(e.type==="uberWarning"){ctx.rotate(e.angle||0);ctx.globalAlpha=.5+.25*Math.sin(game.elapsed*15);ctx.strokeStyle="#f7f2dd";ctx.lineWidth=4;ctx.setLineDash([24,17]);ctx.beginPath();ctx.moveTo(-e.length/2,-42);ctx.lineTo(e.length/2,-42);ctx.moveTo(-e.length/2,42);ctx.lineTo(e.length/2,42);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle="#e6a45c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-e.length/2,0);ctx.lineTo(e.length/2,0);ctx.stroke();}
+    else if(e.type==="pepperTrail"){
+      ctx.rotate(e.angle||0);ctx.globalAlpha=.82*(1-progress*.65);ctx.lineCap="round";ctx.shadowColor="#ff694b";ctx.shadowBlur=13;
+      ctx.strokeStyle="#d84d36";ctx.lineWidth=e.width*.72;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(e.length*.48,-e.width*.28,e.length,0);ctx.stroke();
+      ctx.strokeStyle="rgba(255,214,143,.9)";ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(0,-2);ctx.quadraticCurveTo(e.length*.48,-e.width*.28-2,e.length,0);ctx.stroke();
+      for(let i=0;i<8;i++){const t=(i/7)*e.length;ctx.fillStyle=i%2?"#f3bd58":"#a6c96b";ctx.beginPath();ctx.ellipse(t,-Math.sin(i*1.8)*e.width*.23,2.4,1.5,i*.24,0,Math.PI*2);ctx.fill();}
+    }else if(e.type==="pepperRing"){
+      ctx.globalAlpha=.8*(1-progress*.55);ctx.strokeStyle="#df5737";ctx.shadowColor="#ff8b4f";ctx.shadowBlur=15;ctx.lineWidth=8;ctx.beginPath();ctx.arc(0,0,e.radius,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle="#ffd17c";ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(0,0,e.radius-5,0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<18;i++){const a=i*Math.PI/9+progress*.5;ctx.fillStyle=i%2?"#f5c15c":"#9fc66d";ctx.beginPath();ctx.ellipse(Math.cos(a)*e.radius,Math.sin(a)*e.radius,3.2,2,a,0,Math.PI*2);ctx.fill();}
+    }else if(e.type==="avocadoHit"){
+      ctx.globalAlpha=1-progress;ctx.strokeStyle="#94bf61";ctx.shadowColor="#c5e68e";ctx.shadowBlur=13;ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,e.radius*(.45+progress),0,Math.PI*2);ctx.stroke();
+    }else if(e.type==="uberWarning"){ctx.rotate(e.angle||0);ctx.globalAlpha=.5+.25*Math.sin(game.elapsed*15);ctx.strokeStyle="#f7f2dd";ctx.lineWidth=4;ctx.setLineDash([24,17]);ctx.beginPath();ctx.moveTo(-e.length/2,-42);ctx.lineTo(e.length/2,-42);ctx.moveTo(-e.length/2,42);ctx.lineTo(e.length/2,42);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle="#e6a45c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-e.length/2,0);ctx.lineTo(e.length/2,0);ctx.stroke();}
     ctx.restore();
   };
   drawSkills=function(ctx,x,y){
@@ -2897,6 +3075,12 @@
       if(shot.type==="pingpong"||shot.type==="boomerang"){custom.push(shot);return false;}
       return true;
     });
+    const homingPlayer=game.player;
+    game.projectiles.forEach(function(shot){
+      if(shot.type!=="guacamoleAvocado"||shot.dead)return;
+      const dx=homingPlayer.x-shot.x,dy=homingPlayer.y-shot.y,dist=Math.max(1,Math.hypot(dx,dy)),speed=500+(game.skills.guacamole||1)*42;
+      shot.vx=dx/dist*speed;shot.vy=dy/dist*speed;
+    });
     previousUpdateProjectilesWithCards(dt);
     const p=game.player;
     custom.forEach(function(shot){
@@ -2957,6 +3141,23 @@
       }
     });
     game.projectiles=game.projectiles.concat(custom.filter(function(shot){return !shot.dead;}));
+  };
+
+  const updateSkillsBeforeGuacamole=updateSkills;
+  updateSkills=function(dt){
+    updateSkillsBeforeGuacamole(dt);
+    if(!game)return;
+    const level=game.skills.guacamole||0;
+    if(!level)return;
+    if(game.elapsed>=(game.nextGuacamole||1.2)){
+      const p=game.player,angle=Math.random()*Math.PI*2,distance=300+Math.random()*150;
+      const x=Math.max(-BEACH.rx+80,Math.min(BEACH.rx-80,p.x+Math.cos(angle)*distance));
+      const y=Math.max(-BEACH.ry+80,Math.min(BEACH.ry-80,p.y+Math.sin(angle)*distance));
+      game.projectiles.push({x:x,y:y,vx:0,vy:0,damage:(25+level*13)*game.stats.damage,radius:15+level,color:"#78a94e",type:"guacamoleAvocado",life:2.8,pierce:999,splash:0,hitEnemies:[]});
+      burst(x,y,"#9cc56f",6);
+      game.nextGuacamole=game.elapsed+Math.max(2.8,5.8-level*.48);
+      playSkillCue("guacamole");
+    }
   };
 
   // O Chilique, o kit médico e Sorte ou Azar são descartáveis: a carta precisa sair de novo para repetir.
