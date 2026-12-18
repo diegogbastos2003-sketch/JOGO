@@ -8,6 +8,7 @@
 
   const attackDefs = {
     taylor: { name: "Poder da Taylor", icon: "♫", desc: "Notas musicais em linha reta. Mira manual, disparo rápido e dano baixo.", price: 0, mode: "manual" },
+    pingpong: { name: "Pingue-Pongue", icon: "🏓", desc: "Uma bolinha veloz causa pouco dano, mas ricocheteia entre muitos monstros.", price: 280, mode: "manual" },
     zoltraak: { name: "Zoltraak", icon: "✧", desc: "Magia arcana de longo alcance: cada toque dispara um selo rúnico pesado, com impacto explosivo.", price: 120, mode: "manual" },
     water: { name: "Respiração da Água", icon: "〰", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 180, mode: "area" },
     clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 220, mode: "auto" },
@@ -45,7 +46,10 @@
     skateboard: { name: "Skate da Velocidade", icon: "🛹", desc: "Letilça anda de skate, ganha velocidade e faz arrancadas que derrubam monstros no caminho.", rarity: "Rara", color: "#e7bd77", max: 5 },
     tennis: { name: "Bolinhas de Tênis", icon: "🎾", desc: "Bolinhas de tênis quicam pelo campo, atingem vários inimigos e respingam energia a cada impacto.", rarity: "Rara", color: "#c9d879", max: 5 },
     sal: { name: "Sal — Ataque Cardíaco", icon: "🧂", desc: "Uma pitada de sal pode provocar um ataque cardíaco nos monstros, causando dano crítico.", rarity: "Épica", color: "#e7d7b4", max: 5 },
-    piercing: { name: "Mira de Longo Alcance", icon: "🎯", desc: "Aumenta a distância percorrida pelos projéteis e a quantidade de inimigos atravessados.", rarity: "Rara", color: "#9fc5e5", max: 5 },
+    piercing: { name: "Fura-Fila", icon: "🎯", desc: "Os ataques básicos atravessam mais monstros antes de desaparecer.", rarity: "Rara", color: "#9fc5e5", max: 5 },
+    tears: { name: "Lágrimas Explosivas", icon: "😭", desc: "Quando um ataque básico derrota um monstro, ele explode em lágrimas e causa dano aos inimigos próximos.", rarity: "Rara", color: "#8fc9e8", max: 5 },
+    impactWave: { name: "Onda de Impacto", icon: "💥", desc: "Ataques básicos liberam uma onda que atinge os monstros alinhados atrás do alvo.", rarity: "Rara", color: "#e8b97a", max: 5 },
+    boomerang: { name: "Bumerangue Veloz", icon: "🪃", desc: "Arremessa um bumerangue que atravessa monstros e retorna até Letilça.", rarity: "Rara", color: "#d6ad6c", max: 5 },
     stillWater: { name: "Beber Água", icon: "💧", desc: "Enquanto Letilça fica parada, seus ataques ficam mais rápidos.", rarity: "Comum", color: "#9bd9e7", max: 5 },
     pepper: { name: "Spray de Pimenta", icon: "🌶️", desc: "Os ataques básicos deixam uma faixa ardida que causa dano aos monstros que a atravessam.", rarity: "Rara", color: "#e88e71", max: 5 },
     tsukiClaws: { name: "Tsuki — Arranhões", icon: "🐾", desc: "Arranhões de Tsuki cruzam a tela e ferem os monstros em seu caminho.", rarity: "Épica", color: "#b8b0c9", max: 5 },
@@ -98,7 +102,7 @@
     unlockedAttacks: ["taylor"], unlockedSpecials: ["bench"], unlockedMonsters: [],
     selectedAttack: "taylor", selectedSpecial: "bench",
     upgrades: { hp: 0, speed: 0, damage: 0, magnet: 0 },
-    discoveries: []
+    discoveries: [], nextBonusRunAt: null
   };
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -333,7 +337,7 @@
     function renderPrep(){const attacks=save.unlockedAttacks.map(function(id){const item=attackDefs[id];if(!item)return "";const kind=id==="taylor"?"ATAQUE MUSICAL":id==="zoltraak"?"MAGIA DE LONGO ALCANCE":id==="water"?"DEFESA DE ÁREA":"ATAQUE AUTOMÁTICO";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>'+kind+'</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=save.unlockedSpecials.map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>PODER ESPECIAL · '+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p>Defina o ataque principal e escolha o recurso especial desta partida.</p></div><button class="back-link prep-back" data-action="go-home">← MENU PRINCIPAL</button></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">01</span><div><small>ARMAMENTO PRINCIPAL</small><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">02</span><div><small>RECURSO TÁTICO</small><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button class="btn btn-secondary" data-action="go-shop">LOJA</button><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';}
 
     const shopItems = {
-    attacks: ["zoltraak", "water", "clones", "hairShotgun", "turtleShell", "cuteGaze", "paintOrbit"],
+    attacks: ["pingpong", "zoltraak", "water", "clones", "hairShotgun", "turtleShell", "cuteGaze", "paintOrbit"],
     specials: ["badu", "letisla", "pasta", "barbie", "xoxo", "fiat500", "batman", "invisibility", "ciciSkates"],
     monsters: ["snake", "soap", "migraine", "milk", "fart", "mosquito", "mathematician", "uber", "astigmatismo", "professor"],
     upgrades: ["hp", "speed", "damage", "magnet"]
@@ -407,7 +411,7 @@
   function renderGame() {
     const attack = attackDefs[save.selectedAttack] || attackDefs.taylor;
     const special = specialDefs[save.selectedSpecial] || specialDefs.bench;
-    const attackHint = save.selectedAttack === "zoltraak" ? "mouse/toque: um disparo por clique · espaço: um disparo por aperto" : "mouse pressionado: mirar e atacar · espaço: disparar";
+    const attackHint = save.selectedAttack === "zoltraak" ? "segure o mouse, toque ou espaço para disparar continuamente" : "mouse pressionado: mirar e atacar · segure espaço: disparar";
     document.body.classList.add("game-active");
     mainView.innerHTML =
       '<section class="arena-shell">' +
@@ -421,8 +425,9 @@
             '<button class="pause-button audio-button" id="audioToggle" data-action="toggle-audio" type="button">Efeitos sonoros: ligados</button>' +
           '</div></div>' +
         '<div class="boss-track" id="bossTrack"><span id="bossFill"></span></div>' +
+        '<div class="bonus-run-banner" id="bonusRunBanner" style="display:none">✦ PARTIDA BÔNUS · OURO EM DOBRO ✦</div>' +
         '<div class="canvas-wrap"><canvas class="game-canvas" id="gameCanvas" aria-label="Campo de batalha da Aventura de Letilça"></canvas></div>' +
-        '<div class="arena-bottom"><div class="controls-note">WASD / setas: mover · ' + attackHint + ' · P ou Esc: pausar.<span class="mobile-hint">No celular: toque à esquerda para andar e à direita para mirar e disparar. Zoltraak exige um toque por disparo.</span></div>' +
+        '<div class="arena-bottom"><div class="controls-note">WASD / setas: mover · ' + attackHint + ' · P ou Esc: pausar.<span class="mobile-hint">No celular: toque à esquerda para andar e segure à direita para mirar e disparar. Segure para manter o Zoltraak ativo.</span></div>' +
           '<div class="arena-actions"><button class="pause-button quit-button" data-action="quit-game">Sair</button><button class="pause-button" data-action="pause-game">Ⅱ Pausar</button><button class="special-button" id="specialButton" data-action="use-special"><span>' + special.icon + '</span><span>' + special.name + '<small id="specialStatus">Disponível · recarga ' + special.cooldown + 's</small></span></button></div></div>' +
       '</section>';
     startGame();
@@ -487,7 +492,13 @@
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
     const hpBonus = save.upgrades.hp * 12;
+    if (!Number.isFinite(save.nextBonusRunAt) || save.nextBonusRunAt < save.runs + 1) {
+      save.nextBonusRunAt = save.runs + 8 + Math.floor(Math.random() * 8);
+      persist();
+    }
+    const isBonusRun = save.runs + 1 >= save.nextBonusRunAt;
     game = {
+      isBonusRun: isBonusRun,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
       lastFrame: 0, elapsed: 0, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 30, nextBoss: 240, nextNaturalRegen: 3, nextProfessorAt: 480, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
@@ -541,7 +552,6 @@
       if (event.pointerType === "mouse" && event.button !== 0) return;
       event.preventDefault();
       const point = canvasPoint(event);
-      if (save.selectedAttack === "zoltraak" && game.shotTimer <= 0 && (event.pointerType === "mouse" || point.x >= game.width * 0.46)) game.zoltraakQueued = true;
       if (event.pointerType === "mouse") {
         game.mouseDown = true;
         setAimFromPoint(point);
@@ -592,10 +602,7 @@
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
     const wasDown = !!game.keys[key];
     game.keys[key] = true;
-    if ((key === " " || key === "spacebar") && !wasDown) {
-      if (save.selectedAttack === "zoltraak") { if (game.shotTimer <= 0) game.zoltraakQueued = true; }
-      else game.keyboardFire = true;
-    }
+    if ((key === " " || key === "spacebar") && !wasDown) game.keyboardFire = true;
     if (key === "p" || key === "escape") pauseGame();
   }
   function onKeyUp(event) {
@@ -646,6 +653,16 @@
       { id: "resistance", type: "stat", name: "Cobertor", icon: "🛌", desc: "Letilça se protege com um cobertor quentinho, reduzindo o dano recebido em 8%.", rarity: "Comum" },
       { id: "magnet", type: "stat", name: "Encomenda da Shopee", icon: "📦", desc: "A encomenda vem até Letilça: atrai moedas e XP de uma distância maior.", rarity: "Comum" }
     ]);
+    const instantCards = [
+      { id: "chilique", type: "instant", name: "Chilique", icon: "😱", desc: "Um grito elimina todos os monstros presentes no mapa. Uso único.", rarity: "Épica", color: "#e99aa6" },
+      { id: "fortune", type: "instant", name: "Sorte ou Azar", icon: "🍀", desc: "50% de chance de ganhar +30% de dano ou ficar 15% mais lento pelo resto da partida.", rarity: "Rara", color: "#a8c98b" }
+    ];
+    if (game.player.hp < game.player.maxHp) {
+      instantCards.push({ id: "medkit", type: "instant", name: "Kit Médico", icon: "🩹", desc: "Recupera 50 pontos de vida imediatamente. Não deixa efeito permanente.", rarity: "Comum", color: "#ef9c9c" });
+    }
+    if (instantCards.length && Math.random() < 0.32) {
+      options.push(instantCards[Math.floor(Math.random() * instantCards.length)]);
+    }
     const copy = pool.slice();
     while (options.length < 3 && copy.length) {
       const index = Math.floor(Math.random() * copy.length);
@@ -654,9 +671,40 @@
     return options;
   }
 
-  function showNextChoice(){if(!game||!game.running||game.paused||pendingChoices<=0)return;game.paused=true;const options=getChoiceOptions();if(!options.length){pendingChoices=0;game.paused=false;return;}const cards=options.map(function(option,index){const isSkill=option.type==="skill",level=isSkill?(game.skills[option.id]||0)+1:null;return '<button class="level-choice-card" data-choice="'+index+'"><div class="level-card-top"><span class="level-rarity '+(option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common")+'">'+option.rarity+'</span><span class="level-type">'+(isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+choiceArtwork(option)+'<div class="level-card-copy"><strong>'+option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+(isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+'</span><b>ESCOLHER ↗</b></div></button>';}).join("");showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2><p>Selecione uma melhoria para continuar a partida.</p></div><div class="level-medallion"><span>✦</span><small>UP</small></div></div><div class="level-choice-grid">'+cards+'</div></div>');modalRoot.querySelectorAll("[data-choice]").forEach(function(button){button.addEventListener("click",function(){const chosen=options[Number(button.dataset.choice)];applyChoice(chosen);pendingChoices=Math.max(0,pendingChoices-1);modalRoot.innerHTML="";game.paused=false;toast(chosen.name+" adquirido!");if(pendingChoices>0)setTimeout(showNextChoice,180);});});}
+  function showNextChoice(){if(!game||!game.running||game.paused||pendingChoices<=0)return;game.paused=true;const options=getChoiceOptions();if(!options.length){pendingChoices=0;game.paused=false;return;}const cards=options.map(function(option,index){const isSkill=option.type==="skill",isInstant=option.type==="instant",level=isSkill?(game.skills[option.id]||0)+1:null;return '<button class="level-choice-card" data-choice="'+index+'"><div class="level-card-top"><span class="level-rarity '+(option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common")+'">'+option.rarity+'</span><span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+choiceArtwork(option)+'<div class="level-card-copy"><strong>'+option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+(isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+'</span><b>ESCOLHER ↗</b></div></button>';}).join("");showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2><p>Selecione uma melhoria para continuar a partida.</p></div><div class="level-medallion"><span>✦</span><small>UP</small></div></div><div class="level-choice-grid">'+cards+'</div></div>');modalRoot.querySelectorAll("[data-choice]").forEach(function(button){button.addEventListener("click",function(){const chosen=options[Number(button.dataset.choice)];applyChoice(chosen);pendingChoices=Math.max(0,pendingChoices-1);modalRoot.innerHTML="";game.paused=false;toast(chosen.name+" adquirido!");if(pendingChoices>0)setTimeout(showNextChoice,180);});});}
 
     function applyChoice(option) {
+    if (option.type === "instant") {
+      if (option.id === "chilique") {
+        game.effects.push({ type: "rageScream", x: game.player.x, y: game.player.y, radius: Math.max(BEACH.rx, BEACH.ry), life: 0.9, max: 0.9 });
+        triggerPlayerAction("rageScream", 0.72);
+        const previousBoss = game.boss;
+        game.boss = null;
+        game.enemies.slice().forEach(function(enemy) {
+          if (enemy.dead) return;
+          if (enemy.type === "fart") { enemy.dead = true; burst(enemy.x, enemy.y, "#a9c978", 8); }
+          else damageEnemy(enemy, enemy.hp + 100000, 0);
+        });
+        if (previousBoss && !previousBoss.dead) game.boss = previousBoss;
+        burst(game.player.x, game.player.y, "#f5c3dc", 40);
+        toast("CHILIQUE! Todos os monstros foram eliminados.");
+      } else if (option.id === "medkit") {
+        const healed = Math.min(50, game.player.maxHp - game.player.hp);
+        game.player.hp += healed;
+        game.effects.push({ type: "medkit", x: game.player.x, y: game.player.y, radius: 58, life: 0.65, max: 0.65 });
+        burst(game.player.x, game.player.y, "#f09b9e", 16);
+        toast("Kit médico: +" + healed + " de vida.");
+      } else if (option.id === "fortune") {
+        if (Math.random() < 0.5) {
+          game.stats.damage *= 1.3;
+          toast("SORTE! +30% de dano até o fim da partida.");
+        } else {
+          game.stats.move *= 0.85;
+          toast("AZAR! -15% de velocidade até o fim da partida.");
+        }
+      }
+      return;
+    }
     if (option.type === "skill") {
       game.skills[option.id] = (game.skills[option.id] || 0) + 1;
       if (!save.discoveries.includes(option.id)) save.discoveries.push(option.id);
@@ -717,6 +765,7 @@
     const earned = Math.max(0, game.runCoins);
     save.totalKills += game.kills;
     save.runs += 1;
+    if (game.isBonusRun) save.nextBonusRunAt = save.runs + 8 + Math.floor(Math.random() * 8);
     save.bestTime = Math.max(save.bestTime, game.elapsed);
     persist();
     const result = {
@@ -834,13 +883,27 @@
       if(game.skills.pepper)createPepperTrail(Math.atan2(game.aim.y,game.aim.x));
       game.shotTimer = 0.22 / game.stats.attackSpeed;
     }
-    if (id === "zoltraak" && game.zoltraakQueued && game.shotTimer <= 0) {
-      game.zoltraakQueued = false;
+    if (id === "zoltraak" && manual && game.shotTimer <= 0) {
       const angle = Math.atan2(game.aim.y, game.aim.x);
       game.effects.push({ type: "zoltraakSeal", x: p.x + Math.cos(angle) * 30, y: p.y + Math.sin(angle) * 30, angle: angle, radius: 43, life: 0.46, max: 0.46 });
       fireProjectile("zoltraak", 205, 42, 15, "#b7a5ef", 7, 58, angle);
       if(game.skills.pepper)createPepperTrail(angle);
       game.shotTimer = 1.3 / game.stats.attackSpeed;
+    }
+    if (id === "pingpong" && manual && game.shotTimer <= 0) {
+      const angle = Math.atan2(game.aim.y, game.aim.x);
+      const speed = 820;
+      game.projectiles.push({
+        x: p.x + Math.cos(angle) * 22, y: p.y + Math.sin(angle) * 22,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        speed: speed, damage: 5 * game.stats.damage, radius: 6 * game.stats.area,
+        color: "#e9f1a3", type: "pingpong", life: 4.7, bounces: 9,
+        hitEnemies: [], basicAttack: true
+      });
+      game.effects.push({ type: "pingpongServe", x: p.x, y: p.y, angle: angle, radius: 30, life: 0.25, max: 0.25 });
+      triggerPlayerAction("singShot", 0.2, angle);
+      if (game.skills.pepper) createPepperTrail(angle);
+      game.shotTimer = 0.5 / game.stats.attackSpeed;
     }
     if (id === "water" && game.autoTimer <= 0) {
       triggerPlayerAction("waterSpin", 0.58);
@@ -866,6 +929,7 @@
               game.clones.push(clone);
               const aim = Math.atan2(target.y - clone.y, target.x - clone.x);
               fireProjectile("kunai", 345, 22, 8, "#b9a5e8", 4, 0, aim, { x: clone.x, y: clone.y });
+              if(game.projectiles.length)game.projectiles[game.projectiles.length-1].basicAttack=true;
               if(game.skills.pepper)createPepperTrail(aim);
             });
             game.effects.push({ type: "cloneBurst", x: p.x, y: p.y, radius: 62, life: 0.46, max: 0.46 });
@@ -1310,7 +1374,7 @@
   function spawnEnemy(typeOverride) {
     const angle=Math.random()*Math.PI*2,radius=Math.max(game.width,game.height)*(game.elapsed<300?.54+Math.random()*.17:.86+Math.random()*.24);
     const t=game.elapsed,pool=["hand","onion","pickle","crowd"];
-    if(t>=60&&save.unlockedMonsters.includes("snake"))pool.push("snake");
+    if(t>=60&&save.unlockedMonsters.includes("snake")&&Math.random()<.38)pool.push("snake");
     if(t>=90&&save.unlockedMonsters.includes("soap"))pool.push("soap");
     if(t>=120&&save.unlockedMonsters.includes("fart"))pool.push("fart");
     if(t>=150&&save.unlockedMonsters.includes("migraine"))pool.push("migraine");
@@ -1320,7 +1384,7 @@
     if(t>=120&&save.unlockedMonsters.includes("uber")&&Math.random()<.035)pool.push("uber");
     if(t>=240&&save.unlockedMonsters.includes("astigmatismo")&&Math.random()<.055)pool.push("astigmatismo");
     if(t>=(game.nextProfessorAt||480)&&save.unlockedMonsters.includes("professor")&&Math.random()<.008)pool.push("professor");
-    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000),snake:1.15,soap:1.1,fart:1.05,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.4,astigmatismo:.4,professor:.18};
+    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000),snake:.36,soap:1.1,fart:1.05,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.4,astigmatismo:.4,professor:.18};
     let type=typeOverride;
     if(!type){
       let roll=Math.random()*pool.reduce((sum,id)=>sum+(weights[id]||1),0);
@@ -1340,9 +1404,10 @@
       const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34));
       game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size,sizeScale:size,hp:hp,maxHp:hp,
         speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
-        coins:def.coins,xp:def.xp,boss:!!def.boss,hitTimer:0,attackTimer:type==="snake"||type==="migraine"?1+Math.random():2.2+Math.random()*1.5,
+        coins:def.coins,xp:def.xp,boss:!!def.boss,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():2.2+Math.random()*1.5,
         spitWindup:0,mouthOpenUntil:0,slowUntil:0,stunUntil:0,rootedUntil:0,dead:false,phase:Math.random()*Math.PI*2,variant:Math.floor(Math.random()*5),
-        despawnAt:type==="fart"?t+8+Math.random()*4:undefined,dodgeAt:t+.3+Math.random()*.8});
+        despawnAt:type==="fart"?t+8+Math.random()*4:undefined,dodgeAt:t+.3+Math.random()*.8,
+        wanderAngle:Math.random()*Math.PI*2,wanderUntil:t+1+Math.random()*2});
     }
     if(type==="snake")addDiscovery("snake");
   }
@@ -1403,8 +1468,20 @@
         let ax=0,ay=0;game.projectiles.forEach(function(shot){if(shot.fromEnemy||shot.dead)return;const sx=enemy.x-shot.x,sy=enemy.y-shot.y,d=Math.hypot(sx,sy);if(d<78&&d>1){ax+=sx/d*(78-d)/78;ay+=sy/d*(78-d)/78;}});
         const side=enemy.phase%2<1?1:-1,lx=-dy/dist*side,ly=dx/dist*side,ddx=dx/dist*.58+ax*1.8+lx*.72,ddy=dy/dist*.58+ay*1.8+ly*.72,len=Math.max(.1,Math.hypot(ddx,ddy));enemy.x+=ddx/len*speed*dt;enemy.y+=ddy/len*speed*dt;
       } else if(enemy.type==="soap"){
-        const slide=Math.sin(game.elapsed*5+enemy.phase)*.3;enemy.x+=(dx/dist-dy/dist*slide)*speed*1.16*dt;enemy.y+=(dy/dist+dx/dist*slide)*speed*1.16*dt;
-        if(game.elapsed>=(enemy.foamAt||0)){game.effects.push({type:"soapBubble",x:enemy.x,y:enemy.y,radius:enemy.r+8,life:.48,max:.48});enemy.foamAt=game.elapsed+.75;}
+        if(game.elapsed>=(enemy.wanderUntil||0)){
+          enemy.wanderAngle=Math.random()*Math.PI*2;
+          enemy.wanderUntil=game.elapsed+1.25+Math.random()*2.6;
+        }
+        let wanderAngle=enemy.wanderAngle||0;
+        const edge=Math.hypot(enemy.x/Math.max(1,BEACH.rx-110),enemy.y/Math.max(1,BEACH.ry-110));
+        if(edge>.82){
+          wanderAngle=Math.atan2(-enemy.y,-enemy.x);
+          enemy.wanderAngle=wanderAngle;
+          enemy.wanderUntil=game.elapsed+.7;
+        }
+        enemy.x+=Math.cos(wanderAngle)*speed*.82*dt;
+        enemy.y+=Math.sin(wanderAngle)*speed*.82*dt;
+        if(game.elapsed>=(enemy.foamAt||0)){game.effects.push({type:"soapBubble",x:enemy.x,y:enemy.y,radius:enemy.r+8,life:.48,max:.48});enemy.foamAt=game.elapsed+1.1;}
       } else if (enemy.boss) {
         const config = enemy.type === "tsukiBoss"
           ? { windup: .42, dash: .68, dashSpeed: 560, interval: 2.9, chase: 1.42, weave: .24 }
@@ -1464,13 +1541,13 @@
             const angle = Math.atan2(target.y - enemy.y, target.x - enemy.x);
             const sx = enemy.x + Math.cos(angle) * 24 * (enemy.sizeScale || 1);
             const sy = enemy.y + Math.sin(angle) * 24 * (enemy.sizeScale || 1);
-            game.projectiles.push({x:sx,y:sy,vx:Math.cos(angle)*125,vy:Math.sin(angle)*125,damage:enemy.damage*.72,radius:7*(enemy.sizeScale||1),color:"#a7c879",type:"venom",life:4.6,pierce:0,splash:0,fromEnemy:true});
+            game.projectiles.push({x:sx,y:sy,vx:Math.cos(angle)*110,vy:Math.sin(angle)*110,damage:enemy.damage*.72,radius:7*(enemy.sizeScale||1),color:"#a7c879",type:"venom",life:4.6,pierce:0,splash:0,fromEnemy:true});
             game.effects.push({type:"snakeSpit",x:sx,y:sy,angle:angle,radius:12,life:.24,max:.24});
             playSnakeSpitSound();
           }
-        } else if (dist < 570 && enemy.attackTimer <= 0) {
-          enemy.spitWindup = 0.38; enemy.spitTarget = { x:p.x, y:p.y }; enemy.mouthOpenUntil = game.elapsed + 0.42;
-          enemy.attackTimer = 2.45 + Math.random() * 0.75;
+        } else if (dist < 470 && enemy.attackTimer <= 0) {
+          enemy.spitWindup = 0.48; enemy.spitTarget = { x:p.x, y:p.y }; enemy.mouthOpenUntil = game.elapsed + 0.52;
+          enemy.attackTimer = 4.5 + Math.random() * 1.8;
         }
         if (enemy.spitWindup <= 0) {
           const angle = Math.atan2(dy, dx);
@@ -1587,7 +1664,8 @@
       game.enemies.forEach(function (enemy) {
         if (enemy.dead || shot.dead) return;
         if (Math.hypot(enemy.x - shot.x, enemy.y - shot.y) < enemy.r + shot.radius) {
-          damageEnemy(enemy, shot.damage, 24);
+          damageEnemy(enemy, shot.damage, 24, !!shot.basicAttack);
+          if (shot.basicAttack) applyImpactWave(enemy, shot);
           if (shot.type === "note") {
             game.effects.push({type:"noteBurst",x:shot.x,y:shot.y,life:.34,max:.34,radius:34});
             burst(shot.x,shot.y,"#e5a1b5",8);
@@ -1691,8 +1769,9 @@
       }
       if (dist < p.r + item.r + 8) {
         if(item.type==="coin"){
-          game.runCoins+=item.value;save.coins+=item.value;save.totalCoins+=item.value;persist();
-          if(item.value>0)playCoinSound();
+          const coinValue=item.value*(game.isBonusRun?2:1);
+          game.runCoins+=coinValue;save.coins+=coinValue;save.totalCoins+=coinValue;persist();
+          if(coinValue>0)playCoinSound();
         }else if(item.type==="heal"){
           const healed=Math.min(item.value,p.maxHp-p.hp);
           p.hp+=healed;
@@ -1757,7 +1836,7 @@
     const xp=document.getElementById("hudXp"),xpText=document.getElementById("hudXpText"),level=document.getElementById("hudLevel");
     const coins=document.getElementById("hudCoins"),runCoins=document.getElementById("hudRunCoins");
     const bossTrack=document.getElementById("bossTrack"),bossFill=document.getElementById("bossFill");
-    const specialStatus=document.getElementById("specialStatus"),specialButton=document.getElementById("specialButton");
+    const specialStatus=document.getElementById("specialStatus"),specialButton=document.getElementById("specialButton"),bonusBanner=document.getElementById("bonusRunBanner");
     if(time)time.textContent=formatTime(game.elapsed);
     if(hpText)hpText.textContent=Math.ceil(game.player.hp)+"/"+Math.ceil(game.player.maxHp);
     if(hp)hp.style.width=Math.max(0,game.player.hp/game.player.maxHp*100)+"%";
@@ -1766,6 +1845,7 @@
     if(level)level.textContent=String(game.level);
     if(coins)coins.textContent=String(save.coins);
     if(runCoins)runCoins.textContent=String(game.runCoins);
+    if(bonusBanner)bonusBanner.style.display=game.isBonusRun?"block":"none";
     if(bossTrack){const boss=game.boss&&!game.boss.dead?game.boss:null;bossTrack.classList.toggle("visible",!!boss);if(boss&&bossFill)bossFill.style.width=Math.max(0,boss.hp/boss.maxHp*100)+"%";}
     if(specialStatus&&specialButton){const remaining=Math.max(0,game.specialReadyAt-game.elapsed);specialButton.disabled=remaining>0;specialStatus.textContent=remaining>0?"Recarrega em "+Math.ceil(remaining)+"s":"Disponível · recarga";}
   }
@@ -2491,7 +2571,12 @@
     const level=game&&game.skills.guacamole||0,boostedSpeed=speed*(1+level*.12),reducedDamage=damage*(1-level*.055),before=game?game.projectiles.length:0;
     oldFireProjectile(type,boostedSpeed,reducedDamage,radius,color,pierce,splash,forcedAngle,originPoint);
     if(!game||game.projectiles.length<=before)return;
-    const shot=game.projectiles[game.projectiles.length-1];if(type==="note"&&save.selectedAttack==="taylor")shot.pierce=-1;if(type==="hairPellet"){shot.maxRange=430;shot.distanceTravelled=0;shot.initialDamage=shot.damage;}
+    const shot=game.projectiles[game.projectiles.length-1];
+    if(type==="note"&&save.selectedAttack==="taylor"){shot.basicAttack=true;shot.pierce=(game.skills.piercing||0)>0?game.skills.piercing:-1;}
+    if(type==="zoltraak"&&save.selectedAttack==="zoltraak")shot.basicAttack=true;
+    if(type==="kunai"&&save.selectedAttack==="clones")shot.basicAttack=true;
+    if(type==="hairPellet"&&save.selectedAttack==="hairShotgun"){shot.basicAttack=true;if(game.skills.piercing)shot.pierce=Math.max(shot.pierce,game.skills.piercing);}
+    if(type==="hairPellet"){shot.maxRange=430;shot.distanceTravelled=0;shot.initialDamage=shot.damage;}
     const mirror=game.skills.mirrorMakeup||0;
     if(!originPoint&&(type==="note"||type==="zoltraak")&&mirror>0&&Math.random()<Math.min(.6,.20+(mirror-1)*.08)){
       const a=(typeof forcedAngle==="number"?forcedAngle:Math.atan2(game.aim.y,game.aim.x))+Math.PI,src=game.player;
@@ -2692,6 +2777,133 @@
   };
   drawPlayer=function(ctx,x,y,ghost){if(!ghost&&game.player.crouching){ctx.save();ctx.translate(x,y+7);ctx.scale(1.12,.58);oldDrawPlayer(ctx,0,0,ghost);ctx.restore();}else oldDrawPlayer(ctx,x,y,ghost);};
 
+
+  // Novas cartas e efeitos de combate.
+  function applyImpactWave(target, shot) {
+    if(!game || !target || !game.skills.impactWave) return;
+    const level=game.skills.impactWave,angle=Math.atan2(shot.vy,shot.vx);
+    const range=(86+level*34)*game.stats.area,width=19+level*7;
+    const cos=Math.cos(angle),sin=Math.sin(angle);
+    const hits=[];
+    game.enemies.forEach(function(other){
+      if(other.dead||other===target)return;
+      const dx=other.x-target.x,dy=other.y-target.y;
+      const along=dx*cos+dy*sin,across=Math.abs(-dx*sin+dy*cos);
+      if(along>0&&along<range+other.r&&across<width+other.r)hits.push({enemy:other,along:along});
+    });
+    hits.sort(function(a,b){return a.along-b.along;}).slice(0,2+level).forEach(function(item){
+      damageEnemy(item.enemy,shot.damage*(.18+level*.09),10,false);
+    });
+    if(hits.length)game.effects.push({type:"impactWave",x:target.x,y:target.y,angle:angle,radius:range,width:width,life:.32,max:.32});
+  }
+
+  const previousDamageWithCards=damageEnemy;
+  damageEnemy=function(enemy,amount,knockback,basicAttack){
+    const alive=!!enemy&&!enemy.dead,x=enemy?enemy.x:0,y=enemy?enemy.y:0;
+    previousDamageWithCards(enemy,amount,knockback);
+    if(alive&&enemy.dead&&basicAttack&&game&&(game.skills.tears||0)>0){
+      const level=game.skills.tears,radius=(62+level*14)*game.stats.area,damage=(10+level*7)*game.stats.damage;
+      game.effects.push({type:"tearsBurst",x:x,y:y,radius:radius,life:.48,max:.48});
+      game.enemies.forEach(function(other){
+        if(!other.dead&&other!==enemy&&Math.hypot(other.x-x,other.y-y)<radius+other.r)damageEnemy(other,damage,16,false);
+      });
+      burst(x,y,"#9ed8ef",10+level*3);
+    }
+  };
+
+  const previousUpdateSkillsWithCards=updateSkills;
+  updateSkills=function(dt){
+    previousUpdateSkillsWithCards(dt);
+    if(!game)return;
+    const level=game.skills.boomerang||0;
+    if(level&&game.elapsed>=(game.nextBoomerang||.8)){
+      const target=nearestEnemy(),p=game.player;
+      const angle=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(game.aim.y,game.aim.x);
+      const speed=365+level*24;
+      game.projectiles.push({
+        x:p.x+Math.cos(angle)*20,y:p.y+Math.sin(angle)*20,
+        vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+        speed:speed,damage:(17+level*6)*game.stats.damage,radius:9*game.stats.area,
+        color:"#e6bb74",type:"boomerang",life:2.9,flightElapsed:0,outTime:.78+level*.08,
+        returning:false,hitEnemies:[]
+      });
+      triggerPlayerAction("boomerangThrow",.34,angle);
+      game.nextBoomerang=game.elapsed+Math.max(2.5,5.2-level*.48);
+      playSkillCue("boomerang");
+    }
+  };
+
+  const previousUpdateProjectilesWithCards=updateProjectiles;
+  updateProjectiles=function(dt){
+    if(!game)return;
+    const custom=[];
+    game.projectiles=game.projectiles.filter(function(shot){
+      if(shot.type==="pingpong"||shot.type==="boomerang"){custom.push(shot);return false;}
+      return true;
+    });
+    previousUpdateProjectilesWithCards(dt);
+    const p=game.player;
+    custom.forEach(function(shot){
+      if(shot.dead)return;
+      if(shot.type==="boomerang"){
+        shot.life-=dt;shot.flightElapsed=(shot.flightElapsed||0)+dt;
+        if(!shot.returning&&shot.flightElapsed>=shot.outTime)shot.returning=true;
+        if(shot.returning){
+          const dx=p.x-shot.x,dy=p.y-shot.y,dist=Math.max(1,Math.hypot(dx,dy));
+          shot.vx=dx/dist*(shot.speed||365);shot.vy=dy/dist*(shot.speed||365);
+          if(dist<p.r+shot.radius+14){shot.dead=true;return;}
+        }
+      } else {
+        shot.life-=dt;
+      }
+      shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;
+      if(shot.life<=0){shot.dead=true;return;}
+      if(shot.type==="pingpong"){
+        shot.hitEnemies=shot.hitEnemies||[];
+        let target=null,best=Infinity;
+        game.enemies.forEach(function(enemy){
+          if(enemy.dead||shot.hitEnemies.includes(enemy))return;
+          const d=Math.hypot(enemy.x-shot.x,enemy.y-shot.y);
+          if(d<enemy.r+shot.radius+2&&d<best){target=enemy;best=d;}
+        });
+        if(target){
+          damageEnemy(target,shot.damage,8,true);
+          shot.hitEnemies.push(target);
+          applyImpactWave(target,shot);
+          game.effects.push({type:"pingpongHit",x:target.x,y:target.y,radius:26,life:.24,max:.24});
+          burst(target.x,target.y,"#e9f1a3",4);
+          shot.bounces-=1;
+          if(shot.bounces>=0&&shot.life>0){
+            let next=null,nextDistance=Infinity;
+            game.enemies.forEach(function(enemy){
+              if(enemy.dead||shot.hitEnemies.includes(enemy))return;
+              const d=Math.hypot(enemy.x-target.x,enemy.y-target.y);
+              if(d<nextDistance){next=enemy;nextDistance=d;}
+            });
+            const angle=next&&nextDistance<850?Math.atan2(next.y-target.y,next.x-target.x):Math.atan2(shot.vy,shot.vx)+(Math.random()-.5)*1.35;
+            const speed=shot.speed||820;
+            shot.x=target.x;shot.y=target.y;
+            shot.vx=Math.cos(angle)*speed;shot.vy=Math.sin(angle)*speed;
+            shot.damage*=.9;
+          }else shot.dead=true;
+        }
+      } else if(shot.type==="boomerang"){
+        shot.hitEnemies=shot.hitEnemies||[];
+        game.enemies.forEach(function(enemy){
+          if(enemy.dead||shot.dead||shot.hitEnemies.includes(enemy))return;
+          if(Math.hypot(enemy.x-shot.x,enemy.y-shot.y)<enemy.r+shot.radius){
+            damageEnemy(enemy,shot.damage,14,false);
+            shot.hitEnemies.push(enemy);
+            game.effects.push({type:"boomerangHit",x:enemy.x,y:enemy.y,radius:24,life:.24,max:.24});
+            burst(enemy.x,enemy.y,"#e6bb74",4);
+          }
+        });
+      }
+    });
+    game.projectiles=game.projectiles.concat(custom.filter(function(shot){return !shot.dead;}));
+  };
+
+  // O Chilique, o kit médico e Sorte ou Azar são descartáveis: a carta precisa sair de novo para repetir.
 
   document.addEventListener("click", function (event) {
     const button = event.target.closest("[data-action]");
