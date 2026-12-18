@@ -24,7 +24,6 @@
     letisla: { name: "Fúria da Letilsa", icon: "😤", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 180, cooldown: 40 },
     pasta: { name: "Macarronada da Família", icon: "🍝", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 200, cooldown: 42 },
     barbie: { name: "Desfile da Barbie", icon: "💖", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 200, cooldown: 42 },
-    xoxo: { name: "XOXO — Escândalo Revelado", icon: "💌", desc: "Uma fofoca marca inimigos e espalha parte do dano entre eles.", price: 210, cooldown: 45 },
     fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon: "🚗", desc: "Um Fiat 500 atravessa o mapa em alta velocidade e atropela os monstros no caminho.", price: 0, cooldown: 42 },
     batman: { name: "Capa do Batman", icon: "🦇", desc: "Teletransporta Letilça para um ponto aleatório e seguro, longe da multidão.", price: 230, cooldown: 38 },
     invisibility: { name: "Capa da Invisibilidade", icon: "🪄", desc: "Fica invisível e atravessa monstros por 4 segundos. Recarga de 50 segundos.", price: 300, cooldown: 50 },
@@ -37,6 +36,7 @@
     lily: { name: "Lírio — Serenidade", icon: "🤍", desc: "Uma onda desacelera inimigos próximos e recupera um pouco de vida.", rarity: "Rara", color: "#c6e8ed", max: 5 },
     rose: { name: "Rosa — Jardim de Espinhos", icon: "🌹", desc: "Espinhos rompem a areia, prendem os inimigos brevemente e causam dano.", rarity: "Rara", color: "#ed829c", max: 5 },
     igual: { name: "IGUAL TU!", icon: "🪞", desc: "Copia a aparência do inimigo e aumenta a velocidade dos ataques em 30% enquanto ativa.", rarity: "Épica", color: "#bd9bea", max: 4 },
+    fofoca: { name: "Fofoca — Língua Afiada", icon: "💌", desc: "De tempos em tempos, marca um monstro e espalha uma fofoca que causa dano leve aos inimigos próximos.", rarity: "Rara", color: "#c6a8c4", max: 5 },
     sushi: { name: "Festival de Sushi", icon: "🍣", desc: "Peças de sushi voam na direção de monstros próximos.", rarity: "Comum", color: "#f5a77d", max: 5 },
     espresso: { name: "Espresso — Sabrina", icon: "☕", desc: "Cada nível aumenta permanentemente a velocidade de movimento em 7%.", rarity: "Rara", color: "#cfa77d", max: 5 },
     fairy: { name: "Pó de Fada — Tinker Bell", icon: "✨", desc: "Partículas mágicas perseguem monstros e reduzem sua velocidade.", rarity: "Rara", color: "#b9d88b", max: 5 },
@@ -72,7 +72,7 @@
     milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 7, xp: 17, r: 20 },
     fart: { name: "Pum", hp: 1, speed: 72, damage: 5, coins: 2, xp: 8, r: 15 },
     mosquito: { name: "Pernilongo", hp: 25, speed: 106, damage: 7, coins: 5, xp: 12, r: 9 },
-    mathematician: { name: "Matemático", hp: 360, speed: 37, damage: 18, coins: 20, xp: 35, r: 25 },
+    mathematician: { name: "Matemático", hp: 1440, speed: 74, damage: 18, coins: 20, xp: 35, r: 25 },
     bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 34, coins: 180, xp: 280, r: 54, boss: true },
     handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 90, xp: 150, r: 57, boss: true },
     tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 120, xp: 190, r: 46, boss: true },
@@ -230,7 +230,7 @@
     const s = Math.floor(seconds % 60);
     return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
   }
-  function toast(message) {
+  function toast(message, duration) {
     const old = document.querySelector(".toast");
     if (old) old.remove();
     const node = document.createElement("div");
@@ -238,7 +238,7 @@
     node.textContent = message;
     document.body.appendChild(node);
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { node.remove(); }, 2300);
+    toastTimer = setTimeout(function () { node.remove(); }, Math.max(1200, Number(duration) || 2300));
   }
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, function (c) {
@@ -338,7 +338,7 @@
 
     const shopItems = {
     attacks: ["pingpong", "zoltraak", "water", "clones", "hairShotgun", "turtleShell", "cuteGaze", "paintOrbit"],
-    specials: ["badu", "letisla", "pasta", "barbie", "xoxo", "fiat500", "batman", "invisibility", "ciciSkates"],
+    specials: ["badu", "letisla", "pasta", "barbie", "fiat500", "batman", "invisibility", "ciciSkates"],
     monsters: ["snake", "soap", "migraine", "milk", "fart", "mosquito", "mathematician", "uber", "astigmatismo", "professor"],
     upgrades: ["hp", "speed", "damage", "magnet"]
   };
@@ -645,11 +645,11 @@
       const current = game.skills[id] || 0;
       return { id: id, type: "skill", name: skill.name, icon: skill.icon, desc: current ? "Aprimora esta habilidade para o nível " + (current + 1) + "." : skill.desc, rarity: current ? "Aprimoramento" : skill.rarity, color: skill.color };
     }).concat([
-      { id: "damage", type: "stat", name: "Treino de Pilates", icon: "🧘", desc: "Um treino de pilates fortalece o corpo e aumenta o dano de todos os ataques em 12%.", rarity: "Comum" },
+      { id: "damage", type: "stat", name: "Treino de Pilates", icon: "🧘", desc: "Um treino de pilates fortalece o corpo e aumenta o dano de todos os ataques em 15%.", rarity: "Comum" },
       { id: "attackSpeed", type: "stat", name: "Barra de Chocolate", icon: "🍫", desc: "O chocolate dá energia e aumenta a frequência dos ataques em 10%.", rarity: "Comum" },
       { id: "area", type: "stat", name: "Óculos de Grau", icon: "👓", desc: "Aumenta visualmente o tamanho das áreas, efeitos e projéteis em 12%.", rarity: "Comum" },
       { id: "move", type: "stat", name: "Passos Rápidos", icon: "👟", desc: "Aumenta a velocidade de movimentação em 7%.", rarity: "Comum" },
-      { id: "hp", type: "stat", name: "Guaraná Zero", icon: "🥤", desc: "Um gole gelado aumenta a vida máxima em 15 pontos e recupera 15.", rarity: "Comum" },
+      { id: "hp", type: "stat", name: "Guaraná Zero", icon: "🥤", desc: "Um gole gelado aumenta a vida máxima em 40 pontos e recupera 40.", rarity: "Comum" },
       { id: "resistance", type: "stat", name: "Cobertor", icon: "🛌", desc: "Letilça se protege com um cobertor quentinho, reduzindo o dano recebido em 8%.", rarity: "Comum" },
       { id: "magnet", type: "stat", name: "Encomenda da Shopee", icon: "📦", desc: "A encomenda vem até Letilça: atrai moedas e XP de uma distância maior.", rarity: "Comum" }
     ]);
@@ -671,7 +671,7 @@
     return options;
   }
 
-  function showNextChoice(){if(!game||!game.running||game.paused||pendingChoices<=0)return;game.paused=true;const options=getChoiceOptions();if(!options.length){pendingChoices=0;game.paused=false;return;}const cards=options.map(function(option,index){const isSkill=option.type==="skill",isInstant=option.type==="instant",level=isSkill?(game.skills[option.id]||0)+1:null;return '<button class="level-choice-card" data-choice="'+index+'"><div class="level-card-top"><span class="level-rarity '+(option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common")+'">'+option.rarity+'</span><span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+choiceArtwork(option)+'<div class="level-card-copy"><strong>'+option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+(isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+'</span><b>ESCOLHER ↗</b></div></button>';}).join("");showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2><p>Selecione uma melhoria para continuar a partida.</p></div><div class="level-medallion"><span>✦</span><small>UP</small></div></div><div class="level-choice-grid">'+cards+'</div></div>');modalRoot.querySelectorAll("[data-choice]").forEach(function(button){button.addEventListener("click",function(){const chosen=options[Number(button.dataset.choice)];applyChoice(chosen);pendingChoices=Math.max(0,pendingChoices-1);modalRoot.innerHTML="";game.paused=false;toast(chosen.name+" adquirido!");if(pendingChoices>0)setTimeout(showNextChoice,180);});});}
+  function showNextChoice(){if(!game||!game.running||game.paused||pendingChoices<=0)return;game.paused=true;const options=getChoiceOptions();if(!options.length){pendingChoices=0;game.paused=false;return;}const cards=options.map(function(option,index){const isSkill=option.type==="skill",isInstant=option.type==="instant",level=isSkill?(game.skills[option.id]||0)+1:null;return '<button class="level-choice-card" data-choice="'+index+'"><div class="level-card-top"><span class="level-rarity '+(option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common")+'">'+option.rarity+'</span><span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+choiceArtwork(option)+'<div class="level-card-copy"><strong>'+option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+(isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+'</span><b>ESCOLHER ↗</b></div></button>';}).join("");showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2><p>Selecione uma melhoria para continuar a partida.</p></div><div class="level-medallion"><span>✦</span><small>UP</small></div></div><div class="level-choice-grid">'+cards+'</div></div>');modalRoot.querySelectorAll("[data-choice]").forEach(function(button){button.addEventListener("click",function(){const chosen=options[Number(button.dataset.choice)];applyChoice(chosen);pendingChoices=Math.max(0,pendingChoices-1);modalRoot.innerHTML="";game.paused=false;if(chosen.id!=="fortune")toast(chosen.name+" adquirido!");if(pendingChoices>0)setTimeout(showNextChoice,180);});});}
 
     function applyChoice(option) {
     if (option.type === "instant") {
@@ -697,10 +697,10 @@
       } else if (option.id === "fortune") {
         if (Math.random() < 0.5) {
           game.stats.damage *= 1.3;
-          toast("SORTE! +30% de dano até o fim da partida.");
+          game.fortuneOutcome = "luck"; toast("SORTE! +30% DE DANO ATÉ O FIM DA PARTIDA.", 4600);
         } else {
           game.stats.move *= 0.85;
-          toast("AZAR! -15% de velocidade até o fim da partida.");
+          game.fortuneOutcome = "badLuck"; toast("AZAR! -15% DE VELOCIDADE ATÉ O FIM DA PARTIDA.", 4600);
         }
       }
       return;
@@ -711,11 +711,11 @@
       persist();
       return;
     }
-    if (option.id === "damage") game.stats.damage *= 1.12;
+    if (option.id === "damage") game.stats.damage *= 1.15;
     if (option.id === "attackSpeed") {game.stats.baseAttackSpeed=(game.stats.baseAttackSpeed||1)*1.10;game.stats.attackSpeed=game.stats.baseAttackSpeed;}
     if (option.id === "area") game.stats.area *= 1.12;
     if (option.id === "move") game.stats.move *= 1.07;
-    if (option.id === "hp") { game.player.maxHp += 15; game.player.hp = Math.min(game.player.maxHp, game.player.hp + 15); }
+    if (option.id === "hp") { game.player.maxHp += 40; game.player.hp = Math.min(game.player.maxHp, game.player.hp + 40); }
     if (option.id === "resistance") game.stats.resistance *= 0.92;
     if (option.id === "magnet") game.stats.magnet += 55;
   }
@@ -725,7 +725,7 @@
     const id=save.selectedSpecial||"bench",def=specialDefs[id]||specialDefs.bench;
     game.specialReadyAt=game.elapsed+def.cooldown;
     const duration=id==="bench"?4.6:id==="badu"?5.2:id==="fiat500"?1.95:id==="invisibility"?4:id==="batman"?.5:4.2;
-    const active={id:id,started:game.elapsed,duration:duration,until:game.elapsed+duration,nextPulse:game.elapsed};
+    const active={id:id,started:game.elapsed,duration:duration,until:game.elapsed+duration,nextPulse:game.elapsed};if(id==="invisibility"){active.lastSeenX=game.player.x;active.lastSeenY=game.player.y;}
     if(id==="barbie")active.angle=Math.atan2(game.player.facingY||1,game.player.facingX||0);
     if(id==="pasta"){active.plateX=game.player.x+(game.player.facingX||0)*82;active.plateY=game.player.y+(game.player.facingY||1)*82;}
     game.specialActive=active;triggerPlayerAction("special_"+id,id==="bench"?.82:.72);
@@ -885,8 +885,8 @@
     }
     if (id === "zoltraak" && manual && game.shotTimer <= 0) {
       const angle = Math.atan2(game.aim.y, game.aim.x);
-      game.effects.push({ type: "zoltraakSeal", x: p.x + Math.cos(angle) * 30, y: p.y + Math.sin(angle) * 30, angle: angle, radius: 43, life: 0.46, max: 0.46 });
-      fireProjectile("zoltraak", 205, 42, 15, "#b7a5ef", 7, 58, angle);
+      game.effects.push({ type: "zoltraakSeal", x: p.x + Math.cos(angle) * 30, y: p.y + Math.sin(angle) * 30, angle: angle, radius: 48, life: 0.46, max: 0.46 });
+      fireProjectile("zoltraak", 205, 42, 18, "#b7a5ef", 7, 58, angle);
       if(game.skills.pepper)createPepperTrail(angle);
       game.shotTimer = 1.3 / game.stats.attackSpeed;
     }
@@ -1329,7 +1329,7 @@
       const tx=active.plateX,ty=active.plateY;
       game.enemies.forEach(function(enemy){
         if(enemy.dead)return;const dx=tx-enemy.x,dy=ty-enemy.y,d=Math.max(1,Math.hypot(dx,dy));
-        if(d<300*game.stats.area){enemy.x+=dx/d*(95+Math.max(0,300-d)*.32)*dt;enemy.y+=dy/d*(95+Math.max(0,300-d)*.32)*dt;enemy.slowUntil=Math.max(enemy.slowUntil||0,game.elapsed+.2);}
+        if(d<1250*game.stats.area){const pull=185+Math.max(0,1250-d)*.12;enemy.x+=dx/d*pull*dt;enemy.y+=dy/d*pull*dt;enemy.slowUntil=Math.max(enemy.slowUntil||0,game.elapsed+.2);}
       });
       active.nextPulse=game.elapsed+.12;
     } else if (active.id === "barbie") {
@@ -1381,10 +1381,10 @@
     if(t>=180&&save.unlockedMonsters.includes("milk"))pool.push("milk");
     if(t>=210&&save.unlockedMonsters.includes("mosquito"))pool.push("mosquito");
     if(t>=300&&save.unlockedMonsters.includes("mathematician")&&Math.random()<.075)pool.push("mathematician");
-    if(t>=120&&save.unlockedMonsters.includes("uber")&&Math.random()<.035)pool.push("uber");
+    if(t>=120&&save.unlockedMonsters.includes("uber")&&Math.random()<.05)pool.push("uber");
     if(t>=240&&save.unlockedMonsters.includes("astigmatismo")&&Math.random()<.055)pool.push("astigmatismo");
     if(t>=(game.nextProfessorAt||480)&&save.unlockedMonsters.includes("professor")&&Math.random()<.008)pool.push("professor");
-    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000),snake:.36,soap:1.1,fart:1.05,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.4,astigmatismo:.4,professor:.18};
+    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000),snake:.36,soap:1.1,fart:1.05,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.18};
     let type=typeOverride;
     if(!type){
       let roll=Math.random()*pool.reduce((sum,id)=>sum+(weights[id]||1),0);
@@ -1433,7 +1433,7 @@
 
   function showMathChallenge(enemy){
     if(game.mathChallengeOpen||!game||!game.running)return;
-    game.mathChallengeOpen=true;game.paused=true;enemy.mathReadyAt=game.elapsed+12;
+    game.mathChallengeOpen=true;game.paused=true;enemy.mathReadyAt=game.elapsed+2.5;
     const a=2+Math.floor(Math.random()*18),b=2+Math.floor(Math.random()*16),op=Math.random()<.5?"+":"×",answer=op==="+"?a+b:a*b;
     const choices=[answer,answer+3,Math.max(1,answer-4),answer+9];
     for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
@@ -1449,8 +1449,14 @@
       if (enemy.dead) return;
       if(game.mathChallengeOpen)return;
       if(enemy.type==="fart"&&game.elapsed>=(enemy.despawnAt||0)){enemy.dead=true;game.effects.push({type:"fartFade",x:enemy.x,y:enemy.y,radius:enemy.r+18,life:.55,max:.55});return;}
-      const dx = p.x - enemy.x, dy = p.y - enemy.y;
-      const dist = Math.max(1, Math.hypot(dx, dy));
+      const active=game.specialActive;
+      const invisible=!!(active&&active.id==="invisibility"&&game.elapsed<active.until);
+      const pastaActive=!!(active&&active.id==="pasta"&&game.elapsed<active.until);
+      const targetX=invisible?active.lastSeenX:(pastaActive?active.plateX:p.x);
+      const targetY=invisible?active.lastSeenY:(pastaActive?active.plateY:p.y);
+      const dx=targetX-enemy.x,dy=targetY-enemy.y;
+      const dist=Math.max(1,Math.hypot(dx,dy));
+      const playerDist=Math.hypot(p.x-enemy.x,p.y-enemy.y);
       let speed = enemy.speed;
       if (game.elapsed < enemy.slowUntil) speed *= 0.43;
       if (game.elapsed < enemy.stunUntil || game.elapsed < (enemy.rootedUntil||0)) speed = 0;
@@ -1559,9 +1565,9 @@
         enemy.x += dx / dist * speed * dt; enemy.y += dy / dist * speed * dt;
       }
       enemy.phase += dt * (enemy.type==="crowd"?5.2:enemy.type==="snake"?4.6:3);
-      if (dist < p.r + enemy.r && game.specialActive&&game.specialActive.id==="invisibility"&&game.elapsed<game.specialActive.until) return;
-      if (dist < p.r + enemy.r && enemy.type==="mathematician") {if(game.elapsed>=(enemy.mathReadyAt||0))showMathChallenge(enemy);return;}
-      if (dist < p.r + enemy.r && game.elapsed > p.hurtUntil) {
+      if (playerDist < p.r + enemy.r && invisible) return;
+      if (playerDist < p.r + enemy.r && enemy.type==="mathematician") {if(game.elapsed>=(enemy.mathReadyAt||0))showMathChallenge(enemy);return;}
+      if (playerDist < p.r + enemy.r && game.elapsed > p.hurtUntil) {
         if(enemy.type==="soap")p.soapSlowUntil=game.elapsed+1.6;
         if(enemy.type==="milk")p.nauseaUntil=game.elapsed+2.4;
         if(enemy.type==="migraine"){p.blurUntil=game.elapsed+1.15;p.nauseaUntil=game.elapsed+.9;}
@@ -2451,8 +2457,8 @@
     if(typeof shot.prevX==="number"){const trail=Math.min(48,Math.hypot(shot.prevX-shot.x,shot.prevY-shot.y)*3+15),color=shot.type==="note"?"rgba(211,128,151,.34)":shot.type==="venom"?"rgba(133,174,103,.4)":"rgba(177,166,220,.4)",g=ctx.createLinearGradient(-trail,0,4,0);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.62,color);g.addColorStop(1,"rgba(255,255,255,.84)");ctx.strokeStyle=g;ctx.lineWidth=shot.type==="note"?5:8;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-trail,0);ctx.lineTo(2,0);ctx.stroke();}
     if(shot.type==="note"){ctx.shadowColor="#d889a4";ctx.shadowBlur=20;ctx.lineJoin="round";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 36px Georgia, 'Times New Roman', serif";ctx.lineWidth=2.2;ctx.strokeStyle="#78506b";ctx.strokeText("♫",1,1);const ink=ctx.createLinearGradient(0,-18,0,18);ink.addColorStop(0,"#fff0dc");ink.addColorStop(.45,"#f2b3c5");ink.addColorStop(1,"#c46e8d");ctx.fillStyle=ink;ctx.fillText("♫",0,0);ctx.shadowBlur=0;ctx.fillStyle="#fff5e7";ctx.beginPath();ctx.arc(-14,-14,2,0,Math.PI*2);ctx.arc(17,10,1.7,0,Math.PI*2);ctx.fill();}
     else if(shot.type==="zoltraak"){
-      ctx.shadowColor="#a99af0";ctx.shadowBlur=24;const glow=ctx.createRadialGradient(0,0,1,0,0,18);glow.addColorStop(0,"#fffdf5");glow.addColorStop(.28,"#e9dbff");glow.addColorStop(.68,"#a99be9");glow.addColorStop(1,"rgba(112,93,173,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle="#eee7ff";ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#7d70b9";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="rgba(255,255,255,.88)";ctx.lineWidth=1.3;
+      ctx.shadowColor="#a99af0";ctx.shadowBlur=24;const glow=ctx.createRadialGradient(0,0,1,0,0,21);glow.addColorStop(0,"#fffdf5");glow.addColorStop(.28,"#e9dbff");glow.addColorStop(.68,"#a99be9");glow.addColorStop(1,"rgba(112,93,173,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="#eee7ff";ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#7d70b9";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,23,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="rgba(255,255,255,.88)";ctx.lineWidth=1.3;
       for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*15,Math.sin(a)*15);ctx.lineTo(Math.cos(a)*23,Math.sin(a)*23);ctx.stroke();}
       ctx.rotate(Math.PI/8);ctx.strokeStyle="#d8c9fa";ctx.lineWidth=1.45;ctx.beginPath();ctx.moveTo(0,-21);ctx.lineTo(10,0);ctx.lineTo(0,21);ctx.lineTo(-10,0);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(7,0);ctx.lineTo(0,12);ctx.lineTo(-7,0);ctx.closePath();ctx.stroke();ctx.fillStyle="#fff9ed";ctx.beginPath();ctx.arc(0,0,3.2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
     }else if(shot.type==="tennis"){
@@ -2588,7 +2594,7 @@
   updateBasicAttack=function(dt){
     if(!game)return;const id=save.selectedAttack||"taylor",p=game.player;
     if(id==="water"){
-      if(game.autoTimer<=0){const a=Math.atan2(p.facingY||game.aim.y||0,p.facingX||game.aim.x||1);extEffect("waterSlash",p.x,p.y,215*game.stats.area,.48,{angle:a});extDamageArc(a,215*game.stats.area,Math.PI/2,31,95);triggerPlayerAction("waterSpin",.48,a);game.autoTimer=1.35/game.stats.attackSpeed;playSkillCue("water");}return;
+      if(game.autoTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x);extEffect("waterSlash",p.x,p.y,215*game.stats.area,.48,{angle:a});extDamageArc(a,215*game.stats.area,Math.PI/2,31,95);triggerPlayerAction("waterSpin",.48,a);game.autoTimer=1.35/game.stats.attackSpeed;playSkillCue("water");}return;
     }
     if(id==="hairShotgun"){
       const manual=game.mouseDown||game.keyboardFire||game.touchFire;
@@ -2602,7 +2608,7 @@
     }
     if(id==="cuteGaze"){
       const level=game.skills.cuteGaze||0;if(!game.gazeNext)game.gazeNext=game.elapsed+.25;
-      if(game.elapsed>=game.gazeNext){const a=Math.atan2(p.facingY||game.aim.y,p.facingX||game.aim.x);extDamageArc(a,260,.48,12+level*5,0);extEffect("cuteGaze",p.x+Math.cos(a)*74,p.y+Math.sin(a)*74,48,.42,{angle:a});game.gazeNext=game.elapsed+.65;}return;
+      if(game.elapsed>=game.gazeNext){const a=Math.atan2(game.aim.y,game.aim.x);extDamageArc(a,260,.48,12+level*5,0);extEffect("cuteGaze",p.x+Math.cos(a)*74,p.y+Math.sin(a)*74,48,.42,{angle:a});game.gazeNext=game.elapsed+.65;}return;
     }
     if(id==="paintOrbit"){
       const level=game.skills.paintOrbit||0;game.paintHitTimers=game.paintHitTimers||new WeakMap();const radius=124*game.stats.area;
@@ -2623,6 +2629,22 @@
       game.effects.forEach(pool=>{if(pool.type!=="pequiPuddle"||game.elapsed<(pool.nextTick||0))return;game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-pool.x,e.y-pool.y)<pool.radius+e.r){damageEnemy(e,(7+pequi*3.4)*game.stats.damage,4);e.pequiUntil=game.elapsed+1.2;}});pool.nextTick=game.elapsed+.48;});
     }
     const dip=skills.dipirona||0;if(dip){if(!game.nextDipirona)game.nextDipirona=game.elapsed+1;if(game.elapsed>=game.nextDipirona){p.dipironaUntil=game.elapsed+(.72+dip*.1);game.nextDipirona=game.elapsed+Math.max(3.4,7.8-dip*.7);extEffect("dipironaShield",p.x,p.y,45,.8,{});}}
+    const fofoca=skills.fofoca||0;
+    if(fofoca&&game.elapsed>=(game.nextFofoca||1.2)){
+      const target=randomEnemy();
+      if(target){
+        const radius=(88+fofoca*9)*game.stats.area;
+        target.markedUntil=game.elapsed+2.6+fofoca*.25;
+        damageEnemy(target,(12+fofoca*4)*game.stats.damage,8);
+        game.enemies.forEach(function(other){
+          if(!other.dead&&other!==target&&Math.hypot(other.x-target.x,other.y-target.y)<radius+other.r)damageEnemy(other,(5+fofoca*2)*game.stats.damage,4);
+        });
+        extEffect("special_xoxo",target.x,target.y,radius,.55,{});
+        triggerPlayerAction("special_xoxo",.35,Math.atan2(target.y-p.y,target.x-p.x));
+        playSpecialCue("xoxo");
+      }
+      game.nextFofoca=game.elapsed+Math.max(3.8,8.4-fofoca*.82);
+    }
   };
 
   updateSpecial=function(dt){
@@ -2794,7 +2816,7 @@
     oldDrawSkills(ctx,x,y);const p=game.player;
     if(game.skills.dipirona&&game.elapsed<(p.dipironaUntil||0)){ctx.save();ctx.strokeStyle="#c8edf8";ctx.shadowColor="#ddfaff";ctx.shadowBlur=18;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(x,y,39+Math.sin(game.elapsed*13)*3,0,Math.PI*2);ctx.stroke();ctx.fillStyle="rgba(201,239,248,.08)";ctx.beginPath();ctx.arc(x,y,37,0,Math.PI*2);ctx.fill();ctx.restore();}
     if(game.skills.paintOrbit||save.selectedAttack==="paintOrbit"){for(let i=0;i<2;i++){const a=game.elapsed*1.9+i*Math.PI,xx=x+Math.cos(a)*124,yy=y+Math.sin(a)*124;ctx.save();ctx.translate(xx,yy);ctx.rotate(a+.4);ctx.fillStyle=i?"#ed86a9":"#73bacd";ctx.strokeStyle="#594b57";ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(-3,-17,6,26,3);ctx.fill();ctx.stroke();ctx.fillStyle="#d2aa78";ctx.beginPath();ctx.moveTo(-5,-16);ctx.lineTo(0,-28);ctx.lineTo(5,-16);ctx.closePath();ctx.fill();ctx.restore();}}
-    if(game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until){for(let i=0;i<2;i++){const a=game.elapsed*3.3+i*Math.PI,xx=x+Math.cos(a)*112,yy=y+Math.sin(a)*112;ctx.save();ctx.translate(xx,yy);ctx.rotate(a);ctx.strokeStyle=i?"#e8a6d0":"#8ccad5";ctx.lineWidth=4;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#f5e8df";ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();ctx.restore();}ctx.save();ctx.fillStyle="#e6b76f";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText("CICI",x,y+38);ctx.restore();}
+    if(game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until){for(let i=0;i<2;i++){const a=game.elapsed*3.3+i*Math.PI,xx=x+Math.cos(a)*112,yy=y+Math.sin(a)*112,handX=x+(i===0?-10:10),handY=y+3;ctx.save();ctx.strokeStyle="#e6cfaa";ctx.lineWidth=2.4;ctx.lineCap="round";ctx.shadowColor="rgba(230,207,170,.55)";ctx.shadowBlur=5;ctx.beginPath();ctx.moveTo(handX,handY);ctx.quadraticCurveTo(x+(xx-x)*.48+(i===0?-8:8),y+(yy-y)*.48-7,xx,yy);ctx.stroke();ctx.fillStyle="#d9c39d";ctx.beginPath();ctx.arc(handX,handY,2.2,0,Math.PI*2);ctx.fill();ctx.translate(xx,yy);ctx.rotate(a);ctx.strokeStyle=i?"#e8a6d0":"#8ccad5";ctx.lineWidth=4;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#f5e8df";ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();ctx.restore();}ctx.save();ctx.fillStyle="#e6b76f";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText("CICI",x,y+38);ctx.restore();}
     if(p.crouching){ctx.save();ctx.strokeStyle="#d5b98c";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x-13,y-9);ctx.quadraticCurveTo(x-25,y-30,x-8,y-30);ctx.moveTo(x+13,y-9);ctx.quadraticCurveTo(x+25,y-30,x+8,y-30);ctx.stroke();ctx.fillStyle="#e7d0ab";ctx.beginPath();ctx.ellipse(x,y-4,13,8,0,0,Math.PI*2);ctx.fill();ctx.restore();}
   };
   const drawSkillsWithBrushes=drawSkills;
