@@ -103,6 +103,8 @@
     unlockedAttacks: ["taylor"], unlockedSpecials: ["bench"], unlockedMonsters: [],
     selectedAttack: "taylor", selectedSpecial: "bench",
     upgrades: { hp: 0, speed: 0, damage: 0, magnet: 0 },
+    activeUpgrades: { hp: true, speed: true, damage: true, magnet: true },
+    infiniteCoins: false,
     discoveries: [], nextBonusRunAt: null
   };
 
@@ -114,6 +116,8 @@
       const data = JSON.parse(raw);
       return Object.assign(clone(defaults), data, {
         upgrades: Object.assign({}, defaults.upgrades, data.upgrades || {}),
+        activeUpgrades: Object.assign({}, defaults.activeUpgrades, data.activeUpgrades || {}),
+        infiniteCoins: data.infiniteCoins === true,
         unlockedAttacks: Array.isArray(data.unlockedAttacks) ? data.unlockedAttacks : ["taylor"],
         unlockedSpecials: Array.isArray(data.unlockedSpecials) ? data.unlockedSpecials.filter(function(id){return !!specialDefs[id];}) : ["bench"],
         unlockedMonsters: Array.isArray(data.unlockedMonsters) ? data.unlockedMonsters : [],
@@ -232,7 +236,7 @@
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     updateWallet();
   }
-  function updateWallet() { coinBalance.textContent = String(save.coins); }
+  function updateWallet() { coinBalance.textContent = save.infiniteCoins ? "∞" : String(save.coins); }
   function formatTime(seconds) {
     const m = Math.floor(seconds / 60);
     const s = Math.floor(seconds % 60);
@@ -342,9 +346,26 @@
     loadHomeArtwork();
   }
 
-    function renderPrep(){const attacks=save.unlockedAttacks.map(function(id){const item=attackDefs[id];if(!item)return "";const kind=id==="taylor"?"ATAQUE MUSICAL":id==="zoltraak"?"MAGIA DE LONGO ALCANCE":id==="water"?"DEFESA DE ÁREA":"ATAQUE AUTOMÁTICO";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>'+kind+'</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=save.unlockedSpecials.map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>PODER ESPECIAL · '+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p>Defina o ataque principal e escolha o recurso especial desta partida.</p></div><button class="back-link prep-back" data-action="go-home">← MENU PRINCIPAL</button></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">01</span><div><small>ARMAMENTO PRINCIPAL</small><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">02</span><div><small>RECURSO TÁTICO</small><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button class="btn btn-secondary" data-action="go-shop">LOJA</button><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';}
+    function renderPrep(){const attacks=save.unlockedAttacks.map(function(id){const item=attackDefs[id];if(!item)return "";const kind=id==="taylor"?"ATAQUE MUSICAL":id==="zoltraak"?"MAGIA DE LONGO ALCANCE":id==="water"?"DEFESA DE ÁREA":"ATAQUE AUTOMÁTICO";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>'+kind+'</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=save.unlockedSpecials.map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>PODER ESPECIAL · '+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p>Defina o ataque principal e escolha o recurso especial desta partida.</p></div><button class="back-link prep-back" data-action="go-home">← MENU PRINCIPAL</button></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">01</span><div><small>ARMAMENTO PRINCIPAL</small><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">02</span><div><small>RECURSO TÁTICO</small><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button class="btn btn-secondary" data-action="go-shop">LOJA</button><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';renderPrepControls();}
 
-    const shopItems = {
+
+  function renderPrepControls(){
+    const defs=[
+      {id:"hp",icon:"🥤",name:"Vida",detail:"+12 pontos de vida por nível"},
+      {id:"speed",icon:"👟",name:"Velocidade",detail:"+11 de velocidade base por nível"},
+      {id:"damage",icon:"💥",name:"Dano",detail:"+8% de dano por nível"},
+      {id:"magnet",icon:"📦",name:"Atração",detail:"+22 de alcance de coleta por nível"}
+    ];
+    const cards=defs.map(function(item){
+      const level=save.upgrades[item.id]||0,owned=level>0,active=save.activeUpgrades[item.id]!==false;
+      return '<article class="prep-control-card"><div class="prep-control-icon">'+item.icon+'</div><div class="prep-control-copy"><strong>'+item.name+'</strong><small>'+item.detail+'</small><small class="prep-control-level">'+(owned?'Nível '+level:'Ainda não adquirida na loja')+'</small></div><button class="prep-toggle '+(active&&owned?'is-on':'')+'" data-action="toggle-run-upgrade" data-id="'+item.id+'" aria-pressed="'+(active&&owned?'true':'false')+'" '+(!owned?'disabled':'')+'>'+(owned?(active?'ATIVA · DESLIGAR':'DESATIVADA · ATIVAR'):'NÃO ADQUIRIDA')+'</button></article>';
+    }).join("");
+    const html='<section class="prep-controls-panel"><div class="prep-controls-heading"><div><small>AJUSTES DE TESTE</small><h3>Configuração desta partida</h3><p>As opções abaixo não apagam suas melhorias compradas. Elas apenas definem o que será aplicado na próxima partida.</p></div></div><div class="prep-controls-grid"><article class="prep-control-card prep-infinite-card"><div class="prep-control-icon">✦</div><div class="prep-control-copy"><strong>Moedas infinitas</strong><small>Permite comprar qualquer item na loja sem gastar seu saldo.</small><small class="prep-control-level">'+(save.infiniteCoins?'Modo ativado':'Modo desativado')+'</small></div><button class="prep-toggle '+(save.infiniteCoins?'is-on':'')+'" data-action="toggle-infinite-coins" aria-pressed="'+(save.infiniteCoins?'true':'false')+'">'+(save.infiniteCoins?'ATIVADAS · DESLIGAR':'DESATIVADAS · ATIVAR')+'</button></article>'+cards+'</div></section>';
+    const deployment=mainView.querySelector(".prep-deployment");
+    if(deployment)deployment.insertAdjacentHTML("beforebegin",html);
+  }
+
+  const shopItems = {
     attacks: ["pingpong", "zoltraak", "water", "clones", "hairShotgun", "turtleShell", "cuteGaze", "paintOrbit"],
     specials: ["bench", "barbie", "fiat500", "letisla", "badu", "pasta", "ciciSkates", "invisibility"],
     monsters: ["snake", "soap", "milk", "mathematician", "fart", "mosquito", "uber", "migraine", "astigmatismo", "professor"],
@@ -391,7 +412,7 @@
       monsters: "Novos inimigos entram no conjunto de criaturas que podem aparecer nas partidas seguintes.",
       upgrades: "Atributos permanentes que ajudam Letilça a começar cada partida um pouco mais preparada."
     };
-    mainView.innerHTML = '<section class="page"><div class="section-head"><div><div class="eyebrow">Progressão permanente</div><h2>Loja da aventura.</h2><p>Saldo disponível: <strong style="color:var(--gold)">' + save.coins + ' moedas</strong></p></div><button class="back-link" data-action="go-home">← Voltar</button></div><div class="shop-tabs">' + tabHtml + '</div><p class="muted">' + descriptions[shopTab] + '</p><div class="shop-grid">' + cards + '</div><div class="note-box">As moedas e os desbloqueios desta versão ficam salvos neste navegador. Ainda não há sincronização entre dispositivos.</div></section>';
+    mainView.innerHTML = '<section class="page"><div class="section-head"><div><div class="eyebrow">Progressão permanente</div><h2>Loja da aventura.</h2><p>Saldo disponível: <strong style="color:var(--gold)">' + (save.infiniteCoins ? "∞ · moedas infinitas" : save.coins + " moedas") + '</strong></p></div><button class="back-link" data-action="go-home">← Voltar</button></div><div class="shop-tabs">' + tabHtml + '</div><p class="muted">' + descriptions[shopTab] + '</p><div class="shop-grid">' + cards + '</div><div class="note-box">As moedas e os desbloqueios desta versão ficam salvos neste navegador. Ainda não há sincronização entre dispositivos.</div></section>';
   }
 
   function renderCollection() {
@@ -440,8 +461,8 @@
     const category = specialDefs[id] ? "specials" : "attacks";
     const list = category === "specials" ? save.unlockedSpecials : save.unlockedAttacks;
     if (list.includes(id)) return;
-    if (save.coins < item.price) { toast("Ainda faltam moedas para essa compra."); return; }
-    save.coins -= item.price;
+    if (!save.infiniteCoins && save.coins < item.price) { toast("Ainda faltam moedas para essa compra."); return; }
+    if (!save.infiniteCoins) save.coins -= item.price;
     list.push(id);
     if(category==="specials")save.selectedSpecial=id;else save.selectedAttack=id;
     persist();
@@ -452,15 +473,15 @@
   function buyMonster(id) {
     const item=monsterShopDefs[id];
     if(!item||save.unlockedMonsters.includes(id))return;
-    if(save.coins<item.price){toast("Moedas insuficientes.");return;}
-    save.coins-=item.price;save.unlockedMonsters.push(id);persist();renderShop();
+    if(!save.infiniteCoins&&save.coins<item.price){toast("Moedas insuficientes.");return;}
+    if(!save.infiniteCoins)save.coins-=item.price;save.unlockedMonsters.push(id);persist();renderShop();
     toast(enemyDefs[id].name+" desbloqueado!");
   }
 
   function buyUpgrade(id) {
     const item = upgradeInfo(id);
-    if (save.coins < item.price) { toast("Moedas insuficientes."); return; }
-    save.coins -= item.price;
+    if (!save.infiniteCoins && save.coins < item.price) { toast("Moedas insuficientes."); return; }
+    if (!save.infiniteCoins) save.coins -= item.price;
     save.upgrades[id] = (save.upgrades[id] || 0) + 1;
     persist();
     renderShop();
@@ -493,7 +514,7 @@
     if (game) stopGame();
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
-    const hpBonus = save.upgrades.hp * 12;
+    const hpBonus = (save.activeUpgrades.hp ? save.upgrades.hp : 0) * 12;
     if (!Number.isFinite(save.nextBonusRunAt) || save.nextBonusRunAt < save.runs + 1) {
       save.nextBonusRunAt = save.runs + 8 + Math.floor(Math.random() * 8);
       persist();
@@ -509,7 +530,12 @@
       skills: {}, level: 1, xp: 0, xpNext: 32, runCoins: 0, kills: 0, pending: 0,
       aim: { x: 1, y: 0 }, mouseDown: false, keyboardFire: false, zoltraakQueued: false, cloneCast: null, singingUntil: 0, joystick: null, touchFire: false, pointerIds: {},
       keys: {}, discovered: [], uiTimer: 0, boss: null, bossWindup: 0,
-      stats: { damage: 1 + save.upgrades.damage * 0.08, move: (225 + save.upgrades.speed * 11) * 0.616, magnet: 92 + save.upgrades.magnet * 22, area: 1, attackSpeed: 1, baseAttackSpeed: 1, resistance: 1 },
+      stats: {
+        damage: 1 + (save.activeUpgrades.damage ? save.upgrades.damage : 0) * 0.08,
+        move: (225 + (save.activeUpgrades.speed ? save.upgrades.speed : 0) * 11) * 0.616,
+        magnet: 92 + (save.activeUpgrades.magnet ? save.upgrades.magnet : 0) * 22,
+        area: 1, attackSpeed: 1, baseAttackSpeed: 1, resistance: 1
+      },
       rhinitisChains: [], mathChallengeOpen: false
     };
     for(let opening=0;opening<4;opening++)spawnEnemy();
@@ -1787,7 +1813,7 @@ function updateSkills(dt) {
       enemy.dead = true;
       if(enemy.type==="soap")game.enemies.forEach(function(other){if(!other.dead&&other!==enemy&&Math.hypot(other.x-enemy.x,other.y-enemy.y)<130)other.slowUntil=Math.max(other.slowUntil||0,game.elapsed+1.4);});
       game.kills += 1;
-      const reward=enemy.boss?0:1000;
+      const reward=Math.max(0,Math.round(Number(enemy.coins)||0));
       if(reward>0)game.pickups.push({type:"coin",x:enemy.x,y:enemy.y,value:reward,r:10,life:18,maxLife:18});
       game.pickups.push({type:"xp",x:enemy.x+7,y:enemy.y-7,value:enemy.xp,r:7,life:16,maxLife:16});
       if(!enemy.boss&&game.player.hp<game.player.maxHp&&game.elapsed>=(game.nextHealDropAt||65)&&Math.random()<.16){
@@ -1796,8 +1822,7 @@ function updateSkills(dt) {
       }
       playEnemyDeathSound(!!enemy.boss);
       if(enemy.boss){
-        game.pickups.push({type:"coin",x:enemy.x-20,y:enemy.y+10,value:1000,r:13,life:18,maxLife:18});
-        toast("Chefe derrotado! +1.000 moedas.");
+        toast("Chefe derrotado! +"+reward+" moedas.");
         game.boss = null;
       }
       burst(enemy.x, enemy.y, enemy.boss ? "#ffd078" : "#f5d8b2", enemy.boss ? 28 : 7);
@@ -1937,7 +1962,7 @@ function updateSkills(dt) {
     if(xp)xp.style.width=Math.max(0,game.xp/game.xpNext*100)+"%";
     if(xpText)xpText.textContent=Math.floor(game.xp)+"/"+game.xpNext;
     if(level)level.textContent=String(game.level);
-    if(coins)coins.textContent=String(save.coins);
+    if(coins)coins.textContent=save.infiniteCoins?"∞":String(save.coins);
     if(runCoins)runCoins.textContent=String(game.runCoins);
     if(bonusBanner)bonusBanner.style.display=game.isBonusRun?"block":"none";
     if(bossTrack){const boss=game.boss&&!game.boss.dead?game.boss:null;bossTrack.classList.toggle("visible",!!boss);if(boss&&bossFill)bossFill.style.width=Math.max(0,boss.hp/boss.maxHp*100)+"%";}
@@ -3228,6 +3253,18 @@ function updateSkills(dt) {
     }
     if (action === "select-special") {
       if (save.unlockedSpecials.includes(button.dataset.id)) { save.selectedSpecial = button.dataset.id; persist(); renderPrep(); }
+    }
+    if (action === "toggle-run-upgrade") {
+      const id=button.dataset.id;
+      if (Object.prototype.hasOwnProperty.call(save.upgrades,id) && (save.upgrades[id]||0)>0) {
+        save.activeUpgrades[id]=save.activeUpgrades[id]===false;
+        persist();renderPrep();
+      }
+    }
+    if (action === "toggle-infinite-coins") {
+      save.infiniteCoins=!save.infiniteCoins;
+      persist();renderPrep();
+      toast(save.infiniteCoins?"Moedas infinitas ativadas.":"Moedas infinitas desativadas.");
     }
     if (action === "start-game") { screen = "game"; render(); }
     if (action === "shop-tab") { shopTab = button.dataset.tab; renderShop(); }
