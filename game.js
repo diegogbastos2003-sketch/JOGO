@@ -1363,6 +1363,7 @@ function updateSkills(dt) {
           enemy.y += Math.sin(angle) * 18;
         }
       });
+      game.effects.push({type:"benchShockwave",x:p.x,y:p.y,radius:155*game.stats.area,life:.48,max:.48});
       burst(p.x, p.y, "#f3d18a", 8);
       active.nextPulse = game.elapsed + 0.72;
     } else if (active.id === "tsuki") {
@@ -3004,6 +3005,15 @@ function updateSkills(dt) {
       ctx.rotate(e.angle||0);ctx.globalAlpha=1-progress;ctx.strokeStyle="#f4d09a";ctx.shadowColor="#ffedc7";ctx.shadowBlur=15;ctx.lineWidth=7;
       ctx.beginPath();ctx.moveTo(0,-e.width);ctx.quadraticCurveTo(e.radius*.42,0,e.radius,0);ctx.quadraticCurveTo(e.radius*.42,0,0,e.width);ctx.stroke();
       ctx.beginPath();ctx.moveTo(0,-e.width*.45);ctx.lineTo(e.radius*.8,0);ctx.lineTo(0,e.width*.45);ctx.stroke();
+    }else if(e.type==="benchShockwave"){
+      const r=e.radius*(.12+.88*progress),inner=Math.max(0,r-e.radius*.13);
+      ctx.globalAlpha=(1-progress)*.82;ctx.strokeStyle="#f1c879";ctx.shadowColor="#fff0bd";ctx.shadowBlur=24;ctx.lineWidth=8*(1-progress)+2;
+      ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=(1-progress)*.48;ctx.strokeStyle="#fff4d2";ctx.shadowBlur=14;ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(0,0,inner,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=(1-progress)*.12;ctx.fillStyle="#f6d998";ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=(1-progress)*.72;ctx.strokeStyle="#fff0c4";ctx.lineWidth=3;ctx.shadowBlur=13;
+      for(let ray=0;ray<14;ray++){const a=ray*Math.PI*2/14+progress*.08,ri=r*.78,ro=r*.96;ctx.beginPath();ctx.moveTo(Math.cos(a)*ri,Math.sin(a)*ri);ctx.lineTo(Math.cos(a)*ro,Math.sin(a)*ro);ctx.stroke();}
     }else if(e.type==="pingpongServe"||e.type==="pingpongHit"||e.type==="boomerangHit"){
       ctx.globalAlpha=1-progress;ctx.strokeStyle=e.type==="boomerangHit"?"#e6bb74":"#e9f1a3";ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.lineWidth=4;
       ctx.beginPath();ctx.arc(0,0,e.type==="pingpongServe"?e.radius*progress:e.radius*(.5+progress),0,Math.PI*2);ctx.stroke();
