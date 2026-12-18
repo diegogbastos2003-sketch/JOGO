@@ -1848,6 +1848,12 @@ function updateSkills(dt) {
     game.pickups=pickups.filter(function(item){return !item.dead;});
   }
 
+  function pickupAttractionRange(item) {
+    const baseRange = game.stats.magnet + 55;
+    const passiveCoinXpBonus = item.type === "coin" || item.type === "xp" ? 35 : 0;
+    return baseRange + passiveCoinXpBonus;
+  }
+
   function updatePickups(dt) {
     const p = game.player;
     game.pickupMergeTimer=(game.pickupMergeTimer||0)-dt;
@@ -1855,7 +1861,7 @@ function updateSkills(dt) {
     game.pickups.forEach(function (item) {
       if(Number.isFinite(item.life))item.life-=dt;
       const dist = Math.hypot(item.x - p.x, item.y - p.y);
-      if (dist < game.stats.magnet + 55) {
+      if (dist < pickupAttractionRange(item)) {
         const angle = Math.atan2(p.y - item.y, p.x - item.x);
         const speed = dist < 120 ? 430 : 265;
         item.x += Math.cos(angle) * speed * dt;
@@ -2519,7 +2525,7 @@ function updateSkills(dt) {
     const x = item.x - camX, y = item.y - camY;
     ctx.save(); ctx.translate(x, y);
     const remaining = Number.isFinite(item.life) ? Math.max(0, item.life) : Infinity;
-    const magnetizing=Math.hypot(item.x-game.player.x,item.y-game.player.y)<game.stats.magnet+55;
+    const magnetizing=Math.hypot(item.x-game.player.x,item.y-game.player.y)<pickupAttractionRange(item);
     ctx.globalAlpha = (Number.isFinite(remaining) && remaining < 4 ? remaining / 4 : 1) * (magnetizing ? .38 : 1);
     if (item.type === "coin") {
       ctx.shadowColor = "#f6d57b"; ctx.shadowBlur = 12;
