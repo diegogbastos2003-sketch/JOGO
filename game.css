@@ -238,3 +238,23 @@ body.home-screen #mainView{width:100%;height:100%;min-height:100dvh;margin:0;ove
     letter-spacing: .07em;
   }
 }
+
+
+/* Controles de teste antes da partida */
+.prep-controls-panel{padding:20px;border:1px solid rgba(211,190,153,.17);border-radius:12px;background:linear-gradient(145deg,rgba(39,56,55,.78),rgba(16,29,31,.78))}
+.prep-controls-heading{margin-bottom:14px}
+.prep-controls-heading>div>small{font-size:8px;font-weight:800;letter-spacing:.17em;color:#c5a17f}
+.prep-controls-heading h3{margin:5px 0;color:#e8e0d1;font:500 22px Georgia,serif}
+.prep-controls-heading p{margin:0;color:#aab8ae;font-size:11px;line-height:1.5}
+.prep-controls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.prep-control-card{min-width:0;display:flex;align-items:center;gap:11px;padding:12px;border:1px solid rgba(194,193,164,.14);border-radius:9px;background:rgba(4,12,13,.28)}
+.prep-control-icon{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border-radius:8px;background:rgba(205,178,125,.1);font-size:20px}
+.prep-control-copy{flex:1;min-width:0}
+.prep-control-copy strong,.prep-control-copy small{display:block}
+.prep-control-copy strong{font-size:11px;color:#eee3d0}
+.prep-control-copy small{margin-top:4px;color:#a4b1a8;font-size:9px;line-height:1.35}
+.prep-control-copy .prep-control-level{color:#cfac8e}
+.prep-toggle{flex:0 0 auto;max-width:150px;padding:8px 9px;border:1px solid rgba(206,167,135,.28);border-radius:6px;background:rgba(255,255,255,.025);color:#cdb89c;font-size:8px;font-weight:850;letter-spacing:.06em;cursor:pointer}
+.prep-toggle.is-on{border-color:rgba(139,169,154,.6);background:rgba(139,169,154,.14);color:#d5e4d9}
+.prep-toggle:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:760px){.prep-controls-grid{grid-template-columns:1fr}.prep-controls-panel{padding:14px}.prep-control-card{gap:8px}.prep-toggle{max-width:132px;padding:8px 7px;font-size:7px}}
