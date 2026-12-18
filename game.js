@@ -302,9 +302,32 @@
     modalRoot.innerHTML='<div class="home-dialog-backdrop"><section class="home-dialog" role="dialog" aria-modal="true" aria-labelledby="exitDialogTitle"><div class="home-dialog-kicker">FIM DE JOGO</div><h2 id="exitDialogTitle">Até a próxima!</h2><p>Para sair da Aventura de Letilça, feche esta aba do navegador.</p><div class="home-dialog-actions"><button class="home-dialog-primary" data-action="close-home-dialog">VOLTAR AO JOGO</button></div></section></div>';
   }
 
+  function loadHomeArtwork(){
+    const menu=mainView.querySelector(".illustrated-menu");
+    if(!menu||menu.dataset.artworkLoading==="1"||menu.dataset.artworkLoaded==="1") return;
+    menu.dataset.artworkLoading="1";
+    const files=["home-menu-00.b64","home-menu-01.b64","home-menu-02.b64","home-menu-03.b64","home-menu-04.b64","home-menu-05.b64"];
+    Promise.all(files.map(function(file){
+      return fetch("./"+file,{cache:"force-cache"}).then(function(response){
+        if(!response.ok) throw new Error("Falha ao carregar "+file+": "+response.status);
+        return response.text();
+      });
+    })).then(function(parts){
+      const current=mainView.querySelector(".illustrated-menu");
+      if(!current) return;
+      current.style.backgroundImage='url("data:image/webp;base64,'+parts.join("").trim()+'")';
+      current.dataset.artworkLoaded="1";
+      delete current.dataset.artworkLoading;
+    }).catch(function(error){
+      delete menu.dataset.artworkLoading;
+      console.error("Não foi possível carregar a arte da tela inicial.",error);
+    });
+  }
+
   function renderHome(){
     modalRoot.innerHTML="";
     mainView.innerHTML='<section class="game-menu illustrated-menu" aria-label="Menu principal da Aventura de Letilça"><div class="menu-hit-areas"><button class="menu-hit menu-hit-start" data-action="go-prep" aria-label="Começar" title="Começar"></button><button class="menu-hit menu-hit-adventure" data-action="go-adventure" aria-label="Modo Aventura" title="Modo Aventura"></button><button class="menu-hit menu-hit-unlocks" data-action="go-collection" aria-label="Desbloqueios" title="Desbloqueios"></button><button class="menu-hit menu-hit-options" data-action="open-options" aria-label="Opções" title="Opções"></button><button class="menu-hit menu-hit-extras" data-action="go-stats" aria-label="Extras" title="Extras"></button><button class="menu-hit menu-hit-exit" data-action="exit-app" aria-label="Sair" title="Sair"></button></div></section>';
+    loadHomeArtwork();
   }
 
     function renderPrep(){const attacks=save.unlockedAttacks.map(function(id){const item=attackDefs[id];if(!item)return "";const kind=id==="taylor"?"ATAQUE MUSICAL":id==="zoltraak"?"MAGIA DE LONGO ALCANCE":id==="water"?"DEFESA DE ÁREA":"ATAQUE AUTOMÁTICO";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>'+kind+'</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=save.unlockedSpecials.map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>PODER ESPECIAL · '+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p>Defina o ataque principal e escolha o recurso especial desta partida.</p></div><button class="back-link prep-back" data-action="go-home">← MENU PRINCIPAL</button></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">01</span><div><small>ARMAMENTO PRINCIPAL</small><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">02</span><div><small>RECURSO TÁTICO</small><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button class="btn btn-secondary" data-action="go-shop">LOJA</button><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';}
