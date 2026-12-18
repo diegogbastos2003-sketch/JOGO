@@ -391,10 +391,13 @@
     else if(category==="monsters"){const m=monsterShopDefs[id],e=enemyDefs[id];if(!m||!e)return "";item={name:e.name,icon:m.icon,desc:m.desc};owned=save.unlockedMonsters.includes(id);price=m.price;}
     else{item=upgradeInfo(id);price=item.price;owned=false;}
     if(!item)return "";
-    let detail=item.desc||"";if(category==="upgrades")detail+=" Nível atual: "+item.level+".";
+    const mysteryAbility=(category==="attacks"||category==="specials")&&!owned;
+    let detail=mysteryAbility?"":(item.desc||"");
+    if(category==="upgrades")detail+=" Nível atual: "+item.level+".";
     const action=category==="upgrades"?"buy-upgrade":category==="monsters"?"buy-monster":"buy-item";
     const buttonText=category==="upgrades"?"Comprar · "+price+" ✦":(owned?"Desbloqueado":"Comprar · "+price+" ✦");
-    return '<article class="shop-card"><div class="card-emoji">'+item.icon+'</div><div class="shop-body"><strong>'+item.name+'</strong><small>'+detail+'</small>'+(category==="upgrades"?'<div class="cost">Nível '+item.level+' → '+(item.level+1)+'</div>':"")+'</div><button class="btn '+(owned?"btn-quiet":"btn-primary")+' buy" data-action="'+action+'" data-id="'+id+'"'+(owned?" disabled":"")+'>'+buttonText+'</button></article>';
+    const cardIcon=mysteryAbility?"?":item.icon;
+    return '<article class="shop-card"><div class="card-emoji">'+cardIcon+'</div><div class="shop-body"><strong>'+item.name+'</strong>'+(detail?'<small>'+detail+'</small>':"")+(mysteryAbility?'<small class="mystery-hint">Efeito desconhecido · descubra após adquirir</small>':"")+(category==="upgrades"?'<div class="cost">Nível '+item.level+' → '+(item.level+1)+'</div>':"")+'</div><button class="btn '+(owned?"btn-quiet":"btn-primary")+' buy" data-action="'+action+'" data-id="'+id+'"'+(owned?" disabled":"")+'>'+buttonText+'</button></article>';
   }
 
   function renderShop() {
