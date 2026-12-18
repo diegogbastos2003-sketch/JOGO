@@ -347,7 +347,7 @@
     const shopItems = {
     attacks: ["pingpong", "zoltraak", "water", "clones", "hairShotgun", "turtleShell", "cuteGaze", "paintOrbit"],
     specials: ["badu", "letisla", "pasta", "barbie", "fiat500", "invisibility", "ciciSkates"],
-    monsters: ["snake", "soap", "migraine", "milk", "fart", "mosquito", "mathematician", "uber", "astigmatismo", "professor"],
+    monsters: ["snake", "soap", "milk", "mathematician", "fart", "mosquito", "uber", "migraine", "astigmatismo", "professor"],
     upgrades: ["hp", "speed", "damage", "magnet"]
   };
 
