@@ -433,29 +433,75 @@
     mainView.innerHTML = '<section class="page"><div class="section-head"><div><div class="eyebrow">Histórico</div><h2>Estatísticas.</h2><p>O progresso acumulado de todas as partidas neste navegador.</p></div><button class="back-link" data-action="go-home">← Voltar</button></div><div class="stats-grid"><div class="stat-card"><small>Melhor sobrevivência</small><strong>' + formatTime(save.bestTime) + '</strong></div><div class="stat-card"><small>Monstros derrotados</small><strong>' + save.totalKills + '</strong></div><div class="stat-card"><small>Partidas jogadas</small><strong>' + save.runs + '</strong></div><div class="stat-card"><small>Moedas conquistadas</small><strong>' + save.totalCoins + '</strong></div></div><div class="note-box">Os dados são locais e permanecem neste navegador. Exportação e sincronização podem ser adicionadas em uma próxima etapa.</div></section>';
   }
 
+  function isGameFullscreen(){
+    const active=document.fullscreenElement||document.webkitFullscreenElement||null;
+    return !!active&&active.classList&&active.classList.contains("arena-shell");
+  }
+
+  function updateFullscreenButton(){
+    const button=document.getElementById("fullscreenButton");
+    if(!button)return;
+    const active=isGameFullscreen();
+    button.textContent=active?"⛶ Sair da tela cheia":"⛶ Tela cheia";
+    button.setAttribute("aria-pressed",active?"true":"false");
+    button.setAttribute("aria-label",active?"Sair da tela cheia":"Entrar em tela cheia");
+  }
+
+  function toggleGameFullscreen(){
+    const arena=document.querySelector(".arena-shell");
+    if(!arena)return;
+    if(isGameFullscreen()){
+      const exit=document.exitFullscreen||document.webkitExitFullscreen;
+      if(exit){
+        try{
+          const result=exit.call(document);
+          if(result&&typeof result.catch==="function")result.catch(function(){toast("Não foi possível sair da tela cheia.");});
+        }catch(_){toast("Não foi possível sair da tela cheia.");}
+      }
+      return;
+    }
+    const request=arena.requestFullscreen||arena.webkitRequestFullscreen;
+    if(!request){toast("Este navegador não oferece tela cheia para o jogo.");return;}
+    try{
+      const result=arena.requestFullscreen?request.call(arena,{navigationUI:"hide"}):request.call(arena);
+      if(result&&typeof result.catch==="function")result.catch(function(){toast("O navegador bloqueou a tela cheia.");});
+    }catch(_){toast("O navegador bloqueou a tela cheia.");}
+  }
+
   function renderGame() {
     const attack = attackDefs[save.selectedAttack] || attackDefs.taylor;
     const special = specialDefs[save.selectedSpecial] || specialDefs.bench;
-    const attackHint = save.selectedAttack === "zoltraak" ? "segure o mouse, toque ou espaço para disparar continuamente" : "mouse pressionado: mirar e atacar · segure espaço: disparar";
     document.body.classList.add("game-active");
     mainView.innerHTML =
-      '<section class="arena-shell">' +
-        '<div class="arena-top"><div class="arena-title"><strong>PRAIA DO SOSSEGO</strong><small>' + attack.name + ' · ' + special.name + '</small></div>' +
-          '<div class="arena-hud">' +
-            '<div class="hud-pill"><small>Tempo</small><strong id="hudTime">00:00</strong></div>' +
+      '<section class="arena-shell" aria-label="Arena da Aventura de Letilça">' +
+        '<header class="arena-top">' +
+          '<div class="arena-title"><strong>PRAIA DO SOSSEGO</strong><small>' + attack.name + ' · ' + special.name + '</small></div>' +
+          '<div class="arena-hud" aria-label="Indicadores da partida">' +
+            '<div class="hud-pill hud-time"><small>Tempo</small><strong id="hudTime">00:00</strong></div>' +
             '<div class="hud-pill hud-health"><small>Vida <span id="hudHpText">100/100</span></small><div class="hud-track"><div class="hud-fill" id="hudHp" style="background:linear-gradient(90deg,#df6f85,#f5a0ad)"></div></div></div>' +
             '<div class="hud-pill hud-xp"><small>XP · Nv. <span id="hudLevel">1</span> <span id="hudXpText">0/32</span></small><div class="hud-track"><div class="hud-fill" id="hudXp" style="background:linear-gradient(90deg,#71cbb4,#b4e8c9);width:0%"></div></div></div>' +
-            '<div class="hud-pill"><small>Ouro permanente</small><strong id="hudCoins">' + save.coins + '</strong></div>' +
-            '<div class="hud-pill"><small>Nesta partida</small><strong id="hudRunCoins">0</strong></div>' +
-            '<button class="pause-button audio-button" id="audioToggle" data-action="toggle-audio" type="button">Efeitos sonoros: ligados</button>' +
-          '</div></div>' +
+            '<div class="hud-pill hud-bank"><small>Saldo guardado</small><strong id="hudCoins">' + (save.infiniteCoins?"∞":save.coins) + '</strong></div>' +
+            '<div class="hud-pill hud-gold-collected"><small>✦ Ouro coletado</small><strong id="hudRunCoins">0</strong></div>' +
+          '</div>' +
+          '<div class="arena-tools">' +
+            '<button class="arena-tool-button audio-button" id="audioToggle" data-action="toggle-audio" type="button">Efeitos sonoros: ligados</button>' +
+            '<button class="arena-tool-button fullscreen-button" id="fullscreenButton" data-action="toggle-fullscreen" type="button" aria-pressed="false" aria-label="Entrar em tela cheia">⛶ Tela cheia</button>' +
+          '</div>' +
+        '</header>' +
         '<div class="boss-track" id="bossTrack"><span id="bossFill"></span></div>' +
         '<div class="bonus-run-banner" id="bonusRunBanner" style="display:none">✦ PARTIDA BÔNUS · OURO EM DOBRO ✦</div>' +
         '<div class="canvas-wrap"><canvas class="game-canvas" id="gameCanvas" aria-label="Campo de batalha da Aventura de Letilça"></canvas></div>' +
-        '<div class="arena-bottom"><div class="controls-note">WASD / setas: mover · ' + attackHint + ' · P ou Esc: pausar.<span class="mobile-hint">No celular: toque à esquerda para andar e segure à direita para mirar e disparar. Segure para manter o Zoltraak ativo.</span></div>' +
-          '<div class="arena-actions"><button class="pause-button quit-button" data-action="quit-game">Sair</button><button class="pause-button" data-action="pause-game">Ⅱ Pausar</button><button class="special-button" id="specialButton" data-action="use-special"><span>' + special.icon + '</span><span>' + special.name + '<small id="specialStatus">Disponível · recarga ' + special.cooldown + 's</small></span></button></div></div>' +
+        '<footer class="arena-bottom">' +
+          '<div class="controls-note">WASD / setas: mover · mouse: mirar e atacar · P / Esc: pausar</div>' +
+          '<div class="arena-actions">' +
+            '<button class="special-button" id="specialButton" data-action="use-special" type="button"><span>' + special.icon + '</span><span class="special-button-copy">' + special.name + '<small id="specialStatus">Disponível · recarga ' + special.cooldown + 's</small></span></button>' +
+            '<button class="pause-button" data-action="pause-game" type="button">Ⅱ Pausar</button>' +
+            '<button class="pause-button quit-button" data-action="quit-game" type="button">Sair</button>' +
+          '</div>' +
+        '</footer>' +
       '</section>';
     startGame();
+    updateFullscreenButton();
   }
 
   function buyItem(id) {
@@ -507,6 +553,11 @@
     if (!game) return;
     game.running = false;
     if (game.raf) cancelAnimationFrame(game.raf);
+    const activeFullscreen=document.fullscreenElement||document.webkitFullscreenElement||null;
+    if(activeFullscreen&&activeFullscreen.classList&&activeFullscreen.classList.contains("arena-shell")){
+      const exitFullscreen=document.exitFullscreen||document.webkitExitFullscreen;
+      if(exitFullscreen){try{const result=exitFullscreen.call(document);if(result&&typeof result.catch==="function")result.catch(function(){});}catch(_){}}
+    }
     game = null;
     modalRoot.innerHTML = "";
     pendingChoices = 0;
@@ -3348,6 +3399,7 @@ function updateSkills(dt) {
     if (action === "buy-upgrade") buyUpgrade(button.dataset.id);
     if (action === "buy-monster") buyMonster(button.dataset.id);
     if (action === "toggle-audio") toggleAudio();
+    if (action === "toggle-fullscreen") toggleGameFullscreen();
     if (action === "quit-game") { stopGame(); setScreen("home"); }
   });
 
@@ -3357,6 +3409,15 @@ function updateSkills(dt) {
       const next = button.dataset.screen;
       if (next === "prep" || next === "shop" || next === "collection" || next === "stats" || next === "home") setScreen(next);
     });
+  });
+
+  document.addEventListener("fullscreenchange", function(){
+    updateFullscreenButton();
+    if(game&&game.running)resizeGame();
+  });
+  document.addEventListener("webkitfullscreenchange", function(){
+    updateFullscreenButton();
+    if(game&&game.running)resizeGame();
   });
 
   updateWallet();
