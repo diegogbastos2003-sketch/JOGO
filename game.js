@@ -49,7 +49,7 @@
     tears: { name: "Lágrimas Explosivas", icon: "😭", desc: "Quando um ataque básico derrota um monstro, ele explode em lágrimas e causa dano aos inimigos próximos.", rarity: "Épica", color: "#8fc9e8", max: 5 },
     impactWave: { name: "Onda de Impacto", icon: "💥", desc: "Ataques básicos liberam uma onda que atinge os monstros alinhados atrás do alvo.", rarity: "Rara", color: "#e8b97a", max: 5 },
     boomerang: { name: "Bumerangue Veloz", icon: "🪃", desc: "Arremessa um bumerangue que atravessa monstros e retorna até Letilça.", rarity: "Rara", color: "#d6ad6c", max: 5 },
-    stillWater: { name: "Beber Água", icon: "💧", desc: "Enquanto Letilça fica parada, o dano de todos os ataques básicos aumenta 100% no nível 1; níveis seguintes ampliam o bônus.", rarity: "Épica", color: "#9bd9e7", max: 5 },
+    stillWater: { name: "Beber Água", icon: "💧", desc: "Enquanto Letilça fica parada, o dano dos ataques básicos aumenta 100% e a velocidade de ataque aumenta 30% no nível 1. Níveis seguintes ampliam o bônus de dano.", rarity: "Épica", color: "#9bd9e7", max: 5 },
     pepper: { name: "Spray de Pimenta", icon: "🌶️", desc: "Os ataques básicos deixam uma faixa ardida que causa dano aos monstros que a atravessam.", rarity: "Rara", color: "#e88e71", max: 5 },
     tsukiClaws: { name: "Tsuki — Arranhões", icon: "🐾", desc: "Arranhões de Tsuki cruzam a tela e ferem os monstros em seu caminho.", rarity: "Épica", color: "#b8b0c9", max: 5 },
     mirrorMakeup: { name: "Espelho de Maquiagem", icon: "🪞", desc: "Ataques básicos podem ser duplicados na direção oposta. A chance aumenta a cada nível.", rarity: "Rara", color: "#d8b5e8", max: 5 },
@@ -58,6 +58,7 @@
     dipirona: { name: "Dipirona", icon: "💊", desc: "Cria automaticamente um escudo breve que bloqueia golpes periodicamente.", rarity: "Comum", color: "#b8d8e4", max: 5 },
     guardianSpirit: { name: "Proteção Espiritual", icon: "🔮", desc: "Tem 25% de chance no nível 1 de refletir projéteis inimigos.", rarity: "Épica", color: "#b5a8ec", max: 5 },
     guacamole: { name: "Guacamole", icon: "🥑", desc: "Um abacate aparece a certa distância e é atraído até Letilça, causando dano nos inimigos que cruza pelo caminho.", rarity: "Rara", color: "#9bc779", max: 5 },
+    calmPatience: { name: "Calma e Paciência", icon: "🧘", desc: "Uma aura permanente envolve Letilça e reduz em 25% a velocidade dos monstros que entram no raio. Cada nível amplia o alcance e aumenta a lentidão.", rarity: "Rara", color: "#a9cfc4", max: 5 },
     batmanCape: { name: "Capa do Batman", icon: "🦇", desc: "A cada 45 segundos, teletransporta Letilça automaticamente para um ponto aleatório e seguro, longe da multidão.", rarity: "Lendária", color: "#e7c36f", max: 1 }
   };
 
@@ -72,7 +73,7 @@
     milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 7, xp: 17, r: 20 },
     fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5, coins: 2, xp: 8, r: 15 },
     mosquito: { name: "Pernilongo", hp: 25, speed: 106, damage: 7, coins: 5, xp: 12, r: 9 },
-    mathematician: { name: "Matemático", hp: 1440, speed: 74, damage: 18, coins: 20, xp: 35, r: 25 },
+    mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 20, xp: 35, r: 25 },
     bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 34, coins: 180, xp: 280, r: 54, boss: true },
     handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 90, xp: 150, r: 57, boss: true },
     tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 120, xp: 190, r: 46, boss: true },
@@ -1190,7 +1191,7 @@ function updateSkills(dt) {
     }
     const stillWaterLevel=game.skills.stillWater||0;
     const igualSpeed=game.disguise&&game.elapsed<game.disguise.until?(game.disguise.attackSpeedMultiplier||1):1;
-    game.stats.attackSpeed=(game.stats.baseAttackSpeed||1)*igualSpeed;
+    game.stats.attackSpeed=(game.stats.baseAttackSpeed||1)*igualSpeed*(stillWaterLevel&&!game.player.walking?1.3:1);
 
     const peony = game.skills.peony || 0;
     if (peony) {
@@ -1513,6 +1514,9 @@ function updateSkills(dt) {
       const dist=Math.max(1,Math.hypot(dx,dy));
       const playerDist=Math.hypot(p.x-enemy.x,p.y-enemy.y);
       let speed = enemy.speed;
+      const calmLevel=game.skills.calmPatience||0;
+      const calmRadius=(150+calmLevel*18)*game.stats.area;
+      if(calmLevel&&playerDist<=calmRadius+enemy.r)speed*=Math.max(.5,1-(.25+(calmLevel-1)*.05));
       if (game.elapsed < (game.baduSlowUntil||0)) speed *= 0.65;
       if (game.elapsed < (enemy.fairySlowUntil||0)) speed *= enemy.fairySlowFactor||0.28;
       else if (game.elapsed < enemy.slowUntil) speed *= 0.43;
@@ -2041,6 +2045,13 @@ function updateSkills(dt) {
     drawBeach(ctx, w, h, camX, camY);
     drawBeachProps(ctx, camX, camY, false);
      if(game.claustroWalls&&game.claustroWalls.length)drawClaustrophobiaWall(ctx,camX,camY);
+    const calmAuraLevel=game.skills.calmPatience||0;
+    if(calmAuraLevel){
+      const auraRadius=(150+calmAuraLevel*18)*game.stats.area,pulse=1+Math.sin(game.elapsed*2.4)*.018;
+      ctx.save();ctx.globalAlpha=.075;ctx.fillStyle="#b8d9ce";ctx.beginPath();ctx.arc(w/2,h/2,auraRadius*pulse,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=.56;ctx.strokeStyle="#c7e4dc";ctx.shadowColor="#c1e5dc";ctx.shadowBlur=12;ctx.lineWidth=2;ctx.setLineDash([13,9]);ctx.lineDashOffset=-game.elapsed*12;ctx.beginPath();ctx.arc(w/2,h/2,auraRadius*pulse,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.globalAlpha=.28;ctx.strokeStyle="#e2f0df";ctx.lineWidth=1;ctx.beginPath();ctx.arc(w/2,h/2,auraRadius*.96,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
     game.pickups.forEach(function (item) { drawPickup(ctx, item, camX, camY); });
     game.effects.forEach(function (effect) { drawEffect(ctx, effect, camX, camY); });
     game.projectiles.forEach(function (shot) { drawProjectile(ctx, shot, camX, camY); });
@@ -2858,16 +2869,16 @@ function updateSkills(dt) {
   };
 
   updateEnemies=function(dt){
-    if(!game)return;const p=game.player,hpBefore=p.hp,baduFactor=game.elapsed<(game.baduSlowUntil||0)?0.65:1,controlled=game.enemies.filter(e=>e.type==="uber"||e.type==="professor"),prev=controlled.map(e=>{const v=e.speed;e.speed=0;return v;});
+    if(!game)return;const p=game.player,hpBefore=p.hp,baduFactor=game.elapsed<(game.baduSlowUntil||0)?0.65:1,calmLevel=game.skills.calmPatience||0,calmRadius=(150+calmLevel*18)*game.stats.area,calmSlowFactor=function(e){return calmLevel&&Math.hypot(e.x-p.x,e.y-p.y)<=calmRadius+e.r?Math.max(.5,1-(.25+(calmLevel-1)*.05)):1;},controlled=game.enemies.filter(e=>e.type==="uber"||e.type==="professor"),prev=controlled.map(e=>{const v=e.speed;e.speed=0;return v;});
     oldUpdateEnemies(dt);controlled.forEach((e,i)=>{e.speed=prev[i];});
     controlled.forEach(e=>{
       if(e.dead)return;
       if(e.type==="uber"){
-        if(game.elapsed<e.uberWarnUntil)return;e.x+=e.uberVx*dt*baduFactor;e.y+=e.uberVy*dt*baduFactor;
+        if(game.elapsed<e.uberWarnUntil)return;const auraFactor=calmSlowFactor(e);e.x+=e.uberVx*dt*baduFactor*auraFactor;e.y+=e.uberVy*dt*baduFactor*auraFactor;
         if(!e.uberHit&&Math.hypot(e.x-p.x,e.y-p.y)<p.r+e.r+30){e.uberHit=true;if(game.elapsed>p.hurtUntil&&game.elapsed>=(p.dipironaUntil||0)){p.hp-=e.damage*game.stats.resistance;p.hurtUntil=game.elapsed+.9;p.invulnerable=true;triggerPlayerAction("hurt",.36,e.uberAngle);burst(p.x,p.y,"#e8d5aa",13);}}
         if(Math.hypot(e.x-p.x,e.y-p.y)>Math.max(game.width,game.height)*1.7)e.dead=true;
       }else if(e.type==="professor"){
-        e.attackTimer-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<230){const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*e.speed*.6*dt*baduFactor;e.y+=Math.sin(a)*e.speed*.6*dt*baduFactor;}
+        e.attackTimer-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<230){const a=Math.atan2(e.y-p.y,e.x-p.x),auraFactor=calmSlowFactor(e);e.x+=Math.cos(a)*e.speed*.6*dt*baduFactor*auraFactor;e.y+=Math.sin(a)*e.speed*.6*dt*baduFactor*auraFactor;}
         if(e.attackTimer<=0&&d<720){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=440;game.projectiles.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:e.damage,radius:12,color:"#e8dce7",type:"professorFail",life:2.7,fromEnemy:true});e.attackTimer=2.4+Math.random()*.5;}
       }
     });
