@@ -14,19 +14,19 @@
     clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 900, mode: "auto" },
     hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon: "💇", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 1700, mode: "manual" },
     turtleShell: { name: "Casquinha de Luchinha", icon: "🐢", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 700, mode: "manual" },
-    cuteGaze: { name: "Olhar Fofo", icon: "🥺", desc: "Um olhar automático atinge os monstros à frente, na direção do movimento.", price: 300, mode: "auto" },
+    cuteGaze: { name: "Olhar Fofo", icon: "🥺", desc: "Dispara raios fofos quase contínuos pelos olhos, em linha reta e a uma distância maior.", price: 300, mode: "auto" },
     paintOrbit: { name: "Órbitas de Tinta", icon: "🖌️", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 1500, mode: "area" }
   };
 
   const specialDefs = {
     bench: { name: "Banquinho da Superioridade", icon: "🪑", desc: "Letilça fica imóvel por alguns segundos e libera ondas de impacto ao redor.", price: 0, cooldown: 30 },
-    badu: { name: "Badu — Preguiça Contagiante", icon: "🐈", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 1100, cooldown: 38 },
-    letisla: { name: "Fúria da Letilsa", icon: "😤", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 350, cooldown: 40 },
-    pasta: { name: "Macarronada da Família", icon: "🍝", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 850, cooldown: 42 },
-    barbie: { name: "Desfile da Barbie", icon: "💖", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 1400, cooldown: 42 },
-    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon: "🚗", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 0, cooldown: 42 },
-    invisibility: { name: "Capa da Invisibilidade", icon: "🪄", desc: "Fica invisível e atravessa monstros por 6 segundos. Recarga de 50 segundos.", price: 600, cooldown: 50 },
-    ciciSkates: { name: "Patins da Cici", icon: "🛼", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 1700, cooldown: 48 }
+    badu: { name: "Badu — Preguiça Contagiante", icon: "🐈", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 1700, cooldown: 58 },
+    letisla: { name: "Fúria da Letilsa", icon: "😤", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 1300, cooldown: 40 },
+    pasta: { name: "Macarronada da Família", icon: "🍝", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 2100, cooldown: 42 },
+    barbie: { name: "Desfile da Barbie", icon: "💖", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 500, cooldown: 42 },
+    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon: "🚗", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 900, cooldown: 42 },
+    invisibility: { name: "Capa da Invisibilidade", icon: "🪄", desc: "Fica invisível e atravessa monstros por 6 segundos. Recarga de 50 segundos.", price: 3000, cooldown: 50 },
+    ciciSkates: { name: "Patins da Cici", icon: "🛼", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 2500, cooldown: 48 }
   };
 
   const skillDefs = {
@@ -123,7 +123,7 @@
   }
   let save = loadSave();
   if (!specialDefs[save.selectedSpecial]) save.selectedSpecial = "bench";
-  if (!save.unlockedSpecials.includes("fiat500")) { save.unlockedSpecials.push("fiat500"); persist(); }
+  if (!save.specialOrderV2) { save.unlockedSpecials = save.unlockedSpecials.filter(function(id){ return id !== "fiat500"; }); save.specialOrderV2 = true; } if (!save.unlockedSpecials.includes("bench")) save.unlockedSpecials.unshift("bench"); if (!save.unlockedSpecials.includes(save.selectedSpecial)) save.selectedSpecial = "bench"; persist();
   let screen = "home";
   let shopTab = "attacks";
   let game = null;
@@ -346,7 +346,7 @@
 
     const shopItems = {
     attacks: ["pingpong", "zoltraak", "water", "clones", "hairShotgun", "turtleShell", "cuteGaze", "paintOrbit"],
-    specials: ["badu", "letisla", "pasta", "barbie", "fiat500", "invisibility", "ciciSkates"],
+    specials: ["bench", "barbie", "fiat500", "letisla", "badu", "pasta", "ciciSkates", "invisibility"],
     monsters: ["snake", "soap", "milk", "mathematician", "fart", "mosquito", "uber", "migraine", "astigmatismo", "professor"],
     upgrades: ["hp", "speed", "damage", "magnet"]
   };
@@ -395,21 +395,14 @@
   }
 
   function renderCollection() {
-    const skills = Object.keys(skillDefs).map(function (id) {
-      const item = skillDefs[id];
-      const seen = save.discoveries.includes(id);
-      return '<article class="catalog-card"><div class="card-emoji">' + item.icon + '</div><div style="flex:1"><strong>' + item.name + '</strong><small>' + (seen ? item.desc : "Ainda não descoberta. Encontre esta habilidade durante uma partida.") + '</small><span class="tag ' + (seen ? "owned" : "") + '">' + (seen ? "Descoberta" : "Não descoberta") + '</span></div></article>';
-    }).join("");
-    const enemies = ["hand", "onion", "pickle", "crowd"].concat(save.unlockedMonsters);
-    const monsters = enemies.map(function (id) {
-      const item = enemyDefs[id];
-      if (!item) return "";
-      const descriptions={hand:"Persegue e tenta agarrar Letilça.",onion:"Avança pela areia e espalha espinhos.",pickle:"Corre e salta na direção da protagonista.",crowd:"Tenta cercar Letilça com várias criaturas."};
-      const icon=monsterShopDefs[id]?monsterShopDefs[id].icon:({hand:"🖐️",onion:"🌰",pickle:"🥒",crowd:"👥"}[id]||"👾");
-      const description=descriptions[id]||(monsterShopDefs[id]&&monsterShopDefs[id].desc)||"Uma criatura da praia."; 
-      return '<article class="catalog-card"><div class="card-emoji">' + icon + '</div><div style="flex:1"><strong>' + item.name + '</strong><small>' + description + '</small></div></article>';
-    }).join("");
-    mainView.innerHTML = '<section class="page"><div class="section-head"><div><div class="eyebrow">Bestiário e descobertas</div><h2>Coleção.</h2><p>O que Letilça já encontrou pelo caminho.</p></div><button class="back-link" data-action="go-home">← Voltar</button></div><h3>Habilidades adicionais</h3><div class="catalog-grid">' + skills + '</div><h3 style="margin-top:28px">Monstros conhecidos</h3><div class="catalog-grid">' + monsters + '</div></section>';
+    function catalogCard(icon,name,description,tag){return '<article class="catalog-card"><div class="card-emoji">'+icon+'</div><div style="flex:1"><strong>'+name+'</strong>'+(description?'<small>'+description+'</small>':'')+(tag?'<span class="tag '+(tag==="Desbloqueado"?"owned":"")+'">'+tag+'</span>':'')+'</div></article>';}
+    const attacks=Object.keys(attackDefs).map(function(id){const item=attackDefs[id],owned=save.unlockedAttacks.includes(id);return owned?catalogCard(item.icon,item.name,item.desc,"Desbloqueado"):catalogCard("?",item.name,"","");}).join("");
+    const specials=Object.keys(specialDefs).map(function(id){const item=specialDefs[id],owned=save.unlockedSpecials.includes(id);return owned?catalogCard(item.icon,item.name,item.desc,"Desbloqueado"):catalogCard("",item.name,"","");}).join("");
+    const skills=Object.keys(skillDefs).map(function(id){const item=skillDefs[id],seen=save.discoveries.includes(id);return seen?catalogCard(item.icon,item.name,item.desc,"Descoberta"):catalogCard("?","???","","");}).join("");
+    const known=["hand","onion","pickle","crowd"].concat(save.unlockedMonsters);
+    const monsters=known.map(function(id){const item=enemyDefs[id];if(!item)return "";const descriptions={hand:"Persegue e tenta agarrar Letilça.",onion:"Avança pela areia e espalha espinhos.",pickle:"Corre e salta na direção da protagonista.",crowd:"Tenta cercar Letilça com várias criaturas."};const icon=monsterShopDefs[id]?monsterShopDefs[id].icon:({hand:"🖐️",onion:"🌰",pickle:"🥒",crowd:"👥"}[id]||"👾");const description=descriptions[id]||(monsterShopDefs[id]&&monsterShopDefs[id].desc)||"Uma criatura da praia.";return catalogCard(icon,item.name,description,"Descoberto");}).join("");
+    const unknownMonsters=Object.keys(monsterShopDefs).filter(function(id){return !save.unlockedMonsters.includes(id);}).map(function(){return catalogCard("?","???","","Não descoberto");}).join("");
+    mainView.innerHTML='<section class="page"><div class="section-head"><div><div class="eyebrow">Bestiário e descobertas</div><h2>Coleção.</h2><p>Itens não adquiridos aparecem sem revelar seus detalhes. Descubra o restante durante as partidas.</p></div><button class="back-link" data-action="go-home">← Voltar</button></div><h3>Ataques básicos</h3><div class="catalog-grid">'+attacks+'</div><h3 style="margin-top:28px">Poderes especiais</h3><div class="catalog-grid">'+specials+'</div><h3 style="margin-top:28px">Habilidades adicionais</h3><div class="catalog-grid">'+skills+'</div><h3 style="margin-top:28px">Monstros conhecidos</h3><div class="catalog-grid">'+monsters+unknownMonsters+'</div></section>';
   }
 
   function renderStats() {
@@ -2782,7 +2775,7 @@ function updateSkills(dt) {
     }
     if(id==="cuteGaze"){
       const level=game.skills.cuteGaze||0;if(!game.gazeNext)game.gazeNext=game.elapsed+.25;
-      if(game.elapsed>=game.gazeNext){const a=Math.atan2(game.aim.y,game.aim.x);extDamageArc(a,260,.48,12+level*5,0);extEffect("cuteGaze",p.x+Math.cos(a)*74,p.y+Math.sin(a)*74,48,.42,{angle:a});if(game.skills.pepper)createPepperTrail(a);game.gazeNext=game.elapsed+.65/game.stats.attackSpeed;}return;
+      if(game.elapsed>=game.gazeNext){const a=Math.atan2(game.aim.y,game.aim.x),range=430*game.stats.area;extDamageArc(a,range,.12,2.8+level*1.2,0);extEffect("cuteGaze",p.x+Math.cos(a)*15,p.y+Math.sin(a)*15,range,.14,{angle:a,length:range});if(game.skills.pepper)createPepperTrail(a);game.gazeNext=game.elapsed+.12/game.stats.attackSpeed;}return;
     }
     if(id==="paintOrbit"){
       const level=game.skills.paintOrbit||0;game.paintHitTimers=game.paintHitTimers||new WeakMap();
@@ -3026,7 +3019,7 @@ function updateSkills(dt) {
     else if(e.type==="biteMouth"){ctx.rotate(e.angle||0);ctx.globalAlpha=1-progress;ctx.fillStyle="#9f475e";ctx.strokeStyle="#542b42";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,25+Math.sin(progress*Math.PI)*13,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#fff5e8";ctx.beginPath();for(let i=0;i<5;i++){const xx=-19+i*9;ctx.moveTo(xx,-9);ctx.lineTo(xx+4,-9);ctx.lineTo(xx+2,-2);ctx.closePath();}ctx.fill();}
     else if(e.type==="pequiPuddle"){const rr=e.radius*(.88+.08*Math.sin(game.elapsed*5));ctx.globalAlpha=.58;ctx.fillStyle="#a9b852";ctx.strokeStyle="#596d35";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,rr,rr*.68,Math.sin(game.elapsed)*.15,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.globalAlpha=.8;for(let i=0;i<7;i++){const a=i*Math.PI*2/7+game.elapsed*.3;ctx.fillStyle="#d1d66b";ctx.beginPath();ctx.arc(Math.cos(a)*rr*.65,Math.sin(a)*rr*.4,3,0,Math.PI*2);ctx.fill();}}
     else if(e.type==="paintTrail"){ctx.globalAlpha=.76;ctx.strokeStyle=e.hue?"#ef80aa":"#69b9d0";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-12,5);ctx.quadraticCurveTo(0,-8,13,5);ctx.stroke();}
-    else if(e.type==="cuteGaze"){ctx.rotate(e.angle||0);ctx.globalAlpha=1-progress;ctx.strokeStyle="#f5b2cf";ctx.shadowColor="#ffe0ee";ctx.shadowBlur=17;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,-11);ctx.quadraticCurveTo(12,0,34,-3);ctx.quadraticCurveTo(13,10,-8,11);ctx.stroke();ctx.fillStyle="#fff5fb";ctx.font="bold 16px Georgia,serif";ctx.textAlign="center";ctx.fillText("♡",17,-14);}
+    
     else if(e.type==="dipironaShield"){ctx.globalAlpha=.52;ctx.strokeStyle="#c5ebf7";ctx.lineWidth=4;ctx.shadowColor="#dff9ff";ctx.shadowBlur=15;ctx.beginPath();ctx.arc(0,0,45,0,Math.PI*2);ctx.stroke();}
     else if(e.type==="pepperTrail"){
       ctx.rotate(e.angle||0);ctx.globalAlpha=.82*(1-progress*.65);ctx.lineCap="round";ctx.shadowColor="#ff694b";ctx.shadowBlur=13;
