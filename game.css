@@ -302,3 +302,35 @@ body.game-active .toast{background:linear-gradient(135deg,#f8c9dc,#e8a1c1)!impor
 .clock-face i{position:absolute;left:50%;bottom:50%;display:block;transform-origin:50% 100%;border-radius:5px}.clock-hour{width:5px;height:30px;margin-left:-2.5px;background:#46515d}.clock-minute{width:3px;height:42px;margin-left:-1.5px;background:#a15d78}.clock-face b{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#ba7a92}
 .clock-time-left{margin:8px 0 13px;color:#d5c8ba;font-size:14px}.clock-time-left strong{font-variant-numeric:tabular-nums;color:#f6d18b}.clock-answer-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.clock-answer-list .btn{min-height:43px;font-size:16px}.reroll-clock-card .muted{margin:14px 0 0;font-size:12px;line-height:1.4}
 @media(max-width:560px){.reroll-offer{align-items:stretch;flex-direction:column}.reroll-offer .btn{width:100%}}
+
+
+/* Tela inicial ilustrada — ocupa a janela inteira e mantém as opções clicáveis. */
+body.home-screen{height:100dvh;min-height:100dvh;overflow:hidden;background:#351b3b}
+body.home-screen .app-shell{width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:0;display:block}
+body.home-screen .topbar,body.home-screen .site-foot{display:none!important}
+body.home-screen #mainView{width:100%;height:100%;min-height:100dvh;margin:0;overflow:hidden}
+.game-menu.illustrated-menu{position:relative;display:block;width:100%;height:100dvh;min-height:0;max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#351b3b url("./home-menu.webp") center center/100% 100% no-repeat}
+.illustrated-menu .menu-hit-areas{position:absolute;inset:0}
+.illustrated-menu .menu-hit{position:absolute;left:3.25%;width:30.9%;height:7.8%;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;transition:background .15s ease,box-shadow .15s ease}
+.illustrated-menu .menu-hit:hover{background:rgba(255,205,221,.13);box-shadow:inset 0 0 0 2px rgba(255,227,190,.45)}
+.illustrated-menu .menu-hit:focus-visible{outline:3px solid #fff0ba;outline-offset:-5px;background:rgba(255,205,221,.17)}
+.illustrated-menu .menu-hit-start{top:39.6%}
+.illustrated-menu .menu-hit-adventure{top:48.6%}
+.illustrated-menu .menu-hit-unlocks{top:57.6%}
+.illustrated-menu .menu-hit-options{top:66.8%}
+.illustrated-menu .menu-hit-extras{top:76.2%}
+.illustrated-menu .menu-hit-exit{top:85.6%}
+.home-dialog-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(28,13,34,.68);backdrop-filter:blur(5px)}
+.home-dialog{width:min(480px,100%);padding:30px;border:2px solid #e7b48a;border-radius:18px;background:linear-gradient(145deg,#873d62,#542544);color:#fff0d8;box-shadow:0 24px 80px #160b20aa}
+.home-dialog-kicker{font-size:10px;font-weight:900;letter-spacing:.2em;color:#ffd49b}
+.home-dialog h2{margin:9px 0 12px;font:700 32px Georgia,serif;color:#ffe2a9}
+.home-dialog p{margin:0;color:#f5d8d5;line-height:1.6}
+.home-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;flex-wrap:wrap}
+.home-dialog-actions button{min-height:42px;padding:10px 16px;border:1px solid #f2c595;border-radius:9px;font:800 11px inherit;letter-spacing:.06em;cursor:pointer}
+.home-dialog-primary{background:linear-gradient(#ffe8ae,#e8aa6e);color:#522a3c}
+.home-dialog-secondary{background:transparent;color:#ffe9d9}
+.home-option-row{display:flex;justify-content:space-between;gap:16px;margin-top:20px;padding:14px 0;border-top:1px solid #ffffff30;border-bottom:1px solid #ffffff30;color:#ffe9d9}
+@media(max-width:700px){
+  .game-menu.illustrated-menu{background-size:100% 100%}
+  .illustrated-menu .menu-hit{left:3%;width:31.5%;height:8%}
+}
