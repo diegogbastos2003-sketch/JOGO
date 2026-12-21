@@ -1532,6 +1532,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     updateEnemies(dt);
     updateCarPass(dt);
     updateProjectiles(dt);
+    spawnRestaurantFood();
     updatePickups(dt);
     updateEffects(dt);
     updateParticles(dt);
@@ -2097,7 +2098,9 @@ function updateSkills(dt) {
     if(t>=140&&save.unlockedMonsters.includes("uber")&&Math.random()<.05)pool.push("uber");
     if(t>=260&&save.unlockedMonsters.includes("astigmatismo")&&Math.random()<.055)pool.push("astigmatismo");
     if(t>=(game.nextProfessorAt||500)&&save.unlockedMonsters.includes("professor")&&Math.random()<.008)pool.push("professor");
-    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000),snake:.42,soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.18};
+    if(game.mapId==="zoo")pool.push("zooLion","zooMonkey","zooElephant");
+    if(game.mapId==="gym")pool.push("bodybuilder");
+    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000),snake:.42,soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.18,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
     let type=typeOverride;
     if(!type){
       let roll=Math.random()*pool.reduce((sum,id)=>sum+(weights[id]||1),0);
@@ -2114,9 +2117,11 @@ function updateSkills(dt) {
     const group=type==="crowd"?7+Math.min(7,Math.floor(t/55))+Math.floor(Math.random()*3):1;
     for(let i=0;i<group;i++){
       const a=angle+i*2.399,spread=i===0?0:24+Math.random()*42,size=def.boss?1:(type==="crowd"?.78+Math.random()*.52:type==="mosquito"?.72+Math.random()*.2:.82+Math.random()*.58);
-      const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34));
+      const basicGrowth=["hand","onion","pickle","crowd"].includes(type)?1+Math.min(.35,Math.floor(t/60)*.025):1;
+      const mapStrength=game.mapStrength||1;
+      const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapStrength*basicGrowth;
       game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size,sizeScale:size,hp:hp,maxHp:hp,
-        speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
+        speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*mapStrength*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
         coins:def.coins,xp:def.xp,boss:!!def.boss,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():2.2+Math.random()*1.5,
         spitWindup:0,mouthOpenUntil:0,slowUntil:0,stunUntil:0,rootedUntil:0,dead:false,phase:Math.random()*Math.PI*2,variant:Math.floor(Math.random()*5),
         despawnAt:type==="fart"?t+8+Math.random()*4:undefined,dodgeAt:t+.3+Math.random()*.8,
@@ -2515,6 +2520,24 @@ function updateSkills(dt) {
     return coinRange * (item.type === "coin" && hasWearable("one-dollar") ? 1.6 : 1);
   }
 
+  function spawnRestaurantFood(){
+    if(!game||game.mapId!=="restaurant"||game.elapsed<(game.nextFoodAt||0))return;
+    const p=game.player;
+    if(game.pickups.filter(function(item){return item.type==="food";}).length<4){
+      let x=p.x,y=p.y;
+      for(let attempt=0;attempt<7;attempt++){
+        const angle=Math.random()*Math.PI*2,distance=230+Math.random()*360;
+        x=p.x+Math.cos(angle)*distance;y=p.y+Math.sin(angle)*distance;
+        const blocked=game.obstacles.some(function(prop){return prop.blockR&&Math.hypot(prop.x-x,prop.y-y)<prop.blockR+42;});
+        if(!blocked)break;
+      }
+      const foodTypes=["sandwich","sushi","fruit"];
+      game.pickups.push({type:"food",foodType:foodTypes[Math.floor(Math.random()*foodTypes.length)],x:x,y:y,value:3,r:12,life:26,maxLife:26});
+    }
+    game.nextFoodAt=game.elapsed+15+Math.random()*7;
+  }
+
+
   function updatePickups(dt) {
     const p = game.player;
     game.pickupMergeTimer=(game.pickupMergeTimer||0)-dt;
@@ -2533,10 +2556,10 @@ function updateSkills(dt) {
           const coinValue=item.value*(game.isBonusRun?2:1);
           game.runCoins+=coinValue;save.coins+=coinValue;save.totalCoins+=coinValue;persist();
           if(coinValue>0)playCoinSound();
-        }else if(item.type==="heal"){
+        }else if(item.type==="heal"||item.type==="food"){
           const healed=Math.min(item.value,p.maxHp-p.hp);
           p.hp+=healed;
-          if(healed>0){burst(item.x,item.y,"#ef8798",12);toast("Vida +"+healed);}
+          if(healed>0){burst(item.x,item.y,item.type==="food"?"#a8c77b":"#ef8798",item.type==="food"?6:12);if(item.type==="heal")toast("Vida +"+healed);}
         }else{
           game.xp+=item.value;playXpSound();
           while(game.xp>=game.xpNext){game.xp-=game.xpNext;game.level+=1;game.xpNext=Math.round(game.xpNext*1.28+8);queueChoice();}
@@ -3214,6 +3237,11 @@ function updateSkills(dt) {
       ctx.beginPath(); ctx.arc(0, 0, item.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#805b2d"; ctx.font = "bold 10px Georgia,serif"; ctx.textAlign = "center"; ctx.fillText("L", 0, 4);
       ctx.strokeStyle="rgba(255,246,198,.72)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,item.r-3,0,Math.PI*2);ctx.stroke();
+    } else if(item.type==="food"){
+      ctx.shadowColor="#d1b77a";ctx.shadowBlur=12;
+      if(item.foodType==="sandwich"){ctx.fillStyle="#d8a86e";ctx.strokeStyle="#79533c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,6);ctx.lineTo(-8,-7);ctx.lineTo(10,-7);ctx.lineTo(14,6);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#6f9452";ctx.fillRect(-10,-1,20,4);ctx.fillStyle="#c85e50";ctx.fillRect(-8,3,16,3);}
+      else if(item.foodType==="sushi"){ctx.fillStyle="#fff4df";ctx.strokeStyle="#6b5948";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-12,-7,24,14,5);ctx.fill();ctx.stroke();ctx.fillStyle="#ed9f8c";ctx.beginPath();ctx.ellipse(0,0,7,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#344b40";ctx.fillRect(-13,-8,26,3);}
+      else{ctx.fillStyle="#d3a75f";ctx.strokeStyle="#765f39";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#83a65e";ctx.beginPath();ctx.ellipse(4,-11,5,2,-.5,0,Math.PI*2);ctx.fill();}
     } else if(item.type==="heal"){
       ctx.shadowColor="#f18b9b";ctx.shadowBlur=15;
       ctx.fillStyle="#fff1f2";ctx.strokeStyle="#c95f73";ctx.lineWidth=2;
@@ -3587,7 +3615,7 @@ function updateSkills(dt) {
     if(!game||game.boss&&!game.boss.dead)return;
     const bosses=["handBoss","tsukiBoss","snakeQueenBoss","bananinhaBoss","claustrophobiaBoss","ignoradorBoss"];if(!Array.isArray(game.bossQueue)||!game.bossQueue.length){game.bossQueue=bosses.slice();for(let i=game.bossQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[game.bossQueue[i],game.bossQueue[j]]=[game.bossQueue[j],game.bossQueue[i]];}if(game.bossQueue.length>1&&game.bossQueue[0]===game.lastBossType)[game.bossQueue[0],game.bossQueue[1]]=[game.bossQueue[1],game.bossQueue[0]];}const selected=game.bossQueue.shift()||bosses[0];
     oldSpawnEnemy(selected);game.boss=game.enemies[game.enemies.length-1];const def=enemyDefs[selected],scale=1+Math.floor((game.bossCount||0)/3)*.28;
-    game.boss.hp=def.hp*(1+game.elapsed/2000)*scale;game.boss.maxHp=game.boss.hp;game.bossCount=(game.bossCount||0)+1;game.lastBossType=selected;if(selected==="claustrophobiaBoss"){
+    game.boss.hp=def.hp*(1+game.elapsed/2000)*scale*(game.mapStrength||1);game.boss.maxHp=game.boss.hp;game.bossCount=(game.bossCount||0)+1;game.lastBossType=selected;if(selected==="claustrophobiaBoss"){
       game.boss.claustroStart=game.elapsed;game.claustroWalls=[];game.claustroWallCount=0;
       game.claustroBounds={left:-BEACH.rx*.9,right:BEACH.rx*.9,top:-BEACH.ry*.9,bottom:BEACH.ry*.9};game.claustroNextWallAt=game.elapsed+10;
     }else{game.claustroWalls=[];game.claustroBounds=null;game.claustroNextWallAt=0;}
