@@ -85,6 +85,40 @@
     professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 16, xp: 32, r: 28 }
   };
 
+
+  const wearableSlotLabels={hand:"Mão",footwear:"Calçado",clothing:"Roupa",head:"Cabeça"};
+  const wearableRarityChances=[{rarity:"Comum",chance:55},{rarity:"Raro",chance:25},{rarity:"Épico",chance:15},{rarity:"Lendário",chance:5}];
+  const wearableDefs=[
+    {id:"giant-pen",slot:"hand",name:"Caneta gigante",icon:"🖊️",rarity:"Comum",description:"Aumenta a velocidade de ataque em 6%.",modifiers:{attackSpeed:1.06}},
+    {id:"iphone",slot:"hand",name:"iPhone",icon:"📱",rarity:"Comum",description:"Aumenta a velocidade de ataque em 8%.",modifiers:{attackSpeed:1.08}},
+    {id:"snow-globe",slot:"hand",name:"Globinho de neve",icon:"❄️",rarity:"Raro",description:"Aumenta a velocidade de movimento no frio em 15%.",effectId:"coldMove"},
+    {id:"owala",slot:"hand",name:"Garrafinha Owala",icon:"🧴",rarity:"Épico",description:"Aumenta o dano em 25% quando o personagem está parado.",effectId:"stationaryDamage"},
+    {id:"olivia-pillow",slot:"hand",name:"Almofada Olivia",icon:"🛏️",rarity:"Lendário",description:"Aumenta a chance de aparecerem cartas épicas e lendárias.",effectId:"rareCards"},
+    {id:"xiaomi-watch",slot:"hand",name:"Relógio Xiaomi",icon:"⌚",rarity:"Lendário",description:"Permite trocar as cartas sem precisar acertar o horário no relógio de ponteiro.",effectId:"freeReroll"},
+    {id:"one-dollar",slot:"hand",name:"1 dólar",icon:"💵",rarity:"Épico",description:"Aumenta a atração de moedas em 60%.",effectId:"coinMagnet"},
+    {id:"tennis-shoes",slot:"footwear",name:"Tênis de tênis",icon:"👟",rarity:"Comum",description:"Aumenta a velocidade de movimento em 5% e o dano da bolinha de tênis em 5%.",modifiers:{move:1.05},effectId:"tennisDamage"},
+    {id:"havaianas-farm",slot:"footwear",name:"Chinelo da Havaianas e Farm",icon:"🩴",rarity:"Raro",description:"Aumenta em 25% o alcance e a distância dos ataques básicos.",modifiers:{range:1.25}},
+    {id:"wakeboard",slot:"footwear",name:"Prancha de wakeboard",icon:"🏄",rarity:"Raro",description:"Aumenta em 30% a velocidade de movimento na água e nas nascentes.",effectId:"waterMove"},
+    {id:"dirty-foot",slot:"footwear",name:"Pé preto de sujeira",icon:"🦶",rarity:"Épico",description:"Deixa um rastro de sujeira no chão que causa dano nos monstros.",effectId:"dirtyTrail"},
+    {id:"high-heels",slot:"footwear",name:"Salto alto",icon:"👠",rarity:"Épico",description:"Diminui a velocidade de movimento em 25% e aumenta o dano em 45%.",modifiers:{move:.75,damage:1.45}},
+    {id:"orthopedic-sandal",slot:"footwear",name:"Sandália ortopédica horrível",icon:"🩴",rarity:"Épico",description:"Aumenta a vida máxima em 25%.",modifiers:{maxHp:1.25}},
+    {id:"army-camo",slot:"clothing",name:"Roupa do exército camuflada",icon:"🪖",rarity:"Raro",description:"Animais do zoológico não enxergam você e deixam de perseguir ou atacar.",effectId:"zooCamouflage"},
+    {id:"inter-shirt",slot:"clothing",name:"Camisa do Internacional",icon:"🔵",rarity:"Raro",description:"Item troll: deixa o personagem 25% mais lento.",modifiers:{move:.75}},
+    {id:"batman-cape",slot:"clothing",name:"Capa do Batman",icon:"🦇",rarity:"Épico",description:"Concede 20% de probabilidade de absorver projéteis inimigos.",effectId:"projectileAbsorb"},
+    {id:"diego-coat",slot:"clothing",name:"Casaco do Diego",icon:"🧥",rarity:"Épico",description:"O personagem não toma dano causado pelo frio.",effectId:"coldImmunity"},
+    {id:"pajamas",slot:"clothing",name:"Pijaminha",icon:"🌙",rarity:"Épico",description:"Aumenta o dano em 25% durante a noite.",effectId:"nightDamage"},
+    {id:"flamengo-shirt",slot:"clothing",name:"Camisa do Flamengo",icon:"🔴⚫",rarity:"Lendário",description:"Aumenta o dano em 20% e a velocidade de ataque em 20%.",modifiers:{damage:1.2,attackSpeed:1.2}},
+    {id:"autism-lanyard",slot:"clothing",name:"Cordão de autismo",icon:"🦕",rarity:"Lendário",description:"Invoca dinossauros que aparecem periodicamente e causam dano nos monstros.",effectId:"dinosaurSummon"},
+    {id:"fringe-cut",slot:"head",name:"Corte franjinha",icon:"💇",rarity:"Comum",description:"Aumenta a velocidade de movimento em 7%.",modifiers:{move:1.07}},
+    {id:"makeup",slot:"head",name:"Maquiagem",icon:"💄",rarity:"Comum",description:"Aumenta a velocidade de ataque em 8%.",modifiers:{attackSpeed:1.08}},
+    {id:"earring",slot:"head",name:"Brinco",icon:"💎",rarity:"Comum",description:"Aumenta o dano em 10%.",modifiers:{damage:1.1}},
+    {id:"bune-cap",slot:"head",name:"Buné (boné)",icon:"🧢",rarity:"Raro",description:"Anula a penalidade de velocidade causada pelo calor.",effectId:"heatImmunity"},
+    {id:"glasses",slot:"head",name:"Óculos de grau",icon:"👓",rarity:"Raro",description:"Aumenta em 30% a distância percorrida pelos ataques básicos.",modifiers:{range:1.3}},
+    {id:"night-vision-glasses",slot:"head",name:"Óculos de visão noturna do Edenilson",icon:"🥽",rarity:"Raro",description:"Permite enxergar com clareza durante a noite.",effectId:"nightVision"}
+  ];
+  const wearableById={};
+  wearableDefs.forEach(function(item){wearableById[item.id]=item;});
+
   const monsterShopDefs = {
     snake:{price:300,icon:"🐍",desc:"Cobra veloz que cospe veneno. Só aparece depois dos 3 minutos."},
     soap:{price:500,icon:"🧼",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
@@ -105,7 +139,8 @@
     upgrades: { hp: 0, speed: 0, damage: 0, magnet: 0 },
     activeUpgrades: { hp: true, speed: true, damage: true, magnet: true },
     infiniteCoins: false,
-    discoveries: [], nextBonusRunAt: null
+    discoveries: [], nextBonusRunAt: null,
+    selectedStartingWearableId:"giant-pen",discoveredWearables:["giant-pen"]
   };
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -121,7 +156,9 @@
         unlockedAttacks: Array.isArray(data.unlockedAttacks) ? data.unlockedAttacks : ["taylor"],
         unlockedSpecials: Array.isArray(data.unlockedSpecials) ? data.unlockedSpecials.filter(function(id){return !!specialDefs[id];}) : ["bench"],
         unlockedMonsters: Array.isArray(data.unlockedMonsters) ? data.unlockedMonsters : [],
-        discoveries: Array.isArray(data.discoveries) ? data.discoveries : []
+        discoveries: Array.isArray(data.discoveries) ? data.discoveries : [],
+        selectedStartingWearableId:wearableById[data.selectedStartingWearableId]?data.selectedStartingWearableId:defaults.selectedStartingWearableId,
+        discoveredWearables:Array.isArray(data.discoveredWearables)?Array.from(new Set(data.discoveredWearables.filter(function(id){return !!wearableById[id];}))):["giant-pen"]
       });
     } catch (_) { return clone(defaults); }
   }
@@ -133,6 +170,7 @@
   let game = null;
   let toastTimer = null;
   let pendingChoices = 0;
+  let wearablePrepSlot = "hand";
 
   const BEACH_BASE = { rx: 2050, ry: 1580 };
   const BEACH_SCALE = 1.15;
@@ -264,6 +302,54 @@
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     updateWallet();
   }
+
+  function getWearable(id){return wearableById[id]||null;}
+  function hasWearable(id){return !!(game&&game.equipment&&Object.keys(game.equipment).some(function(slot){return game.equipment[slot]===id;}));}
+  function wearableRarityClass(rarity){return ({Comum:"common",Raro:"rare","Épico":"epic","Lendário":"legendary"})[rarity]||"common";}
+  function rememberWearable(id){if(!wearableById[id])return;if(!Array.isArray(save.discoveredWearables))save.discoveredWearables=[];if(!save.discoveredWearables.includes(id)){save.discoveredWearables.push(id);persist();}}
+  function recalculateWearableStats(){
+    if(!game||!game.baseStats||!game.stats||!game.player)return;
+    const mult={damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1};
+    Object.keys(game.equipment||{}).forEach(function(slot){const item=getWearable(game.equipment[slot]);if(item&&item.modifiers)Object.keys(item.modifiers).forEach(function(key){if(Object.prototype.hasOwnProperty.call(mult,key))mult[key]*=item.modifiers[key];});});
+    game.stats.damage=game.baseStats.damage*mult.damage;game.stats.baseAttackSpeed=game.baseStats.attackSpeed*mult.attackSpeed;game.stats.attackSpeed=game.stats.baseAttackSpeed;
+    game.stats.move=game.baseStats.move*mult.move;game.stats.magnet=game.baseStats.magnet*mult.magnet;game.stats.range=(game.baseStats.range||1)*mult.range;
+    const oldMax=game.player.maxHp||game.baseStats.maxHp,newMax=Math.round(game.baseStats.maxHp*mult.maxHp);game.player.maxHp=newMax;
+    if(newMax>oldMax)game.player.hp=Math.min(newMax,game.player.hp+newMax-oldMax);else game.player.hp=Math.min(game.player.hp,newMax);
+  }
+  function equipWearable(id){const item=getWearable(id);if(!game||!item)return false;game.equipment[item.slot]=item.id;rememberWearable(item.id);save.selectedStartingWearableId=item.id;persist();recalculateWearableStats();updateWearableHud();updateGameHud();return true;}
+  function wearableDamageMultiplier(){if(!game)return 1;let m=1;if(hasWearable("owala")&&!game.player.walking)m*=1.25;if(hasWearable("pajamas")&&game.environment&&game.environment.night)m*=1.25;return m;}
+  function rollWearableDrop(){const roll=Math.random()*100;let cursor=0,rarity="Lendário";for(let i=0;i<wearableRarityChances.length;i++){cursor+=wearableRarityChances[i].chance;if(roll<cursor){rarity=wearableRarityChances[i].rarity;break;}}const pool=wearableDefs.filter(function(item){return item.rarity===rarity;});return pool[Math.floor(Math.random()*pool.length)]||null;}
+  function renderWearableHudHTML(){if(!game||!game.equipment)return "";return Object.keys(wearableSlotLabels).map(function(slot){const item=getWearable(game.equipment[slot]),label=wearableSlotLabels[slot];return '<div class="wearable-hud-slot '+(item?'is-equipped':'is-empty')+'" title="'+escapeHtml(label+": "+(item?item.name:"vazio"))+'"><small>'+label+'</small><span>'+(item?item.icon:"—")+'</span></div>';}).join("");}
+  function updateWearableHud(){const host=document.getElementById("wearableHud");if(host)host.innerHTML=renderWearableHudHTML();}
+  function wearableInventoryCard(item,equipped){return '<article class="wearable-inventory-card rarity-'+wearableRarityClass(item.rarity)+'"><div class="wearable-item-icon">'+item.icon+'</div><div class="wearable-inventory-copy"><small>'+escapeHtml(wearableSlotLabels[item.slot])+' · '+item.rarity+'</small><strong>'+escapeHtml(item.name)+'</strong><p>'+escapeHtml(item.description)+'</p></div><button type="button" class="wearable-equip-action" data-wearable-equip="'+item.id+'" '+(equipped?'disabled':'')+'>'+(equipped?'EQUIPADO':'EQUIPAR')+'</button></article>';}
+  function showWearableInventoryModal(){
+    if(!game||!game.running)return;game.paused=true;
+    const groups=Object.keys(wearableSlotLabels).map(function(slot){const items=(save.discoveredWearables||[]).map(getWearable).filter(function(item){return item&&item.slot===slot;});return '<section class="wearable-inventory-group"><h3>'+wearableSlotLabels[slot]+'</h3>'+(items.length?items.map(function(item){return wearableInventoryCard(item,item.id===game.equipment[slot]);}).join(""):'<p class="muted">Nenhum item descoberto neste slot.</p>')+'</section>';}).join("");
+    showModal('<div class="modal wearable-inventory-modal"><div class="eyebrow">EQUIPAMENTO DA PARTIDA</div><h2>Itens vestíveis.</h2><p>Troque os itens descobertos sem encerrar a run. Cada slot aceita um item por vez.</p><div class="wearable-inventory-list">'+groups+'</div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="wearableInventoryClose">Continuar partida</button></div></div>');
+    modalRoot.querySelectorAll("[data-wearable-equip]").forEach(function(button){button.addEventListener("click",function(){if(equipWearable(button.dataset.wearableEquip)){toast(getWearable(button.dataset.wearableEquip).name+" equipado.");showWearableInventoryModal();}});});
+    const close=modalRoot.querySelector("#wearableInventoryClose");if(close)close.addEventListener("click",function(){modalRoot.innerHTML="";game.paused=false;updateGameHud();if(pendingChoices>0)setTimeout(showNextChoice,180);});
+  }
+  function showWearableDrop(item){
+    if(!game||!item)return;game.paused=true;rememberWearable(item.id);
+    const rarityClass=wearableRarityClass(item.rarity),current=getWearable(game.equipment[item.slot]);
+    showModal('<div class="modal wearable-drop-modal rarity-'+rarityClass+'"><div class="wearable-drop-kicker">CHEFE DERROTADO · ITEM ENCONTRADO</div><div class="wearable-drop-icon">'+item.icon+'</div><div class="wearable-drop-rarity">'+item.rarity.toUpperCase()+'</div><h2>'+escapeHtml(item.name)+'</h2><div class="wearable-drop-slot">'+wearableSlotLabels[item.slot]+'</div><p>'+escapeHtml(item.description)+'</p><small class="wearable-drop-current">'+(current?'Slot ocupado: '+escapeHtml(current.name)+'. Equipar substituirá este item.':'Slot livre: este item pode ser equipado imediatamente.')+'</small><div class="modal-actions wearable-drop-actions"><button type="button" class="btn btn-primary" id="wearableDropEquip">EQUIPAR AGORA</button><button type="button" class="btn btn-secondary" id="wearableDropKeep">GUARDAR NA COLEÇÃO</button></div></div>');
+    const finish=function(shouldEquip){if(shouldEquip){equipWearable(item.id);toast(item.name+" equipado no slot "+wearableSlotLabels[item.slot]+".");}else toast(item.name+" guardado na coleção.");modalRoot.innerHTML="";game.paused=false;updateWearableHud();updateGameHud();if(pendingChoices>0)setTimeout(showNextChoice,180);};
+    const equip=modalRoot.querySelector("#wearableDropEquip"),keep=modalRoot.querySelector("#wearableDropKeep");if(equip)equip.addEventListener("click",function(){finish(true);});if(keep)keep.addEventListener("click",function(){finish(false);});
+  }
+  function environmentForTime(elapsed){const phase=elapsed%180;return {hot:phase<78,night:phase>=122,cold:phase>=122,phase:phase};}
+  function environmentStatusLabel(){if(!game||!game.environment)return "CLIMA AMENO";if(game.environment.hot)return hasWearable("bune-cap")?"DIA · CALOR ANULADO":"DIA · ONDA DE CALOR";if(game.environment.night)return hasWearable("diego-coat")?"NOITE FRIA · CASACO":"NOITE FRIA";return "CLIMA AMENO";}
+  function isPlayerInWaterZone(){if(!game||!game.player||!game.waterZones)return false;return game.waterZones.some(function(zone){return Math.hypot(game.player.x-zone.x,game.player.y-zone.y)<=zone.r;});}
+  function drawWearableWaterZones(ctx,camX,camY){if(!game||!game.waterZones)return;game.waterZones.forEach(function(zone){const x=zone.x-camX,y=zone.y-camY;ctx.save();ctx.translate(x,y);ctx.fillStyle="rgba(91,174,183,.34)";ctx.strokeStyle="rgba(229,250,239,.68)";ctx.lineWidth=3;ctx.shadowColor="#a5e5df";ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(0,0,zone.r,zone.r*.68,zone.angle||0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.setLineDash([8,7]);ctx.lineWidth=1.5;ctx.strokeStyle="rgba(244,255,246,.55)";ctx.beginPath();ctx.ellipse(0,0,zone.r*.7,zone.r*.43,zone.angle||0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="rgba(245,255,250,.88)";ctx.font="800 10px system-ui";ctx.textAlign="center";ctx.fillText("NASCENTE",0,4);ctx.restore();});}
+  function renderWearablePrep(){
+    const selected=getWearable(save.selectedStartingWearableId)||wearableDefs[0];
+    const tabs=Object.keys(wearableSlotLabels).map(function(slot){const count=wearableDefs.filter(function(item){return item.slot===slot;}).length;return '<button type="button" class="wearable-slot-tab '+(wearablePrepSlot===slot?'is-active':'')+'" data-action="wearable-slot-tab" data-slot="'+slot+'">'+wearableSlotLabels[slot]+' <small>'+count+'</small></button>';}).join("");
+    const cards=wearableDefs.filter(function(item){return item.slot===wearablePrepSlot;}).map(function(item){const active=selected.id===item.id;return '<article class="wearable-item-card rarity-'+wearableRarityClass(item.rarity)+' '+(active?'is-selected':'')+'"><div class="wearable-item-icon">'+item.icon+'</div><div class="wearable-item-copy"><small>'+item.rarity+' · '+wearableSlotLabels[item.slot]+'</small><strong>'+escapeHtml(item.name)+'</strong><p>'+escapeHtml(item.description)+'</p></div><button class="wearable-select-action" data-action="select-starting-wearable" data-id="'+item.id+'">'+(active?'SELECIONADO':'ESCOLHER')+'</button></article>';}).join("");
+    const summary=Object.keys(wearableSlotLabels).map(function(slot){const item=selected.slot===slot?selected:null;return '<div class="wearable-start-slot"><small>'+wearableSlotLabels[slot]+'</small><strong>'+(item?item.icon+" "+escapeHtml(item.name):"Vazio")+'</strong></div>';}).join("");
+    const rates=wearableRarityChances.map(function(entry){return entry.chance+"% "+entry.rarity.toLowerCase();}).join(" · ");
+    const html='<section class="wearable-prep-panel"><div class="wearable-prep-heading"><div><small>ITENS VESTÍVEIS · EQUIPAMENTO INICIAL</small><h3>Escolha 1 item para começar.</h3><p>Durante a run, cada chefe derrotado garante um novo item. Você poderá equipá-lo na hora ou guardá-lo para trocar depois.</p></div><span class="wearable-drop-rates">Drops de chefes: '+rates+'</span></div><div class="wearable-start-summary">'+summary+'</div><div class="wearable-slot-tabs">'+tabs+'</div><div class="wearable-item-grid">'+cards+'</div></section>';
+    const deployment=mainView.querySelector(".prep-deployment");if(deployment)deployment.insertAdjacentHTML("beforebegin",html);
+  }
+
   function updateWallet() { coinBalance.textContent = save.infiniteCoins ? "∞" : String(save.coins); }
   function formatTime(seconds) {
     const m = Math.floor(seconds / 60);
@@ -414,7 +500,7 @@
     }
   }
 
-    function renderPrep(){const attacks=save.unlockedAttacks.map(function(id){const item=attackDefs[id];if(!item)return "";const kind=id==="taylor"?"ATAQUE MUSICAL":id==="zoltraak"?"MAGIA DE LONGO ALCANCE":id==="water"?"DEFESA DE ÁREA":"ATAQUE AUTOMÁTICO";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>'+kind+'</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=save.unlockedSpecials.map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>PODER ESPECIAL · '+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p>Defina o ataque principal e escolha o recurso especial desta partida.</p></div><button class="back-link prep-back" data-action="go-home">← MENU PRINCIPAL</button></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">01</span><div><small>ARMAMENTO PRINCIPAL</small><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">02</span><div><small>RECURSO TÁTICO</small><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button class="btn btn-secondary" data-action="go-shop">LOJA</button><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';renderPrepControls();}
+    function renderPrep(){const attacks=save.unlockedAttacks.map(function(id){const item=attackDefs[id];if(!item)return "";const kind=id==="taylor"?"ATAQUE MUSICAL":id==="zoltraak"?"MAGIA DE LONGO ALCANCE":id==="water"?"DEFESA DE ÁREA":"ATAQUE AUTOMÁTICO";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>'+kind+'</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=save.unlockedSpecials.map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'"><span>'+item.icon+'</span><i></i></div><div class="loadout-copy"><small>PODER ESPECIAL · '+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p>Defina o ataque principal e escolha o recurso especial desta partida.</p></div><button class="back-link prep-back" data-action="go-home">← MENU PRINCIPAL</button></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">01</span><div><small>ARMAMENTO PRINCIPAL</small><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">02</span><div><small>RECURSO TÁTICO</small><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button class="btn btn-secondary" data-action="go-shop">LOJA</button><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';renderPrepControls();renderWearablePrep();}
 
 
   function renderPrepControls(){
@@ -494,7 +580,8 @@
     const known=["hand","onion","pickle","crowd"].concat(save.unlockedMonsters);
     const monsters=known.map(function(id){const item=enemyDefs[id];if(!item)return "";const descriptions={hand:"Persegue e tenta agarrar Letilça.",onion:"Avança pela areia e espalha espinhos.",pickle:"Corre e salta na direção da protagonista.",crowd:"Tenta cercar Letilça com várias criaturas."};const icon=monsterShopDefs[id]?monsterShopDefs[id].icon:({hand:"🖐️",onion:"🌰",pickle:"🥒",crowd:"👥"}[id]||"👾");const description=descriptions[id]||(monsterShopDefs[id]&&monsterShopDefs[id].desc)||"Uma criatura da praia.";return catalogCard(icon,item.name,description,"Descoberto");}).join("");
     const unknownMonsters=Object.keys(monsterShopDefs).filter(function(id){return !save.unlockedMonsters.includes(id);}).map(function(){return catalogCard("?","???","","Não descoberto");}).join("");
-    mainView.innerHTML='<section class="page"><div class="section-head"><div><div class="eyebrow">Bestiário e descobertas</div><h2>Coleção.</h2><p>Itens não adquiridos aparecem sem revelar seus detalhes. Descubra o restante durante as partidas.</p></div><button class="back-link" data-action="go-home">← Voltar</button></div><h3>Ataques básicos</h3><div class="catalog-grid">'+attacks+'</div><h3 style="margin-top:28px">Poderes especiais</h3><div class="catalog-grid">'+specials+'</div><h3 style="margin-top:28px">Habilidades adicionais</h3><div class="catalog-grid">'+skills+'</div><h3 style="margin-top:28px">Monstros conhecidos</h3><div class="catalog-grid">'+monsters+unknownMonsters+'</div></section>';
+    const wearables=wearableDefs.map(function(item){const found=(save.discoveredWearables||[]).includes(item.id);return found?catalogCard(item.icon,item.name,item.description,item.rarity+" · Descoberto"):catalogCard("?","???","","Não descoberto");}).join("");
+    mainView.innerHTML='<section class="page"><div class="section-head"><div><div class="eyebrow">Bestiário e descobertas</div><h2>Coleção.</h2><p>Itens não adquiridos aparecem sem revelar seus detalhes. Descubra o restante durante as partidas.</p></div><button class="back-link" data-action="go-home">← Voltar</button></div><h3>Itens vestíveis</h3><div class="catalog-grid">'+wearables+'</div><h3>Ataques básicos</h3><div class="catalog-grid">'+attacks+'</div><h3 style="margin-top:28px">Poderes especiais</h3><div class="catalog-grid">'+specials+'</div><h3 style="margin-top:28px">Habilidades adicionais</h3><div class="catalog-grid">'+skills+'</div><h3 style="margin-top:28px">Monstros conhecidos</h3><div class="catalog-grid">'+monsters+unknownMonsters+'</div></section>';
   }
 
   function renderStats() {
@@ -553,12 +640,13 @@
           '</div>' +
           '<div class="arena-tools">' +
             '<button class="arena-tool-button audio-button" id="audioToggle" data-action="toggle-audio" type="button">Efeitos sonoros: ligados</button>' +
+            '<button class="arena-tool-button wearable-inventory-button" id="wearableInventoryButton" data-action="open-wearable-inventory" type="button">🎒 Itens</button>' +
             '<button class="arena-tool-button fullscreen-button" id="fullscreenButton" data-action="toggle-fullscreen" type="button" aria-pressed="false" aria-label="Entrar em tela cheia">⛶ Tela cheia</button>' +
           '</div>' +
         '</header>' +
         '<div class="boss-track" id="bossTrack"><span id="bossFill"></span></div>' +
         '<div class="bonus-run-banner" id="bonusRunBanner" style="display:none">✦ PARTIDA BÔNUS · OURO EM DOBRO ✦</div>' +
-        '<div class="canvas-wrap"><canvas class="game-canvas" id="gameCanvas" aria-label="Campo de batalha da Aventura de Letilça"></canvas></div>' +
+        '<div class="canvas-wrap"><div class="wearable-hud" id="wearableHud" aria-label="Itens equipados"></div><canvas class="game-canvas" id="gameCanvas" aria-label="Campo de batalha da Aventura de Letilça"></canvas></div>' +
         '<footer class="arena-bottom">' +
           '<div class="controls-note">WASD / setas: mover · mouse: mirar e atacar · P / Esc: pausar</div>' +
           '<div class="arena-actions">' +
@@ -814,7 +902,7 @@
     ];
     if(game.player.hp<game.player.maxHp)instant.push({id:"medkit",type:"instant",name:"Kit Médico",icon:"🩹",desc:"Recupera 50 pontos de vida imediatamente. Não deixa efeito permanente.",rarity:"Comum",color:"#ef9c9c"});
     const copy=skills.concat(stats,instant);
-    const weight=function(option){return option.rarity==="Lendária"?.14:option.rarity==="Comum"?9:option.rarity==="Rara"?3:.65;};
+    const weight=function(option){let value=option.rarity==="Lendária"?.14:option.rarity==="Comum"?9:option.rarity==="Rara"?3:.65;if(hasWearable("olivia-pillow")&&(option.rarity==="Épica"||option.rarity==="Lendária"))value*=1.7;return value;};
     while(options.length<3&&copy.length){
       const total=copy.reduce(function(sum,item){return sum+weight(item);},0);
       let draw=Math.random()*total,index=0;
@@ -3448,6 +3536,8 @@ function updateSkills(dt) {
     if (action === "select-special") {
       if (save.unlockedSpecials.includes(button.dataset.id)) { save.selectedSpecial = button.dataset.id; persist(); renderPrep(); }
     }
+    if(action==="wearable-slot-tab"){wearablePrepSlot=button.dataset.slot in wearableSlotLabels?button.dataset.slot:"hand";renderPrep();}
+    if(action==="select-starting-wearable"){if(getWearable(button.dataset.id)){save.selectedStartingWearableId=button.dataset.id;persist();renderPrep();}}
     if (action === "toggle-run-upgrade") {
       const id=button.dataset.id;
       if (Object.prototype.hasOwnProperty.call(save.upgrades,id) && (save.upgrades[id]||0)>0) {
@@ -3467,6 +3557,7 @@ function updateSkills(dt) {
     if (action === "buy-monster") buyMonster(button.dataset.id);
     if (action === "toggle-audio") toggleAudio();
     if (action === "toggle-fullscreen") toggleGameFullscreen();
+    if (action === "open-wearable-inventory") showWearableInventoryModal();
     if (action === "quit-game") { stopGame(); setScreen("home"); }
   });
 
