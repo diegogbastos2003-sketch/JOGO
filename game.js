@@ -573,9 +573,20 @@
         triggerPlayerAction("hurt",.3,Math.atan2(p.y-cactus.y,p.x-cactus.x));burst(p.x,p.y,"#70a65b",8);toast("Espinhos do cacto! -7 de vida.");
       }
     }
-    const coldExposure=game.environment.cold||isPlayerInClimateZone("cold");
-    if(coldExposure&&!hasWearable("diego-coat")&&game.elapsed>=game.nextColdDamageAt){
-      p.hp=Math.max(0,p.hp-game.stats.resistance);game.nextColdDamageAt=game.elapsed+5;burst(p.x,p.y,"#a9d9ef",5);
+    const coldExposure=(game.environment.cold||isPlayerInClimateZone("cold"))&&!hasWearable("diego-coat");
+    if(!coldExposure){
+      p.mapColdExposureActive=false;
+      p.nextMapColdDamageAt=game.elapsed+5;
+    }else{
+      if(!p.mapColdExposureActive){
+        p.mapColdExposureActive=true;
+        p.nextMapColdDamageAt=game.elapsed+5;
+      }
+      if(game.elapsed>=(p.nextMapColdDamageAt||Infinity)){
+        p.hp=Math.max(0,p.hp-game.stats.resistance);
+        p.nextMapColdDamageAt=game.elapsed+5;
+        burst(p.x,p.y,"#a9d9ef",5);
+      }
     }
   }
   function drawMapClimateZones(ctx,camX,camY){
@@ -2528,6 +2539,8 @@ function updateSkills(dt) {
       for(let attempt=0;attempt<7;attempt++){
         const angle=Math.random()*Math.PI*2,distance=230+Math.random()*360;
         x=p.x+Math.cos(angle)*distance;y=p.y+Math.sin(angle)*distance;
+        const edge=Math.hypot(x/(BEACH.rx-120),y/(BEACH.ry-120));
+        if(edge>.86){x*=.86/edge;y*=.86/edge;}
         const blocked=game.obstacles.some(function(prop){return prop.blockR&&Math.hypot(prop.x-x,prop.y-y)<prop.blockR+42;});
         if(!blocked)break;
       }
