@@ -248,7 +248,7 @@
     if(!save.mapBestTimes||typeof save.mapBestTimes!=="object")save.mapBestTimes={};
     save.mapBestTimes[mapId]=Math.max(Number(save.mapBestTimes[mapId])||0,Number(time)||0);
     const next=mapDefs[getMapIndex(mapId)+1];
-    if(next&&time>=600&&!save.unlockedMaps.includes(next.id)){
+    if(next&&time>=600&&!save.allMapsMode&&!save.unlockedMaps.includes(next.id)){
       save.unlockedMaps.push(next.id);persist();
       if(game&&game.mapId===mapId)toast("Novo mapa desbloqueado: "+next.name+"!");
       return true;
