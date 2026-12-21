@@ -1969,9 +1969,10 @@ function updateSkills(dt) {
     const interval=t<60?1.55:t<180?1.25:t<300?.9:t<600?.52:Math.max(.12,.36*Math.exp(-(t-600)/1500));
     const cap=Math.min(420,190+Math.floor(t/10));
     if(game.nextSpawn<=0&&game.enemies.length<cap){
-      const batch=t<300?1:t<600?2:4;
+      const batch=t<300?1:t<600?3:4;
       for(let i=0;i<batch&&game.enemies.length<cap;i++)spawnEnemy();
-      if(t>210&&Math.random()<.12&&game.enemies.length<cap-1)spawnEnemy();
+      const bonusChance=t<300?.12:.2;
+      if(t>210&&Math.random()<bonusChance&&game.enemies.length<cap-1)spawnEnemy();
       game.nextSpawn=interval*(.9+Math.random()*.2);
     }
     if(t<300&&game.elapsed>=(game.nextEarlyPack||(t<60?15:t<180?18:12))&&game.enemies.length<cap){
