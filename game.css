@@ -2100,3 +2100,46 @@ body.adventure-themed-screen .catalog-card-artwork>.catalog-art.pixel-item-art s
 body.adventure-themed-screen .shop-card-art>.pixel-item-art{width:48px;height:48px}
 .pixel-mystery-icon{display:grid;place-items:center;width:48px;height:48px;border:2px dashed #bd91a5;background:#422c48;color:#e3b3c4;font:700 26px Georgia,serif}
 body.game-active .special-button>.pixel-item-art{width:30px;height:30px}
+
+
+
+/* Tipografia única: a mesma família serifada usada no título da capa. */
+:root{font-family:Georgia,'Times New Roman',serif!important}
+body,body *{font-family:Georgia,'Times New Roman',serif!important}
+
+/* Ícones vetoriais autorais do jogo com acabamento pixel-art. */
+.pixel-item-art{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  vertical-align:middle;flex:none;
+}
+.pixel-item-art svg{
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+  shape-rendering:crispEdges;image-rendering:pixelated;overflow:visible;
+}
+.loadout-art>.pixel-item-art{width:43px;height:43px}
+.shop-card-art>.pixel-item-art{width:54px;height:54px;margin:auto}
+.wearable-hud-slot>.pixel-item-art{width:24px;height:24px;margin:1px auto}
+.wearable-item-icon>.pixel-item-art{width:100%;height:100%;min-width:40px;min-height:40px}
+.wearable-drop-icon>.pixel-item-art{width:82px;height:82px;margin:auto}
+.prep-control-icon>.pixel-item-art{width:38px;height:38px}
+.special-button>.pixel-item-art{width:31px;height:31px;flex:none}
+.stats-progress-label>.pixel-item-art{width:24px;height:24px}
+.stats-score-icon>.pixel-item-art{width:30px;height:30px}
+.collection-tab-symbol>.pixel-item-art{width:24px;height:24px}
+.home-menu-icon>.pixel-item-art{width:31px;height:31px}
+body.adventure-themed-screen .catalog-card-artwork>.catalog-art.pixel-item-art{
+  display:grid!important;place-items:center;width:100%;height:100%;margin:0;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+body.adventure-themed-screen .catalog-card-artwork>.catalog-art.pixel-item-art svg{
+  display:block;width:100%;height:100%;max-width:112px;max-height:112px;
+  object-fit:contain;shape-rendering:crispEdges;image-rendering:pixelated;
+}
+body.adventure-themed-screen .shop-card-art>.pixel-item-art{width:48px;height:48px}
+.pixel-mystery-icon{
+  display:grid;place-items:center;width:48px;height:48px;
+  border:2px dashed #bd91a5;background:#422c48;color:#e3b3c4;
+  font:700 26px Georgia,serif;
+}
+body.game-active .special-button>.pixel-item-art{width:30px;height:30px}
+
