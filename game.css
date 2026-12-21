@@ -487,3 +487,89 @@ body.home-screen{background:#351b3b}
 @media(prefers-reduced-motion:reduce){
   .game-menu.illustrated-menu::before{transition:none}
 }
+
+
+/* Itens vestíveis: preparação, inventário, HUD e raridades. */
+.canvas-wrap{position:relative}
+.wearable-prep-panel{margin:18px 0 20px;padding:22px;border:1px solid rgba(207,177,151,.22);border-radius:14px;background:linear-gradient(145deg,rgba(35,47,48,.94),rgba(17,28,31,.96));color:#eee8dc}
+.wearable-prep-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}
+.wearable-prep-heading>div>small{color:#d8b68f;font-size:9px;font-weight:850;letter-spacing:.16em}
+.wearable-prep-heading h3{margin:6px 0;color:#f1e7d6;font:500 25px Georgia,serif}
+.wearable-prep-heading p{max-width:680px;margin:0;color:#aeb9b0;font-size:11px;line-height:1.55}
+.wearable-drop-rates{flex:0 0 auto;max-width:280px;padding:9px 11px;border:1px solid rgba(207,177,151,.2);border-radius:8px;color:#d5c4a7;background:rgba(255,255,255,.035);font-size:9px;line-height:1.45;text-align:center}
+.wearable-start-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 15px}
+.wearable-start-slot{min-width:0;padding:9px 11px;border:1px solid rgba(210,195,162,.14);border-radius:8px;background:rgba(0,0,0,.13)}
+.wearable-start-slot small,.wearable-start-slot strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wearable-start-slot small{margin-bottom:5px;color:#bfae93;font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.wearable-start-slot strong{color:#e8e2d4;font-size:10px}
+.wearable-slot-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.wearable-slot-tab{padding:9px 13px;border:1px solid rgba(196,175,144,.2);border-radius:8px;background:rgba(255,255,255,.035);color:#cfc5b4;font-size:10px;font-weight:850;cursor:pointer}
+.wearable-slot-tab small{margin-left:5px;color:#a89d8a;font-size:8px}
+.wearable-slot-tab.is-active{border-color:#d7b78f;background:rgba(201,166,123,.16);color:#ffe2b8;box-shadow:inset 0 0 0 1px rgba(231,197,151,.12)}
+.wearable-item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.wearable-item-card,.wearable-inventory-card{position:relative;display:flex;align-items:center;gap:12px;min-width:0;padding:12px;border:1px solid rgba(205,192,169,.15);border-radius:10px;background:rgba(5,13,15,.31);transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.wearable-item-card.is-selected{border-color:rgba(238,199,149,.82);background:linear-gradient(110deg,rgba(136,93,64,.25),rgba(56,58,49,.34));box-shadow:inset 0 0 0 1px rgba(255,223,181,.12),0 0 18px rgba(230,186,133,.08)}
+.wearable-item-icon{flex:0 0 43px;width:43px;height:43px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.055);font-size:25px}
+.wearable-item-copy,.wearable-inventory-copy{flex:1;min-width:0}
+.wearable-item-copy small,.wearable-inventory-copy small{display:block;margin-bottom:4px;color:#bfa987;font-size:8px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.wearable-item-copy strong,.wearable-inventory-copy strong{display:block;color:#eee8dc;font-size:12px;line-height:1.3}
+.wearable-item-copy p,.wearable-inventory-copy p{margin:5px 0 0;color:#aab7b0;font-size:9px;line-height:1.42}
+.wearable-select-action,.wearable-equip-action{flex:0 0 auto;min-width:84px;padding:9px 10px;border:1px solid rgba(212,177,141,.35);border-radius:7px;background:rgba(205,160,119,.1);color:#e6c8a5;font-size:8px;font-weight:900;letter-spacing:.06em;cursor:pointer}
+.wearable-select-action:hover,.wearable-equip-action:hover{border-color:#efc799;background:rgba(205,160,119,.2)}
+.wearable-item-card.is-selected .wearable-select-action{border-color:#d8b68e;background:rgba(211,171,125,.22);color:#ffe6c3}
+.wearable-equip-action:disabled{opacity:.52;cursor:default}
+.wearable-item-card.rarity-epic,.wearable-inventory-card.rarity-epic{border-color:rgba(180,143,235,.3)}
+.wearable-item-card.rarity-legendary,.wearable-inventory-card.rarity-legendary{border-color:rgba(232,190,102,.38)}
+.wearable-item-card.rarity-rare,.wearable-inventory-card.rarity-rare{border-color:rgba(109,170,208,.23)}
+.wearable-drop-modal{position:relative;overflow:hidden;max-width:520px!important;text-align:center!important;border:1px solid rgba(224,196,151,.33)!important;background:linear-gradient(145deg,#27383a,#152427)!important;color:#f3ebdc!important}
+.wearable-drop-modal:before{content:"";position:absolute;inset:-40%;pointer-events:none;opacity:.28;background:radial-gradient(circle,rgba(213,185,151,.25),transparent 58%)}
+.wearable-drop-modal>*{position:relative}
+.wearable-drop-modal.rarity-epic{border-color:rgba(190,153,245,.85)!important;box-shadow:0 0 22px rgba(165,119,234,.28),0 22px 80px rgba(0,0,0,.42)!important;animation:wearableEpicPulse 2.3s ease-in-out infinite}
+.wearable-drop-modal.rarity-epic:before{opacity:.7;background:radial-gradient(circle,rgba(175,125,242,.38),transparent 58%)}
+.wearable-drop-modal.rarity-legendary{border-color:rgba(255,213,118,.95)!important;box-shadow:0 0 32px rgba(240,190,82,.45),0 22px 80px rgba(0,0,0,.46)!important;animation:wearableLegendaryPulse 1.8s ease-in-out infinite}
+.wearable-drop-modal.rarity-legendary:before{opacity:.95;background:radial-gradient(circle,rgba(255,204,104,.42),transparent 58%)}
+.wearable-drop-kicker{color:#c7b397;font-size:9px;font-weight:900;letter-spacing:.18em}
+.wearable-drop-icon{display:grid;place-items:center;width:88px;height:88px;margin:18px auto 10px;border:1px solid rgba(255,255,255,.17);border-radius:24px;background:rgba(255,255,255,.07);font-size:48px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.rarity-epic .wearable-drop-icon{border-color:rgba(190,153,245,.8);box-shadow:0 0 23px rgba(177,131,245,.38);background:rgba(144,102,202,.17)}
+.rarity-legendary .wearable-drop-icon{border-color:rgba(255,220,137,.9);box-shadow:0 0 27px rgba(255,202,91,.48);background:rgba(169,120,40,.2)}
+.wearable-drop-rarity{color:#c9c1b7;font-size:9px;font-weight:900;letter-spacing:.2em}
+.rarity-rare .wearable-drop-rarity{color:#8fc5e8}
+.rarity-epic .wearable-drop-rarity{color:#c6a1ff}
+.rarity-legendary .wearable-drop-rarity{color:#ffdc83;text-shadow:0 0 12px rgba(255,215,128,.55)}
+.wearable-drop-modal h2{margin:7px 0 5px;color:#fff1df;font:500 28px Georgia,serif}
+.wearable-drop-slot{color:#bda98b;font-size:9px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+.wearable-drop-modal>p{max-width:390px;margin:13px auto;color:#d0d8ce;font-size:12px;line-height:1.6}
+.wearable-drop-current{display:block;color:#a5b2a9;font-size:9px;line-height:1.45}
+.wearable-drop-actions{justify-content:center;flex-wrap:wrap;margin-top:21px}
+.wearable-drop-actions button{min-width:150px}
+@keyframes wearableEpicPulse{0%,100%{box-shadow:0 0 16px rgba(165,119,234,.24),0 22px 80px rgba(0,0,0,.42)}50%{box-shadow:0 0 33px rgba(180,137,255,.52),0 22px 80px rgba(0,0,0,.42)}}
+@keyframes wearableLegendaryPulse{0%,100%{box-shadow:0 0 22px rgba(240,190,82,.33),0 22px 80px rgba(0,0,0,.46)}50%{box-shadow:0 0 44px rgba(255,210,102,.72),0 22px 80px rgba(0,0,0,.46)}}
+.wearable-inventory-modal{max-width:750px!important;max-height:min(82vh,760px);overflow:auto}
+.wearable-inventory-modal h2{margin:5px 0 8px}
+.wearable-inventory-modal>p{margin:0 0 15px;color:#acb9b2;font-size:11px;line-height:1.5}
+.wearable-inventory-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wearable-inventory-group{min-width:0;padding:10px;border:1px solid rgba(206,190,160,.13);border-radius:9px;background:rgba(0,0,0,.11)}
+.wearable-inventory-group h3{margin:0 0 8px;color:#e8d6b7;font:500 16px Georgia,serif}
+.wearable-inventory-group>p{font-size:10px}
+.wearable-inventory-card{align-items:flex-start;margin-top:7px;padding:9px;gap:8px}
+.wearable-inventory-card .wearable-item-icon{flex-basis:34px;width:34px;height:34px;font-size:20px}
+.wearable-inventory-copy strong{font-size:10px}
+.wearable-inventory-copy p{font-size:8px}
+.wearable-equip-action{min-width:65px;padding:7px 6px;font-size:7px}
+.wearable-hud{position:absolute;z-index:5;top:9px;left:9px;display:flex;flex-wrap:wrap;gap:5px;max-width:min(520px,72%);pointer-events:none}
+.wearable-hud-slot{display:flex;align-items:center;gap:5px;min-height:28px;padding:4px 7px;border:1px solid rgba(239,225,199,.28);border-radius:7px;background:rgba(20,35,38,.84);box-shadow:0 3px 12px rgba(0,0,0,.18);backdrop-filter:blur(5px)}
+.wearable-hud-slot small{color:#d1c2a8;font-size:7px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+.wearable-hud-slot span{color:#f1e8d6;font-size:13px;line-height:1}
+.wearable-hud-slot.is-empty{opacity:.65}
+.arena-tool-button.wearable-inventory-button{color:#efdbbd;border-color:rgba(219,190,145,.31)}
+@media(max-width:760px){
+ .wearable-prep-panel{padding:14px}.wearable-prep-heading{display:block}.wearable-prep-heading h3{font-size:21px}
+ .wearable-drop-rates{display:block;max-width:none;margin-top:10px}.wearable-start-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wearable-item-grid{grid-template-columns:1fr}.wearable-item-card{gap:8px;padding:9px}
+ .wearable-item-icon{flex-basis:34px;width:34px;height:34px;font-size:20px}
+ .wearable-select-action{min-width:72px;padding:8px 6px;font-size:7px}
+ .wearable-inventory-list{grid-template-columns:1fr}
+ .wearable-hud{top:5px;left:5px;max-width:88%;gap:3px}.wearable-hud-slot{min-height:24px;padding:3px 5px;gap:3px}
+ .wearable-hud-slot small{font-size:6px}.wearable-hud-slot span{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.wearable-drop-modal.rarity-epic,.wearable-drop-modal.rarity-legendary{animation:none}}
