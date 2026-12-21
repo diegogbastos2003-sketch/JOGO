@@ -36,12 +36,12 @@
     source.onload=function(){
       if(!svg.isConnected)return;
       const canvas=document.createElement("canvas");
-      canvas.width=48;canvas.height=30;
+      canvas.width=64;canvas.height=40;
       const ctx=canvas.getContext("2d");
       if(!ctx)return;
-      ctx.imageSmoothingEnabled=true;
-      ctx.clearRect(0,0,48,30);
-      ctx.drawImage(source,0,0,48,30);
+      ctx.imageSmoothingEnabled=false;
+      ctx.clearRect(0,0,64,40);
+      ctx.drawImage(source,0,0,64,40);
       canvas.className="pixel-skill-canvas";
       svg.parentNode.insertBefore(canvas,svg);
       svg.remove();
@@ -103,36 +103,36 @@
   };
 
   const skillDefs = {
-    peony: { name: "Peônia — Dança das Pétalas", icon: "🌸", desc: "Uma coroa ampla de pétalas protege Letilça e atinge quem se aproxima.", rarity: "Rara", color: "#f39bc5", max: 5 },
-    sunflower: { name: "Girassol — Chuva Solar", icon: "🌻", desc: "Um raio cai em um ponto aleatório da arena, sem perseguir inimigos. A explosão é ampla e poderosa, mas acontece com menos frequência.", rarity: "Épica", color: "#ffd36d", max: 5 },
-    lily: { name: "Lírio — Serenidade", icon: "🤍", desc: "Uma onda desacelera inimigos próximos e recupera um pouco de vida.", rarity: "Rara", color: "#c6e8ed", max: 5 },
-    rose: { name: "Rosa — Jardim de Espinhos", icon: "🌹", desc: "Espinhos rompem a areia, prendem os inimigos brevemente e causam dano.", rarity: "Épica", color: "#ed829c", max: 5 },
-    igual: { name: "IGUAL TU!", icon: "🪞", desc: "Copia a aparência do inimigo e aumenta a velocidade dos ataques em 30% enquanto ativa.", rarity: "Épica", color: "#bd9bea", max: 4 },
-    fofoca: { name: "Fofoca — Língua Afiada", icon: "💌", desc: "De tempos em tempos, marca um monstro e espalha uma fofoca que causa dano leve aos inimigos próximos.", rarity: "Rara", color: "#c6a8c4", max: 5 },
-    sushi: { name: "Festival de Sushi", icon: "🍣", desc: "Peças de sushi voam na direção de monstros próximos.", rarity: "Comum", color: "#f5a77d", max: 5 },
-    espresso: { name: "Espresso — Sabrina", icon: "☕", desc: "Cada nível aumenta permanentemente a velocidade de movimento em 7%.", rarity: "Rara", color: "#cfa77d", max: 5 },
-    fairy: { name: "Pó de Fada — Tinker Bell", icon: "✨", desc: "Dispara pó mágico contra vários monstros, desacelerando-os fortemente. Cada nível aumenta a desaceleração e a quantidade de alvos.", rarity: "Rara", color: "#b9d88b", max: 5 },
-    perfume: { name: "Perfume da Destruição", icon: "🧴", desc: "Deixa um rastro perfumado pelo caminho; monstros que atravessam a névoa recebem dano e ficam lentos.", rarity: "Rara", color: "#e6a4cf", max: 5 },
-    rhinitis: { name: "Ataque de Rinite", icon: "🤧", desc: "Um espirro contagioso infecta os monstros e transmite a rinite para inimigos próximos, causando dano contínuo.", rarity: "Épica", color: "#b6d88f", max: 5 },
-    dryer: { name: "Secador Supersônico", icon: "💨", desc: "Rajadas de ar quente empurram os inimigos para longe em um cone de vento.", rarity: "Comum", color: "#b7dce5", max: 5 },
-    skateboard: { name: "Skate da Velocidade", icon: "🛹", desc: "Letilça anda de skate, ganha velocidade e faz arrancadas que derrubam monstros no caminho.", rarity: "Épica", color: "#e7bd77", max: 5 },
-    tennis: { name: "Bolinhas de Tênis", icon: "🎾", desc: "Bolinhas de tênis quicam pelo campo, atingem vários inimigos e respingam energia a cada impacto.", rarity: "Rara", color: "#c9d879", max: 5 },
-    sal: { name: "Sal — Ataque Cardíaco", icon: "🧂", desc: "Uma pitada de sal pode provocar um ataque cardíaco nos monstros, causando dano crítico.", rarity: "Épica", color: "#e7d7b4", max: 5 },
-    piercing: { name: "Fura-Fila", icon: "🎯", desc: "Os ataques básicos atravessam mais monstros antes de desaparecer.", rarity: "Rara", color: "#9fc5e5", max: 5 },
-    tears: { name: "Lágrimas Explosivas", icon: "😭", desc: "Quando um ataque básico derrota um monstro, ele explode em lágrimas e causa dano aos inimigos próximos.", rarity: "Épica", color: "#8fc9e8", max: 5 },
-    impactWave: { name: "Onda de Impacto", icon: "💥", desc: "Ataques básicos liberam uma onda que atinge os monstros alinhados atrás do alvo.", rarity: "Rara", color: "#e8b97a", max: 5 },
-    boomerang: { name: "Bumerangue Veloz", icon: "🪃", desc: "Arremessa um bumerangue que atravessa monstros e retorna até Letilça.", rarity: "Rara", color: "#d6ad6c", max: 5 },
-    stillWater: { name: "Beber Água", icon: "💧", desc: "Enquanto Letilça fica parada, o dano dos ataques básicos aumenta 100% e a velocidade de ataque aumenta 30% no nível 1. Níveis seguintes ampliam o bônus de dano.", rarity: "Épica", color: "#9bd9e7", max: 5 },
-    pepper: { name: "Spray de Pimenta", icon: "🌶️", desc: "Os ataques básicos deixam uma faixa ardida que causa dano aos monstros que a atravessam.", rarity: "Rara", color: "#e88e71", max: 5 },
-    tsukiClaws: { name: "Tsuki — Arranhões", icon: "🐾", desc: "Arranhões de Tsuki cruzam a tela e ferem os monstros em seu caminho.", rarity: "Épica", color: "#b8b0c9", max: 5 },
-    mirrorMakeup: { name: "Espelho de Maquiagem", icon: "🪞", desc: "Ataques básicos podem ser duplicados na direção oposta. A chance aumenta a cada nível.", rarity: "Rara", color: "#d8b5e8", max: 5 },
-    bite: { name: "Mordida", icon: "🦷", desc: "Uma boca surge à frente de Letilça e morde monstros próximos periodicamente.", rarity: "Comum", color: "#e6b0a6", max: 5 },
-    pequi: { name: "Molho de Pequi", icon: "🫙", desc: "Arremessa um pote que se quebra e deixa uma poça venenosa no chão.", rarity: "Rara", color: "#d5bf68", max: 5 },
-    dipirona: { name: "Dipirona", icon: "💊", desc: "Cria automaticamente um escudo breve que bloqueia golpes periodicamente.", rarity: "Comum", color: "#b8d8e4", max: 5 },
-    guardianSpirit: { name: "Proteção Espiritual", icon: "🔮", desc: "Tem 25% de chance no nível 1 de refletir projéteis inimigos.", rarity: "Épica", color: "#b5a8ec", max: 5 },
-    guacamole: { name: "Guacamole", icon: "🥑", desc: "Um abacate aparece a certa distância e é atraído até Letilça, causando dano nos inimigos que cruza pelo caminho.", rarity: "Rara", color: "#9bc779", max: 5 },
-    calmPatience: { name: "Calma e Paciência", icon: "🧘", desc: "Uma aura permanente envolve Letilça e reduz em 25% a velocidade dos monstros que entram no raio. Cada nível amplia o alcance e aumenta a lentidão.", rarity: "Rara", color: "#a9cfc4", max: 5 },
-    batmanCape: { name: "Capa do Batman", icon: "🦇", desc: "A cada 45 segundos, teletransporta Letilça automaticamente para um ponto aleatório e seguro, longe da multidão.", rarity: "Lendária", color: "#e7c36f", max: 1 }
+    peony: { name: "Peônia — Dança das Pétalas", icon: "🌸", desc: "Pétalas giram ao redor de Letilça e ferem os inimigos que chegam perto.", rarity: "Rara", color: "#f39bc5", max: 5 },
+    sunflower: { name: "Girassol — Chuva Solar", icon: "🌻", desc: "Um raio atinge um ponto aleatório da arena e explode em uma grande área. Causa muito dano, mas demora mais para cair novamente.", rarity: "Épica", color: "#ffd36d", max: 5 },
+    lily: { name: "Lírio — Serenidade", icon: "🤍", desc: "Uma onda de serenidade desacelera os inimigos próximos e recupera parte da vida de Letilça.", rarity: "Rara", color: "#c6e8ed", max: 5 },
+    rose: { name: "Rosa — Jardim de Espinhos", icon: "🌹", desc: "Espinhos emergem da areia, causam dano e prendem os inimigos por alguns instantes.", rarity: "Épica", color: "#ed829c", max: 5 },
+    igual: { name: "IGUAL TU!", icon: "🪞", desc: "Copia a aparência de um inimigo e aumenta a velocidade dos ataques em 30% enquanto o efeito estiver ativo.", rarity: "Épica", color: "#bd9bea", max: 4 },
+    fofoca: { name: "Fofoca — Língua Afiada", icon: "💌", desc: "Marca um inimigo; a fofoca se espalha para os próximos e causa dano leve em grupo.", rarity: "Rara", color: "#c6a8c4", max: 5 },
+    sushi: { name: "Festival de Sushi", icon: "🍣", desc: "Peças de sushi procuram inimigos próximos e causam dano ao atingi-los.", rarity: "Comum", color: "#f5a77d", max: 5 },
+    espresso: { name: "Espresso — Sabrina", icon: "☕", desc: "Cada nível concede +7% de velocidade de movimento durante toda a partida.", rarity: "Rara", color: "#cfa77d", max: 5 },
+    fairy: { name: "Pó de Fada — Tinker Bell", icon: "✨", desc: "Envia pó mágico contra vários inimigos e reduz bastante a velocidade deles. Os níveis aumentam a lentidão e o número de alvos.", rarity: "Rara", color: "#b9d88b", max: 5 },
+    perfume: { name: "Perfume da Destruição", icon: "🧴", desc: "Deixa uma névoa perfumada no caminho. Inimigos que a atravessam recebem dano e ficam lentos.", rarity: "Rara", color: "#e6a4cf", max: 5 },
+    rhinitis: { name: "Ataque de Rinite", icon: "🤧", desc: "Um espirro infecta os inimigos próximos. A rinite se espalha entre eles e causa dano contínuo.", rarity: "Épica", color: "#b6d88f", max: 5 },
+    dryer: { name: "Secador Supersônico", icon: "💨", desc: "Dispara uma rajada de ar quente em cone, empurrando os inimigos para longe.", rarity: "Comum", color: "#b7dce5", max: 5 },
+    skateboard: { name: "Skate da Velocidade", icon: "🛹", desc: "Letilça ganha velocidade sobre o skate e avança em arrancadas que derrubam os inimigos no caminho.", rarity: "Épica", color: "#e7bd77", max: 5 },
+    tennis: { name: "Bolinhas de Tênis", icon: "🎾", desc: "Bolinhas quicam pela arena, atingem vários inimigos e liberam energia a cada impacto.", rarity: "Rara", color: "#c9d879", max: 5 },
+    sal: { name: "Sal — Ataque Cardíaco", icon: "🧂", desc: "Uma pitada de sal pode causar um ataque cardíaco e provocar dano crítico nos inimigos.", rarity: "Épica", color: "#e7d7b4", max: 5 },
+    piercing: { name: "Fura-Fila", icon: "🎯", desc: "Os ataques básicos atravessam mais inimigos antes de desaparecer.", rarity: "Rara", color: "#9fc5e5", max: 5 },
+    tears: { name: "Lágrimas Explosivas", icon: "😭", desc: "Quando um ataque básico derrota um inimigo, ele explode em lágrimas e fere os adversários próximos.", rarity: "Épica", color: "#8fc9e8", max: 5 },
+    impactWave: { name: "Onda de Impacto", icon: "💥", desc: "Os ataques básicos liberam uma onda de impacto que também atinge inimigos alinhados atrás do alvo.", rarity: "Rara", color: "#e8b97a", max: 5 },
+    boomerang: { name: "Bumerangue Veloz", icon: "🪃", desc: "Arremessa um bumerangue que atravessa os inimigos e retorna para Letilça.", rarity: "Rara", color: "#d6ad6c", max: 5 },
+    stillWater: { name: "Beber Água", icon: "💧", desc: "Enquanto Letilça fica parada, os ataques básicos causam +100% de dano e ficam 30% mais rápidos no nível 1. Os níveis seguintes ampliam o bônus de dano.", rarity: "Épica", color: "#9bd9e7", max: 5 },
+    pepper: { name: "Spray de Pimenta", icon: "🌶️", desc: "Os ataques básicos deixam uma faixa de pimenta no chão. Inimigos que passam por ela recebem dano.", rarity: "Rara", color: "#e88e71", max: 5 },
+    tsukiClaws: { name: "Tsuki — Arranhões", icon: "🐾", desc: "Arranhões de Tsuki atravessam a arena e ferem todos os inimigos no caminho.", rarity: "Épica", color: "#b8b0c9", max: 5 },
+    mirrorMakeup: { name: "Espelho de Maquiagem", icon: "🪞", desc: "Pode duplicar um ataque básico na direção oposta. A chance de duplicação cresce a cada nível.", rarity: "Rara", color: "#d8b5e8", max: 5 },
+    bite: { name: "Mordida", icon: "🦷", desc: "Uma boca aparece à frente de Letilça em intervalos regulares e morde os inimigos próximos.", rarity: "Comum", color: "#e6b0a6", max: 5 },
+    pequi: { name: "Molho de Pequi", icon: "🫙", desc: "Arremessa um pote de molho de pequi. Ao quebrar, ele deixa uma poça venenosa na areia.", rarity: "Rara", color: "#d5bf68", max: 5 },
+    dipirona: { name: "Dipirona", icon: "💊", desc: "Cria um escudo por alguns instantes, bloqueando golpes automaticamente em intervalos regulares.", rarity: "Comum", color: "#b8d8e4", max: 5 },
+    guardianSpirit: { name: "Proteção Espiritual", icon: "🔮", desc: "Concede 25% de chance, no nível 1, de refletir projéteis inimigos.", rarity: "Épica", color: "#b5a8ec", max: 5 },
+    guacamole: { name: "Guacamole", icon: "🥑", desc: "Um abacate é atraído até Letilça e causa dano nos inimigos que atravessa.", rarity: "Rara", color: "#9bc779", max: 5 },
+    calmPatience: { name: "Calma e Paciência", icon: "🧘", desc: "Uma aura permanente reduz em 25% a velocidade dos inimigos próximos. Cada nível amplia o alcance e aumenta a lentidão.", rarity: "Rara", color: "#a9cfc4", max: 5 },
+    batmanCape: { name: "Capa do Batman", icon: "🦇", desc: "A cada 45 segundos, teletransporta Letilça para um ponto seguro e aleatório, longe da multidão.", rarity: "Lendária", color: "#e7c36f", max: 1 }
   };
 
   const enemyDefs = {
@@ -536,10 +536,40 @@
       pepper:'<svg viewBox="0 0 240 150"><path d="M49 45q38-28 73 7 19 20 55 7-7 45-42 54-42 11-64-22-16-22-22-46z" fill="#d75f45" stroke="#843e39" stroke-width="3"/><path d="M120 53q-3-19 13-29m-7 25q17-16 28-12" fill="none" stroke="#5b8052" stroke-width="6" stroke-linecap="round"/><path d="M52 118q38-13 73-1t68-4" fill="none" stroke="#eaa36d" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 7"/><g fill="#fff0c5"><circle cx="82" cy="55" r="3"/><circle cx="104" cy="72" r="2.5"/><circle cx="145" cy="87" r="3"/></g></svg>',
       tsukiClaws:'<svg viewBox="0 0 240 150"><path d="M38 36q40 30 0 78M84 24q40 50 0 102M132 24q40 50 0 102M180 36q40 30 0 78" fill="none" stroke="#d9d0e9" stroke-width="8" stroke-linecap="round"/><path d="M38 36q40 30 0 78M84 24q40 50 0 102M132 24q40 50 0 102M180 36q40 30 0 78" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M55 74l13-12 13 12-13 12z" fill="#aaa0bd" stroke="#655b79" stroke-width="2"/><circle cx="68" cy="74" r="4" fill="#fff"/></svg>',
       espresso:'<svg viewBox="0 0 240 150"><path d="M74 51H164L155 112Q119 132 84 112Z" fill="#f0dfc5" stroke="#78594a" stroke-width="3"/><path d="M163 65Q201 55 190 91Q184 108 158 101" fill="none" stroke="#d9c8ad" stroke-width="9"/><path d="M87 61H151L146 103Q119 117 93 103Z" fill="#704334"/><path d="M101 44Q91 29 105 18M131 45Q119 30 134 16" stroke="#fff4dc" stroke-width="3" opacity=".72" fill="none"/></svg>'
+,
+      fofaca:'<svg viewBox="0 0 240 150"><path d="M55 38h100v66H55z" fill="#f6d7e5" stroke="#87506d" stroke-width="6"/><path d="M55 42l50 38 50-38" fill="none" stroke="#b66c91" stroke-width="6"/><path d="M142 73h50v37h-50z" fill="#e6bad0" stroke="#87506d" stroke-width="5"/><path d="M151 84h31m-31 10h22" stroke="#8b4d70" stroke-width="4"/><path d="M178 25l5 12 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#ffe4a4"/><circle cx="44" cy="110" r="7" fill="#e6a4c4"/><circle cx="202" cy="42" r="5" fill="#ffe4a4"/></svg>',
+      bite:'<svg viewBox="0 0 240 150"><path d="M48 48q25-25 52 0 20-20 40 0 23-24 52 0v55q-28 27-50 0-22 24-43 0-27 27-51 0z" fill="#f4d6d1" stroke="#8b5361" stroke-width="6"/><path d="M58 61l14 18 13-18 14 18 14-18 14 18 14-18 14 18 14-18 14 18" fill="#fff8e9" stroke="#b66a78" stroke-width="4"/><path d="M61 96h118" stroke="#8b5361" stroke-width="5"/><path d="M120 20v-9m-65 22-9-7m129 7 9-7" stroke="#ffd98c" stroke-width="5"/></svg>',
+      pequi:'<svg viewBox="0 0 240 150"><path d="M80 44h80l-7 76H87z" fill="#c6a24e" stroke="#6d4c3c" stroke-width="6"/><path d="M91 30h58v17H91z" fill="#e7d5a0" stroke="#6d4c3c" stroke-width="5"/><path d="M94 69q26-21 52 0v31H94z" fill="#e9a83e" stroke="#a05e2f" stroke-width="4"/><path d="M105 77l10 10m19-10-10 10" stroke="#fff0b9" stroke-width="4"/><path d="M44 123q33-18 65 0t88 0" fill="none" stroke="#a6c56e" stroke-width="7" stroke-linecap="square"/><circle cx="53" cy="45" r="6" fill="#ffe5a4"/><circle cx="190" cy="57" r="5" fill="#ffe5a4"/></svg>',
+      dipirona:'<svg viewBox="0 0 240 150"><path d="M120 22l58 22v38q0 39-58 59-58-20-58-59V44z" fill="#d6e8ef" stroke="#648b9a" stroke-width="6"/><path d="M120 37v82" stroke="#8eb7c2" stroke-width="4"/><path d="M83 73h74" stroke="#fff8e7" stroke-width="14"/><path d="M120 51v44" stroke="#fff8e7" stroke-width="14"/><path d="M34 30l8 15 16 7-16 7-8 16-7-16-16-7 16-7z" fill="#f5d28b"/></svg>',
+      guardianSpirit:'<svg viewBox="0 0 240 150"><circle cx="120" cy="74" r="58" fill="#b9a9eb" opacity=".3"/><path d="M120 18l49 20v38q0 42-49 62-49-20-49-62V38z" fill="#8e80c4" stroke="#4f426f" stroke-width="6"/><path d="M120 35l31 14v27q0 27-31 42-31-15-31-42V49z" fill="#e5d9ff" stroke="#a898d7" stroke-width="4"/><path d="M104 76l12 12 24-29" fill="none" stroke="#fff7dd" stroke-width="8"/><circle cx="48" cy="44" r="5" fill="#fff0ba"/><circle cx="191" cy="102" r="6" fill="#fff0ba"/></svg>',
+      guacamole:'<svg viewBox="0 0 240 150"><path d="M120 20q-49 0-66 63-13 49 35 54 31 3 31-18 0 21 31 18 48-5 35-54-17-63-66-63z" fill="#71985b" stroke="#3e6445" stroke-width="6"/><path d="M120 31q-34 0-47 48-10 37 24 41 23 2 23-17 0 19 23 17 34-4 24-41-13-48-47-48z" fill="#d2df8c" stroke="#93af60" stroke-width="4"/><circle cx="120" cy="83" r="20" fill="#9a6848" stroke="#704a38" stroke-width="5"/><circle cx="113" cy="76" r="5" fill="#e9c49a"/><path d="M47 33l6 12 13 5-13 5-6 13-5-13-13-5 13-5z" fill="#ffe4a4"/></svg>',
+      calmPatience:'<svg viewBox="0 0 240 150"><circle cx="120" cy="80" r="62" fill="none" stroke="#a5d2c4" stroke-width="5" stroke-dasharray="9 7"/><circle cx="120" cy="80" r="43" fill="none" stroke="#d5e7c9" stroke-width="3"/><circle cx="120" cy="36" r="13" fill="#e3c1a7" stroke="#775b59" stroke-width="4"/><path d="M120 51v35m0-17-28 18m28-18 28 18m-28-1-25 30m25-30 25 30" stroke="#a7cbbd" stroke-width="11" stroke-linecap="square"/><path d="M89 121h62" stroke="#d7b67c" stroke-width="7"/></svg>',
+      batmanCape:'<svg viewBox="0 0 240 150"><path d="M120 20l20 28 47-12-14 74-53 25-53-25-14-74 47 12z" fill="#35364f" stroke="#d2bc86" stroke-width="6"/><path d="M120 25v100m-39-82 39 23 39-23" stroke="#8f8ba8" stroke-width="4"/><path d="M83 58l12 9 11-8 14 10 14-10 11 8 12-9" fill="none" stroke="#e9d49e" stroke-width="4"/><circle cx="120" cy="72" r="13" fill="#e8cf8d"/></svg>',
+      mirrorMakeup:'<svg viewBox="0 0 240 150"><path d="M80 28q40-18 80 0v72q-40 19-80 0z" fill="#c9a4dd" stroke="#684c7e" stroke-width="6"/><path d="M90 39q30-13 60 0v48q-30 13-60 0z" fill="#f8e9f4" stroke="#f6c8de" stroke-width="4"/><path d="M93 110h54l17 18H76z" fill="#d37ca8" stroke="#684c7e" stroke-width="5"/><path d="M108 61l12-13 12 13-12 16z" fill="#fff" opacity=".8"/><path d="M45 42l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#ffe3a0"/></svg>',
+      tears:'<svg viewBox="0 0 240 150"><path d="M120 17q-27 42-27 62a27 27 0 0 0 54 0q0-20-27-62z" fill="#82cce8" stroke="#3c759d" stroke-width="5"/><path d="M115 48q-12 18-12 31" stroke="#e7faff" stroke-width="6" stroke-linecap="square"/><path d="M50 84q-16 25 0 39 16-14 0-39zm140-8q-16 25 0 39 16-14 0-39z" fill="#a6d9ee" stroke="#5d9fbe" stroke-width="4"/><path d="M120 113v21m-53-28-13 9m119-9 13 9" stroke="#f5d18c" stroke-width="5"/></svg>',
+      impactWave:'<svg viewBox="0 0 240 150"><circle cx="120" cy="76" r="18" fill="#f0be78" stroke="#9b633e" stroke-width="5"/><path d="M120 19v28m0 58v28M62 76h29m58 0h29M79 35l20 20m42 42 20 20m0-82-20 20m-42 42-20 20" stroke="#edc17d" stroke-width="8"/><path d="M120 10q-66 0-66 66m132 0q0-66-66-66M120 142q-66 0-66-66m132 0q0 66-66 66" fill="none" stroke="#e4a2a0" stroke-width="4" stroke-dasharray="9 7"/></svg>',
+      boomerang:'<svg viewBox="0 0 240 150"><path d="M52 36q28-10 62 17l67 56q-39 14-77-14L45 53z" fill="#c88d57" stroke="#704736" stroke-width="7"/><path d="M57 44q35 4 56 26m-9 25q27 16 59 14" fill="none" stroke="#f4d39a" stroke-width="5"/><path d="M34 104q-6-31 24-48M184 28q30 12 28 43" fill="none" stroke="#f1d38f" stroke-width="4" stroke-dasharray="7 7"/></svg>'
     };
     return '<div class="skill-art skill-art-'+id+'">'+(d[id]||'<svg viewBox="0 0 240 150"><circle cx="120" cy="75" r="40" fill="#e7d8b6" opacity=".7"/><path d="M120 42L130 68L158 75L130 82L120 108L110 82L82 75L110 68Z" fill="#fff1c4" stroke="#b58e55" stroke-width="2"/></svg>')+'<span class="art-glint">✦</span><span class="art-glint second">✧</span></div>';
   }
-  function choiceArtwork(option){if(option.type==="skill")return skillArtwork(option.id);return '<div class="skill-art skill-art-stat"><div class="stat-art-orbit"></div><span>'+option.icon+'</span><small>APRIMORAMENTO</small><i>✦</i></div>'}
+  function choiceArtwork(option){
+    if(option.type==="skill")return skillArtwork(option.id);
+    const art={
+      damage:'<svg viewBox="0 0 240 150"><path d="M48 54h28v42H48zm116 0h28v42h-28z" fill="#d6a57d" stroke="#704b46" stroke-width="6"/><path d="M76 69h88v12H76z" fill="#f1d49a" stroke="#704b46" stroke-width="5"/><path d="M120 30v22m0 46v22M86 43l15 15m38 38 15 15m0-68-15 15m-38 38-15 15" stroke="#f5ca83" stroke-width="5"/></svg>',
+      attackSpeed:'<svg viewBox="0 0 240 150"><path d="M65 37h110v76H65z" fill="#8e523b" stroke="#4f302c" stroke-width="6"/><path d="M82 37v76m25-76v76m26-76v76m25-76v76" stroke="#d9a16b" stroke-width="4"/><path d="M76 48h88M76 101h88" stroke="#f4d0a0" stroke-width="4"/><path d="M48 23l6 13 14 5-14 6-6 14-6-14-14-6 14-5z" fill="#ffe1a0"/></svg>',
+      area:'<svg viewBox="0 0 240 150"><path d="M34 55q0-14 15-14h55q16 0 16 16v35q0 15-16 15H49q-15 0-15-15zM120 57q0-16 16-16h55q15 0 15 16v35q0 15-15 15h-55q-16 0-16-15z" fill="#94c8d7" stroke="#4d7186" stroke-width="6"/><path d="M120 69h-7m-43 0h17m68 0h18" stroke="#f5edce" stroke-width="5"/><path d="M93 39q27-23 54 0" fill="none" stroke="#f0c783" stroke-width="6"/></svg>',
+      move:'<svg viewBox="0 0 240 150"><path d="M45 88q24-8 45-36h83q18 0 22 22l-10 27H70q-23 0-25-13z" fill="#d97b87" stroke="#744456" stroke-width="6"/><path d="M91 54l28 23m-4-23 28 23m-4-23 24 20" stroke="#ffe7ba" stroke-width="6"/><path d="M49 118h35m16 0h35m16 0h35" stroke="#eec485" stroke-width="5"/></svg>',
+      hp:'<svg viewBox="0 0 240 150"><path d="M83 32h74v16l14 16v54H69V64l14-16z" fill="#83c9b6" stroke="#416e65" stroke-width="6"/><path d="M83 32h74v16H83z" fill="#e4d6a8" stroke="#416e65" stroke-width="5"/><path d="M120 61v44m-22-22h44" stroke="#fff5da" stroke-width="12"/><path d="M93 115h54" stroke="#d9f2d9" stroke-width="4"/></svg>',
+      resistance:'<svg viewBox="0 0 240 150"><path d="M61 48h118v72H61z" fill="#aa8eb7" stroke="#594266" stroke-width="6"/><path d="M61 65h118M61 91h118" stroke="#e7c6dd" stroke-width="5"/><path d="M84 48v72m72-72v72" stroke="#75567f" stroke-width="5"/><path d="M92 36l28-18 28 18" fill="none" stroke="#f2d39a" stroke-width="6"/></svg>',
+      magnet:'<svg viewBox="0 0 240 150"><path d="M65 49l55-25 55 25v65l-55 25-55-25z" fill="#c99c68" stroke="#704a3a" stroke-width="6"/><path d="M65 49l55 27 55-27M120 76v63" fill="none" stroke="#f3d9a8" stroke-width="5"/><path d="M100 62h40v27h-40z" fill="#874c63" stroke="#f2d39a" stroke-width="4"/><path d="M105 73h30m-15-11v24" stroke="#ffe6b2" stroke-width="4"/></svg>',
+      chilique:'<svg viewBox="0 0 240 150"><path d="M120 16l16 31 36-19-5 39 40 4-28 27 27 28-41 1-8 39-36-22-29 29-8-39-41 5 24-34-30-25 40-8-2-40 35 18z" fill="#e98596" stroke="#713950" stroke-width="6"/><path d="M89 59l17 17m45-17-17 17m-14 28q15 13 30 0" stroke="#fff0cf" stroke-width="7"/></svg>',
+      fortune:'<svg viewBox="0 0 240 150"><circle cx="120" cy="77" r="53" fill="#a6c981" stroke="#54764b" stroke-width="7"/><circle cx="120" cy="77" r="36" fill="#d9e4a6" stroke="#f5e1a9" stroke-width="4"/><path d="M120 83q-31-28-31-5 1 22 31 5 30 17 31-5 0-23-31 5z" fill="#648b54"/><path d="M120 82q-9-43 11-43 17 2-11 43z" fill="#8eb56d"/><path d="M120 83v29" stroke="#54764b" stroke-width="5"/></svg>',
+      medkit:'<svg viewBox="0 0 240 150"><path d="M51 47h138v76H51z" fill="#e7d9cf" stroke="#815d62" stroke-width="6"/><path d="M89 47V31h62v16" fill="none" stroke="#815d62" stroke-width="6"/><path d="M120 62v47m-23-24h46" stroke="#cf6679" stroke-width="13"/><path d="M64 112h112" stroke="#fff5df" stroke-width="4"/></svg>'
+    };
+    const visual=art[option.id]||'<svg viewBox="0 0 240 150"><path d="M120 18l24 42 48 15-48 15-24 42-24-42-48-15 48-15z" fill="#f0d08d" stroke="#8c5b55" stroke-width="6"/></svg>';
+    const kind=option.type==="instant"?"USO ÚNICO":"APRIMORAMENTO";
+    return '<div class="skill-art skill-art-stat skill-art-'+option.id+'">'+visual+'<small>'+kind+'</small><i>✦</i></div>';
+  }
 
   function showAdventureModal(){
     modalRoot.innerHTML='<div class="home-dialog-backdrop"><section class="home-dialog" role="dialog" aria-modal="true" aria-labelledby="adventureDialogTitle"><div class="home-dialog-kicker">AVENTURA DE LETILÇA</div><h2 id="adventureDialogTitle">Modo Aventura</h2><p>Sobreviva na Praia do Sossego, enfrente as criaturas e aprimore suas habilidades a cada partida.</p><div class="home-dialog-actions"><button class="home-dialog-secondary" data-action="close-home-dialog">VOLTAR</button><button class="home-dialog-primary" data-action="go-prep">JOGAR <span>→</span></button></div></section></div>';
@@ -720,11 +750,13 @@
       '</section>';
   }
   function renderCollection() {
-    function catalogCard(icon,name,description,tag,unknown){
+    function catalogCard(icon,name,description,tag,unknown,artwork){
+      const art=artwork||('<div class="catalog-art">'+icon+'</div>');
       return '<article class="catalog-card '+(unknown?"is-unknown":"")+'">'+
-        '<div class="catalog-art">'+icon+'</div><div class="catalog-copy"><strong>'+escapeHtml(name)+'</strong>'+
-        (description?'<p>'+escapeHtml(description)+'</p>':"")+
-        (tag?'<span class="catalog-tag">'+escapeHtml(tag)+'</span>':"")+'</div></article>';
+        '<div class="catalog-card-meta"><span>REGISTRO DE CAMPO</span><b>'+(unknown?"SEGREDO":escapeHtml(tag||"DESCOBERTO"))+'</b></div>'+
+        '<div class="catalog-card-artwork">'+art+'</div>'+
+        '<div class="catalog-copy"><strong>'+escapeHtml(name)+'</strong>'+
+        (description?'<p>'+escapeHtml(description)+'</p>':"")+'</div></article>';
     }
     const wearables=wearableDefs.map(function(item){
       const found=save.allWearablesMode||(save.discoveredWearables||[]).includes(item.id);
@@ -740,7 +772,7 @@
     }).join("");
     const skills=Object.keys(skillDefs).map(function(id){
       const item=skillDefs[id],seen=save.discoveries.includes(id);
-      return seen?catalogCard(item.icon,item.name,item.desc,item.rarity.toUpperCase(),false):catalogCard("?","???","","NÃO DESCOBERTO",true);
+      return seen?catalogCard(item.icon,item.name,item.desc,item.rarity.toUpperCase(),false,skillArtwork(id)):catalogCard("?","???","","NÃO DESCOBERTO",true);
     }).join("");
     const known=["hand","onion","pickle","crowd"].concat(save.unlockedMonsters);
     const monsters=known.map(function(id){
@@ -755,14 +787,14 @@
       wearables:{label:"Itens vestíveis",description:"Peças e acessórios encontrados nas partidas.",cards:wearables,count:wearableDefs.filter(function(item){return save.allWearablesMode||(save.discoveredWearables||[]).includes(item.id);}).length,total:wearableDefs.length},
       attacks:{label:"Ataques básicos",description:"Técnicas de combate que podem ser equipadas antes da partida.",cards:attacks,count:save.unlockedAttacks.length,total:Object.keys(attackDefs).length},
       specials:{label:"Poderes especiais",description:"Habilidades ativáveis disponíveis no arsenal.",cards:specials,count:save.unlockedSpecials.length,total:Object.keys(specialDefs).length},
-      skills:{label:"Habilidades adicionais",description:"Efeitos passivos e ataques especiais descobertos durante as partidas.",cards:skills,count:Object.keys(skillDefs).filter(function(id){return save.discoveries.includes(id);}).length,total:Object.keys(skillDefs).length},
+      skills:{label:"Cartas de habilidade",description:"Cartas descobertas durante as partidas. Cada ilustração representa o efeito que você pode evoluir.",cards:skills,count:Object.keys(skillDefs).filter(function(id){return save.discoveries.includes(id);}).length,total:Object.keys(skillDefs).length},
       monsters:{label:"Monstros",description:"Criaturas já encontradas na Praia do Sossego.",cards:monsters+unknownMonsters,count:4+save.unlockedMonsters.length,total:4+Object.keys(monsterShopDefs).length}
     };
     const tabs=[
       ["wearables","Vestíveis","♧"],
       ["attacks","Ataques","⚔"],
       ["specials","Poderes","✧"],
-      ["skills","Habilidades","◇"],
+      ["skills","Cartas","◇"],
       ["monsters","Monstros","☠"]
     ];
     const nav=tabs.map(function(tab,index){
@@ -1114,13 +1146,13 @@
       return {id:id,type:"skill",name:skill.name,icon:skill.icon,desc:current?skill.desc+" Nível atual: "+current+" → após escolher: "+(current+1)+".":skill.desc,rarity:skill.rarity,color:skill.color};
     });
     const stats=[
-      {id:"damage",type:"stat",name:"Treino de Pilates",icon:"🧘",desc:"Dano atual: "+damageNow+"% do valor inicial. Após +15% sobre o total atual: "+pct(game.stats.damage*1.15,baseDamage)+"%.",rarity:"Comum"},
-      {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"🍫",desc:"Frequência atual: "+attackSpeedNow+"% do valor inicial. Após +15% sobre o total atual: "+pct((game.stats.baseAttackSpeed||1)*1.15,1)+"%.",rarity:"Comum"},
-      {id:"area",type:"stat",name:"Óculos de Grau",icon:"👓",desc:"Área atual: "+areaNow+"% do valor inicial. Após +12% sobre o total atual: "+pct((game.stats.area||1)*1.12,1)+"%.",rarity:"Comum"},
-      {id:"move",type:"stat",name:"Passos Rápidos",icon:"👟",desc:"Velocidade atual: "+moveNow+"% do valor inicial. Após +7% sobre o total atual: "+pct(game.stats.move*1.07,baseMove)+"%.",rarity:"Comum"},
-      {id:"hp",type:"stat",name:"Guaraná Zero",icon:"🥤",desc:"Vida máxima atual: "+game.player.maxHp+". Após escolher: "+(game.player.maxHp+40)+".",rarity:"Comum"},
-      {id:"resistance",type:"stat",name:"Cobertor",icon:"🛌",desc:"Dano recebido atual: "+damageTakenNow+"% do normal. Após reduzir mais 15% sobre o valor atual: "+pct((game.stats.resistance||1)*.85,1)+"%.",rarity:"Comum"},
-      {id:"magnet",type:"stat",name:"Encomenda da Shopee",icon:"📦",desc:"Alcance de coleta atual: "+Math.round(game.stats.magnet)+". Após escolher: "+Math.round(game.stats.magnet+55)+".",rarity:"Comum"}
+      {id:"damage",type:"stat",name:"Treino de Pilates",icon:"🧘",desc:"Dano: "+damageNow+"% → "+pct(game.stats.damage*1.15,baseDamage)+"% do valor inicial (+15% sobre o total atual).",rarity:"Comum"},
+      {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"🍫",desc:"Velocidade de ataque: "+attackSpeedNow+"% → "+pct((game.stats.baseAttackSpeed||1)*1.15,1)+"% do valor inicial.",rarity:"Comum"},
+      {id:"area",type:"stat",name:"Óculos de Grau",icon:"👓",desc:"Área dos efeitos: "+areaNow+"% → "+pct((game.stats.area||1)*1.12,1)+"% do valor inicial.",rarity:"Comum"},
+      {id:"move",type:"stat",name:"Passos Rápidos",icon:"👟",desc:"Movimento: "+moveNow+"% → "+pct(game.stats.move*1.07,baseMove)+"% do valor inicial.",rarity:"Comum"},
+      {id:"hp",type:"stat",name:"Guaraná Zero",icon:"🥤",desc:"Vida máxima: "+game.player.maxHp+" → "+(game.player.maxHp+40)+" pontos (+40).",rarity:"Comum"},
+      {id:"resistance",type:"stat",name:"Cobertor",icon:"🛌",desc:"Dano recebido: "+damageTakenNow+"% → "+pct((game.stats.resistance||1)*.85,1)+"% do normal (-15% sobre o valor atual).",rarity:"Comum"},
+      {id:"magnet",type:"stat",name:"Encomenda da Shopee",icon:"📦",desc:"Alcance de coleta: "+Math.round(game.stats.magnet)+" → "+Math.round(game.stats.magnet+55)+" unidades (+55).",rarity:"Comum"}
     ];
     const instant=[
       {id:"chilique",type:"instant",name:"Chilique",icon:"😱",desc:"Um grito elimina todos os monstros presentes no mapa. Uso único.",rarity:"Épica",color:"#e99aa6"},
