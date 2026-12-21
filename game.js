@@ -1445,7 +1445,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     if (id === "taylor" && manual && game.shotTimer <= 0) {
       fireProjectile("note", 310, 8, 7, "#f7acd0", 5, 0);
       if(game.skills.pepper)createPepperTrail(Math.atan2(game.aim.y,game.aim.x));
-      game.shotTimer = 0.22 / game.stats.attackSpeed;
+      game.shotTimer = 0.22 / (game.stats.attackSpeed * 0.9);
     }
     if (id === "zoltraak" && manual && game.shotTimer <= 0) {
       const angle = Math.atan2(game.aim.y, game.aim.x);
