@@ -1983,3 +1983,98 @@ body.adventure-themed-screen .empty-state{
 @media(prefers-reduced-motion:reduce){
   body.adventure-themed-screen *,body.game-active *{transition:none!important;animation:none!important}
 }
+
+
+/* Cartas de habilidade — moldura RPG 16-bit e arte em destaque. */
+body.adventure-themed-screen .catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+body.adventure-themed-screen .catalog-card{
+ display:flex!important;flex-direction:column!important;gap:9px!important;min-width:0;min-height:286px;padding:10px!important;
+ border:3px solid rgba(241,197,139,.78)!important;border-radius:0!important;
+ background:linear-gradient(155deg,#7d3a56 0%,#4a2948 66%,#35213d 100%)!important;
+ box-shadow:inset 0 2px 0 rgba(255,239,196,.22),inset 0 -4px 0 rgba(34,17,39,.5),4px 5px 0 #21152d!important;
+ transition:transform .14s,border-color .14s,filter .14s!important
+}
+body.adventure-themed-screen .catalog-card:hover{transform:translate(-2px,-2px)!important;border-color:#ffe5ad!important;filter:brightness(1.08)}
+body.adventure-themed-screen .catalog-card-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:15px;color:#f0c58e;font:800 7px Georgia,serif;letter-spacing:.12em}
+body.adventure-themed-screen .catalog-card-meta b{padding:3px 5px;border:1px solid rgba(245,203,144,.42);color:#ffe5b2;font:800 7px Georgia,serif;letter-spacing:.08em;white-space:nowrap}
+body.adventure-themed-screen .catalog-card-artwork{
+ position:relative;display:grid;place-items:center;overflow:hidden;width:100%;height:116px;flex:none;border:2px solid rgba(247,207,150,.83);
+ background:linear-gradient(135deg,rgba(255,226,174,.08),transparent 42%),radial-gradient(ellipse at 50% 42%,rgba(236,157,177,.25),transparent 67%),#30203c;
+ box-shadow:inset 0 0 0 3px rgba(255,235,188,.07),3px 4px 0 #26172f
+}
+body.adventure-themed-screen .catalog-card-artwork:after{content:"";position:absolute;inset:5px;pointer-events:none;border:1px solid rgba(255,223,164,.15)}
+body.adventure-themed-screen .catalog-card-artwork>.catalog-art{
+ display:grid;place-items:center;width:64px;height:64px;margin:0;border:2px solid #e6bd84;border-radius:0!important;background:linear-gradient(145deg,#a45170,#59314f)!important;
+ color:#ffedce;font-size:37px;box-shadow:inset 0 2px 0 rgba(255,245,214,.25),3px 4px 0 #24172e
+}
+body.adventure-themed-screen .catalog-card-artwork>.skill-art{width:100%;height:100%;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+body.adventure-themed-screen .catalog-card-artwork>.skill-art:before,body.adventure-themed-screen .catalog-card-artwork>.skill-art:after{display:none!important}
+body.adventure-themed-screen .catalog-card-artwork>.skill-art svg,body.adventure-themed-screen .catalog-card-artwork>.skill-art .pixel-skill-canvas{
+ display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(3px 4px 0 rgba(20,12,30,.35))
+}
+body.adventure-themed-screen .catalog-card-artwork .art-glint{z-index:2;color:#ffdf9e;text-shadow:2px 2px #633047;font-size:10px}
+body.adventure-themed-screen .catalog-copy{display:flex;flex:1;flex-direction:column;gap:5px;min-width:0;padding:2px 2px 0}
+body.adventure-themed-screen .catalog-copy strong{display:block;color:#fff0d6!important;font:700 13px/1.2 Georgia,serif!important;letter-spacing:.005em;text-shadow:1px 2px #542640}
+body.adventure-themed-screen .catalog-copy p{margin:0!important;color:#e6cbd0!important;font:500 10px/1.48 Inter,ui-sans-serif,system-ui,sans-serif!important}
+body.adventure-themed-screen .catalog-card.is-unknown{border-style:dashed!important;border-color:rgba(195,149,173,.55)!important;background:linear-gradient(155deg,#52344f,#30243b)!important}
+body.adventure-themed-screen .catalog-card.is-unknown .catalog-card-meta b{color:#c9a4b8;border-color:rgba(196,151,176,.35)}
+body.adventure-themed-screen .catalog-card.is-unknown .catalog-card-artwork{border-style:dashed;border-color:#bb91a8;background:repeating-linear-gradient(135deg,#34253f 0 8px,#3c2944 8px 16px)}
+body.adventure-themed-screen .catalog-card.is-unknown .catalog-art{background:#422c48!important;border:2px dashed #bd91a5!important;color:#e3b3c4}
+body.adventure-themed-screen .collection-main-heading h3{font-size:29px!important;letter-spacing:.01em}
+body.adventure-themed-screen .collection-main-heading p{max-width:580px;font-size:11px!important;line-height:1.5}
+
+/* Cartas de evolução: hierarquia visual, ilustrações específicas e leitura rápida. */
+.level-modal{width:min(100%,1120px)!important;max-height:92vh;overflow:auto;padding:clamp(18px,2.4vw,30px)!important}
+.level-modal-heading{margin-bottom:20px!important}
+.level-modal-heading .eyebrow{font:800 9px Georgia,serif!important;letter-spacing:.18em}
+.level-modal-heading h2{font-size:clamp(24px,3vw,35px)!important}
+.level-modal-heading p{font-size:12px!important;line-height:1.5}
+.level-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:15px!important}
+.level-choice-card{
+ position:relative;display:flex;flex-direction:column;gap:0;min-height:354px!important;padding:12px!important;
+ border:3px solid rgba(241,197,139,.8)!important;border-radius:0!important;background:linear-gradient(160deg,#773650,#472742 66%,#30203b)!important;
+ box-shadow:inset 0 2px 0 rgba(255,239,196,.2),inset 0 -4px 0 rgba(34,17,39,.46),4px 5px 0 #1e1429!important;
+ transition:transform .14s,border-color .14s,filter .14s!important
+}
+.level-choice-card:before{height:4px!important;background:repeating-linear-gradient(90deg,#f4c78d 0 12px,#d77988 12px 20px,#a7b99a 20px 28px)!important}
+.level-choice-card:hover{transform:translate(-2px,-3px)!important;border-color:#ffe6b0!important;filter:brightness(1.08);box-shadow:inset 0 2px 0 rgba(255,239,196,.22),5px 7px 0 #1e1429!important}
+.level-choice-card:focus-visible{outline:3px solid #fff0bd!important;outline-offset:3px}
+.level-card-top{min-height:25px!important;gap:7px!important}
+.level-rarity,.level-type{font:900 8px Georgia,serif!important;letter-spacing:.1em!important;border-radius:0!important;text-transform:uppercase}
+.level-rarity{padding:5px 7px!important;border:1px solid rgba(245,202,143,.35)}
+.level-rarity.common{background:#5e4554!important;color:#f5dfbf!important}
+.level-rarity.rare{background:#345c65!important;color:#d0f0e6!important}
+.level-rarity.epic{background:#5b3a70!important;color:#efd7ff!important}
+.level-rarity.legendary{background:#75512d!important;color:#ffe8a7!important;border-color:#e7c17b!important}
+.level-type{color:#f1c7ae!important;text-align:right}
+.level-choice-card .skill-art{
+ position:relative;display:grid;place-items:center;height:150px!important;margin:11px 0 13px!important;overflow:hidden;
+ border:2px solid rgba(245,202,143,.8)!important;background:radial-gradient(ellipse at 50% 45%,rgba(245,188,163,.2),transparent 67%),linear-gradient(145deg,#39253f,#2b2039)!important;
+ box-shadow:inset 0 0 0 3px rgba(255,235,188,.07),3px 4px 0 #281731!important
+}
+.level-choice-card .skill-art:after{content:"";position:absolute;inset:5px;pointer-events:none;border:1px solid rgba(255,227,172,.14)}
+.level-choice-card .skill-art svg,.level-choice-card .skill-art .pixel-skill-canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(3px 4px 0 rgba(20,12,30,.32))}
+.level-choice-card .skill-art-stat small{z-index:2;bottom:5px!important;padding:3px 7px;border:1px solid rgba(245,202,143,.45);background:#38243d;color:#f5d7b5!important;font:800 7px Georgia,serif!important;letter-spacing:.13em!important}
+.level-choice-card .skill-art-stat i{z-index:2;top:7px!important;right:9px!important}
+.level-card-copy{display:flex;flex:1;flex-direction:column;gap:6px}
+.level-card-copy strong{color:#fff0d6!important;font:700 16px/1.2 Georgia,serif!important;text-shadow:1px 2px #542640}
+.level-card-copy p{margin:0 0 10px!important;min-height:0!important;color:#e8cdd1!important;font:500 11px/1.5 Inter,ui-sans-serif,system-ui,sans-serif!important}
+.level-card-footer{margin-top:auto;padding-top:10px!important;border-top:2px solid rgba(241,197,139,.24)!important;color:#f0c995!important;font:800 8px Georgia,serif!important;letter-spacing:.09em!important}
+.level-card-footer b{color:#ffe8b2!important;font-size:8px}
+@media(max-width:900px){body.adventure-themed-screen .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:680px){
+ body.adventure-themed-screen .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body.adventure-themed-screen .catalog-card{min-height:0;padding:8px!important}
+ body.adventure-themed-screen .catalog-card-meta{font-size:6px}
+ body.adventure-themed-screen .catalog-card-meta b{font-size:6px}
+ body.adventure-themed-screen .catalog-card-artwork{height:100px}
+ body.adventure-themed-screen .catalog-copy strong{font-size:11px!important}
+ body.adventure-themed-screen .catalog-copy p{font-size:9px!important;line-height:1.4!important}
+ .level-modal{max-height:94vh;padding:14px!important}
+ .level-choice-grid{grid-template-columns:1fr!important;gap:11px!important;max-height:none!important;overflow:visible!important}
+ .level-choice-card{min-height:0!important;padding:10px!important}
+ .level-choice-card .skill-art{height:120px!important;margin:8px 0 10px!important}
+ .level-card-copy p{font-size:10px!important;margin-bottom:8px!important}
+}
+@media(max-width:390px){body.adventure-themed-screen .catalog-grid{grid-template-columns:1fr!important}}
+
