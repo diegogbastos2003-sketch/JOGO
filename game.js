@@ -81,58 +81,58 @@
 
   const attackDefs = {
     taylor: { name: "Poder da Taylor", icon: "♫", desc: "Notas musicais em linha reta. Mira manual, disparo rápido e dano baixo.", price: 0, mode: "manual" },
-    pingpong: { name: "Pingue-Pongue", icon: "🏓", desc: "Uma bolinha veloz causa pouco dano, mas ricocheteia entre muitos monstros.", price: 500, mode: "manual" },
+    pingpong: { name: "Pingue-Pongue", icon:"", desc: "Uma bolinha veloz causa pouco dano, mas ricocheteia entre muitos monstros.", price: 500, mode: "manual" },
     zoltraak: { name: "Zoltraak", icon: "✧", desc: "Magia arcana de longo alcance: cada toque dispara um selo rúnico pesado, com impacto explosivo.", price: 1300, mode: "manual" },
-    water: { name: "Respiração da Água", icon: "〰", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 1100, mode: "area" },
+    water: { name: "Respiração da Água", icon:"", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 1100, mode: "area" },
     clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 900, mode: "auto" },
-    hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon: "💇", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 1700, mode: "manual" },
-    turtleShell: { name: "Casquinha de Luchinha", icon: "🐢", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 700, mode: "manual" },
-    cuteGaze: { name: "Olhar Fofo", icon: "🥺", desc: "Dispara raios fofos quase contínuos pelos olhos, em linha reta e a uma distância maior.", price: 300, mode: "auto" },
-    paintOrbit: { name: "Órbitas de Tinta", icon: "🖌️", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 1500, mode: "area" }
+    hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon:"", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 1700, mode: "manual" },
+    turtleShell: { name: "Casquinha de Luchinha", icon:"", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 700, mode: "manual" },
+    cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Dispara raios fofos quase contínuos pelos olhos, em linha reta e a uma distância maior.", price: 300, mode: "auto" },
+    paintOrbit: { name: "Órbitas de Tinta", icon:"", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 1500, mode: "area" }
   };
 
   const specialDefs = {
-    bench: { name: "Banquinho da Superioridade", icon: "🪑", desc: "Letilça fica imóvel por alguns segundos e libera ondas de impacto ao redor.", price: 0, cooldown: 30 },
-    badu: { name: "Badu — Preguiça Contagiante", icon: "🐈", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 1700, cooldown: 58 },
-    letisla: { name: "Fúria da Letilsa", icon: "😤", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 1300, cooldown: 40 },
-    pasta: { name: "Macarronada da Família", icon: "🍝", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 2100, cooldown: 42 },
-    barbie: { name: "Desfile da Barbie", icon: "💖", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 500, cooldown: 42 },
-    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon: "🚗", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 900, cooldown: 42 },
-    invisibility: { name: "Capa da Invisibilidade", icon: "🪄", desc: "Fica invisível e atravessa monstros por 6 segundos. Recarga de 50 segundos.", price: 3000, cooldown: 50 },
-    ciciSkates: { name: "Patins da Cici", icon: "🛼", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 2500, cooldown: 48 }
+    bench: { name: "Banquinho da Superioridade", icon:"", desc: "Letilça fica imóvel por alguns segundos e libera ondas de impacto ao redor.", price: 0, cooldown: 30 },
+    badu: { name: "Badu — Preguiça Contagiante", icon:"", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 1700, cooldown: 58 },
+    letisla: { name: "Fúria da Letilsa", icon:"", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 1300, cooldown: 40 },
+    pasta: { name: "Macarronada da Família", icon:"", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 2100, cooldown: 42 },
+    barbie: { name: "Desfile da Barbie", icon:"", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 500, cooldown: 42 },
+    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon:"", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 900, cooldown: 42 },
+    invisibility: { name: "Capa da Invisibilidade", icon:"", desc: "Fica invisível e atravessa monstros por 6 segundos. Recarga de 50 segundos.", price: 3000, cooldown: 50 },
+    ciciSkates: { name: "Patins da Cici", icon:"", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 2500, cooldown: 48 }
   };
 
   const skillDefs = {
-    peony: { name: "Peônia — Dança das Pétalas", icon: "🌸", desc: "Pétalas giram ao redor de Letilça e ferem os inimigos que chegam perto.", rarity: "Rara", color: "#f39bc5", max: 5 },
-    sunflower: { name: "Girassol — Chuva Solar", icon: "🌻", desc: "Um raio atinge um ponto aleatório da arena e explode em uma grande área. Causa muito dano, mas demora mais para cair novamente.", rarity: "Épica", color: "#ffd36d", max: 5 },
-    lily: { name: "Lírio — Serenidade", icon: "🤍", desc: "Uma onda de serenidade desacelera os inimigos próximos e recupera parte da vida de Letilça.", rarity: "Rara", color: "#c6e8ed", max: 5 },
-    rose: { name: "Rosa — Jardim de Espinhos", icon: "🌹", desc: "Espinhos emergem da areia, causam dano e prendem os inimigos por alguns instantes.", rarity: "Épica", color: "#ed829c", max: 5 },
-    igual: { name: "IGUAL TU!", icon: "🪞", desc: "Copia a aparência de um inimigo e aumenta a velocidade dos ataques em 30% enquanto o efeito estiver ativo.", rarity: "Épica", color: "#bd9bea", max: 4 },
-    fofoca: { name: "Fofoca — Língua Afiada", icon: "💌", desc: "Marca um inimigo; a fofoca se espalha para os próximos e causa dano leve em grupo.", rarity: "Rara", color: "#c6a8c4", max: 5 },
-    sushi: { name: "Festival de Sushi", icon: "🍣", desc: "Peças de sushi procuram inimigos próximos e causam dano ao atingi-los.", rarity: "Comum", color: "#f5a77d", max: 5 },
-    espresso: { name: "Espresso — Sabrina", icon: "☕", desc: "Cada nível concede +7% de velocidade de movimento durante toda a partida.", rarity: "Rara", color: "#cfa77d", max: 5 },
-    fairy: { name: "Pó de Fada — Tinker Bell", icon: "✨", desc: "Envia pó mágico contra vários inimigos e reduz bastante a velocidade deles. Os níveis aumentam a lentidão e o número de alvos.", rarity: "Rara", color: "#b9d88b", max: 5 },
-    perfume: { name: "Perfume da Destruição", icon: "🧴", desc: "Deixa uma névoa perfumada no caminho. Inimigos que a atravessam recebem dano e ficam lentos.", rarity: "Rara", color: "#e6a4cf", max: 5 },
-    rhinitis: { name: "Ataque de Rinite", icon: "🤧", desc: "Um espirro infecta os inimigos próximos. A rinite se espalha entre eles e causa dano contínuo.", rarity: "Épica", color: "#b6d88f", max: 5 },
-    dryer: { name: "Secador Supersônico", icon: "💨", desc: "Dispara uma rajada de ar quente em cone, empurrando os inimigos para longe.", rarity: "Comum", color: "#b7dce5", max: 5 },
-    skateboard: { name: "Skate da Velocidade", icon: "🛹", desc: "Letilça ganha velocidade sobre o skate e avança em arrancadas que derrubam os inimigos no caminho.", rarity: "Épica", color: "#e7bd77", max: 5 },
-    tennis: { name: "Bolinhas de Tênis", icon: "🎾", desc: "Bolinhas quicam pela arena, atingem vários inimigos e liberam energia a cada impacto.", rarity: "Rara", color: "#c9d879", max: 5 },
-    sal: { name: "Sal — Ataque Cardíaco", icon: "🧂", desc: "Uma pitada de sal pode causar um ataque cardíaco e provocar dano crítico nos inimigos.", rarity: "Épica", color: "#e7d7b4", max: 5 },
-    piercing: { name: "Fura-Fila", icon: "🎯", desc: "Os ataques básicos atravessam mais inimigos antes de desaparecer.", rarity: "Rara", color: "#9fc5e5", max: 5 },
-    tears: { name: "Lágrimas Explosivas", icon: "😭", desc: "Quando um ataque básico derrota um inimigo, ele explode em lágrimas e fere os adversários próximos.", rarity: "Épica", color: "#8fc9e8", max: 5 },
-    impactWave: { name: "Onda de Impacto", icon: "💥", desc: "Os ataques básicos liberam uma onda de impacto que também atinge inimigos alinhados atrás do alvo.", rarity: "Rara", color: "#e8b97a", max: 5 },
-    boomerang: { name: "Bumerangue Veloz", icon: "🪃", desc: "Arremessa um bumerangue que atravessa os inimigos e retorna para Letilça.", rarity: "Rara", color: "#d6ad6c", max: 5 },
-    stillWater: { name: "Beber Água", icon: "💧", desc: "Enquanto Letilça fica parada, os ataques básicos causam +100% de dano e ficam 30% mais rápidos no nível 1. Os níveis seguintes ampliam o bônus de dano.", rarity: "Épica", color: "#9bd9e7", max: 5 },
-    pepper: { name: "Spray de Pimenta", icon: "🌶️", desc: "Os ataques básicos deixam uma faixa de pimenta no chão. Inimigos que passam por ela recebem dano.", rarity: "Rara", color: "#e88e71", max: 5 },
-    tsukiClaws: { name: "Tsuki — Arranhões", icon: "🐾", desc: "Arranhões de Tsuki atravessam a arena e ferem todos os inimigos no caminho.", rarity: "Épica", color: "#b8b0c9", max: 5 },
-    mirrorMakeup: { name: "Espelho de Maquiagem", icon: "🪞", desc: "Pode duplicar um ataque básico na direção oposta. A chance de duplicação cresce a cada nível.", rarity: "Rara", color: "#d8b5e8", max: 5 },
-    bite: { name: "Mordida", icon: "🦷", desc: "Uma boca aparece à frente de Letilça em intervalos regulares e morde os inimigos próximos.", rarity: "Comum", color: "#e6b0a6", max: 5 },
-    pequi: { name: "Molho de Pequi", icon: "🫙", desc: "Arremessa um pote de molho de pequi. Ao quebrar, ele deixa uma poça venenosa na areia.", rarity: "Rara", color: "#d5bf68", max: 5 },
-    dipirona: { name: "Dipirona", icon: "💊", desc: "Cria um escudo por alguns instantes, bloqueando golpes automaticamente em intervalos regulares.", rarity: "Comum", color: "#b8d8e4", max: 5 },
-    guardianSpirit: { name: "Proteção Espiritual", icon: "🔮", desc: "Concede 25% de chance, no nível 1, de refletir projéteis inimigos.", rarity: "Épica", color: "#b5a8ec", max: 5 },
-    guacamole: { name: "Guacamole", icon: "🥑", desc: "Um abacate é atraído até Letilça e causa dano nos inimigos que atravessa.", rarity: "Rara", color: "#9bc779", max: 5 },
-    calmPatience: { name: "Calma e Paciência", icon: "🧘", desc: "Uma aura permanente reduz em 25% a velocidade dos inimigos próximos. Cada nível amplia o alcance e aumenta a lentidão.", rarity: "Rara", color: "#a9cfc4", max: 5 },
-    batmanCape: { name: "Capa do Batman", icon: "🦇", desc: "A cada 45 segundos, teletransporta Letilça para um ponto seguro e aleatório, longe da multidão.", rarity: "Lendária", color: "#e7c36f", max: 1 }
+    peony: { name: "Peônia — Dança das Pétalas", icon:"", desc: "Pétalas giram ao redor de Letilça e ferem os inimigos que chegam perto.", rarity: "Rara", color: "#f39bc5", max: 5 },
+    sunflower: { name: "Girassol — Chuva Solar", icon:"", desc: "Um raio atinge um ponto aleatório da arena e explode em uma grande área. Causa muito dano, mas demora mais para cair novamente.", rarity: "Épica", color: "#ffd36d", max: 5 },
+    lily: { name: "Lírio — Serenidade", icon:"", desc: "Uma onda de serenidade desacelera os inimigos próximos e recupera parte da vida de Letilça.", rarity: "Rara", color: "#c6e8ed", max: 5 },
+    rose: { name: "Rosa — Jardim de Espinhos", icon:"", desc: "Espinhos emergem da areia, causam dano e prendem os inimigos por alguns instantes.", rarity: "Épica", color: "#ed829c", max: 5 },
+    igual: { name: "IGUAL TU!", icon:"", desc: "Copia a aparência de um inimigo e aumenta a velocidade dos ataques em 30% enquanto o efeito estiver ativo.", rarity: "Épica", color: "#bd9bea", max: 4 },
+    fofoca: { name: "Fofoca — Língua Afiada", icon:"", desc: "Marca um inimigo; a fofoca se espalha para os próximos e causa dano leve em grupo.", rarity: "Rara", color: "#c6a8c4", max: 5 },
+    sushi: { name: "Festival de Sushi", icon:"", desc: "Peças de sushi procuram inimigos próximos e causam dano ao atingi-los.", rarity: "Comum", color: "#f5a77d", max: 5 },
+    espresso: { name: "Espresso — Sabrina", icon:"", desc: "Cada nível concede +7% de velocidade de movimento durante toda a partida.", rarity: "Rara", color: "#cfa77d", max: 5 },
+    fairy: { name: "Pó de Fada — Tinker Bell", icon:"", desc: "Envia pó mágico contra vários inimigos e reduz bastante a velocidade deles. Os níveis aumentam a lentidão e o número de alvos.", rarity: "Rara", color: "#b9d88b", max: 5 },
+    perfume: { name: "Perfume da Destruição", icon:"", desc: "Deixa uma névoa perfumada no caminho. Inimigos que a atravessam recebem dano e ficam lentos.", rarity: "Rara", color: "#e6a4cf", max: 5 },
+    rhinitis: { name: "Ataque de Rinite", icon:"", desc: "Um espirro infecta os inimigos próximos. A rinite se espalha entre eles e causa dano contínuo.", rarity: "Épica", color: "#b6d88f", max: 5 },
+    dryer: { name: "Secador Supersônico", icon:"", desc: "Dispara uma rajada de ar quente em cone, empurrando os inimigos para longe.", rarity: "Comum", color: "#b7dce5", max: 5 },
+    skateboard: { name: "Skate da Velocidade", icon:"", desc: "Letilça ganha velocidade sobre o skate e avança em arrancadas que derrubam os inimigos no caminho.", rarity: "Épica", color: "#e7bd77", max: 5 },
+    tennis: { name: "Bolinhas de Tênis", icon:"", desc: "Bolinhas quicam pela arena, atingem vários inimigos e liberam energia a cada impacto.", rarity: "Rara", color: "#c9d879", max: 5 },
+    sal: { name: "Sal — Ataque Cardíaco", icon:"", desc: "Uma pitada de sal pode causar um ataque cardíaco e provocar dano crítico nos inimigos.", rarity: "Épica", color: "#e7d7b4", max: 5 },
+    piercing: { name: "Fura-Fila", icon:"", desc: "Os ataques básicos atravessam mais inimigos antes de desaparecer.", rarity: "Rara", color: "#9fc5e5", max: 5 },
+    tears: { name: "Lágrimas Explosivas", icon:"", desc: "Quando um ataque básico derrota um inimigo, ele explode em lágrimas e fere os adversários próximos.", rarity: "Épica", color: "#8fc9e8", max: 5 },
+    impactWave: { name: "Onda de Impacto", icon:"", desc: "Os ataques básicos liberam uma onda de impacto que também atinge inimigos alinhados atrás do alvo.", rarity: "Rara", color: "#e8b97a", max: 5 },
+    boomerang: { name: "Bumerangue Veloz", icon:"", desc: "Arremessa um bumerangue que atravessa os inimigos e retorna para Letilça.", rarity: "Rara", color: "#d6ad6c", max: 5 },
+    stillWater: { name: "Beber Água", icon:"", desc: "Enquanto Letilça fica parada, os ataques básicos causam +100% de dano e ficam 30% mais rápidos no nível 1. Os níveis seguintes ampliam o bônus de dano.", rarity: "Épica", color: "#9bd9e7", max: 5 },
+    pepper: { name: "Spray de Pimenta", icon:"", desc: "Os ataques básicos deixam uma faixa de pimenta no chão. Inimigos que passam por ela recebem dano.", rarity: "Rara", color: "#e88e71", max: 5 },
+    tsukiClaws: { name: "Tsuki — Arranhões", icon:"", desc: "Arranhões de Tsuki atravessam a arena e ferem todos os inimigos no caminho.", rarity: "Épica", color: "#b8b0c9", max: 5 },
+    mirrorMakeup: { name: "Espelho de Maquiagem", icon:"", desc: "Pode duplicar um ataque básico na direção oposta. A chance de duplicação cresce a cada nível.", rarity: "Rara", color: "#d8b5e8", max: 5 },
+    bite: { name: "Mordida", icon:"", desc: "Uma boca aparece à frente de Letilça em intervalos regulares e morde os inimigos próximos.", rarity: "Comum", color: "#e6b0a6", max: 5 },
+    pequi: { name: "Molho de Pequi", icon:"", desc: "Arremessa um pote de molho de pequi. Ao quebrar, ele deixa uma poça venenosa na areia.", rarity: "Rara", color: "#d5bf68", max: 5 },
+    dipirona: { name: "Dipirona", icon:"", desc: "Cria um escudo por alguns instantes, bloqueando golpes automaticamente em intervalos regulares.", rarity: "Comum", color: "#b8d8e4", max: 5 },
+    guardianSpirit: { name: "Proteção Espiritual", icon:"", desc: "Concede 25% de chance, no nível 1, de refletir projéteis inimigos.", rarity: "Épica", color: "#b5a8ec", max: 5 },
+    guacamole: { name: "Guacamole", icon:"", desc: "Um abacate é atraído até Letilça e causa dano nos inimigos que atravessa.", rarity: "Rara", color: "#9bc779", max: 5 },
+    calmPatience: { name: "Calma e Paciência", icon:"", desc: "Uma aura permanente reduz em 25% a velocidade dos inimigos próximos. Cada nível amplia o alcance e aumenta a lentidão.", rarity: "Rara", color: "#a9cfc4", max: 5 },
+    batmanCape: { name: "Capa do Batman", icon:"", desc: "A cada 45 segundos, teletransporta Letilça para um ponto seguro e aleatório, longe da multidão.", rarity: "Lendária", color: "#e7c36f", max: 1 }
   };
 
   const enemyDefs = {
@@ -162,47 +162,47 @@
   const wearableSlotLabels={hand:"Mão / pulso",footwear:"Calçado",clothing:"Roupa",head:"Cabeça"};
   const wearableRarityChances=[{rarity:"Comum",chance:55},{rarity:"Raro",chance:25},{rarity:"Épico",chance:15},{rarity:"Lendário",chance:5}];
   const wearableDefs=[
-    {id:"giant-pen",slot:"hand",name:"Caneta gigante",icon:"🖊️",rarity:"Comum",description:"Aumenta a velocidade de ataque em 6%.",modifiers:{attackSpeed:1.06}},
-    {id:"iphone",slot:"hand",name:"iPhone",icon:"📱",rarity:"Comum",description:"Aumenta a velocidade de ataque em 8%.",modifiers:{attackSpeed:1.08}},
-    {id:"snow-globe",slot:"hand",name:"Globinho de neve",icon:"❄️",rarity:"Raro",description:"Aumenta a velocidade de movimento no frio em 15%.",effectId:"coldMove"},
-    {id:"owala",slot:"hand",name:"Garrafinha Owala",icon:"🧴",rarity:"Épico",description:"Aumenta o dano em 50% quando o personagem está parado.",effectId:"stationaryDamage"},
-    {id:"olivia-pillow",slot:"hand",name:"Almofada Olivia",icon:"🛏️",rarity:"Lendário",description:"Aumenta a chance de aparecerem cartas épicas e lendárias.",effectId:"rareCards"},
-    {id:"xiaomi-watch",slot:"hand",name:"Relógio Xiaomi",icon:"⌚",rarity:"Lendário",description:"Permite trocar as cartas sem precisar acertar o horário no relógio de ponteiro.",effectId:"freeReroll"},
-    {id:"one-dollar",slot:"hand",name:"1 dólar",icon:"💵",rarity:"Épico",description:"Aumenta a atração de moedas em 60%.",effectId:"coinMagnet"},
-    {id:"tennis-shoes",slot:"footwear",name:"Tênis de tênis",icon:"👟",rarity:"Comum",description:"Aumenta a velocidade de movimento em 5% e o dano da bolinha de tênis em 5%.",modifiers:{move:1.05},effectId:"tennisDamage"},
-    {id:"havaianas-farm",slot:"footwear",name:"Chinelo da Havaianas e Farm",icon:"🩴",rarity:"Raro",description:"Aumenta em 25% o alcance e a distância dos ataques básicos.",modifiers:{range:1.25}},
-    {id:"wakeboard",slot:"footwear",name:"Prancha de wakeboard",icon:"🏄",rarity:"Raro",description:"Aumenta em 30% a velocidade de movimento na água e nas nascentes.",effectId:"waterMove"},
-    {id:"dirty-foot",slot:"footwear",name:"Pé preto de sujeira",icon:"🦶",rarity:"Épico",description:"Deixa um rastro de sujeira no chão que causa dano nos monstros.",effectId:"dirtyTrail"},
-    {id:"high-heels",slot:"footwear",name:"Salto alto",icon:"👠",rarity:"Épico",description:"Diminui a velocidade de movimento em 25% e aumenta o dano em 45%.",modifiers:{move:.75,damage:1.45}},
-    {id:"orthopedic-sandal",slot:"footwear",name:"Sandália ortopédica horrível",icon:"🩴",rarity:"Épico",description:"Aumenta a vida máxima em 25%.",modifiers:{maxHp:1.25}},
-    {id:"army-camo",slot:"clothing",name:"Roupa do exército camuflada",icon:"🪖",rarity:"Raro",description:"Animais do zoológico não enxergam você e deixam de perseguir ou atacar.",effectId:"zooCamouflage"},
-    {id:"inter-shirt",slot:"clothing",name:"Camisa do Internacional",icon:"🔵",rarity:"Raro",description:"Item troll: deixa o personagem 25% mais lento.",modifiers:{move:.75}},
-    {id:"batman-cape",slot:"clothing",name:"Capa do Batman",icon:"🦇",rarity:"Épico",description:"Concede 20% de probabilidade de absorver projéteis inimigos.",effectId:"projectileAbsorb"},
-    {id:"diego-coat",slot:"clothing",name:"Casaco do Diego",icon:"🧥",rarity:"Épico",description:"O personagem não toma dano causado pelo frio.",effectId:"coldImmunity"},
-    {id:"pajamas",slot:"clothing",name:"Pijaminha",icon:"🌙",rarity:"Épico",description:"Aumenta o dano em 25% durante a noite.",effectId:"nightDamage"},
-    {id:"flamengo-shirt",slot:"clothing",name:"Camisa do Flamengo",icon:"🔴⚫",rarity:"Lendário",description:"Aumenta o dano em 35% e a velocidade de ataque em 35%.",modifiers:{damage:1.35,attackSpeed:1.35}},
-    {id:"autism-lanyard",slot:"clothing",name:"Cordão de autismo",icon:"🦕",rarity:"Lendário",description:"Invoca dinossauros que aparecem periodicamente e causam dano nos monstros.",effectId:"dinosaurSummon"},
-    {id:"fringe-cut",slot:"head",name:"Corte franjinha",icon:"💇",rarity:"Comum",description:"Aumenta a velocidade de movimento em 7%.",modifiers:{move:1.07}},
-    {id:"makeup",slot:"head",name:"Maquiagem",icon:"💄",rarity:"Comum",description:"Aumenta a velocidade de ataque em 8%.",modifiers:{attackSpeed:1.08}},
-    {id:"earring",slot:"head",name:"Brinco",icon:"💎",rarity:"Comum",description:"Aumenta o dano em 10%.",modifiers:{damage:1.1}},
-    {id:"bune-cap",slot:"head",name:"Buné (boné)",icon:"🧢",rarity:"Raro",description:"Anula a penalidade de velocidade causada pelo calor.",effectId:"heatImmunity"},
-    {id:"glasses",slot:"head",name:"Óculos de grau",icon:"👓",rarity:"Raro",description:"Aumenta em 30% a distância percorrida pelos ataques básicos.",modifiers:{range:1.3}},
-    {id:"night-vision-glasses",slot:"head",name:"Óculos de visão noturna do Edenilson",icon:"🥽",rarity:"Raro",description:"Permite enxergar com clareza durante a noite.",effectId:"nightVision"}
+    {id:"giant-pen",slot:"hand",name:"Caneta gigante",icon:"",rarity:"Comum",description:"Aumenta a velocidade de ataque em 6%.",modifiers:{attackSpeed:1.06}},
+    {id:"iphone",slot:"hand",name:"iPhone",icon:"",rarity:"Comum",description:"Aumenta a velocidade de ataque em 8%.",modifiers:{attackSpeed:1.08}},
+    {id:"snow-globe",slot:"hand",name:"Globinho de neve",icon:"",rarity:"Raro",description:"Aumenta a velocidade de movimento no frio em 15%.",effectId:"coldMove"},
+    {id:"owala",slot:"hand",name:"Garrafinha Owala",icon:"",rarity:"Épico",description:"Aumenta o dano em 50% quando o personagem está parado.",effectId:"stationaryDamage"},
+    {id:"olivia-pillow",slot:"hand",name:"Almofada Olivia",icon:"",rarity:"Lendário",description:"Aumenta a chance de aparecerem cartas épicas e lendárias.",effectId:"rareCards"},
+    {id:"xiaomi-watch",slot:"hand",name:"Relógio Xiaomi",icon:"",rarity:"Lendário",description:"Permite trocar as cartas sem precisar acertar o horário no relógio de ponteiro.",effectId:"freeReroll"},
+    {id:"one-dollar",slot:"hand",name:"1 dólar",icon:"",rarity:"Épico",description:"Aumenta a atração de moedas em 60%.",effectId:"coinMagnet"},
+    {id:"tennis-shoes",slot:"footwear",name:"Tênis de tênis",icon:"",rarity:"Comum",description:"Aumenta a velocidade de movimento em 5% e o dano da bolinha de tênis em 5%.",modifiers:{move:1.05},effectId:"tennisDamage"},
+    {id:"havaianas-farm",slot:"footwear",name:"Chinelo da Havaianas e Farm",icon:"",rarity:"Raro",description:"Aumenta em 25% o alcance e a distância dos ataques básicos.",modifiers:{range:1.25}},
+    {id:"wakeboard",slot:"footwear",name:"Prancha de wakeboard",icon:"",rarity:"Raro",description:"Aumenta em 30% a velocidade de movimento na água e nas nascentes.",effectId:"waterMove"},
+    {id:"dirty-foot",slot:"footwear",name:"Pé preto de sujeira",icon:"",rarity:"Épico",description:"Deixa um rastro de sujeira no chão que causa dano nos monstros.",effectId:"dirtyTrail"},
+    {id:"high-heels",slot:"footwear",name:"Salto alto",icon:"",rarity:"Épico",description:"Diminui a velocidade de movimento em 25% e aumenta o dano em 45%.",modifiers:{move:.75,damage:1.45}},
+    {id:"orthopedic-sandal",slot:"footwear",name:"Sandália ortopédica horrível",icon:"",rarity:"Épico",description:"Aumenta a vida máxima em 25%.",modifiers:{maxHp:1.25}},
+    {id:"army-camo",slot:"clothing",name:"Roupa do exército camuflada",icon:"",rarity:"Raro",description:"Animais do zoológico não enxergam você e deixam de perseguir ou atacar.",effectId:"zooCamouflage"},
+    {id:"inter-shirt",slot:"clothing",name:"Camisa do Internacional",icon:"",rarity:"Raro",description:"Item troll: deixa o personagem 25% mais lento.",modifiers:{move:.75}},
+    {id:"batman-cape",slot:"clothing",name:"Capa do Batman",icon:"",rarity:"Épico",description:"Concede 20% de probabilidade de absorver projéteis inimigos.",effectId:"projectileAbsorb"},
+    {id:"diego-coat",slot:"clothing",name:"Casaco do Diego",icon:"",rarity:"Épico",description:"O personagem não toma dano causado pelo frio.",effectId:"coldImmunity"},
+    {id:"pajamas",slot:"clothing",name:"Pijaminha",icon:"",rarity:"Épico",description:"Aumenta o dano em 25% durante a noite.",effectId:"nightDamage"},
+    {id:"flamengo-shirt",slot:"clothing",name:"Camisa do Flamengo",icon:"",rarity:"Lendário",description:"Aumenta o dano em 35% e a velocidade de ataque em 35%.",modifiers:{damage:1.35,attackSpeed:1.35}},
+    {id:"autism-lanyard",slot:"clothing",name:"Cordão de autismo",icon:"",rarity:"Lendário",description:"Invoca dinossauros que aparecem periodicamente e causam dano nos monstros.",effectId:"dinosaurSummon"},
+    {id:"fringe-cut",slot:"head",name:"Corte franjinha",icon:"",rarity:"Comum",description:"Aumenta a velocidade de movimento em 7%.",modifiers:{move:1.07}},
+    {id:"makeup",slot:"head",name:"Maquiagem",icon:"",rarity:"Comum",description:"Aumenta a velocidade de ataque em 8%.",modifiers:{attackSpeed:1.08}},
+    {id:"earring",slot:"head",name:"Brinco",icon:"",rarity:"Comum",description:"Aumenta o dano em 10%.",modifiers:{damage:1.1}},
+    {id:"bune-cap",slot:"head",name:"Buné (boné)",icon:"",rarity:"Raro",description:"Anula a penalidade de velocidade causada pelo calor.",effectId:"heatImmunity"},
+    {id:"glasses",slot:"head",name:"Óculos de grau",icon:"",rarity:"Raro",description:"Aumenta em 30% a distância percorrida pelos ataques básicos.",modifiers:{range:1.3}},
+    {id:"night-vision-glasses",slot:"head",name:"Óculos de visão noturna do Edenilson",icon:"",rarity:"Raro",description:"Permite enxergar com clareza durante a noite.",effectId:"nightVision"}
   ];
   const wearableById={};
   wearableDefs.forEach(function(item){wearableById[item.id]=item;});
 
   const monsterShopDefs = {
-    snake:{price:300,icon:"🐍",desc:"Cobra veloz que cospe veneno. Só aparece depois dos 3 minutos."},
-    soap:{price:500,icon:"🧼",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
-    migraine:{price:1700,icon:"🤕",desc:"Ataca de longe com ondas que provocam distorção visual e lentidão."},
-    milk:{price:700,icon:"🥛",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
-    fart:{price:1100,icon:"💨",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
-    mosquito:{price:1300,icon:"🦟",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
-    mathematician:{price:900,icon:"➗",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
-    uber:{price:1500,icon:"🚕",desc:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem."},
-    astigmatismo:{price:1900,icon:"👁️",desc:"Uma criatura visualmente distorcida e difícil de distinguir."},
-    professor:{price:2200,icon:"👨‍🏫",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
+    snake:{price:300,icon:"",desc:"Cobra veloz que cospe veneno. Só aparece depois dos 3 minutos."},
+    soap:{price:500,icon:"",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
+    migraine:{price:1700,icon:"",desc:"Ataca de longe com ondas que provocam distorção visual e lentidão."},
+    milk:{price:700,icon:"",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
+    fart:{price:1100,icon:"",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
+    mosquito:{price:1300,icon:"",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
+    mathematician:{price:900,icon:"",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
+    uber:{price:1500,icon:"",desc:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem."},
+    astigmatismo:{price:1900,icon:"",desc:"Uma criatura visualmente distorcida e difícil de distinguir."},
+    professor:{price:2200,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
   };
 
   const defaults = {
@@ -658,10 +658,10 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
 
   function renderPrepControls(){
     const defs=[
-      {id:"hp",icon:"🥤",name:"Vida",detail:"+12 pontos de vida por nível"},
-      {id:"speed",icon:"👟",name:"Velocidade",detail:"+11 de velocidade base por nível"},
-      {id:"damage",icon:"💥",name:"Dano",detail:"+8% de dano por nível"},
-      {id:"magnet",icon:"📦",name:"Atração",detail:"+22 de alcance de coleta por nível"}
+      {id:"hp",icon:"",name:"Vida",detail:"+12 pontos de vida por nível"},
+      {id:"speed",icon:"",name:"Velocidade",detail:"+11 de velocidade base por nível"},
+      {id:"damage",icon:"",name:"Dano",detail:"+8% de dano por nível"},
+      {id:"magnet",icon:"",name:"Atração",detail:"+22 de alcance de coleta por nível"}
     ];
     const cards=defs.map(function(item){
       const level=save.upgrades[item.id]||0,owned=level>0,active=save.activeUpgrades[item.id]!==false;
@@ -682,10 +682,10 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
   function upgradeInfo(id) {
     const level = save.upgrades[id] || 0;
     const defs = {
-      hp: { name: "Guaraná Zero", icon: "🥤", desc: "Um gole de Guaraná Zero aumenta a vida máxima inicial em 12 pontos.", base: 100, stat: "Vida" },
-      speed: { name: "Passos ligeiros", icon: "👟", desc: "Aumenta um pouco a velocidade de movimentação.", base: 120, stat: "Movimento" },
-      damage: { name: "Ataques fortes", icon: "💥", desc: "Aumenta o dano de todos os ataques.", base: 150, stat: "Dano" },
-      magnet: { name: "Encomenda da Shopee", icon: "📦", desc: "A encomenda chega até Letilça: aumenta o alcance para atrair moedas e XP.", base: 90, stat: "Coleta" }
+      hp: { name: "Guaraná Zero", icon:"", desc: "Um gole de Guaraná Zero aumenta a vida máxima inicial em 12 pontos.", base: 100, stat: "Vida" },
+      speed: { name: "Passos ligeiros", icon:"", desc: "Aumenta um pouco a velocidade de movimentação.", base: 120, stat: "Movimento" },
+      damage: { name: "Ataques fortes", icon:"", desc: "Aumenta o dano de todos os ataques.", base: 150, stat: "Dano" },
+      magnet: { name: "Encomenda da Shopee", icon:"", desc: "A encomenda chega até Letilça: aumenta o alcance para atrair moedas e XP.", base: 90, stat: "Coleta" }
     };
     const info = defs[id];
     return Object.assign({}, info, { level: level, price: Math.round(info.base * Math.pow(1.55, level)) });
@@ -817,9 +817,9 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
   }
   function renderStats() {
     const progress=[
-      {label:"Ataques básicos",count:save.unlockedAttacks.length,total:Object.keys(attackDefs).length,icon:"⚔"},
+      {label:"Ataques básicos",count:save.unlockedAttacks.length,total:Object.keys(attackDefs).length,icon:""},
       {label:"Poderes especiais",count:save.unlockedSpecials.length,total:Object.keys(specialDefs).length,icon:"✧"},
-      {label:"Monstros",count:4+save.unlockedMonsters.length,total:4+Object.keys(monsterShopDefs).length,icon:"☠"},
+      {label:"Monstros",count:4+save.unlockedMonsters.length,total:4+Object.keys(monsterShopDefs).length,icon:""},
       {label:"Itens vestíveis",count:(save.discoveredWearables||[]).filter(function(id){return wearableDefs.some(function(item){return item.id===id;});}).length,total:wearableDefs.length,icon:"♧"},
       {label:"Habilidades",count:Object.keys(skillDefs).filter(function(id){return save.discoveries.includes(id);}).length,total:Object.keys(skillDefs).length,icon:"◇"}
     ];
@@ -1148,19 +1148,19 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       return {id:id,type:"skill",name:skill.name,icon:skill.icon,desc:current?skill.desc+" Nível atual: "+current+" → após escolher: "+(current+1)+".":skill.desc,rarity:skill.rarity,color:skill.color};
     });
     const stats=[
-      {id:"damage",type:"stat",name:"Treino de Pilates",icon:"🧘",desc:"Dano: "+damageNow+"% → "+pct(game.stats.damage*1.15,baseDamage)+"% do valor inicial (+15% sobre o total atual).",rarity:"Comum"},
-      {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"🍫",desc:"Velocidade de ataque: "+attackSpeedNow+"% → "+pct((game.stats.baseAttackSpeed||1)*1.15,1)+"% do valor inicial.",rarity:"Comum"},
-      {id:"area",type:"stat",name:"Óculos de Grau",icon:"👓",desc:"Área dos efeitos: "+areaNow+"% → "+pct((game.stats.area||1)*1.12,1)+"% do valor inicial.",rarity:"Comum"},
-      {id:"move",type:"stat",name:"Passos Rápidos",icon:"👟",desc:"Movimento: "+moveNow+"% → "+pct(game.stats.move*1.07,baseMove)+"% do valor inicial.",rarity:"Comum"},
-      {id:"hp",type:"stat",name:"Guaraná Zero",icon:"🥤",desc:"Vida máxima: "+game.player.maxHp+" → "+(game.player.maxHp+40)+" pontos (+40).",rarity:"Comum"},
-      {id:"resistance",type:"stat",name:"Cobertor",icon:"🛌",desc:"Dano recebido: "+damageTakenNow+"% → "+pct((game.stats.resistance||1)*.85,1)+"% do normal (-15% sobre o valor atual).",rarity:"Comum"},
-      {id:"magnet",type:"stat",name:"Encomenda da Shopee",icon:"📦",desc:"Alcance de coleta: "+Math.round(game.stats.magnet)+" → "+Math.round(game.stats.magnet+55)+" unidades (+55).",rarity:"Comum"}
+      {id:"damage",type:"stat",name:"Treino de Pilates",icon:"",desc:"Dano: "+damageNow+"% → "+pct(game.stats.damage*1.15,baseDamage)+"% do valor inicial (+15% sobre o total atual).",rarity:"Comum"},
+      {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"",desc:"Velocidade de ataque: "+attackSpeedNow+"% → "+pct((game.stats.baseAttackSpeed||1)*1.15,1)+"% do valor inicial.",rarity:"Comum"},
+      {id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"Área dos efeitos: "+areaNow+"% → "+pct((game.stats.area||1)*1.12,1)+"% do valor inicial.",rarity:"Comum"},
+      {id:"move",type:"stat",name:"Passos Rápidos",icon:"",desc:"Movimento: "+moveNow+"% → "+pct(game.stats.move*1.07,baseMove)+"% do valor inicial.",rarity:"Comum"},
+      {id:"hp",type:"stat",name:"Guaraná Zero",icon:"",desc:"Vida máxima: "+game.player.maxHp+" → "+(game.player.maxHp+40)+" pontos (+40).",rarity:"Comum"},
+      {id:"resistance",type:"stat",name:"Cobertor",icon:"",desc:"Dano recebido: "+damageTakenNow+"% → "+pct((game.stats.resistance||1)*.85,1)+"% do normal (-15% sobre o valor atual).",rarity:"Comum"},
+      {id:"magnet",type:"stat",name:"Encomenda da Shopee",icon:"",desc:"Alcance de coleta: "+Math.round(game.stats.magnet)+" → "+Math.round(game.stats.magnet+55)+" unidades (+55).",rarity:"Comum"}
     ];
     const instant=[
-      {id:"chilique",type:"instant",name:"Chilique",icon:"😱",desc:"Um grito elimina todos os monstros presentes no mapa. Uso único.",rarity:"Épica",color:"#e99aa6"},
-      {id:"fortune",type:"instant",name:"Sorte ou Azar",icon:"🍀",desc:"50% de chance de ganhar +30% de dano ou ficar 15% mais lento pelo resto da partida.",rarity:"Épica",color:"#a8c98b"}
+      {id:"chilique",type:"instant",name:"Chilique",icon:"",desc:"Um grito elimina todos os monstros presentes no mapa. Uso único.",rarity:"Épica",color:"#e99aa6"},
+      {id:"fortune",type:"instant",name:"Sorte ou Azar",icon:"",desc:"50% de chance de ganhar +30% de dano ou ficar 15% mais lento pelo resto da partida.",rarity:"Épica",color:"#a8c98b"}
     ];
-    if(game.player.hp<game.player.maxHp)instant.push({id:"medkit",type:"instant",name:"Kit Médico",icon:"🩹",desc:"Recupera 50 pontos de vida imediatamente. Não deixa efeito permanente.",rarity:"Comum",color:"#ef9c9c"});
+    if(game.player.hp<game.player.maxHp)instant.push({id:"medkit",type:"instant",name:"Kit Médico",icon:"",desc:"Recupera 50 pontos de vida imediatamente. Não deixa efeito permanente.",rarity:"Comum",color:"#ef9c9c"});
     const copy=skills.concat(stats,instant);
     const weight=function(option){let value=option.rarity==="Lendária"?.14:option.rarity==="Comum"?9:option.rarity==="Rara"?3:.65;if(hasWearable("olivia-pillow")&&(option.rarity==="Épica"||option.rarity==="Lendária"))value*=1.7;return value;};
     while(options.length<3&&copy.length){
