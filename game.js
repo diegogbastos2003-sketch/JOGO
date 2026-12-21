@@ -92,7 +92,7 @@
     {id:"giant-pen",slot:"hand",name:"Caneta gigante",icon:"🖊️",rarity:"Comum",description:"Aumenta a velocidade de ataque em 6%.",modifiers:{attackSpeed:1.06}},
     {id:"iphone",slot:"hand",name:"iPhone",icon:"📱",rarity:"Comum",description:"Aumenta a velocidade de ataque em 8%.",modifiers:{attackSpeed:1.08}},
     {id:"snow-globe",slot:"hand",name:"Globinho de neve",icon:"❄️",rarity:"Raro",description:"Aumenta a velocidade de movimento no frio em 15%.",effectId:"coldMove"},
-    {id:"owala",slot:"hand",name:"Garrafinha Owala",icon:"🧴",rarity:"Épico",description:"Aumenta o dano em 25% quando o personagem está parado.",effectId:"stationaryDamage"},
+    {id:"owala",slot:"hand",name:"Garrafinha Owala",icon:"🧴",rarity:"Épico",description:"Aumenta o dano em 50% quando o personagem está parado.",effectId:"stationaryDamage"},
     {id:"olivia-pillow",slot:"hand",name:"Almofada Olivia",icon:"🛏️",rarity:"Lendário",description:"Aumenta a chance de aparecerem cartas épicas e lendárias.",effectId:"rareCards"},
     {id:"xiaomi-watch",slot:"hand",name:"Relógio Xiaomi",icon:"⌚",rarity:"Lendário",description:"Permite trocar as cartas sem precisar acertar o horário no relógio de ponteiro.",effectId:"freeReroll"},
     {id:"one-dollar",slot:"hand",name:"1 dólar",icon:"💵",rarity:"Épico",description:"Aumenta a atração de moedas em 60%.",effectId:"coinMagnet"},
@@ -107,7 +107,7 @@
     {id:"batman-cape",slot:"clothing",name:"Capa do Batman",icon:"🦇",rarity:"Épico",description:"Concede 20% de probabilidade de absorver projéteis inimigos.",effectId:"projectileAbsorb"},
     {id:"diego-coat",slot:"clothing",name:"Casaco do Diego",icon:"🧥",rarity:"Épico",description:"O personagem não toma dano causado pelo frio.",effectId:"coldImmunity"},
     {id:"pajamas",slot:"clothing",name:"Pijaminha",icon:"🌙",rarity:"Épico",description:"Aumenta o dano em 25% durante a noite.",effectId:"nightDamage"},
-    {id:"flamengo-shirt",slot:"clothing",name:"Camisa do Flamengo",icon:"🔴⚫",rarity:"Lendário",description:"Aumenta o dano em 20% e a velocidade de ataque em 20%.",modifiers:{damage:1.2,attackSpeed:1.2}},
+    {id:"flamengo-shirt",slot:"clothing",name:"Camisa do Flamengo",icon:"🔴⚫",rarity:"Lendário",description:"Aumenta o dano em 35% e a velocidade de ataque em 35%.",modifiers:{damage:1.35,attackSpeed:1.35}},
     {id:"autism-lanyard",slot:"clothing",name:"Cordão de autismo",icon:"🦕",rarity:"Lendário",description:"Invoca dinossauros que aparecem periodicamente e causam dano nos monstros.",effectId:"dinosaurSummon"},
     {id:"fringe-cut",slot:"head",name:"Corte franjinha",icon:"💇",rarity:"Comum",description:"Aumenta a velocidade de movimento em 7%.",modifiers:{move:1.07}},
     {id:"makeup",slot:"head",name:"Maquiagem",icon:"💄",rarity:"Comum",description:"Aumenta a velocidade de ataque em 8%.",modifiers:{attackSpeed:1.08}},
@@ -325,7 +325,7 @@
     game.wearableMultipliers=next;
   }
   function equipWearable(id){const item=getWearable(id);if(!game||!item)return false;game.equipment[item.slot]=item.id;rememberWearable(item.id);save.selectedStartingWearableId=item.id;persist();recalculateWearableStats();updateWearableHud();updateGameHud();return true;}
-  function wearableDamageMultiplier(){if(!game)return 1;let m=1;if(hasWearable("owala")&&!game.player.walking)m*=1.25;if(hasWearable("pajamas")&&game.environment&&game.environment.night)m*=1.25;return m;}
+  function wearableDamageMultiplier(){if(!game)return 1;let m=1;if(hasWearable("owala")&&!game.player.walking)m*=1.5;if(hasWearable("pajamas")&&game.environment&&game.environment.night)m*=1.25;return m;}
   function rollWearableDrop(){const roll=Math.random()*100;let cursor=0,rarity="Lendário";for(let i=0;i<wearableRarityChances.length;i++){cursor+=wearableRarityChances[i].chance;if(roll<cursor){rarity=wearableRarityChances[i].rarity;break;}}const pool=wearableDefs.filter(function(item){return item.rarity===rarity;});return pool[Math.floor(Math.random()*pool.length)]||null;}
   function renderWearableHudHTML(){if(!game||!game.equipment)return "";return Object.keys(wearableSlotLabels).map(function(slot){const item=getWearable(game.equipment[slot]),label=wearableSlotLabels[slot];return '<div class="wearable-hud-slot '+(item?'is-equipped':'is-empty')+'" title="'+escapeHtml(label+": "+(item?item.name:"vazio"))+'"><small>'+label+'</small><span>'+(item?item.icon:"—")+'</span></div>';}).join("");}
   function updateWearableHud(){const host=document.getElementById("wearableHud");if(host)host.innerHTML=renderWearableHudHTML();}
