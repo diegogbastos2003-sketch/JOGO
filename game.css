@@ -1408,3 +1408,73 @@ body.game-active .arena-shell:-webkit-full-screen{width:100vw;height:100dvh;bord
   body.adventure-themed-screen .nav-link::after{transition:none}
   body.game-active .arena-tool-button{transition:none}
 }
+
+
+/* Barra de início persistente durante toda a preparação. */
+body.adventure-themed-screen #mainView>.prep-room{
+  padding-bottom:calc(125px + env(safe-area-inset-bottom));
+}
+body.adventure-themed-screen .prep-start-dock{
+  position:fixed;z-index:45;left:50%;
+  bottom:calc(13px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:min(1240px,calc(100vw - 34px));
+  box-sizing:border-box;margin:0;padding:13px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  border:1px solid rgba(255,220,164,.72);border-left:4px solid #f0c58e;
+  border-radius:5px;
+  background:linear-gradient(105deg,rgba(62,29,58,.97),rgba(104,42,75,.98) 58%,rgba(54,29,57,.98));
+  box-shadow:0 12px 38px rgba(9,4,15,.54),inset 0 1px 0 rgba(255,242,211,.16);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+body.adventure-themed-screen .prep-start-dock .deployment-summary{
+  min-width:0;display:grid;grid-template-columns:auto auto auto;align-items:center;gap:5px 10px;
+}
+body.adventure-themed-screen .prep-start-dock .deployment-label{
+  grid-column:1/-1;width:auto;margin-bottom:1px;
+}
+body.adventure-themed-screen .prep-start-dock .deployment-summary strong{
+  font-size:12px;white-space:nowrap;
+}
+body.adventure-themed-screen .prep-start-dock .deployment-summary small{
+  grid-column:1/-1;font-size:8px;
+}
+body.adventure-themed-screen .prep-start-dock .deployment-actions{
+  flex:none;margin:0;display:flex;align-items:center;gap:9px;
+}
+body.adventure-themed-screen .prep-start-dock .deployment-actions .btn{
+  min-height:45px;
+}
+body.adventure-themed-screen .prep-start-dock .prep-launch{
+  min-width:245px;justify-content:center;gap:18px;
+  border-color:#ffe2aa;
+  background:linear-gradient(110deg,#b74e76,#e07b99 55%,#a63d66);
+  color:#fff5dc;font-size:12px;font-weight:900;letter-spacing:.1em;
+  box-shadow:inset 0 1px 0 rgba(255,245,218,.35),0 5px 17px rgba(20,7,24,.34);
+}
+body.adventure-themed-screen .prep-start-dock .prep-launch b{
+  font-size:20px;transition:transform .16s ease;
+}
+body.adventure-themed-screen .prep-start-dock .prep-launch:hover b{transform:translateX(4px)}
+@media(max-width:760px){
+  body.adventure-themed-screen #mainView>.prep-room{
+    padding-bottom:calc(92px + env(safe-area-inset-bottom));
+  }
+  body.adventure-themed-screen .prep-start-dock{
+    width:calc(100vw - 18px);bottom:calc(6px + env(safe-area-inset-bottom));
+    padding:8px;border-radius:5px;gap:0;
+  }
+  body.adventure-themed-screen .prep-start-dock .deployment-summary{display:none}
+  body.adventure-themed-screen .prep-start-dock .deployment-actions{
+    display:grid;grid-template-columns:75px minmax(0,1fr);width:100%;gap:7px;
+  }
+  body.adventure-themed-screen .prep-start-dock .deployment-actions .btn{
+    min-height:46px;padding:9px 7px;font-size:8px;
+  }
+  body.adventure-themed-screen .prep-start-dock .prep-launch{
+    min-width:0;width:100%;font-size:11px;letter-spacing:.07em;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.adventure-themed-screen .prep-start-dock .prep-launch b{transition:none}
+}
