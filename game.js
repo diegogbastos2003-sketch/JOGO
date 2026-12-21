@@ -67,7 +67,7 @@
     onion: { name: "Cebola Mutante", hp: 35, speed: 39, damage: 10, coins: 3, xp: 10, r: 19 },
     pickle: { name: "Picles Mutante", hp: 22, speed: 65, damage: 7, coins: 2, xp: 7, r: 15 },
     crowd: { name: "Multidão Invasora", hp: 48, speed: 43, damage: 10, coins: 4, xp: 13, r: 22 },
-    snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 8, xp: 19, r: 20 },
+    snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 8, xp: 19, r: 20, zooAnimal:true },
     soap: { name: "Sabonete Escorregadio", hp: 66, speed: 69, damage: 9, coins: 7, xp: 15, r: 19 },
     migraine: { name: "Enxaqueca", hp: 96, speed: 43, damage: 13, coins: 9, xp: 21, r: 24 },
     milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 7, xp: 17, r: 20 },
@@ -76,8 +76,8 @@
     mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 20, xp: 35, r: 25 },
     bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 34, coins: 180, xp: 280, r: 54, boss: true },
     handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 90, xp: 150, r: 57, boss: true },
-    tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 120, xp: 190, r: 46, boss: true },
-    snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30, coins: 150, xp: 230, r: 58, boss: true },
+    tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 120, xp: 190, r: 46, boss: true, zooAnimal:true },
+    snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30, coins: 150, xp: 230, r: 58, boss: true, zooAnimal:true },
     claustrophobiaBoss: { name: "Claustrofobia", hp: 3900, speed: 47, damage: 25, coins: 160, xp: 250, r: 58, boss: true },
     ignoradorBoss: { name: "O Ignorador", hp: 4700, speed: 52, damage: 29, coins: 170, xp: 270, r: 60, boss: true },
     uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 8, xp: 18, r: 34 },
@@ -308,13 +308,19 @@
   function wearableRarityClass(rarity){return ({Comum:"common",Raro:"rare","Épico":"epic","Lendário":"legendary"})[rarity]||"common";}
   function rememberWearable(id){if(!wearableById[id])return;if(!Array.isArray(save.discoveredWearables))save.discoveredWearables=[];if(!save.discoveredWearables.includes(id)){save.discoveredWearables.push(id);persist();}}
   function recalculateWearableStats(){
-    if(!game||!game.baseStats||!game.stats||!game.player)return;
-    const mult={damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1};
-    Object.keys(game.equipment||{}).forEach(function(slot){const item=getWearable(game.equipment[slot]);if(item&&item.modifiers)Object.keys(item.modifiers).forEach(function(key){if(Object.prototype.hasOwnProperty.call(mult,key))mult[key]*=item.modifiers[key];});});
-    game.stats.damage=game.baseStats.damage*mult.damage;game.stats.baseAttackSpeed=game.baseStats.attackSpeed*mult.attackSpeed;game.stats.attackSpeed=game.stats.baseAttackSpeed;
-    game.stats.move=game.baseStats.move*mult.move;game.stats.magnet=game.baseStats.magnet*mult.magnet;game.stats.range=(game.baseStats.range||1)*mult.range;
-    const oldMax=game.player.maxHp||game.baseStats.maxHp,newMax=Math.round(game.baseStats.maxHp*mult.maxHp);game.player.maxHp=newMax;
+    if(!game||!game.stats||!game.player)return;
+    const previous=game.wearableMultipliers||{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1};
+    const next={damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1};
+    Object.keys(game.equipment||{}).forEach(function(slot){const item=getWearable(game.equipment[slot]);if(item&&item.modifiers)Object.keys(item.modifiers).forEach(function(key){if(Object.prototype.hasOwnProperty.call(next,key))next[key]*=item.modifiers[key];});});
+    game.stats.damage=game.stats.damage/previous.damage*next.damage;
+    game.stats.baseAttackSpeed=(game.stats.baseAttackSpeed||1)/previous.attackSpeed*next.attackSpeed;
+    game.stats.attackSpeed=(game.stats.attackSpeed||1)/previous.attackSpeed*next.attackSpeed;
+    game.stats.move=game.stats.move/previous.move*next.move;
+    game.stats.magnet=game.stats.magnet/previous.magnet*next.magnet;
+    game.stats.range=(game.stats.range||1)/previous.range*next.range;
+    const oldMax=game.player.maxHp,newMax=Math.round(oldMax/previous.maxHp*next.maxHp);game.player.maxHp=newMax;
     if(newMax>oldMax)game.player.hp=Math.min(newMax,game.player.hp+newMax-oldMax);else game.player.hp=Math.min(game.player.hp,newMax);
+    game.wearableMultipliers=next;
   }
   function equipWearable(id){const item=getWearable(id);if(!game||!item)return false;game.equipment[item.slot]=item.id;rememberWearable(item.id);save.selectedStartingWearableId=item.id;persist();recalculateWearableStats();updateWearableHud();updateGameHud();return true;}
   function wearableDamageMultiplier(){if(!game)return 1;let m=1;if(hasWearable("owala")&&!game.player.walking)m*=1.25;if(hasWearable("pajamas")&&game.environment&&game.environment.night)m*=1.25;return m;}
@@ -735,6 +741,7 @@
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
       lastFrame: 0, elapsed: 0, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 3, nextProfessorAt: 480, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
+      equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:[{x:-720,y:620,r:96,angle:-.18},{x:850,y:-520,r:112,angle:.24}],environment:{hot:true,night:false,cold:false,phase:0},nextColdDamageAt:126,nextDirtyFootTrail:0,nextWearableDinoAt:5,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeBeachProps(),
       shotTimer: 0, autoTimer: 0, specialReadyAt: 0, specialActive: null,
       skills: {}, level: 1, xp: 0, xpNext: 32, runCoins: 0, kills: 0, pending: 0,
@@ -748,6 +755,7 @@
       },
       rhinitisChains: [], mathChallengeOpen: false
     };
+    const startingWearable=getWearable(save.selectedStartingWearableId)||wearableDefs[0];game.equipment[startingWearable.slot]=startingWearable.id;rememberWearable(startingWearable.id);game.environment=environmentForTime(0);recalculateWearableStats();
     for(let opening=0;opening<4;opening++)spawnEnemy();
     game.nextSpawn=1.4;
     ensureAudio();
@@ -755,6 +763,7 @@
     window.addEventListener("resize", resizeGame);
     bindGameControls();
     updateGameHud();
+    updateWearableHud();
     updateAudioButton();
     game.raf = requestAnimationFrame(gameLoop);
   }
@@ -1042,6 +1051,8 @@
   function updateGame(dt) {
     game.elapsed += dt;
     const player = game.player;
+    game.environment=environmentForTime(game.elapsed);
+    if(game.environment.cold&&!hasWearable("diego-coat")&&game.elapsed>=game.nextColdDamageAt){player.hp=Math.max(0,player.hp-2);game.nextColdDamageAt=game.elapsed+4;burst(player.x,player.y,"#a9c9df",5);}
     if (player.hp > 0 && game.elapsed >= game.nextNaturalRegen) {
       player.hp = Math.min(player.maxHp, player.hp + 1);
       game.nextNaturalRegen = game.elapsed + 3;
@@ -1078,7 +1089,8 @@
       const espressoPassive=1+(game.skills.espresso||0)*.07;
       const statusSlow=(game.elapsed<(player.soapSlowUntil||0)?.68:1)*(game.elapsed<(player.nauseaUntil||0)?.72:1)*(game.elapsed<(player.bottleSlowUntil||0)?.62:1);
       const ciciSpeed=game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until?1.82:1;
-      const moveSpeed = game.stats.move * coffeeSpeed * espressoPassive * skateSpeed * skateDash * statusSlow * ciciSpeed;
+      const heatPenalty=game.environment.hot&&!hasWearable("bune-cap")?.9:1;const coldBonus=game.environment.cold&&hasWearable("snow-globe")?1.15:1;const waterBonus=isPlayerInWaterZone()&&hasWearable("wakeboard")?1.3:1;
+       const moveSpeed = game.stats.move * coffeeSpeed * espressoPassive * skateSpeed * skateDash * statusSlow * ciciSpeed * heatPenalty * coldBonus * waterBonus;
       const moveX=mx/len*moveSpeed*dt,moveY=my/len*moveSpeed*dt;
       const resolved=resolveBeachPlayerPosition(oldX+moveX,oldY+moveY,oldX,oldY,player.r);
       player.x=resolved.x;player.y=resolved.y;
@@ -1138,7 +1150,7 @@
         x:p.x+Math.cos(angle)*22,y:p.y+Math.sin(angle)*22,
         vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
         speed:speed,damage:5*game.stats.damage*stillWaterDamageMultiplier(),radius:6*game.stats.area,
-        color:"#e9f1a3",type:"pingpong",life:4.7,bounces:9,
+        color:"#e9f1a3",type:"pingpong",life:4.7*(game.stats.range||1),bounces:9,
         hitEnemies:[],basicAttack:true
       };
       game.projectiles.push(pingShot);
@@ -1158,7 +1170,7 @@
     }
     if (id === "water" && game.autoTimer <= 0) {
       triggerPlayerAction("waterSpin", 0.58);
-      const radius = 105 * game.stats.area;
+      const radius = 105 * game.stats.area * (game.stats.range||1);
       game.effects.push({ type: "waterRing", x: p.x, y: p.y, radius: radius, life: 0.48, max: 0.48 });
       playSkillCue("water");
       game.enemies.forEach(function (enemy) {
@@ -1225,7 +1237,7 @@
       x: origin.x + Math.cos(angle) * 23, y: origin.y + Math.sin(angle) * 23,
       vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
       damage: damage * game.stats.damage, radius: radius * game.stats.area, color: color,
-      type: type, life: 2.5 + (game.skills.piercing||0)*.62, pierce: pierce + (game.skills.piercing||0), splash: splash * game.stats.area, areaScale: game.stats.area
+      type: type, life: (2.5 + (game.skills.piercing||0)*.62) * (game.stats.range||1), pierce: pierce + (game.skills.piercing||0), splash: splash * game.stats.area, areaScale: game.stats.area
     });
     if (!originPoint && type === "note") {
       game.singingUntil = game.elapsed + 0.24;
@@ -1272,6 +1284,8 @@ function updateSkills(dt) {
     const p = game.player;
     if(game.skills.batmanCape){if(!game.batmanCapeNextAt)game.batmanCapeNextAt=game.elapsed+45;if(game.elapsed>=game.batmanCapeNextAt){triggerBatmanCapeTeleport();game.batmanCapeNextAt=game.elapsed+45;}}
 
+    if(hasWearable("dirty-foot")){if(p.walking&&game.elapsed>=game.nextDirtyFootTrail){game.effects.push({type:"dirtyFootTrail",x:p.x,y:p.y,radius:31,life:2.6,max:2.6,nextTick:game.elapsed+.1});game.nextDirtyFootTrail=game.elapsed+.34;}game.effects.forEach(function(trail){if(trail.type!=="dirtyFootTrail"||game.elapsed<(trail.nextTick||0))return;game.enemies.forEach(function(enemy){if(!enemy.dead&&Math.hypot(enemy.x-trail.x,enemy.y-trail.y)<trail.radius+enemy.r)damageEnemy(enemy,12*game.stats.damage,2);});trail.nextTick=game.elapsed+.48;});}
+    if(hasWearable("autism-lanyard")&&game.elapsed>=game.nextWearableDinoAt){const target=nearestEnemy();if(target){const x=target.x,y=target.y;game.effects.push({type:"wearableDinosaur",x:x,y:y,radius:78,life:.72,max:.72});game.enemies.forEach(function(enemy){if(!enemy.dead&&Math.hypot(enemy.x-x,enemy.y-y)<86+enemy.r)damageEnemy(enemy,34*game.stats.damage,18);});burst(x,y,"#a9c77c",10);}game.nextWearableDinoAt=game.elapsed+7.5;}
     const perfumeLevel=game.skills.perfume||0;
     if(perfumeLevel){
       if(p.walking){
@@ -1409,8 +1423,8 @@ function updateSkills(dt) {
         volleyAngles.forEach(function(serveAngle){game.projectiles.push({
           x:p.x+Math.cos(serveAngle)*20,y:p.y+Math.sin(serveAngle)*20,
           vx:Math.cos(serveAngle)*speed,vy:Math.sin(serveAngle)*speed,
-          damage:(17+tennisLevel*6)*game.stats.damage,
-          radius:8*game.stats.area,color:"#c9dc55",type:"tennis",life:3.8,
+          damage:(17+tennisLevel*6)*game.stats.damage*(hasWearable("tennis-shoes")?1.05:1),
+          radius:8*game.stats.area,color:"#c9dc55",type:"tennis",life:3.8*(game.stats.range||1),
           bounces:2+tennisLevel,hitEnemies:[],hopPhase:0,level:tennisLevel,areaScale:game.stats.area
         });});
         triggerPlayerAction("tennisServe",.42,angle);playSkillCue("tennis");
@@ -1689,7 +1703,7 @@ function updateSkills(dt) {
       const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34));
       game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size,sizeScale:size,hp:hp,maxHp:hp,
         speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
-        coins:def.coins,xp:def.xp,boss:!!def.boss,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():2.2+Math.random()*1.5,
+        coins:def.coins,xp:def.xp,boss:!!def.boss,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():2.2+Math.random()*1.5,
         spitWindup:0,mouthOpenUntil:0,slowUntil:0,stunUntil:0,rootedUntil:0,dead:false,phase:Math.random()*Math.PI*2,variant:Math.floor(Math.random()*5),
         despawnAt:type==="fart"?t+8+Math.random()*4:undefined,dodgeAt:t+.3+Math.random()*.8,
         wanderAngle:Math.random()*Math.PI*2,wanderUntil:t+1+Math.random()*2});
@@ -1732,6 +1746,7 @@ function updateSkills(dt) {
     const p = game.player;
     game.enemies.forEach(function (enemy) {
       if (enemy.dead) return;
+      if(hasWearable("army-camo")&&enemy.zooAnimal)return;
       if(game.mathChallengeOpen)return;
       if(enemy.type==="fart"&&game.elapsed>=(enemy.despawnAt||0)){enemy.dead=true;game.effects.push({type:"fartFade",x:enemy.x,y:enemy.y,radius:enemy.r+18,life:.55,max:.55});return;}
       const active=game.specialActive;
@@ -1912,13 +1927,14 @@ function updateSkills(dt) {
       if (shot.life <= 0) shot.dead = true;
       if(shot.type==="bananinhaBottle"){
         const reached=shot.life<=0||Math.hypot(shot.targetX-shot.x,shot.targetY-shot.y)<24;
-        if(reached){shot.dead=true;game.effects.push({type:"bottleImpact",x:shot.targetX,y:shot.targetY,radius:shot.impactRadius,life:.48,max:.48});const p=game.player;if(Math.hypot(p.x-shot.targetX,p.y-shot.targetY)<shot.impactRadius+p.r&&game.elapsed>p.hurtUntil){p.hp-=shot.damage*game.stats.resistance;p.hurtUntil=game.elapsed+1.05;p.bottleSlowUntil=game.elapsed+2.6;p.blurUntil=game.elapsed+2.8;triggerPlayerAction("hurt",.42,Math.atan2(p.y-shot.targetY,p.x-shot.targetX));burst(p.x,p.y,"#d59b71",15);playSnakeHitSound();}}
+        if(reached){shot.dead=true;game.effects.push({type:"bottleImpact",x:shot.targetX,y:shot.targetY,radius:shot.impactRadius,life:.48,max:.48});const p=game.player;if(Math.hypot(p.x-shot.targetX,p.y-shot.targetY)<shot.impactRadius+p.r&&game.elapsed>p.hurtUntil){if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:42,life:.45,max:.45});burst(p.x,p.y,"#b8c8e8",9);}else{p.hp-=shot.damage*game.stats.resistance;p.hurtUntil=game.elapsed+1.05;p.bottleSlowUntil=game.elapsed+2.6;p.blurUntil=game.elapsed+2.8;triggerPlayerAction("hurt",.42,Math.atan2(p.y-shot.targetY,p.x-shot.targetX));burst(p.x,p.y,"#d59b71",15);playSnakeHitSound();}}}
         return;
       }
       if (shot.fromEnemy) {
         const p = game.player;
         if (Math.hypot(p.x - shot.x, p.y - shot.y) < p.r + shot.radius) {
           shot.dead = true;
+          if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:36,life:.42,max:.42});burst(p.x,p.y,"#b8c8e8",8);return;}
           if (game.elapsed > p.hurtUntil) {
             p.hp -= shot.damage * game.stats.resistance; p.hurtUntil = game.elapsed + 0.72; p.invulnerable = true;
             if(shot.type==="migraineWave"){p.blurUntil=game.elapsed+2.1;p.nauseaUntil=game.elapsed+1.4;game.effects.push({type:"migraineHit",x:p.x,y:p.y,radius:90,life:.65,max:.65});}
@@ -2009,6 +2025,7 @@ function updateSkills(dt) {
 
   function damageEnemy(enemy, amount, knockback) {
     if (!enemy || enemy.dead || enemy.type==="fart") return;
+    amount *= wearableDamageMultiplier();
     if (game.disguise && game.elapsed < game.disguise.until) amount *= game.disguise.damageMultiplier || 1;
     const saltLevel=game.skills.sal||0,critical=saltLevel>0&&Math.random()<(.08+saltLevel*.035);
     if(critical){amount*=2.25;game.effects.push({type:"saltCrit",x:enemy.x,y:enemy.y,radius:enemy.r+24,life:.5,max:.5});burst(enemy.x,enemy.y,"#fff1cb",7);}
@@ -2033,6 +2050,7 @@ function updateSkills(dt) {
       if(enemy.boss){
         toast("Chefe derrotado! +"+reward+" moedas.");
         game.boss = null;
+        const wearableDrop=rollWearableDrop();if(wearableDrop)showWearableDrop(wearableDrop);
       }
       burst(enemy.x, enemy.y, enemy.boss ? "#ffd078" : "#f5d8b2", enemy.boss ? 28 : 7);
     }
@@ -2079,7 +2097,8 @@ function updateSkills(dt) {
   function pickupAttractionRange(item) {
     const baseRange = game.stats.magnet + 55;
     const passiveCoinXpBonus = item.type === "coin" || item.type === "xp" ? 35 : 0;
-    return baseRange + passiveCoinXpBonus;
+    const dollarBonus = item.type === "coin" && hasWearable("one-dollar") ? baseRange * .6 : 0;
+    return baseRange + passiveCoinXpBonus + dollarBonus;
   }
 
   function updatePickups(dt) {
@@ -2166,6 +2185,7 @@ function updateSkills(dt) {
     const bossTrack=document.getElementById("bossTrack"),bossFill=document.getElementById("bossFill");
     const specialStatus=document.getElementById("specialStatus"),specialButton=document.getElementById("specialButton"),bonusBanner=document.getElementById("bonusRunBanner");
     if(time)time.textContent=formatTime(game.elapsed);
+     const arenaSubtitle=document.querySelector(".arena-title small");if(arenaSubtitle)arenaSubtitle.textContent=(attackDefs[save.selectedAttack]||attackDefs.taylor).name+" · "+(specialDefs[save.selectedSpecial]||specialDefs.bench).name+" · "+environmentStatusLabel();
     if(hpText)hpText.textContent=Math.ceil(game.player.hp)+"/"+Math.ceil(game.player.maxHp);
     if(hp)hp.style.width=Math.max(0,game.player.hp/game.player.maxHp*100)+"%";
     if(xp)xp.style.width=Math.max(0,game.xp/game.xpNext*100)+"%";
@@ -2277,7 +2297,7 @@ function updateSkills(dt) {
     ctx.clearRect(0,0,w,h);
     ctx.save();ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-w/2,-h/2);
     drawBeach(ctx, w, h, camX, camY);
-    drawBeachProps(ctx, camX, camY, false);
+    drawBeachProps(ctx, camX, camY, false);drawWearableWaterZones(ctx,camX,camY);
      if(game.claustroWalls&&game.claustroWalls.length)drawClaustrophobiaWall(ctx,camX,camY);
     const calmAuraLevel=game.skills.calmPatience||0;
     if(calmAuraLevel){
@@ -2309,6 +2329,7 @@ function updateSkills(dt) {
       ctx.fillStyle = "#10212b77"; ctx.fillRect(0, 0, w, h);
     }
     ctx.restore();
+    if(game.environment&&game.environment.night){const nightVision=hasWearable("night-vision-glasses"),radius=nightVision?Math.max(w,h)*.9:Math.min(w,h)*.52;ctx.save();const darkness=ctx.createRadialGradient(w/2,h/2,nightVision?radius*.32:radius*.12,w/2,h/2,radius);darkness.addColorStop(0,"rgba(8,13,31,0.02)");darkness.addColorStop(.58,nightVision?"rgba(8,13,31,0.045)":"rgba(8,13,31,0.38)");darkness.addColorStop(1,nightVision?"rgba(8,13,31,0.16)":"rgba(8,13,31,0.78)");ctx.fillStyle=darkness;ctx.fillRect(0,0,w,h);ctx.restore();}
   }
 
   function drawBeach(ctx,w,h,camX,camY){
@@ -2879,6 +2900,9 @@ function updateSkills(dt) {
     else if(effect.type==="pepperSprayBurst"){ctx.globalAlpha=1-progress;ctx.rotate(effect.angle);ctx.strokeStyle="#ea815b";ctx.lineWidth=3;ctx.shadowColor="#f6ae77";ctx.shadowBlur=13;for(let i=0;i<9;i++){const yy=(i-4)*5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(effect.radius*(.45+progress*.5),yy+Math.sin(i*2+game.elapsed*12)*8);ctx.stroke();}}
     else if(effect.type==="tsukiScratch"){ctx.globalAlpha=1-progress;ctx.rotate(effect.angle);ctx.strokeStyle="#e2d9ee";ctx.shadowColor="#c7aedf";ctx.shadowBlur=18;ctx.lineCap="round";for(let i=0;i<3;i++){ctx.lineWidth=4-i*.5;ctx.beginPath();ctx.moveTo(-effect.radius/2,-15+i*15);ctx.quadraticCurveTo(-effect.radius*.12,20+i*15,effect.radius/2,-18+i*15);ctx.stroke();}}
     else if(effect.type==="saltCrit"){ctx.globalAlpha=1-progress;ctx.strokeStyle="#fff0c2";ctx.shadowColor="#fff3c9";ctx.shadowBlur=18;ctx.lineWidth=3;for(let i=0;i<8;i++){const a=i*Math.PI/4,r=effect.radius*(.35+progress*.7);ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.3,Math.sin(a)*r*.3);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke();}ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff6d8";ctx.fillText("CRÍTICO!",0,-effect.radius*progress);}
+    else if(effect.type==="dirtyFootTrail"){ctx.globalAlpha=.22+Math.min(1,effect.life/1.2)*.28;const mud=ctx.createRadialGradient(0,0,2,0,0,effect.radius);mud.addColorStop(0,"rgba(69,48,39,.78)");mud.addColorStop(.68,"rgba(91,66,48,.48)");mud.addColorStop(1,"rgba(91,66,48,0)");ctx.fillStyle=mud;ctx.beginPath();ctx.ellipse(0,0,effect.radius*1.3,effect.radius*.62,Math.sin(game.elapsed*2)*.12,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.55;ctx.fillStyle="#4b362e";for(let i=0;i<3;i++){const a=i*2.1+game.elapsed*.12;ctx.beginPath();ctx.ellipse(Math.cos(a)*effect.radius*.42,Math.sin(a)*effect.radius*.24,4,7,a,0,Math.PI*2);ctx.fill();}}
+    else if(effect.type==="wearableDinosaur"){ctx.globalAlpha=1-progress;ctx.shadowColor="#b9e18e";ctx.shadowBlur=22;ctx.strokeStyle="#a8c982";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,effect.radius*(.45+progress*.5),0,Math.PI*2);ctx.stroke();ctx.font="42px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("🦖",0,2);}
+    else if(effect.type==="wearableAbsorb"){ctx.globalAlpha=1-progress;ctx.strokeStyle="#c9dcf7";ctx.shadowColor="#b7d5ff";ctx.shadowBlur=20;ctx.lineWidth=4;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,effect.radius*(.35+progress*.65),i*2.1+progress,i*2.1+progress+1.45);ctx.stroke();}}
     else if(effect.type==="perfumeTrail"){
       const fade=Math.min(1,effect.life/1.1),pulse=.92+Math.sin((effect.phase||0)*2)*.08,r=effect.radius*pulse;
       ctx.globalAlpha=.2+fade*.27;
@@ -2973,7 +2997,7 @@ function updateSkills(dt) {
       if(game.skills.piercing)shot.pierce=Math.max(shot.pierce,game.skills.piercing);
     }
     if(type==="hairPellet"){
-      shot.maxRange=shot.maxRange||300;shot.distanceTravelled=0;shot.initialDamage=shot.damage;
+      shot.maxRange=(shot.maxRange||300)*(game.stats.range||1);shot.distanceTravelled=0;shot.initialDamage=shot.damage;
     }
     const eligible=(type==="note"&&attackId==="taylor")||
       (type==="zoltraak"&&attackId==="zoltraak")||
@@ -2995,7 +3019,7 @@ function updateSkills(dt) {
   updateBasicAttack=function(dt){
     if(!game)return;const id=save.selectedAttack||"taylor",p=game.player;
     if(id==="water"){
-      if(game.autoTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x);extEffect("waterSlash",p.x,p.y,215*game.stats.area,.48,{angle:a});extDamageArc(a,215*game.stats.area,Math.PI/2,31,95);if(game.skills.pepper)createPepperArc(p.x,p.y,215*game.stats.area,a,Math.PI/2);triggerPlayerAction("waterSlashSwing",.48,a);game.autoTimer=1.35/game.stats.attackSpeed;playSkillCue("water");}return;
+      if(game.autoTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x);const attackRange=215*game.stats.area*(game.stats.range||1);extEffect("waterSlash",p.x,p.y,attackRange,.48,{angle:a});extDamageArc(a,attackRange,Math.PI/2,31,95);if(game.skills.pepper)createPepperArc(p.x,p.y,attackRange,a,Math.PI/2);triggerPlayerAction("waterSlashSwing",.48,a);game.autoTimer=1.35/game.stats.attackSpeed;playSkillCue("water");}return;
     }
     if(id==="hairShotgun"){
       const manual=game.mouseDown||game.keyboardFire||game.touchFire;
@@ -3143,7 +3167,7 @@ function updateSkills(dt) {
 
   showNextChoice=function(){
     oldShowNextChoice();if(!game||!game.paused||!modalRoot.querySelector(".level-modal"))return;
-    const host=modalRoot.querySelector(".level-modal");host.insertAdjacentHTML("beforeend",'<div class="reroll-offer"><span>Troque as três cartas acertando o relógio.</span><button type="button" class="btn btn-secondary" id="rerollClockStart">Desafio do relógio · trocar opções</button></div>');
+    const host=modalRoot.querySelector(".level-modal");if(hasWearable("xiaomi-watch")){host.insertAdjacentHTML("beforeend",'<div class="reroll-offer wearable-free-reroll"><span>Relógio Xiaomi: troque as três cartas sem acertar o relógio.</span><button type="button" class="btn btn-secondary" id="rerollWearableFree">Trocar cartas gratuitamente</button></div>');host.querySelector("#rerollWearableFree").addEventListener("click",function(){modalRoot.innerHTML="";game.paused=false;setTimeout(function(){if(game&&game.running&&!game.paused)showNextChoice();},120);});return;}host.insertAdjacentHTML("beforeend",'<div class="reroll-offer"><span>Troque as três cartas acertando o relógio.</span><button type="button" class="btn btn-secondary" id="rerollClockStart">Desafio do relógio · trocar opções</button></div>');
     host.querySelector("#rerollClockStart").addEventListener("click",function(){
       const h=1+Math.floor(Math.random()*12),m=Math.floor(Math.random()*12)*5,answer=h+":"+(m<10?"0":"")+m,choices=[answer];
       while(choices.length<4){const hh=1+Math.floor(Math.random()*12),mm=Math.floor(Math.random()*12)*5,v=hh+":"+(mm<10?"0":"")+mm;if(!choices.includes(v))choices.push(v);}choices.sort(()=>Math.random()-.5);
