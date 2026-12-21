@@ -86,7 +86,7 @@
   };
 
 
-  const wearableSlotLabels={hand:"Mão",footwear:"Calçado",clothing:"Roupa",head:"Cabeça"};
+  const wearableSlotLabels={hand:"Mão / pulso",footwear:"Calçado",clothing:"Roupa",head:"Cabeça"};
   const wearableRarityChances=[{rarity:"Comum",chance:55},{rarity:"Raro",chance:25},{rarity:"Épico",chance:15},{rarity:"Lendário",chance:5}];
   const wearableDefs=[
     {id:"giant-pen",slot:"hand",name:"Caneta gigante",icon:"🖊️",rarity:"Comum",description:"Aumenta a velocidade de ataque em 6%.",modifiers:{attackSpeed:1.06}},
@@ -140,7 +140,7 @@
     activeUpgrades: { hp: true, speed: true, damage: true, magnet: true },
     infiniteCoins: false, allWearablesMode: false,
     discoveries: [], nextBonusRunAt: null,
-    selectedStartingWearableId:"giant-pen",discoveredWearables:["giant-pen"]
+    selectedStartingWearableId:"giant-pen",selectedStartingWearables:{hand:"giant-pen",footwear:null,clothing:null,head:null},discoveredWearables:["giant-pen"]
   };
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -149,17 +149,36 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return clone(defaults);
       const data = JSON.parse(raw);
+      const allWearablesMode = data.allWearablesMode === true;
+      const discoveredWearables = Array.isArray(data.discoveredWearables)
+        ? Array.from(new Set(data.discoveredWearables.filter(function(id){return !!wearableById[id];})))
+        : ["giant-pen"];
+      const selectedStartingWearables = Object.assign({}, defaults.selectedStartingWearables, data.selectedStartingWearables || {});
+      if (!data.selectedStartingWearables) {
+        const legacySelection = wearableById[data.selectedStartingWearableId];
+        if (legacySelection) selectedStartingWearables[legacySelection.slot] = legacySelection.id;
+      }
+      Object.keys(wearableSlotLabels).forEach(function(slot){
+        const item = wearableById[selectedStartingWearables[slot]];
+        if (!item || item.slot !== slot || (!allWearablesMode && !discoveredWearables.includes(item.id))) {
+          selectedStartingWearables[slot] = null;
+        }
+      });
+      if (!selectedStartingWearables.hand && discoveredWearables.includes("giant-pen")) {
+        selectedStartingWearables.hand = "giant-pen";
+      }
       return Object.assign(clone(defaults), data, {
         upgrades: Object.assign({}, defaults.upgrades, data.upgrades || {}),
         activeUpgrades: Object.assign({}, defaults.activeUpgrades, data.activeUpgrades || {}),
         infiniteCoins: data.infiniteCoins === true,
-        allWearablesMode: data.allWearablesMode === true,
+        allWearablesMode: allWearablesMode,
         unlockedAttacks: Array.isArray(data.unlockedAttacks) ? data.unlockedAttacks : ["taylor"],
         unlockedSpecials: Array.isArray(data.unlockedSpecials) ? data.unlockedSpecials.filter(function(id){return !!specialDefs[id];}) : ["bench"],
         unlockedMonsters: Array.isArray(data.unlockedMonsters) ? data.unlockedMonsters : [],
         discoveries: Array.isArray(data.discoveries) ? data.discoveries : [],
-        selectedStartingWearableId:wearableById[data.selectedStartingWearableId]?data.selectedStartingWearableId:defaults.selectedStartingWearableId,
-        discoveredWearables:Array.isArray(data.discoveredWearables)?Array.from(new Set(data.discoveredWearables.filter(function(id){return !!wearableById[id];}))):["giant-pen"]
+        selectedStartingWearableId: selectedStartingWearables.hand || defaults.selectedStartingWearableId,
+        selectedStartingWearables: selectedStartingWearables,
+        discoveredWearables: discoveredWearables
       });
     } catch (_) { return clone(defaults); }
   }
@@ -310,6 +329,8 @@
   function wearableRarityClass(rarity){return ({Comum:"common",Raro:"rare","Épico":"epic","Lendário":"legendary"})[rarity]||"common";}
   function rememberWearable(id){if(!wearableById[id])return;if(!Array.isArray(save.discoveredWearables))save.discoveredWearables=[];if(!save.discoveredWearables.includes(id)){save.discoveredWearables.push(id);persist();}}
   function getAvailableWearables(){return save.allWearablesMode?wearableDefs:(save.discoveredWearables||[]).map(getWearable).filter(Boolean);}
+  function canUseWearable(item){return !!(item&&(save.allWearablesMode||(save.discoveredWearables||[]).includes(item.id)));}
+  function getStartingWearables(){return Object.assign({},defaults.selectedStartingWearables,save.selectedStartingWearables||{});}
   function recalculateWearableStats(){
     if(!game||!game.stats||!game.player)return;
     const previous=game.wearableMultipliers||{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1};
@@ -325,7 +346,7 @@
     if(newMax>oldMax)game.player.hp=Math.min(newMax,game.player.hp+newMax-oldMax);else game.player.hp=Math.min(game.player.hp,newMax);
     game.wearableMultipliers=next;
   }
-  function equipWearable(id){const item=getWearable(id);if(!game||!item)return false;game.equipment[item.slot]=item.id;rememberWearable(item.id);save.selectedStartingWearableId=item.id;persist();recalculateWearableStats();updateWearableHud();updateGameHud();return true;}
+  function equipWearable(id){const item=getWearable(id);if(!game||!item)return false;game.equipment[item.slot]=item.id;if(!save.allWearablesMode)rememberWearable(item.id);const selected=getStartingWearables();selected[item.slot]=item.id;save.selectedStartingWearables=selected;save.selectedStartingWearableId=selected.hand||defaults.selectedStartingWearableId;persist();recalculateWearableStats();updateWearableHud();updateGameHud();return true;}
   function wearableDamageMultiplier(){if(!game)return 1;let m=1;if(hasWearable("owala")&&!game.player.walking)m*=1.5;if(hasWearable("pajamas")&&game.environment&&game.environment.night)m*=1.25;return m;}
   function rollWearableDrop(){const roll=Math.random()*100;let cursor=0,rarity="Lendário";for(let i=0;i<wearableRarityChances.length;i++){cursor+=wearableRarityChances[i].chance;if(roll<cursor){rarity=wearableRarityChances[i].rarity;break;}}const pool=wearableDefs.filter(function(item){return item.rarity===rarity;});return pool[Math.floor(Math.random()*pool.length)]||null;}
   function renderWearableHudHTML(){if(!game||!game.equipment)return "";return Object.keys(wearableSlotLabels).map(function(slot){const item=getWearable(game.equipment[slot]),label=wearableSlotLabels[slot];return '<div class="wearable-hud-slot '+(item?'is-equipped':'is-empty')+'" title="'+escapeHtml(label+": "+(item?item.name:"vazio"))+'"><small>'+label+'</small><span>'+(item?item.icon:"—")+'</span></div>';}).join("");}
@@ -351,12 +372,27 @@
   function isPlayerInWaterZone(){if(!game||!game.player||!game.waterZones)return false;return game.waterZones.some(function(zone){return Math.hypot(game.player.x-zone.x,game.player.y-zone.y)<=zone.r;});}
   function drawWearableWaterZones(ctx,camX,camY){if(!game||!game.waterZones)return;game.waterZones.forEach(function(zone){const x=zone.x-camX,y=zone.y-camY;ctx.save();ctx.translate(x,y);ctx.fillStyle="rgba(91,174,183,.34)";ctx.strokeStyle="rgba(229,250,239,.68)";ctx.lineWidth=3;ctx.shadowColor="#a5e5df";ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(0,0,zone.r,zone.r*.68,zone.angle||0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.setLineDash([8,7]);ctx.lineWidth=1.5;ctx.strokeStyle="rgba(244,255,246,.55)";ctx.beginPath();ctx.ellipse(0,0,zone.r*.7,zone.r*.43,zone.angle||0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="rgba(245,255,250,.88)";ctx.font="800 10px system-ui";ctx.textAlign="center";ctx.fillText("NASCENTE",0,4);ctx.restore();});}
   function renderWearablePrep(){
-    const selected=getWearable(save.selectedStartingWearableId)||wearableDefs[0];
-    const tabs=Object.keys(wearableSlotLabels).map(function(slot){const count=wearableDefs.filter(function(item){return item.slot===slot;}).length;return '<button type="button" class="wearable-slot-tab '+(wearablePrepSlot===slot?'is-active':'')+'" data-action="wearable-slot-tab" data-slot="'+slot+'">'+wearableSlotLabels[slot]+' <small>'+count+'</small></button>';}).join("");
-    const cards=wearableDefs.filter(function(item){return item.slot===wearablePrepSlot;}).map(function(item){const active=selected.id===item.id;return '<article class="wearable-item-card rarity-'+wearableRarityClass(item.rarity)+' '+(active?'is-selected':'')+'"><div class="wearable-item-icon">'+item.icon+'</div><div class="wearable-item-copy"><small>'+item.rarity+' · '+wearableSlotLabels[item.slot]+'</small><strong>'+escapeHtml(item.name)+'</strong><p>'+escapeHtml(item.description)+'</p></div><button class="wearable-select-action" data-action="select-starting-wearable" data-id="'+item.id+'">'+(active?'SELECIONADO':'ESCOLHER')+'</button></article>';}).join("");
-    const summary=Object.keys(wearableSlotLabels).map(function(slot){const item=selected.slot===slot?selected:null;return '<div class="wearable-start-slot"><small>'+wearableSlotLabels[slot]+'</small><strong>'+(item?item.icon+" "+escapeHtml(item.name):"Vazio")+'</strong></div>';}).join("");
+    const selected=getStartingWearables();
+    const tabs=Object.keys(wearableSlotLabels).map(function(slot){
+      const total=wearableDefs.filter(function(item){return item.slot===slot;}).length;
+      const found=wearableDefs.filter(function(item){return item.slot===slot&&canUseWearable(item);}).length;
+      return '<button type="button" class="wearable-slot-tab '+(wearablePrepSlot===slot?'is-active':'')+'" data-action="wearable-slot-tab" data-slot="'+slot+'">'+wearableSlotLabels[slot]+' <small>'+found+'/'+total+'</small></button>';
+    }).join("");
+    const cards=wearableDefs.filter(function(item){return item.slot===wearablePrepSlot;}).map(function(item){
+      const found=canUseWearable(item);
+      if(!found){
+        return '<article class="wearable-item-card wearable-item-undiscovered"><div class="wearable-item-icon">?</div><div class="wearable-item-copy"><small>ITEM NÃO DESCOBERTO</small><strong>???</strong><p>Encontre este item durante uma partida.</p></div><span class="wearable-mystery-mark">?</span></article>';
+      }
+      const active=selected[item.slot]===item.id;
+      return '<article class="wearable-item-card rarity-'+wearableRarityClass(item.rarity)+' '+(active?'is-selected':'')+'"><div class="wearable-item-icon">'+item.icon+'</div><div class="wearable-item-copy"><small>'+item.rarity+' · '+wearableSlotLabels[item.slot]+'</small><strong>'+escapeHtml(item.name)+'</strong><p>'+escapeHtml(item.description)+'</p></div><button class="wearable-select-action" data-action="select-starting-wearable" data-id="'+item.id+'">'+(active?'EQUIPADO':'EQUIPAR')+'</button></article>';
+    }).join("");
+    const summary=Object.keys(wearableSlotLabels).map(function(slot){
+      const item=getWearable(selected[slot]);
+      const visible=canUseWearable(item);
+      return '<div class="wearable-start-slot"><small>'+wearableSlotLabels[slot]+'</small><strong>'+(visible?item.icon+" "+escapeHtml(item.name):"Vazio")+'</strong></div>';
+    }).join("");
     const rates=wearableRarityChances.map(function(entry){return entry.chance+"% "+entry.rarity.toLowerCase();}).join(" · ");
-    const html='<section class="wearable-prep-panel"><div class="wearable-prep-heading"><div><small>ITENS VESTÍVEIS · EQUIPAMENTO INICIAL</small><h3>Escolha 1 item para começar.</h3><p>Durante a run, cada chefe derrotado garante um novo item. Você poderá equipá-lo na hora ou guardá-lo para trocar depois.</p></div><span class="wearable-drop-rates">Drops de chefes: '+rates+'</span></div><div class="wearable-start-summary">'+summary+'</div><div class="wearable-slot-tabs">'+tabs+'</div><div class="wearable-item-grid">'+cards+'</div></section>';
+    const html='<section class="wearable-prep-panel"><div class="wearable-prep-heading"><div><small>ITENS VESTÍVEIS · EQUIPAMENTO INICIAL</small><h3>Monte seu conjunto.</h3><p>Escolha até um item de cada categoria. Você pode combinar calçado, roupa, acessório de pulso/mão e item de cabeça. Itens desconhecidos permanecem como mistério até serem encontrados.</p></div><span class="wearable-drop-rates">Drops de chefes: '+rates+'</span></div><div class="wearable-start-summary">'+summary+'</div><div class="wearable-slot-tabs">'+tabs+'</div><div class="wearable-item-grid">'+cards+'</div></section>';
     const deployment=mainView.querySelector(".prep-deployment");if(deployment)deployment.insertAdjacentHTML("beforebegin",html);
   }
 
@@ -622,11 +658,11 @@
     }).join("");
     const attacks=Object.keys(attackDefs).map(function(id){
       const item=attackDefs[id],owned=save.unlockedAttacks.includes(id);
-      return owned?catalogCard(item.icon,item.name,item.desc,"DESBLOQUEADO",false):catalogCard("?",item.name,"","BLOQUEADO",true);
+      return owned?catalogCard(item.icon,item.name,item.desc,"DESBLOQUEADO",false):catalogCard("?","???","","NÃO DESCOBERTO",true);
     }).join("");
     const specials=Object.keys(specialDefs).map(function(id){
       const item=specialDefs[id],owned=save.unlockedSpecials.includes(id);
-      return owned?catalogCard(item.icon,item.name,item.desc,"DESBLOQUEADO",false):catalogCard("?",item.name,"","BLOQUEADO",true);
+      return owned?catalogCard(item.icon,item.name,item.desc,"DESBLOQUEADO",false):catalogCard("?","???","","NÃO DESCOBERTO",true);
     }).join("");
     const skills=Object.keys(skillDefs).map(function(id){
       const item=skillDefs[id],seen=save.discoveries.includes(id);
@@ -862,7 +898,7 @@
       },
       rhinitisChains: [], mathChallengeOpen: false
     };
-    const startingWearable=getWearable(save.selectedStartingWearableId)||wearableDefs[0];game.equipment[startingWearable.slot]=startingWearable.id;rememberWearable(startingWearable.id);game.environment=environmentForTime(0);recalculateWearableStats();
+    const startingWearables=getStartingWearables();Object.keys(wearableSlotLabels).forEach(function(slot){const item=getWearable(startingWearables[slot]);if(item&&item.slot===slot&&canUseWearable(item))game.equipment[slot]=item.id;});game.environment=environmentForTime(0);recalculateWearableStats();
     for(let opening=0;opening<4;opening++)spawnEnemy();
     game.nextSpawn=1.4;
     ensureAudio();
@@ -3680,7 +3716,7 @@ function updateSkills(dt) {
       if (save.unlockedSpecials.includes(button.dataset.id)) { save.selectedSpecial = button.dataset.id; persist(); renderPrep(); }
     }
     if(action==="wearable-slot-tab"){wearablePrepSlot=button.dataset.slot in wearableSlotLabels?button.dataset.slot:"hand";renderPrep();}
-    if(action==="select-starting-wearable"){if(getWearable(button.dataset.id)){save.selectedStartingWearableId=button.dataset.id;persist();renderPrep();}}
+    if(action==="select-starting-wearable"){const item=getWearable(button.dataset.id);if(item&&canUseWearable(item)){const selected=getStartingWearables();selected[item.slot]=item.id;save.selectedStartingWearables=selected;save.selectedStartingWearableId=selected.hand||defaults.selectedStartingWearableId;persist();renderPrep();}}
     if (action === "toggle-run-upgrade") {
       const id=button.dataset.id;
       if (Object.prototype.hasOwnProperty.call(save.upgrades,id) && (save.upgrades[id]||0)>0) {
@@ -3695,6 +3731,15 @@ function updateSkills(dt) {
     }
     if (action === "toggle-all-wearables") {
       save.allWearablesMode=!save.allWearablesMode;
+      if(!save.allWearablesMode){
+        const selected=getStartingWearables();
+        Object.keys(wearableSlotLabels).forEach(function(slot){
+          const item=getWearable(selected[slot]);
+          if(item&&!(save.discoveredWearables||[]).includes(item.id))selected[slot]=null;
+        });
+        save.selectedStartingWearables=selected;
+        save.selectedStartingWearableId=selected.hand||defaults.selectedStartingWearableId;
+      }
       persist();renderPrep();
       toast(save.allWearablesMode?"Todos os 26 itens vestíveis liberados para teste.":"Modo de teste desativado. A coleção voltou à progressão normal.");
     }
