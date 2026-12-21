@@ -2343,3 +2343,103 @@ body.game-active .wearable-hud{display:none!important}
   .clock-tick{transform-origin:50% 71px}
   .clock-tick.major{transform-origin:50% 72px}
 }
+
+
+/* Seleção de cartas: voltar ao modal central, preservando a proporção original. */
+.modal-backdrop.level-choice-backdrop{
+  display:grid!important;
+  place-items:center!important;
+  padding:16px!important;
+  background:rgba(24,12,33,.48)!important;
+  backdrop-filter:blur(1.5px)!important;
+}
+.modal-backdrop.level-choice-backdrop .level-modal{
+  display:block!important;
+  width:min(92vw,930px)!important;
+  max-height:84vh!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  margin:auto!important;
+  padding:clamp(16px,2.2vw,27px)!important;
+  border:3px solid #a9556b!important;
+  border-radius:0!important;
+  background:linear-gradient(145deg,#76364f,#36223f)!important;
+  box-shadow:0 0 0 3px #321b3b,7px 8px 0 #160e24,inset 0 0 0 2px rgba(255,226,172,.13)!important;
+}
+.modal-backdrop.level-choice-backdrop .level-modal-heading{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:14px!important;
+  margin:0 0 15px!important;
+}
+.modal-backdrop.level-choice-backdrop .level-modal-heading h2{
+  margin:6px 0!important;
+  font-size:clamp(21px,2.6vw,30px)!important;
+}
+.modal-backdrop.level-choice-backdrop .level-modal-heading p{
+  font-size:10px!important;
+}
+.modal-backdrop.level-choice-backdrop .level-medallion{
+  width:48px!important;height:48px!important;
+}
+.modal-backdrop.level-choice-backdrop .level-choice-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:11px!important;
+  max-height:none!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+.modal-backdrop.level-choice-backdrop .level-choice-card{
+  display:flex!important;
+  flex-direction:column!important;
+  height:auto!important;
+  min-height:258px!important;
+  padding:10px!important;
+  gap:0!important;
+  overflow:hidden!important;
+}
+.modal-backdrop.level-choice-backdrop .level-choice-card .skill-art{
+  height:114px!important;
+  min-height:114px!important;
+  margin:8px 0 9px!important;
+}
+.modal-backdrop.level-choice-backdrop .level-card-copy strong{
+  font-size:14px!important;
+}
+.modal-backdrop.level-choice-backdrop .level-card-copy p{
+  display:block!important;
+  max-height:none!important;
+  -webkit-line-clamp:unset!important;
+  overflow:visible!important;
+  font-size:10px!important;
+  line-height:1.45!important;
+  margin:6px 0 9px!important;
+}
+.modal-backdrop.level-choice-backdrop .level-card-footer{
+  margin-top:auto!important;
+  padding-top:8px!important;
+  font-size:7px!important;
+}
+@media(max-width:680px){
+  .modal-backdrop.level-choice-backdrop{padding:12px!important}
+  .modal-backdrop.level-choice-backdrop .level-modal{
+    width:min(94vw,520px)!important;
+    max-height:86vh!important;
+    padding:14px!important;
+  }
+  .modal-backdrop.level-choice-backdrop .level-modal-heading{margin-bottom:11px!important}
+  .modal-backdrop.level-choice-backdrop .level-modal-heading h2{font-size:21px!important}
+  .modal-backdrop.level-choice-backdrop .level-choice-grid{
+    grid-template-columns:1fr!important;
+    max-height:64vh!important;
+    overflow-y:auto!important;
+    gap:9px!important;
+    padding:2px 3px 5px!important;
+  }
+  .modal-backdrop.level-choice-backdrop .level-choice-card{min-height:218px!important}
+  .modal-backdrop.level-choice-backdrop .level-choice-card .skill-art{
+    height:96px!important;min-height:96px!important;
+  }
+}
