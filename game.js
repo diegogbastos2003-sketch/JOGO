@@ -2193,6 +2193,29 @@ function updateSkills(dt) {
     modalRoot.querySelectorAll("[data-math-answer]").forEach(function(button){button.addEventListener("click",function(){finish(Number(button.dataset.mathAnswer)===answer);});});
   }
 
+  // Proteção contra acúmulo de golpes dos chefes.
+  // Cada tipo de ataque tem seu próprio intervalo; golpes de chefes também
+  // respeitam uma janela global e um limite de dano por impacto.
+  function takeBossHit(bossType, attackType, rawDamage, cooldown) {
+    if (!game || !game.player) return null;
+    const p=game.player,now=game.elapsed||0;
+    if(now<(p.hurtUntil||0))return null;
+    if(!p.bossAttackReadyAt)p.bossAttackReadyAt={};
+    if(!p.bossBodyHitReadyAt)p.bossBodyHitReadyAt={};
+    const key=bossType+":"+attackType;
+    if(now<(p.bossAttackReadyAt[key]||0))return null;
+    if(attackType==="contact"||attackType==="dash"){
+      if(now<(p.bossBodyHitReadyAt[bossType]||0))return null;
+      p.bossBodyHitReadyAt[bossType]=now+cooldown;
+    }
+    p.bossAttackReadyAt[key]=now+cooldown;
+    // Evita que contato, investida e projétil de chefes se sobreponham.
+    p.hurtUntil=now+1.05;
+    p.invulnerable=true;
+    // Nenhum golpe individual de chefe pode retirar mais de 35% da vida máxima.
+    return Math.min(Math.max(0,Number(rawDamage)||0),Math.max(1,(p.maxHp||100)*.35));
+  }
+
   function updateEnemies(dt) {
     const p = game.player;
     game.enemies.forEach(function (enemy) {
@@ -2327,17 +2350,28 @@ function updateSkills(dt) {
       enemy.phase += dt * (enemy.type==="crowd"?5.2:enemy.type==="snake"?4.6:3);
       if (playerDist < p.r + enemy.r && invisible) return;
       if (playerDist < p.r + enemy.r && enemy.type==="mathematician") {if(game.elapsed>=(enemy.mathReadyAt||0))showMathChallenge(enemy);return;}
-      if (playerDist < p.r + enemy.r && game.elapsed > p.hurtUntil) {
-        if(enemy.type==="soap")p.soapSlowUntil=game.elapsed+1.6;
-        if(enemy.type==="milk")p.nauseaUntil=game.elapsed+2.4;
-        if(enemy.type==="migraine"){p.blurUntil=game.elapsed+1.15;p.nauseaUntil=game.elapsed+.9;}
-        const contactDamage=enemy.type==="handBoss"?6:enemy.damage;
-        recordIncomingDamage(enemy.type,contactDamage*game.stats.resistance);
-        p.hp -= contactDamage * game.stats.resistance; p.hurtUntil = game.elapsed + 0.82; p.invulnerable = true;
-        if(enemy.type==="handBoss"&&game.elapsed>=(p.handBossStunReadyAt||0)){p.stunnedUntil=Math.max(p.stunnedUntil||0,game.elapsed+.85);p.handBossStunReadyAt=game.elapsed+5.2;}
-        triggerPlayerAction("hurt", 0.34, Math.atan2(p.y - enemy.y, p.x - enemy.x));
-        const angle = Math.atan2(p.y - enemy.y, p.x - enemy.x);
-        p.x += Math.cos(angle) * 23; p.y += Math.sin(angle) * 23; burst(p.x, p.y, "#f7a4ae", 8);
+      if (playerDist < p.r + enemy.r) {
+        let incomingDamage=null;
+        if(enemy.boss){
+          const dashing=!!(enemy.dashUntil&&game.elapsed<enemy.dashUntil);
+          const cooldowns={handBoss:{contact:1.5,dash:2.8},tsukiBoss:{contact:1.5,dash:1.6},snakeQueenBoss:{contact:1.6,dash:1.85},bananinhaBoss:{contact:1.65,dash:1.85},claustrophobiaBoss:{contact:1.5,dash:1.8},ignoradorBoss:{contact:1.5,dash:1.8}};
+          const attackType=dashing?"dash":"contact";
+          const cooldown=(cooldowns[enemy.type]||{})[attackType]||1.5;
+          const rawDamage=enemy.type==="handBoss"?6:enemy.damage;
+          incomingDamage=takeBossHit(enemy.type,attackType,rawDamage,cooldown);
+        }else if(game.elapsed>p.hurtUntil)incomingDamage=enemy.damage;
+        if(incomingDamage!==null){
+          if(enemy.type==="soap")p.soapSlowUntil=game.elapsed+1.6;
+          if(enemy.type==="milk")p.nauseaUntil=game.elapsed+2.4;
+          if(enemy.type==="migraine"){p.blurUntil=game.elapsed+1.15;p.nauseaUntil=game.elapsed+.9;}
+          recordIncomingDamage(enemy.type,incomingDamage*game.stats.resistance);
+          p.hp-=incomingDamage*game.stats.resistance;
+          if(!enemy.boss){p.hurtUntil=game.elapsed+.82;p.invulnerable=true;}
+          if(enemy.type==="handBoss"&&game.elapsed>=(p.handBossStunReadyAt||0)){p.stunnedUntil=Math.max(p.stunnedUntil||0,game.elapsed+.85);p.handBossStunReadyAt=game.elapsed+5.2;}
+          triggerPlayerAction("hurt",0.34,Math.atan2(p.y-enemy.y,p.x-enemy.x));
+          const angle=Math.atan2(p.y-enemy.y,p.x-enemy.x);
+          p.x+=Math.cos(angle)*23;p.y+=Math.sin(angle)*23;burst(p.x,p.y,"#f7a4ae",8);
+        }
       }
     });
   }
@@ -2383,7 +2417,7 @@ function updateSkills(dt) {
       if (shot.life <= 0) shot.dead = true;
       if(shot.type==="bananinhaBottle"){
         const reached=shot.life<=0||Math.hypot(shot.targetX-shot.x,shot.targetY-shot.y)<24;
-        if(reached){shot.dead=true;game.effects.push({type:"bottleImpact",x:shot.targetX,y:shot.targetY,radius:shot.impactRadius,life:.48,max:.48});const p=game.player;if(Math.hypot(p.x-shot.targetX,p.y-shot.targetY)<shot.impactRadius+p.r&&game.elapsed>p.hurtUntil){if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:42,life:.45,max:.45});burst(p.x,p.y,"#b8c8e8",9);}else{recordIncomingDamage(shot.sourceEnemyType||"bananinhaBoss",shot.damage*game.stats.resistance);p.hp-=shot.damage*game.stats.resistance;p.hurtUntil=game.elapsed+1.05;p.bottleSlowUntil=game.elapsed+2.6;p.blurUntil=game.elapsed+2.8;triggerPlayerAction("hurt",.42,Math.atan2(p.y-shot.targetY,p.x-shot.targetX));burst(p.x,p.y,"#d59b71",15);playSnakeHitSound();}}}
+        if(reached){shot.dead=true;game.effects.push({type:"bottleImpact",x:shot.targetX,y:shot.targetY,radius:shot.impactRadius,life:.48,max:.48});const p=game.player;if(Math.hypot(p.x-shot.targetX,p.y-shot.targetY)<shot.impactRadius+p.r){const incoming=takeBossHit("bananinhaBoss","bottle",shot.damage,2.35);if(incoming!==null){if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:42,life:.45,max:.45});burst(p.x,p.y,"#b8c8e8",9);}else{recordIncomingDamage(shot.sourceEnemyType||"bananinhaBoss",incoming*game.stats.resistance);p.hp-=incoming*game.stats.resistance;p.bottleSlowUntil=game.elapsed+2.6;p.blurUntil=game.elapsed+2.8;triggerPlayerAction("hurt",.42,Math.atan2(p.y-shot.targetY,p.x-shot.targetX));burst(p.x,p.y,"#d59b71",15);playSnakeHitSound();}}}}
         return;
       }
       if (shot.fromEnemy) {
@@ -2391,11 +2425,17 @@ function updateSkills(dt) {
         if (Math.hypot(p.x - shot.x, p.y - shot.y) < p.r + shot.radius) {
           shot.dead = true;
           if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:36,life:.42,max:.42});burst(p.x,p.y,"#b8c8e8",8);return;}
-          if (game.elapsed > p.hurtUntil) {
-            recordIncomingDamage(shot.sourceEnemyType||"unknown",shot.damage*game.stats.resistance); p.hp -= shot.damage * game.stats.resistance; p.hurtUntil = game.elapsed + 0.72; p.invulnerable = true;
+          const sourceType=shot.sourceEnemyType;
+          const sourceIsBoss=!!(sourceType&&enemyDefs[sourceType]&&enemyDefs[sourceType].boss);
+          const attackType=shot.type==="venom"?"venom":"projectile";
+          const incoming=sourceIsBoss?takeBossHit(sourceType,attackType,shot.damage,attackType==="venom"?2:1.5):(game.elapsed>p.hurtUntil?shot.damage:null);
+          if(incoming!==null){
+            recordIncomingDamage(sourceType||"unknown",incoming*game.stats.resistance);
+            p.hp-=incoming*game.stats.resistance;
+            if(!sourceIsBoss){p.hurtUntil=game.elapsed+.72;p.invulnerable=true;}
             if(shot.type==="migraineWave"){p.blurUntil=game.elapsed+2.1;p.nauseaUntil=game.elapsed+1.4;game.effects.push({type:"migraineHit",x:p.x,y:p.y,radius:90,life:.65,max:.65});}
-            triggerPlayerAction("hurt", 0.34, Math.atan2(p.y - shot.y, p.x - shot.x));
-            burst(p.x, p.y, shot.type==="migraineWave"?"#a997c8":"#b5d58a", 8); playSnakeHitSound();
+            triggerPlayerAction("hurt",0.34,Math.atan2(p.y-shot.y,p.x-shot.x));
+            burst(p.x,p.y,shot.type==="migraineWave"?"#a997c8":"#b5d58a",8);playSnakeHitSound();
           }
         }
         return;
