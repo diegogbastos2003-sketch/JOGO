@@ -147,12 +147,12 @@
     fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5.6, coins: 2, xp: 8, r: 15 },
     mosquito: { name: "Pernilongo", hp: 25, speed: 106, damage: 7, coins: 5, xp: 12, r: 9 },
     mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 20, xp: 35, r: 25 },
-    bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 34, coins: 180, xp: 280, r: 54, boss: true },
+    bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 30.6, coins: 180, xp: 280, r: 54, boss: true },
     handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 90, xp: 150, r: 57, boss: true },
     tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 120, xp: 190, r: 46, boss: true, zooAnimal:true },
     snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30, coins: 150, xp: 230, r: 58, boss: true, zooAnimal:true },
     claustrophobiaBoss: { name: "Claustrofobia", hp: 3900, speed: 47, damage: 25, coins: 160, xp: 250, r: 58, boss: true },
-    ignoradorBoss: { name: "O Ignorador", hp: 4700, speed: 52, damage: 29, coins: 170, xp: 270, r: 60, boss: true },
+    ignoradorBoss: { name: "O Ignorador", hp: 2350, speed: 52, damage: 14.5, coins: 170, xp: 270, r: 60, boss: true },
     uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 8, xp: 18, r: 34 },
     astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 10, xp: 24, r: 25 },
     professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 16, xp: 32, r: 28 },
@@ -2246,7 +2246,7 @@ function updateSkills(dt) {
       if(enemy.type==="bananinhaBoss"){
         if(dist<350){enemy.x-=dx/dist*speed*.95*dt;enemy.y-=dy/dist*speed*.95*dt;}else if(dist>485){enemy.x+=dx/dist*speed*.55*dt;enemy.y+=dy/dist*speed*.55*dt;}
         enemy.attackTimer-=dt;
-        if(enemy.bottleWindup>0){enemy.bottleWindup-=dt;if(enemy.bottleWindup<=0){const target=enemy.bottleTarget||{x:p.x,y:p.y},vx=target.x-enemy.x,vy=target.y-enemy.y,flight=Math.max(.42,Math.hypot(vx,vy)/560);game.projectiles.push({x:enemy.x,y:enemy.y,vx:vx/flight,vy:vy/flight,targetX:target.x,targetY:target.y,damage:enemy.damage*1.25,radius:12,color:"#d68c55",type:"bananinhaBottle",life:flight,impactRadius:78,fromEnemy:true,sourceEnemyType:enemy.type});}}
+        if(enemy.bottleWindup>0){enemy.bottleWindup-=dt;if(enemy.bottleWindup<=0){const target=enemy.bottleTarget||{x:p.x,y:p.y},vx=target.x-enemy.x,vy=target.y-enemy.y,flight=Math.max(.42,Math.hypot(vx,vy)/560);game.projectiles.push({x:enemy.x,y:enemy.y,vx:vx/flight,vy:vy/flight,targetX:target.x,targetY:target.y,damage:enemy.damage*(5/30.6),radius:12,color:"#d68c55",type:"bananinhaBottle",life:flight,impactRadius:78,fromEnemy:true,sourceEnemyType:enemy.type});}}
         else if(enemy.attackTimer<=0){enemy.bottleWindup=.72;enemy.bottleTarget={x:p.x,y:p.y};enemy.attackTimer=2.35;game.effects.push({type:"bananinhaWarning",x:p.x,y:p.y,radius:83,life:.72,max:.72});}
       } else if(enemy.type==="migraine"){
         const sway=Math.sin(game.elapsed*3.8+enemy.phase)*.22;
@@ -2417,7 +2417,7 @@ function updateSkills(dt) {
       if (shot.life <= 0) shot.dead = true;
       if(shot.type==="bananinhaBottle"){
         const reached=shot.life<=0||Math.hypot(shot.targetX-shot.x,shot.targetY-shot.y)<24;
-        if(reached){shot.dead=true;game.effects.push({type:"bottleImpact",x:shot.targetX,y:shot.targetY,radius:shot.impactRadius,life:.48,max:.48});const p=game.player;if(Math.hypot(p.x-shot.targetX,p.y-shot.targetY)<shot.impactRadius+p.r){const incoming=takeBossHit("bananinhaBoss","bottle",shot.damage,2.35);if(incoming!==null){if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:42,life:.45,max:.45});burst(p.x,p.y,"#b8c8e8",9);}else{recordIncomingDamage(shot.sourceEnemyType||"bananinhaBoss",incoming*game.stats.resistance);p.hp-=incoming*game.stats.resistance;p.bottleSlowUntil=game.elapsed+2.6;p.blurUntil=game.elapsed+2.8;triggerPlayerAction("hurt",.42,Math.atan2(p.y-shot.targetY,p.x-shot.targetX));burst(p.x,p.y,"#d59b71",15);playSnakeHitSound();}}}}
+        if(reached){shot.dead=true;game.effects.push({type:"bottleImpact",x:shot.targetX,y:shot.targetY,radius:shot.impactRadius,life:.48,max:.48});const p=game.player;if(Math.hypot(p.x-shot.targetX,p.y-shot.targetY)<shot.impactRadius+p.r){const incoming=takeBossHit("bananinhaBoss","bottle",shot.damage,2.35);if(incoming!==null){if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:42,life:.45,max:.45});burst(p.x,p.y,"#b8c8e8",9);}else{recordIncomingDamage(shot.sourceEnemyType||"bananinhaBoss",incoming*game.stats.resistance);p.hp-=incoming*game.stats.resistance;p.bottleSlowUntil=game.elapsed+2.6;p.blurUntil=game.elapsed+2.8;p.stunnedUntil=Math.max(p.stunnedUntil||0,game.elapsed+3);triggerPlayerAction("hurt",.42,Math.atan2(p.y-shot.targetY,p.x-shot.targetX));burst(p.x,p.y,"#d59b71",15);playSnakeHitSound();}}}}
         return;
       }
       if (shot.fromEnemy) {
