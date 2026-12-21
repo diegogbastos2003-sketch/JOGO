@@ -141,7 +141,7 @@
     pickle: { name: "Picles Mutante", hp: 22, speed: 65, damage: 7, coins: 2, xp: 7, r: 15 },
     crowd: { name: "Multidão Invasora", hp: 48, speed: 43, damage: 10, coins: 4, xp: 13, r: 22 },
     snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 8, xp: 19, r: 20, zooAnimal:true },
-    soap: { name: "Sabonete Escorregadio", hp: 82.5, speed: 69, damage: 9, coins: 7, xp: 15, r: 19 },
+    soap: { name: "Sabonete Escorregadio", hp: 94.875, speed: 75.9, damage: 9, coins: 7, xp: 15, r: 19 },
     migraine: { name: "Enxaqueca", hp: 96, speed: 43, damage: 13, coins: 9, xp: 21, r: 24 },
     milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 7, xp: 17, r: 20 },
     fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5.6, coins: 2, xp: 8, r: 15 },
