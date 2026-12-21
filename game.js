@@ -220,6 +220,8 @@
   function getMapDef(id){return mapDefs.find(function(item){return item.id===id;})||mapDefs[0];}
   function getMapIndex(id){const index=mapDefs.findIndex(function(item){return item.id===id;});return Math.max(0,index);}
   function mapStrengthMultiplier(id){return 1+getMapIndex(id)*.10;}
+  function mapCoinRewardMultiplier(id){return 1+getMapIndex(id)*.20;}
+  function mapXpRewardMultiplier(id){return 1+getMapIndex(id)*.10;}
   function makeMapWaterZones(id){
     if(id==="farm")return [{x:470,y:-360,r:112,angle:.2},{x:-520,y:330,r:126,angle:-.25},{x:820,y:570,r:100,angle:.1},{x:-930,y:-520,r:96,angle:.3}];
     if(id==="beach")return [{x:-720,y:620,r:96,angle:-.18},{x:850,y:-520,r:112,angle:.24}];
@@ -265,7 +267,7 @@
     selectedAttack: "taylor", selectedSpecial: "bench",
     upgrades: { hp: 0, speed: 0, damage: 0, magnet: 0 },
     activeUpgrades: { hp: true, speed: true, damage: true, magnet: true },
-    infiniteCoins: false, allWearablesMode: false,
+    infiniteCoins: false, allWearablesMode: false, allMapsMode:false,
     discoveries: [], nextBonusRunAt: null,
     selectedMapId:"beach",unlockedMaps:["beach"],mapBestTimes:{},
     selectedStartingWearableId:"giant-pen",selectedStartingWearables:{hand:"giant-pen",footwear:null,clothing:null,head:null},discoveredWearables:["giant-pen"]
@@ -300,6 +302,7 @@
         activeUpgrades: Object.assign({}, defaults.activeUpgrades, data.activeUpgrades || {}),
         infiniteCoins: data.infiniteCoins === true,
         allWearablesMode: allWearablesMode,
+        allMapsMode: data.allMapsMode===true,
         unlockedAttacks: Array.isArray(data.unlockedAttacks) ? data.unlockedAttacks : ["taylor"],
         unlockedSpecials: Array.isArray(data.unlockedSpecials) ? data.unlockedSpecials.filter(function(id){return !!specialDefs[id];}) : ["bench"],
         unlockedMonsters: Array.isArray(data.unlockedMonsters) ? data.unlockedMonsters : [],
@@ -813,16 +816,17 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
 
   function renderMapPrep(){
     const cards=mapDefs.map(function(map,index){
-      const unlocked=save.unlockedMaps.includes(map.id),selected=save.selectedMapId===map.id;
+      const unlocked=save.allMapsMode||save.unlockedMaps.includes(map.id),selected=save.selectedMapId===map.id;
       const requirement=index===0?"DISPONÍVEL":("SOBREVIVA 10 MIN EM "+mapDefs[index-1].short.toUpperCase());
       const progress=index===0?600:Math.min(600,Number(save.mapBestTimes&&save.mapBestTimes[mapDefs[index-1].id])||0);
       const progressPct=Math.min(100,progress/600*100);
-      const body='<span class="map-card-art map-art-'+map.id+'"><i></i><b></b></span><span class="map-card-copy"><small>'+map.tag+'</small><strong>'+map.name+'</strong><span>'+escapeHtml(map.description)+'</span><em>'+Math.round(map.difficulty*100-100)+'% DE FORÇA DOS MONSTROS</em></span>';
+      const body='<span class="map-card-art map-art-'+map.id+'"><i></i><b></b></span><span class="map-card-copy"><small>'+map.tag+'</small><strong>'+map.name+'</strong><span>'+escapeHtml(map.description)+'</span><em>'+Math.round(map.difficulty*100-100)+'% DE FORÇA DOS MONSTROS</em><em>+'+(index*20)+'% MOEDAS · +'+(index*10)+'% XP</em></span>';
       if(!unlocked)return '<article class="map-choice is-locked">'+body+'<span class="map-lock-copy"><strong>BLOQUEADO</strong><small>'+requirement+'</small><span class="map-progress"><i style="width:'+progressPct+'%"></i></span><small>'+formatTime(progress)+' / 10:00</small></span></article>';
       return '<button type="button" class="map-choice '+(selected?'is-selected':'')+'" data-action="select-map" data-id="'+map.id+'">'+body+'<span class="map-select-state">'+(selected?'SELECIONADO':'ESCOLHER MAPA')+'</span></button>';
     }).join("");
     const selected=getMapDef(save.selectedMapId);
-    const html='<section class="map-select-panel"><header><div><small>SELEÇÃO DE CENÁRIO</small><h3>Escolha o mapa.</h3><p>Cada cenário é desbloqueado ao sobreviver por 10 minutos no mapa anterior. A força dos monstros aumenta 10% a cada novo mapa.</p></div><div class="map-selected-summary"><small>MAPA ATUAL</small><strong>'+selected.name+'</strong><b>AMEAÇA '+Math.round(selected.difficulty*100)+'%</b></div></header><div class="map-choice-grid">'+cards+'</div></section>';
+    const mapTestControl='<div class="map-test-tools"><div><strong>TESTE DE MAPAS</strong><small>Libera os seis cenários sem alterar os desbloqueios da progressão normal.</small></div><button type="button" class="map-test-toggle '+(save.allMapsMode?'is-on':'')+'" data-action="toggle-all-maps" aria-pressed="'+(save.allMapsMode?'true':'false')+'">'+(save.allMapsMode?'TODOS OS MAPAS ATIVOS':'LIBERAR TODOS OS MAPAS')+'</button></div>';
+    const html='<section class="map-select-panel"><header><div><small>SELEÇÃO DE CENÁRIO</small><h3>Escolha o mapa.</h3><p>Cada cenário é desbloqueado ao sobreviver por 10 minutos no mapa anterior. A força dos monstros aumenta 10% a cada novo mapa. As recompensas também crescem: +20% de moedas e +10% de XP por mapa.</p></div><div class="map-selected-summary"><small>MAPA ATUAL</small><strong>'+selected.name+'</strong><b>AMEAÇA '+Math.round(selected.difficulty*100)+'%</b><small>+'+(getMapIndex(selected.id)*20)+'% moedas · +'+(getMapIndex(selected.id)*10)+'% XP</small></div></header>'+mapTestControl+'<div class="map-choice-grid">'+cards+'</div></section>';
     const deployment=mainView.querySelector(".prep-deployment");
     if(deployment)deployment.insertAdjacentHTML("beforebegin",html);
   }
@@ -2584,7 +2588,7 @@ function updateSkills(dt) {
       }
       if (dist < p.r + item.r + 8) {
         if(item.type==="coin"){
-          const coinValue=item.value*(game.isBonusRun?2:1);
+          const coinValue=Math.round(item.value*mapCoinRewardMultiplier(game.mapId)*(game.isBonusRun?2:1));
           game.runCoins+=coinValue;save.coins+=coinValue;save.totalCoins+=coinValue;persist();
           if(coinValue>0)playCoinSound();
         }else if(item.type==="heal"||item.type==="food"){
@@ -2592,7 +2596,7 @@ function updateSkills(dt) {
           p.hp+=healed;
           if(healed>0){burst(item.x,item.y,item.type==="food"?"#a8c77b":"#ef8798",item.type==="food"?6:12);if(item.type==="heal")toast("Vida +"+healed);}
         }else{
-          game.xp+=item.value;playXpSound();
+          game.xp+=Math.round(item.value*mapXpRewardMultiplier(game.mapId));playXpSound();
           while(game.xp>=game.xpNext){game.xp-=game.xpNext;game.level+=1;game.xpNext=Math.round(game.xpNext*1.28+8);queueChoice();}
         }
         item.dead = true;
@@ -4173,7 +4177,8 @@ function updateSkills(dt) {
       persist();renderPrep();
       toast(save.allWearablesMode?"Todos os 26 itens vestíveis liberados para teste.":"Modo de teste desativado. A coleção voltou à progressão normal.");
     }
-    if(action==="select-map"){const id=button.dataset.id;if(mapDefs.some(function(item){return item.id===id;})&&save.unlockedMaps.includes(id)){save.selectedMapId=id;persist();renderPrep();}}
+    if(action==="toggle-all-maps"){save.allMapsMode=!save.allMapsMode;if(!save.allMapsMode&&!save.unlockedMaps.includes(save.selectedMapId)){const fallback=mapDefs.slice().reverse().find(function(item){return save.unlockedMaps.includes(item.id);})||mapDefs[0];save.selectedMapId=fallback.id;}persist();renderPrep();toast(save.allMapsMode?"Todos os mapas liberados para teste.":"Modo de teste desativado. A progressão normal foi restaurada.");}
+    if(action==="select-map"){const id=button.dataset.id;if(mapDefs.some(function(item){return item.id===id;})&&(save.allMapsMode||save.unlockedMaps.includes(id))){save.selectedMapId=id;persist();renderPrep();}}
     if (action === "start-game") { screen = "game"; render(); }
     if (action === "shop-tab") { shopTab = button.dataset.tab; renderShop(); }
     if (action === "collection-tab") { collectionTab = button.dataset.tab; renderCollection(); }
