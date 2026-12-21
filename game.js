@@ -2546,7 +2546,24 @@ function updateSkills(dt) {
       ctx.fillStyle = "#10212b77"; ctx.fillRect(0, 0, w, h);
     }
     ctx.restore();
-    if(game.environment&&game.environment.night){const nightVision=hasWearable("night-vision-glasses"),radius=nightVision?Math.max(w,h)*.9:Math.min(w,h)*.52;ctx.save();const darkness=ctx.createRadialGradient(w/2,h/2,nightVision?radius*.32:radius*.12,w/2,h/2,radius);darkness.addColorStop(0,"rgba(8,13,31,0.02)");darkness.addColorStop(.58,nightVision?"rgba(8,13,31,0.045)":"rgba(8,13,31,0.38)");darkness.addColorStop(1,nightVision?"rgba(8,13,31,0.16)":"rgba(8,13,31,0.78)");ctx.fillStyle=darkness;ctx.fillRect(0,0,w,h);ctx.restore();}
+    if(game.environment&&game.environment.night){
+      const nightVision=hasWearable("night-vision-glasses");
+      const radius=Math.min(w,h)*(nightVision?.72:.43);
+      const cx=w/2,cy=h/2;
+      ctx.save();
+      // Visão noturna: o interior permanece legível, a borda escurece
+      // progressivamente e tudo além do raio fica completamente oculto.
+      const darkness=ctx.createRadialGradient(cx,cy,0,cx,cy,radius);
+      darkness.addColorStop(0,"rgba(8,13,31,0.015)");
+      darkness.addColorStop(.52,"rgba(8,13,31,0.025)");
+      darkness.addColorStop(.66,"rgba(8,13,31,0.09)");
+      darkness.addColorStop(.78,"rgba(8,13,31,0.30)");
+      darkness.addColorStop(.9,"rgba(8,13,31,0.72)");
+      darkness.addColorStop(1,"rgba(8,13,31,1)");
+      ctx.fillStyle=darkness;
+      ctx.fillRect(0,0,w,h);
+      ctx.restore();
+    }
   }
 
   function drawBeach(ctx,w,h,camX,camY){
