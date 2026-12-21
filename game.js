@@ -138,7 +138,7 @@
     selectedAttack: "taylor", selectedSpecial: "bench",
     upgrades: { hp: 0, speed: 0, damage: 0, magnet: 0 },
     activeUpgrades: { hp: true, speed: true, damage: true, magnet: true },
-    infiniteCoins: false,
+    infiniteCoins: false, allWearablesMode: false,
     discoveries: [], nextBonusRunAt: null,
     selectedStartingWearableId:"giant-pen",discoveredWearables:["giant-pen"]
   };
@@ -153,6 +153,7 @@
         upgrades: Object.assign({}, defaults.upgrades, data.upgrades || {}),
         activeUpgrades: Object.assign({}, defaults.activeUpgrades, data.activeUpgrades || {}),
         infiniteCoins: data.infiniteCoins === true,
+        allWearablesMode: data.allWearablesMode === true,
         unlockedAttacks: Array.isArray(data.unlockedAttacks) ? data.unlockedAttacks : ["taylor"],
         unlockedSpecials: Array.isArray(data.unlockedSpecials) ? data.unlockedSpecials.filter(function(id){return !!specialDefs[id];}) : ["bench"],
         unlockedMonsters: Array.isArray(data.unlockedMonsters) ? data.unlockedMonsters : [],
@@ -307,6 +308,7 @@
   function hasWearable(id){return !!(game&&game.equipment&&Object.keys(game.equipment).some(function(slot){return game.equipment[slot]===id;}));}
   function wearableRarityClass(rarity){return ({Comum:"common",Raro:"rare","Épico":"epic","Lendário":"legendary"})[rarity]||"common";}
   function rememberWearable(id){if(!wearableById[id])return;if(!Array.isArray(save.discoveredWearables))save.discoveredWearables=[];if(!save.discoveredWearables.includes(id)){save.discoveredWearables.push(id);persist();}}
+  function getAvailableWearables(){return save.allWearablesMode?wearableDefs:(save.discoveredWearables||[]).map(getWearable).filter(Boolean);}
   function recalculateWearableStats(){
     if(!game||!game.stats||!game.player)return;
     const previous=game.wearableMultipliers||{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1};
@@ -330,7 +332,8 @@
   function wearableInventoryCard(item,equipped){return '<article class="wearable-inventory-card rarity-'+wearableRarityClass(item.rarity)+'"><div class="wearable-item-icon">'+item.icon+'</div><div class="wearable-inventory-copy"><small>'+escapeHtml(wearableSlotLabels[item.slot])+' · '+item.rarity+'</small><strong>'+escapeHtml(item.name)+'</strong><p>'+escapeHtml(item.description)+'</p></div><button type="button" class="wearable-equip-action" data-wearable-equip="'+item.id+'" '+(equipped?'disabled':'')+'>'+(equipped?'EQUIPADO':'EQUIPAR')+'</button></article>';}
   function showWearableInventoryModal(){
     if(!game||!game.running)return;game.paused=true;
-    const groups=Object.keys(wearableSlotLabels).map(function(slot){const items=(save.discoveredWearables||[]).map(getWearable).filter(function(item){return item&&item.slot===slot;});return '<section class="wearable-inventory-group"><h3>'+wearableSlotLabels[slot]+'</h3>'+(items.length?items.map(function(item){return wearableInventoryCard(item,item.id===game.equipment[slot]);}).join(""):'<p class="muted">Nenhum item descoberto neste slot.</p>')+'</section>';}).join("");
+    const available=getAvailableWearables();
+    const groups=Object.keys(wearableSlotLabels).map(function(slot){const items=available.filter(function(item){return item.slot===slot;});return '<section class="wearable-inventory-group"><h3>'+wearableSlotLabels[slot]+'</h3>'+(items.length?items.map(function(item){return wearableInventoryCard(item,item.id===game.equipment[slot]);}).join(""):'<p class="muted">Nenhum item descoberto neste slot.</p>')+'</section>';}).join("");
     showModal('<div class="modal wearable-inventory-modal"><div class="eyebrow">EQUIPAMENTO DA PARTIDA</div><h2>Itens vestíveis.</h2><p>Troque os itens descobertos sem encerrar a run. Cada slot aceita um item por vez.</p><div class="wearable-inventory-list">'+groups+'</div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="wearableInventoryClose">Continuar partida</button></div></div>');
     modalRoot.querySelectorAll("[data-wearable-equip]").forEach(function(button){button.addEventListener("click",function(){if(equipWearable(button.dataset.wearableEquip)){toast(getWearable(button.dataset.wearableEquip).name+" equipado.");showWearableInventoryModal();}});});
     const close=modalRoot.querySelector("#wearableInventoryClose");if(close)close.addEventListener("click",function(){modalRoot.innerHTML="";game.paused=false;updateGameHud();if(pendingChoices>0)setTimeout(showNextChoice,180);});
@@ -520,7 +523,7 @@
       const level=save.upgrades[item.id]||0,owned=level>0,active=save.activeUpgrades[item.id]!==false;
       return '<article class="prep-control-card"><div class="prep-control-icon">'+item.icon+'</div><div class="prep-control-copy"><strong>'+item.name+'</strong><small>'+item.detail+'</small><small class="prep-control-level">'+(owned?'Nível '+level:'Ainda não adquirida na loja')+'</small></div><button class="prep-toggle '+(active&&owned?'is-on':'')+'" data-action="toggle-run-upgrade" data-id="'+item.id+'" aria-pressed="'+(active&&owned?'true':'false')+'" '+(!owned?'disabled':'')+'>'+(owned?(active?'ATIVA · DESLIGAR':'DESATIVADA · ATIVAR'):'NÃO ADQUIRIDA')+'</button></article>';
     }).join("");
-    const html='<section class="prep-controls-panel"><div class="prep-controls-heading"><div><small>AJUSTES DE TESTE</small><h3>Configuração desta partida</h3><p>As opções abaixo não apagam suas melhorias compradas. Elas apenas definem o que será aplicado na próxima partida.</p></div></div><div class="prep-controls-grid"><article class="prep-control-card prep-infinite-card"><div class="prep-control-icon">✦</div><div class="prep-control-copy"><strong>Moedas infinitas</strong><small>Permite comprar qualquer item na loja sem gastar seu saldo.</small><small class="prep-control-level">'+(save.infiniteCoins?'Modo ativado':'Modo desativado')+'</small></div><button class="prep-toggle '+(save.infiniteCoins?'is-on':'')+'" data-action="toggle-infinite-coins" aria-pressed="'+(save.infiniteCoins?'true':'false')+'">'+(save.infiniteCoins?'ATIVADAS · DESLIGAR':'DESATIVADAS · ATIVAR')+'</button></article>'+cards+'</div></section>';
+    const html='<section class="prep-controls-panel"><div class="prep-controls-heading"><div><small>AJUSTES DE TESTE</small><h3>Configuração desta partida</h3><p>As opções abaixo não apagam suas melhorias compradas. Elas apenas definem o que será aplicado na próxima partida.</p></div></div><div class="prep-controls-grid"><article class="prep-control-card prep-infinite-card"><div class="prep-control-icon">✦</div><div class="prep-control-copy"><strong>Moedas infinitas</strong><small>Permite comprar qualquer item na loja sem gastar seu saldo.</small><small class="prep-control-level">'+(save.infiniteCoins?'Modo ativado':'Modo desativado')+'</small></div><button class="prep-toggle '+(save.infiniteCoins?'is-on':'')+'" data-action="toggle-infinite-coins" aria-pressed="'+(save.infiniteCoins?'true':'false')+'">'+(save.infiniteCoins?'ATIVADAS · DESLIGAR':'DESATIVADAS · ATIVAR')+'</button></article><article class="prep-control-card prep-infinite-card"><div class="prep-control-icon">🎒</div><div class="prep-control-copy"><strong>Todos os itens vestíveis</strong><small>Libera os 26 equipamentos na coleção e no inventário durante a partida, sem precisar derrotar chefes.</small><small class="prep-control-level">'+(save.allWearablesMode?'Modo ativado · 26 disponíveis':'Modo desativado · progressão normal')+'</small></div><button class="prep-toggle '+(save.allWearablesMode?'is-on':'')+'" data-action="toggle-all-wearables" aria-pressed="'+(save.allWearablesMode?'true':'false')+'">'+(save.allWearablesMode?'ATIVADO · DESLIGAR':'DESATIVADO · ATIVAR')+'</button></article>'+cards+'</div></section>';
     const deployment=mainView.querySelector(".prep-deployment");
     if(deployment)deployment.insertAdjacentHTML("beforebegin",html);
   }
@@ -586,7 +589,7 @@
     const known=["hand","onion","pickle","crowd"].concat(save.unlockedMonsters);
     const monsters=known.map(function(id){const item=enemyDefs[id];if(!item)return "";const descriptions={hand:"Persegue e tenta agarrar Letilça.",onion:"Avança pela areia e espalha espinhos.",pickle:"Corre e salta na direção da protagonista.",crowd:"Tenta cercar Letilça com várias criaturas."};const icon=monsterShopDefs[id]?monsterShopDefs[id].icon:({hand:"🖐️",onion:"🌰",pickle:"🥒",crowd:"👥"}[id]||"👾");const description=descriptions[id]||(monsterShopDefs[id]&&monsterShopDefs[id].desc)||"Uma criatura da praia.";return catalogCard(icon,item.name,description,"Descoberto");}).join("");
     const unknownMonsters=Object.keys(monsterShopDefs).filter(function(id){return !save.unlockedMonsters.includes(id);}).map(function(){return catalogCard("?","???","","Não descoberto");}).join("");
-    const wearables=wearableDefs.map(function(item){const found=(save.discoveredWearables||[]).includes(item.id);return found?catalogCard(item.icon,item.name,item.description,item.rarity+" · Descoberto"):catalogCard("?","???","","Não descoberto");}).join("");
+    const wearables=wearableDefs.map(function(item){const found=save.allWearablesMode||(save.discoveredWearables||[]).includes(item.id);return found?catalogCard(item.icon,item.name,item.description,item.rarity+" · Descoberto"):catalogCard("?","???","","Não descoberto");}).join("");
     mainView.innerHTML='<section class="page"><div class="section-head"><div><div class="eyebrow">Bestiário e descobertas</div><h2>Coleção.</h2><p>Itens não adquiridos aparecem sem revelar seus detalhes. Descubra o restante durante as partidas.</p></div><button class="back-link" data-action="go-home">← Voltar</button></div><h3>Itens vestíveis</h3><div class="catalog-grid">'+wearables+'</div><h3>Ataques básicos</h3><div class="catalog-grid">'+attacks+'</div><h3 style="margin-top:28px">Poderes especiais</h3><div class="catalog-grid">'+specials+'</div><h3 style="margin-top:28px">Habilidades adicionais</h3><div class="catalog-grid">'+skills+'</div><h3 style="margin-top:28px">Monstros conhecidos</h3><div class="catalog-grid">'+monsters+unknownMonsters+'</div></section>';
   }
 
@@ -3573,6 +3576,11 @@ function updateSkills(dt) {
       save.infiniteCoins=!save.infiniteCoins;
       persist();renderPrep();
       toast(save.infiniteCoins?"Moedas infinitas ativadas.":"Moedas infinitas desativadas.");
+    }
+    if (action === "toggle-all-wearables") {
+      save.allWearablesMode=!save.allWearablesMode;
+      persist();renderPrep();
+      toast(save.allWearablesMode?"Todos os 26 itens vestíveis liberados para teste.":"Modo de teste desativado. A coleção voltou à progressão normal.");
     }
     if (action === "start-game") { screen = "game"; render(); }
     if (action === "shop-tab") { shopTab = button.dataset.tab; renderShop(); }
