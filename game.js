@@ -141,7 +141,7 @@
     pickle: { name: "Picles Mutante", hp: 22, speed: 65, damage: 7, coins: 2, xp: 7, r: 15 },
     crowd: { name: "Multidão Invasora", hp: 48, speed: 43, damage: 10, coins: 4, xp: 13, r: 22 },
     snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 8, xp: 19, r: 20, zooAnimal:true },
-    soap: { name: "Sabonete Escorregadio", hp: 66, speed: 69, damage: 9, coins: 7, xp: 15, r: 19 },
+    soap: { name: "Sabonete Escorregadio", hp: 82.5, speed: 69, damage: 9, coins: 7, xp: 15, r: 19 },
     migraine: { name: "Enxaqueca", hp: 96, speed: 43, damage: 13, coins: 9, xp: 21, r: 24 },
     milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 7, xp: 17, r: 20 },
     fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5, coins: 2, xp: 8, r: 15 },
@@ -419,26 +419,50 @@
     if(newMax>oldMax)game.player.hp=Math.min(newMax,game.player.hp+newMax-oldMax);else game.player.hp=Math.min(game.player.hp,newMax);
     game.wearableMultipliers=next;
   }
-  function equipWearable(id){const item=getWearable(id);if(!game||!item)return false;game.equipment[item.slot]=item.id;if(!save.allWearablesMode)rememberWearable(item.id);const selected=getStartingWearables();selected[item.slot]=item.id;save.selectedStartingWearables=selected;save.selectedStartingWearableId=selected.hand||defaults.selectedStartingWearableId;persist();recalculateWearableStats();updateWearableHud();updateGameHud();return true;}
   function wearableDamageMultiplier(){if(!game)return 1;let m=1;if(hasWearable("owala")&&!game.player.walking)m*=1.5;if(hasWearable("pajamas")&&game.environment&&game.environment.night)m*=1.25;return m;}
   function rollWearableDrop(){const roll=Math.random()*100;let cursor=0,rarity="Lendário";for(let i=0;i<wearableRarityChances.length;i++){cursor+=wearableRarityChances[i].chance;if(roll<cursor){rarity=wearableRarityChances[i].rarity;break;}}const pool=wearableDefs.filter(function(item){return item.rarity===rarity;});return pool[Math.floor(Math.random()*pool.length)]||null;}
-  function renderWearableHudHTML(){if(!game||!game.equipment)return "";return Object.keys(wearableSlotLabels).map(function(slot){const item=getWearable(game.equipment[slot]),label=wearableSlotLabels[slot];return '<div class="wearable-hud-slot '+(item?'is-equipped':'is-empty')+'" title="'+escapeHtml(label+": "+(item?item.name:"vazio"))+'"><small>'+label+'</small><span>'+(item?renderItemIcon(item.id):"—")+'</span></div>';}).join("");}
-  function updateWearableHud(){const host=document.getElementById("wearableHud");if(host)host.innerHTML=renderWearableHudHTML();}
-  function wearableInventoryCard(item,equipped){return '<article class="wearable-inventory-card rarity-'+wearableRarityClass(item.rarity)+'"><div class="wearable-item-icon">'+renderItemIcon(item.id)+'</div><div class="wearable-inventory-copy"><small>'+escapeHtml(wearableSlotLabels[item.slot])+' · '+item.rarity+'</small><strong>'+escapeHtml(item.name)+'</strong><p>'+escapeHtml(item.description)+'</p></div><button type="button" class="wearable-equip-action" data-wearable-equip="'+item.id+'" '+(equipped?'disabled':'')+'>'+(equipped?'EQUIPADO':'EQUIPAR')+'</button></article>';}
+  function updateWearableHud(){}
+  function wearableInventoryCard(item,equipped){
+    return '<article class="wearable-inventory-card rarity-'+wearableRarityClass(item.rarity)+'"><div class="wearable-item-icon">'+renderItemIcon(item.id)+'</div><div class="wearable-inventory-copy"><small>'+escapeHtml(wearableSlotLabels[item.slot]+' · '+item.rarity)+'</small><strong>'+escapeHtml(item.name)+'</strong><p>'+escapeHtml(item.description)+'</p></div><span class="wearable-inventory-state">'+(equipped?'EM USO':'COLEÇÃO')+'</span></article>';
+  }
   function showWearableInventoryModal(){
-    if(!game||!game.running)return;game.paused=true;
+    if(!game||!game.running)return;
+    game.paused=true;
     const available=getAvailableWearables();
-    const groups=Object.keys(wearableSlotLabels).map(function(slot){const items=available.filter(function(item){return item.slot===slot;});return '<section class="wearable-inventory-group"><h3>'+wearableSlotLabels[slot]+'</h3>'+(items.length?items.map(function(item){return wearableInventoryCard(item,item.id===game.equipment[slot]);}).join(""):'<p class="muted">Nenhum item descoberto neste slot.</p>')+'</section>';}).join("");
-    showModal('<div class="modal wearable-inventory-modal"><div class="eyebrow">EQUIPAMENTO DA PARTIDA</div><h2>Itens vestíveis.</h2><p>Troque os itens descobertos sem encerrar a run. Cada slot aceita um item por vez.</p><div class="wearable-inventory-list">'+groups+'</div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="wearableInventoryClose">Continuar partida</button></div></div>');
-    modalRoot.querySelectorAll("[data-wearable-equip]").forEach(function(button){button.addEventListener("click",function(){if(equipWearable(button.dataset.wearableEquip)){toast(getWearable(button.dataset.wearableEquip).name+" equipado.");showWearableInventoryModal();}});});
-    const close=modalRoot.querySelector("#wearableInventoryClose");if(close)close.addEventListener("click",function(){modalRoot.innerHTML="";game.paused=false;updateGameHud();if(pendingChoices>0)setTimeout(showNextChoice,180);});
+    const groups=Object.keys(wearableSlotLabels).map(function(slot){
+      const items=available.filter(function(item){return item.slot===slot;});
+      return '<section class="wearable-inventory-group"><h3>'+wearableSlotLabels[slot]+'</h3>'+(items.length?items.map(function(item){return wearableInventoryCard(item,item.id===game.equipment[slot]);}).join(""):'<p class="muted">Nenhum item descoberto neste slot.</p>')+'</section>';
+    }).join("");
+    showModal('<div class="modal wearable-inventory-modal"><div class="eyebrow">EQUIPAMENTO DA PARTIDA</div><h2>Itens vestíveis.</h2><p>Durante a partida, os itens não podem ser equipados ou trocados. Configure os quatro espaços na tela Preparar antes de iniciar.</p><div class="wearable-inventory-list">'+groups+'</div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="wearableInventoryClose">Continuar partida</button></div></div>');
+    const close=modalRoot.querySelector("#wearableInventoryClose");
+    if(close)close.addEventListener("click",function(){
+      modalRoot.innerHTML="";
+      game.paused=false;
+      updateGameHud();
+      if(pendingChoices>0)setTimeout(showNextChoice,180);
+    });
   }
   function showWearableDrop(item){
-    if(!game||!item)return;game.paused=true;rememberWearable(item.id);
-    const rarityClass=wearableRarityClass(item.rarity),current=getWearable(game.equipment[item.slot]);
-    showModal('<div class="modal wearable-drop-modal rarity-'+rarityClass+'"><div class="wearable-drop-kicker">CHEFE DERROTADO · ITEM ENCONTRADO</div><div class="wearable-drop-icon">'+renderItemIcon(item.id)+'</div><div class="wearable-drop-rarity">'+item.rarity.toUpperCase()+'</div><h2>'+escapeHtml(item.name)+'</h2><div class="wearable-drop-slot">'+wearableSlotLabels[item.slot]+'</div><p>'+escapeHtml(item.description)+'</p><small class="wearable-drop-current">'+(current?'Slot ocupado: '+escapeHtml(current.name)+'. Equipar substituirá este item.':'Slot livre: este item pode ser equipado imediatamente.')+'</small><div class="modal-actions wearable-drop-actions"><button type="button" class="btn btn-primary" id="wearableDropEquip">EQUIPAR AGORA</button><button type="button" class="btn btn-secondary" id="wearableDropKeep">GUARDAR NA COLEÇÃO</button></div></div>');
-    const finish=function(shouldEquip){if(shouldEquip){equipWearable(item.id);toast(item.name+" equipado no slot "+wearableSlotLabels[item.slot]+".");}else toast(item.name+" guardado na coleção.");modalRoot.innerHTML="";game.paused=false;updateWearableHud();updateGameHud();if(pendingChoices>0)setTimeout(showNextChoice,180);};
-    const equip=modalRoot.querySelector("#wearableDropEquip"),keep=modalRoot.querySelector("#wearableDropKeep");if(equip)equip.addEventListener("click",function(){finish(true);});if(keep)keep.addEventListener("click",function(){finish(false);});
+    if(!game||!item)return;
+    const alreadyOwned=(save.discoveredWearables||[]).includes(item.id);
+    rememberWearable(item.id);
+    const host=document.querySelector(".canvas-wrap");
+    if(!host)return;
+    const previous=host.querySelector(".wearable-drop-notice");
+    if(previous){
+      if(previous._removeTimer)window.clearTimeout(previous._removeTimer);
+      previous.remove();
+    }
+    const notice=document.createElement("div");
+    notice.className="wearable-drop-notice "+(alreadyOwned?"is-duplicate":"is-new");
+    notice.setAttribute("role","status");
+    notice.innerHTML='<div class="wearable-drop-notice-art">'+renderItemIcon(item.id)+'</div><div class="wearable-drop-notice-copy"><small>'+(alreadyOwned?"ITEM REPETIDO":"NOVO ITEM DESCOBERTO")+'</small><strong>'+escapeHtml(item.name)+'</strong><span>'+(alreadyOwned?"Já está na coleção · sem efeito adicional":"Adicionado à coleção · equipe antes da próxima partida")+'</span></div><b>'+(alreadyOwned?"REPETIDO":"NOVO")+'</b>';
+    host.appendChild(notice);
+    window.requestAnimationFrame(function(){notice.classList.add("is-visible");});
+    notice._removeTimer=window.setTimeout(function(){
+      notice.classList.remove("is-visible");
+      window.setTimeout(function(){notice.remove();},240);
+    },3600);
   }
   function environmentForTime(elapsed){const phase=elapsed%180;return {hot:phase<78,night:phase>=122,cold:phase>=122,phase:phase};}
   function environmentStatusLabel(){
@@ -940,7 +964,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
         '</header>'+
         '<div class="boss-track" id="bossTrack"><span id="bossFill"></span></div>'+
         '<div class="bonus-run-banner" id="bonusRunBanner" style="display:none">✦ PARTIDA BÔNUS · OURO EM DOBRO ✦</div>'+
-        '<div class="canvas-wrap"><div class="wearable-hud" id="wearableHud" aria-label="Itens equipados"></div><canvas class="game-canvas" id="gameCanvas" aria-label="Campo de batalha da Aventura de Letilça"></canvas></div>'+
+        '<div class="canvas-wrap"><canvas class="game-canvas" id="gameCanvas" aria-label="Campo de batalha da Aventura de Letilça"></canvas></div>'+
         '<footer class="arena-bottom">'+
           '<div class="controls-note"><span class="controls-label">CONTROLES</span><span>WASD / setas para mover · mouse para mirar</span></div>'+
           '<div class="arena-actions">'+
@@ -1043,8 +1067,8 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       rhinitisChains: [], mathChallengeOpen: false
     };
     const startingWearables=getStartingWearables();Object.keys(wearableSlotLabels).forEach(function(slot){const item=getWearable(startingWearables[slot]);if(item&&item.slot===slot&&canUseWearable(item))game.equipment[slot]=item.id;});game.environment=environmentForTime(0);recalculateWearableStats();
-    for(let opening=0;opening<4;opening++)spawnEnemy();
-    game.nextSpawn=1.4;
+    for(let opening=0;opening<3;opening++)spawnEnemy();
+    game.nextSpawn=1.6;
     ensureAudio();
     resizeGame();
     window.addEventListener("resize", resizeGame);
@@ -1942,21 +1966,20 @@ function updateSkills(dt) {
   function spawnEnemies(dt) {
     const t=game.elapsed;
     game.nextSpawn-=dt;
-    const interval=t<60?1.4:t<180?1.08:t<300?.76:t<600?.52:Math.max(.12,.36*Math.exp(-(t-600)/1500));
+    const interval=t<60?1.55:t<180?1.25:t<300?.9:t<600?.52:Math.max(.12,.36*Math.exp(-(t-600)/1500));
     const cap=Math.min(420,190+Math.floor(t/10));
     if(game.nextSpawn<=0&&game.enemies.length<cap){
-      const batch=t<180?1:t<300?2:t<600?3:4;
+      const batch=t<300?1:t<600?2:4;
       for(let i=0;i<batch&&game.enemies.length<cap;i++)spawnEnemy();
-      if(t>180&&Math.random()<.2&&game.enemies.length<cap-1)spawnEnemy();
+      if(t>210&&Math.random()<.12&&game.enemies.length<cap-1)spawnEnemy();
       game.nextSpawn=interval*(.9+Math.random()*.2);
     }
     if(t<300&&game.elapsed>=(game.nextEarlyPack||(t<60?15:t<180?18:12))&&game.enemies.length<cap){
-      const extra=t<60?1:t<180?2:3;
+      const extra=t<60?1:t<180?1:2;
       for(let i=0;i<extra&&game.enemies.length<cap;i++)spawnEnemy();
       game.nextEarlyPack=t+(t<180?18:12);
     }
   }
-
   function spawnEnemy(typeOverride) {
     const angle=Math.random()*Math.PI*2,radius=Math.max(game.width,game.height)*(game.elapsed<300?.54+Math.random()*.17:.86+Math.random()*.24);
     const t=game.elapsed,pool=["hand","onion","pickle","crowd"];
@@ -3507,11 +3530,14 @@ function updateSkills(dt) {
     oldShowNextChoice();if(!game||!game.paused||!modalRoot.querySelector(".level-modal"))return;
     const host=modalRoot.querySelector(".level-modal");if(hasWearable("xiaomi-watch")){host.insertAdjacentHTML("beforeend",'<div class="reroll-offer wearable-free-reroll"><span>Relógio Xiaomi: troque as três cartas sem acertar o relógio.</span><button type="button" class="btn btn-secondary" id="rerollWearableFree">Trocar cartas gratuitamente</button></div>');host.querySelector("#rerollWearableFree").addEventListener("click",function(){modalRoot.innerHTML="";game.paused=false;setTimeout(function(){if(game&&game.running&&!game.paused)showNextChoice();},120);});return;}host.insertAdjacentHTML("beforeend",'<div class="reroll-offer"><span>Troque as três cartas acertando o relógio.</span><button type="button" class="btn btn-secondary" id="rerollClockStart">Desafio do relógio · trocar opções</button></div>');
     host.querySelector("#rerollClockStart").addEventListener("click",function(){
-      const h=1+Math.floor(Math.random()*12),m=Math.floor(Math.random()*12)*5,answer=h+":"+(m<10?"0":"")+m,choices=[answer];
-      while(choices.length<4){const hh=1+Math.floor(Math.random()*12),mm=Math.floor(Math.random()*12)*5,v=hh+":"+(mm<10?"0":"")+mm;if(!choices.includes(v))choices.push(v);}choices.sort(()=>Math.random()-.5);
-      const overlay=document.createElement("div"),ha=(h%12)*30+m*.5,ma=m*6;overlay.className="reroll-clock-overlay";
-      overlay.innerHTML='<div class="reroll-clock-card"><div class="eyebrow">DESAFIO DE ATENÇÃO</div><h3>Que horas o relógio está marcando?</h3><div class="clock-face"><span class="clock-number n12">12</span><span class="clock-number n3">3</span><span class="clock-number n6">6</span><span class="clock-number n9">9</span><i class="clock-hour" style="transform:rotate('+ha+'deg)"></i><i class="clock-minute" style="transform:rotate('+ma+'deg)"></i><b></b></div><div class="clock-time-left">Tempo: <strong id="rerollClockTimer">7,0</strong>s</div><div class="clock-answer-list">'+choices.map(v=>'<button type="button" class="btn btn-secondary" data-clock-answer="'+v+'">'+v+'</button>').join("")+'</div><p class="muted">Acerto troca as cartas. Erro ou tempo esgotado mantém as originais.</p></div>';
-      host.appendChild(overlay);let left=7,done=false;const timer=window.setInterval(()=>{left=Math.max(0,left-.1);const node=overlay.querySelector("#rerollClockTimer");if(node)node.textContent=left.toFixed(1).replace(".",",");if(left<=0)finish(false);},100);
+      const h=1+Math.floor(Math.random()*12),m=Math.floor(Math.random()*60),answer=h+":"+(m<10?"0":"")+m,choices=[answer];
+      while(choices.length<4){const hh=1+Math.floor(Math.random()*12),mm=Math.floor(Math.random()*60),v=hh+":"+(mm<10?"0":"")+mm;if(!choices.includes(v))choices.push(v);}choices.sort(()=>Math.random()-.5);
+      const overlay=document.createElement("div"),ha=(h%12)*30+m*.5,ma=m*6;
+      const ticks=Array.from({length:60},function(_,i){return '<span class="clock-tick '+(i%5===0?"major":"")+'" style="--tick-angle:'+(i*6)+'deg"></span>';}).join("");
+      const numbers=Array.from({length:12},function(_,i){const n=i+1,a=n*Math.PI/6,left=50+Math.sin(a)*36,top=50-Math.cos(a)*36;return '<span class="clock-number" style="left:'+left+'%;top:'+top+'%">'+n+'</span>';}).join("");
+      overlay.className="reroll-clock-overlay";
+      overlay.innerHTML='<div class="reroll-clock-card"><div class="eyebrow">DESAFIO DE ATENÇÃO</div><h3>Que horas o relógio está marcando?</h3><div class="clock-face">'+ticks+numbers+'<i class="clock-hour" style="transform:rotate('+ha+'deg)"></i><i class="clock-minute" style="transform:rotate('+ma+'deg)"></i><b></b></div><div class="clock-time-left">Tempo: <strong id="rerollClockTimer">9,0</strong>s</div><div class="clock-answer-list">'+choices.map(v=>'<button type="button" class="btn btn-secondary" data-clock-answer="'+v+'">'+v+'</button>').join("")+'</div><p class="muted">Acerto troca as cartas. Erro ou tempo esgotado mantém as originais.</p></div>';
+      host.appendChild(overlay);let left=9,done=false;const timer=window.setInterval(()=>{left=Math.max(0,left-.1);const node=overlay.querySelector("#rerollClockTimer");if(node)node.textContent=left.toFixed(1).replace(".",",");if(left<=0)finish(false);},100);
       function finish(ok){if(done)return;done=true;window.clearInterval(timer);overlay.remove();if(ok){game.paused=false;toast("Relógio correto. Novas cartas sorteadas.");showNextChoice();}else toast("Relógio incorreto ou tempo esgotado. As cartas originais foram mantidas.");}
       overlay.querySelectorAll("[data-clock-answer]").forEach(btn=>btn.addEventListener("click",()=>finish(btn.dataset.clockAnswer===answer)));
     });
