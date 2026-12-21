@@ -695,7 +695,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     let item,owned=false,price=0;
     if(category==="attacks"){item=attackDefs[id];owned=save.unlockedAttacks.includes(id);price=item&&item.price;}
     else if(category==="specials"){item=specialDefs[id];owned=save.unlockedSpecials.includes(id);price=item&&item.price;}
-    else if(category==="monsters"){const m=monsterShopDefs[id],e=enemyDefs[id];if(!m||!e)return "";item={name:e.name,icon:m.icon,desc:m.desc};owned=save.unlockedMonsters.includes(id);price=m.price;}
+    else if(category==="monsters"){const m=monsterShopDefs[id],e=enemyDefs[id];if(!m||!e)return "";item={name:e.name,desc:m.desc};owned=save.unlockedMonsters.includes(id);price=m.price;}
     else{item=upgradeInfo(id);price=item.price;owned=false;}
     if(!item)return "";
     const mysteryAbility=(category==="attacks"||category==="specials")&&!owned;
@@ -703,7 +703,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     if(category==="upgrades")detail+=" Nível atual: "+item.level+".";
     const action=category==="upgrades"?"buy-upgrade":category==="monsters"?"buy-monster":"buy-item";
     const categoryNames={attacks:"ATAQUE",specials:"PODER ESPECIAL",monsters:"CRIATURA",upgrades:"MELHORIA"};
-    const cardIcon=mysteryAbility?"?":(item.icon||"✦");
+    const cardIcon=mysteryAbility?"?":"";
     const buttonText=owned?"ADQUIRIDO":(category==="upgrades"?"MELHORAR":"DESBLOQUEAR");
     return '<article class="shop-card shop-card-'+category+(owned?' is-owned':'')+'">'+
       '<div class="shop-card-art">'+(mysteryAbility?'<span class="pixel-mystery-icon">?</span>':renderItemIcon(id))+'<small>'+categoryNames[category]+'</small></div>'+
@@ -774,7 +774,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     }).join("");
     const skills=Object.keys(skillDefs).map(function(id){
       const item=skillDefs[id],seen=save.discoveries.includes(id);
-      return seen?catalogCard(item.icon,item.name,item.desc,item.rarity.toUpperCase(),false,skillArtwork(id)):catalogCard("?","???","","NÃO DESCOBERTO",true);
+      return seen?catalogCard("",item.name,item.desc,item.rarity.toUpperCase(),false,skillArtwork(id)):catalogCard("?","???","","NÃO DESCOBERTO",true);
     }).join("");
     const known=["hand","onion","pickle","crowd"].concat(save.unlockedMonsters);
     const monsters=known.map(function(id){
@@ -1172,7 +1172,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     return options;
   }
 
-  function showNextChoice(){if(!game||!game.running||game.paused||pendingChoices<=0)return;game.paused=true;const options=getChoiceOptions();if(!options.length){pendingChoices=0;game.paused=false;return;}const cards=options.map(function(option,index){const isSkill=option.type==="skill",isInstant=option.type==="instant",level=isSkill?(game.skills[option.id]||0)+1:null;return '<button class="level-choice-card" data-choice="'+index+'"><div class="level-card-top"><span class="level-rarity '+(option.rarity==="Lendária"?"legendary":option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common")+'">'+option.rarity+'</span><span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+choiceArtwork(option)+'<div class="level-card-copy"><strong>'+option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+(isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+'</span><b>ESCOLHER ↗</b></div></button>';}).join("");showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2><p>Selecione uma melhoria para continuar a partida.</p></div><div class="level-medallion"><span>✦</span><small>UP</small></div></div><div class="level-choice-grid">'+cards+'</div></div>');modalRoot.querySelectorAll("[data-choice]").forEach(function(button){button.addEventListener("click",function(){const chosen=options[Number(button.dataset.choice)];applyChoice(chosen);pendingChoices=Math.max(0,pendingChoices-1);modalRoot.innerHTML="";game.paused=false;if(chosen.id!=="fortune")toast(chosen.name+" adquirido!");if(pendingChoices>0)setTimeout(showNextChoice,180);});});}
+  function showNextChoice(){if(!game||!game.running||game.paused||pendingChoices<=0)return;game.paused=true;const options=getChoiceOptions();if(!options.length){pendingChoices=0;game.paused=false;return;}const cards=options.map(function(option,index){const isSkill=option.type==="skill",isInstant=option.type==="instant",level=isSkill?(game.skills[option.id]||0)+1:null;return '<button class="level-choice-card" data-choice="'+index+'"><div class="level-card-top"><span class="level-rarity '+(option.rarity==="Lendária"?"legendary":option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common")+'">'+option.rarity+'</span><span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+choiceArtwork(option)+'<div class="level-card-copy"><strong>'+option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+(isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+'</span><b>ESCOLHER</b></div></button>';}).join("");showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2><p>Selecione uma melhoria para continuar a partida.</p></div><div class="level-medallion"><span>✦</span><small>UP</small></div></div><div class="level-choice-grid">'+cards+'</div></div>');modalRoot.querySelectorAll("[data-choice]").forEach(function(button){button.addEventListener("click",function(){const chosen=options[Number(button.dataset.choice)];applyChoice(chosen);pendingChoices=Math.max(0,pendingChoices-1);modalRoot.innerHTML="";game.paused=false;if(chosen.id!=="fortune")toast(chosen.name+" adquirido!");if(pendingChoices>0)setTimeout(showNextChoice,180);});});}
 
     function applyChoice(option) {
     if (option.type === "instant") {
