@@ -522,7 +522,10 @@
       window.setTimeout(function(){notice.remove();},240);
     },3600);
   }
-  function environmentForTime(elapsed){const phase=elapsed%180;return {hot:phase<78,night:phase>=122,cold:phase>=122,phase:phase};}
+  function environmentForTime(elapsed){
+    const phase=elapsed%540,night=phase>=420,mapId=game&&game.mapId||save.selectedMapId||"beach";
+    return {hot:mapId==="beach"&&!night,night:night,cold:mapId==="snow",phase:phase};
+  }
   function environmentStatusLabel(){
     if(!game||!game.environment)return "CLIMA AMENO";
     const phase=game.environment.phase||0;
@@ -533,13 +536,11 @@
     }
     if(game.environment.night){
       const coat=hasWearable("diego-coat")?" · CASACO":"";
-      return "NOITE FRIA"+coat+" · DIA EM "+formatTime(Math.max(0,180-phase));
+      return "NOITE"+coat+" · DIA EM "+formatTime(Math.max(0,540-phase));
     }
-    if(phase<78){
-      const heat=hasWearable("bune-cap")?"DIA QUENTE · CALOR ANULADO":"DIA QUENTE";
-      return heat+" · ANOITECER EM "+formatTime(Math.max(0,122-phase));
-    }
-    return "FIM DE TARDE · ANOITECER EM "+formatTime(Math.max(0,122-phase));
+    const map=getMapDef(game.mapId);
+    const climate=game.mapId==="beach"?(hasWearable("bune-cap")?"CALOR ANULADO":"CALOR"):map.climate;
+    return climate+" · NOITE EM "+formatTime(Math.max(0,420-phase));
   }
   function updateNightTransition(dt){
     if(!game)return;
@@ -561,6 +562,31 @@
     }
   }
   function isPlayerInWaterZone(){if(!game||!game.player||!game.waterZones)return false;return game.waterZones.some(function(zone){return Math.hypot(game.player.x-zone.x,game.player.y-zone.y)<=zone.r;});}
+  function isPlayerInClimateZone(type){if(!game||!game.player||!game.climateZones)return false;return game.climateZones.some(function(zone){return zone.type===type&&Math.hypot(game.player.x-zone.x,game.player.y-zone.y)<=zone.r;});}
+  function updateMapHazards(){
+    if(!game)return;
+    const p=game.player;
+    if(game.mapId==="beach"&&game.elapsed>=(p.nextCactusDamageAt||0)){
+      const cactus=game.obstacles.find(function(prop){return prop.type==="cactus"&&Math.hypot(prop.x-p.x,prop.y-p.y)<p.r+prop.blockR+5;});
+      if(cactus&&game.elapsed>=p.hurtUntil){
+        p.hp=Math.max(0,p.hp-7*game.stats.resistance);p.hurtUntil=game.elapsed+.72;p.nextCactusDamageAt=game.elapsed+1.05;
+        triggerPlayerAction("hurt",.3,Math.atan2(p.y-cactus.y,p.x-cactus.x));burst(p.x,p.y,"#70a65b",8);toast("Espinhos do cacto! -7 de vida.");
+      }
+    }
+    const coldExposure=game.environment.cold||isPlayerInClimateZone("cold");
+    if(coldExposure&&!hasWearable("diego-coat")&&game.elapsed>=game.nextColdDamageAt){
+      p.hp=Math.max(0,p.hp-game.stats.resistance);game.nextColdDamageAt=game.elapsed+5;burst(p.x,p.y,"#a9d9ef",5);
+    }
+  }
+  function drawMapClimateZones(ctx,camX,camY){
+    if(!game||!game.climateZones)return;
+    game.climateZones.forEach(function(zone){
+      const x=zone.x-camX,y=zone.y-camY,color=zone.type==="hot"?"#e78d43":"#8bc9ed";
+      ctx.save();ctx.globalAlpha=.82;ctx.fillStyle=zone.type==="hot"?"rgba(238,142,59,.16)":"rgba(113,191,236,.20)";
+      ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash([11,8]);ctx.beginPath();ctx.ellipse(x,y,zone.r,zone.r*.74,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+      ctx.globalAlpha=.7;ctx.font="800 9px Georgia,serif";ctx.textAlign="center";ctx.fillStyle=zone.type==="hot"?"#ffd09b":"#d5edff";ctx.fillText(zone.label||"",x,y-zone.r*.78);ctx.restore();
+    });
+  }
   function drawWearableWaterZones(ctx,camX,camY){if(!game||!game.waterZones)return;game.waterZones.forEach(function(zone){const x=zone.x-camX,y=zone.y-camY;ctx.save();ctx.translate(x,y);ctx.fillStyle="rgba(91,174,183,.34)";ctx.strokeStyle="rgba(229,250,239,.68)";ctx.lineWidth=3;ctx.shadowColor="#a5e5df";ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(0,0,zone.r,zone.r*.68,zone.angle||0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.setLineDash([8,7]);ctx.lineWidth=1.5;ctx.strokeStyle="rgba(244,255,246,.55)";ctx.beginPath();ctx.ellipse(0,0,zone.r*.7,zone.r*.43,zone.angle||0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="rgba(245,255,250,.88)";ctx.font="800 10px system-ui";ctx.textAlign="center";ctx.fillText("NASCENTE",0,4);ctx.restore();});}
   function renderWearablePrep(){
     const selected=getStartingWearables();
@@ -1107,11 +1133,12 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     const isBonusRun = save.runs + 1 >= save.nextBonusRunAt;
     game = {
       isBonusRun: isBonusRun,
+      mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapStrength:mapStrengthMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
       lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 3, nextProfessorAt: 480, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
-      equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:[{x:-720,y:620,r:96,angle:-.18},{x:850,y:-520,r:112,angle:.24}],environment:{hot:true,night:false,cold:false,phase:0},nextColdDamageAt:126,nextDirtyFootTrail:0,nextWearableDinoAt:5,
-      enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeBeachProps(),
+      equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:5,
+      enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
       shotTimer: 0, autoTimer: 0, specialReadyAt: 0, specialActive: null,
       skills: {}, level: 1, xp: 0, xpNext: 32, runCoins: 0, kills: 0, pending: 0,
       aim: { x: 1, y: 0 }, mouseDown: false, keyboardFire: false, zoltraakQueued: false, cloneCast: null, singingUntil: 0, joystick: null, touchFire: false, pointerIds: {},
@@ -1420,8 +1447,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
   function updateGame(dt) {
     game.elapsed += dt;
     const player = game.player;
-    game.environment=environmentForTime(game.elapsed);updateNightTransition(dt);
-    if(game.environment.cold&&!hasWearable("diego-coat")&&game.elapsed>=game.nextColdDamageAt){player.hp=Math.max(0,player.hp-2);game.nextColdDamageAt=game.elapsed+4;burst(player.x,player.y,"#a9c9df",5);}
+    game.environment=environmentForTime(game.elapsed);updateNightTransition(dt);updateMapUnlockProgress();
     if (player.hp > 0 && game.elapsed >= game.nextNaturalRegen) {
       player.hp = Math.min(player.maxHp, player.hp + 1);
       game.nextNaturalRegen = game.elapsed + 3;
@@ -1458,8 +1484,8 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       const espressoPassive=1+(game.skills.espresso||0)*.07;
       const statusSlow=(game.elapsed<(player.soapSlowUntil||0)?.68:1)*(game.elapsed<(player.nauseaUntil||0)?.72:1)*(game.elapsed<(player.bottleSlowUntil||0)?.62:1);
       const ciciSpeed=game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until?1.82:1;
-      const heatPenalty=game.environment.hot&&!hasWearable("bune-cap")?.9:1;const coldBonus=game.environment.cold&&hasWearable("snow-globe")?1.15:1;const waterBonus=isPlayerInWaterZone()&&hasWearable("wakeboard")?1.3:1;
-       const moveSpeed = game.stats.move * coffeeSpeed * espressoPassive * skateSpeed * skateDash * statusSlow * ciciSpeed * heatPenalty * coldBonus * waterBonus;
+      const heatPenalty=game.environment.hot&&!hasWearable("bune-cap")?.85:1;const zoneHeatPenalty=isPlayerInClimateZone("hot")?.85:1;const coldBonus=game.environment.cold&&hasWearable("snow-globe")?1.15:1;const waterBonus=isPlayerInWaterZone()&&hasWearable("wakeboard")?1.3:1;const waterSlow=game.mapId==="farm"&&isPlayerInWaterZone()?.68:1;
+       const moveSpeed = game.stats.move * coffeeSpeed * espressoPassive * skateSpeed * skateDash * statusSlow * ciciSpeed * heatPenalty * zoneHeatPenalty * coldBonus * waterBonus * waterSlow;
       const moveX=mx/len*moveSpeed*dt,moveY=my/len*moveSpeed*dt;
       const resolved=resolveBeachPlayerPosition(oldX+moveX,oldY+moveY,oldX,oldY,player.r);
       player.x=resolved.x;player.y=resolved.y;
@@ -1472,6 +1498,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       }
     } else player.walking = false;
 
+    updateMapHazards();
     if (game.elapsed >= player.hurtUntil) player.invulnerable = false;
     if(game.canvas)game.canvas.classList.toggle("status-blur",game.elapsed<(player.blurUntil||0));
     if (game.specialActive && game.elapsed >= game.specialActive.until) {
