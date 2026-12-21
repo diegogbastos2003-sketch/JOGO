@@ -398,12 +398,18 @@
     if(scene){
       scene.addEventListener("pointermove",function(event){
         const rect=scene.getBoundingClientRect();
-        scene.style.setProperty("--pointer-x",((event.clientX-rect.left)/Math.max(1,rect.width)*100).toFixed(2)+"%");
-        scene.style.setProperty("--pointer-y",((event.clientY-rect.top)/Math.max(1,rect.height)*100).toFixed(2)+"%");
+        const offsetX=(event.clientX-rect.left)/Math.max(1,rect.width)-.5;
+        const offsetY=(event.clientY-rect.top)/Math.max(1,rect.height)-.5;
+        scene.style.setProperty("--pointer-x",((offsetX+.5)*100).toFixed(2)+"%");
+        scene.style.setProperty("--pointer-y",((offsetY+.5)*100).toFixed(2)+"%");
+        scene.style.setProperty("--scene-shift-x",(offsetX*-12).toFixed(2)+"px");
+        scene.style.setProperty("--scene-shift-y",(offsetY*-9).toFixed(2)+"px");
       });
       scene.addEventListener("pointerleave",function(){
         scene.style.setProperty("--pointer-x","74%");
         scene.style.setProperty("--pointer-y","45%");
+        scene.style.setProperty("--scene-shift-x","0px");
+        scene.style.setProperty("--scene-shift-y","0px");
       });
     }
   }

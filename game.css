@@ -461,3 +461,29 @@ body.home-screen{background:#351b3b}
 @media(prefers-reduced-motion:reduce){
   .home-menu-button,.home-menu-button::before,.home-menu-arrow,.game-menu.illustrated-menu::after{transition:none}
 }
+
+
+/* Parallax suave do cenário e ajuste fino para menu em telas estreitas. */
+.game-menu.illustrated-menu{
+  --scene-shift-x:0px;--scene-shift-y:0px;
+  background:#351b3b;
+}
+.game-menu.illustrated-menu::before{
+  content:"";position:absolute;z-index:0;inset:-12px;pointer-events:none;
+  background:url("./home-screen.webp.jpeg") center center/100% 100% no-repeat;
+  transform:translate3d(var(--scene-shift-x),var(--scene-shift-y),0) scale(1.012);
+  transition:transform .28s ease-out;
+}
+.game-menu.illustrated-menu::after{z-index:1}
+.home-scene-glow{z-index:2}
+.home-menu-buttons{z-index:3}
+@media(max-width:700px){
+  .home-menu-button{font-size:clamp(10px,2.7vw,12px)}
+  .game-menu.illustrated-menu::before{inset:-6px;transform:translate3d(var(--scene-shift-x),var(--scene-shift-y),0) scale(1.008)}
+}
+@media(max-width:360px){
+  .home-menu-button{font-size:clamp(9px,3vw,10.5px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .game-menu.illustrated-menu::before{transition:none}
+}
