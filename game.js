@@ -1440,7 +1440,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     const rows=Object.keys(received).filter(function(id){return received[id]>0;}).sort(function(a,b){return received[b]-received[a];}).map(function(id){const def=enemyDefs[id];return "<tr><td>"+escapeHtml(def?def.name:id)+"</td><td>"+Math.round(received[id])+"</td></tr>";}).join("");
     const monsterRows=Object.keys(enemyDefs).map(function(id){const def=enemyDefs[id];return "<tr><td>"+escapeHtml(def.name)+(def.boss?" <small>(chefe)</small>":"")+"</td><td>"+(id==="handBoss"?6:def.damage)+"</td></tr>";}).join("");
     const total=Object.keys(received).reduce(function(sum,id){return sum+received[id];},0);
-    return '<div class="run-damage-stats"><h3>Dano causado por Letilça</h3><div class="run-damage-total">'+Math.round(game.damageDealt||0)+'</div><h3>Dano recebido por monstro</h3><table><thead><tr><th>Monstro</th><th>Dano</th></tr></thead><tbody>'+(rows||'<tr><td colspan="2">Nenhum dano recebido de monstros.</td></tr>')+'</tbody><tfoot><tr><th>Total dos monstros</th><th>'+Math.round(total)+'</th></tr></tfoot></table><p>Dano ambiental: <strong>'+Math.round(game.environmentalDamage||0)+'</strong></p><details><summary>Dano-base de todos os monstros</summary><table><thead><tr><th>Monstro</th><th>Dano por golpe</th></tr></thead><tbody>'+monsterRows+'</tbody></table></details></div>';
+    return '<div class="run-damage-stats"><h3>Dano causado por Letilça</h3><div class="run-damage-total">'+Math.round(game.damageDealt||0)+'</div><h3>Dano recebido por monstro</h3><table><thead><tr><th>Monstro</th><th>Dano</th></tr></thead><tbody>'+(rows||'<tr><td colspan="2">Nenhum dano recebido de monstros.</td></tr>')+'</tbody><tfoot><tr><th>Total dos monstros</th><th>'+Math.round(total)+'</th></tr></tfoot></table><p>Dano ambiental: <strong>'+Math.round(game.environmentalDamage||0)+'</strong></p><details><summary>Dano-base de todos os monstros</summary><table><thead><tr><th>Monstro</th><th>Dano por golpe</th></tr></thead><tbody>'+monsterRows+'<p class="run-damage-note">Valores-base por golpe. Alguns chefes, mapas e efeitos podem aplicar multiplicadores.</p></tbody></table></details></div>';
   }
 
   function finishGame() {
@@ -3700,7 +3700,7 @@ function updateSkills(dt) {
         if(Math.hypot(e.x-p.x,e.y-p.y)>Math.max(game.width,game.height)*1.7)e.dead=true;
       }else if(e.type==="professor"){
         e.attackTimer-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<230){const a=Math.atan2(e.y-p.y,e.x-p.x),auraFactor=calmSlowFactor(e);e.x+=Math.cos(a)*e.speed*.6*dt*baduFactor*auraFactor;e.y+=Math.sin(a)*e.speed*.6*dt*baduFactor*auraFactor;}
-        if(e.attackTimer<=0&&d<720){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=440;game.projectiles.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:e.damage,radius:12,color:"#e8dce7",type:"professorFail",life:2.7,fromEnemy:true,sourceEnemyType:enemy.type});e.attackTimer=2.4+Math.random()*.5;}
+        if(e.attackTimer<=0&&d<720){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=440;game.projectiles.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:e.damage,radius:12,color:"#e8dce7",type:"professorFail",life:2.7,fromEnemy:true,sourceEnemyType:e.type});e.attackTimer=2.4+Math.random()*.5;}
       }
     });
     if(game.boss&&game.boss.type==="claustrophobiaBoss"&&!game.boss.dead){
