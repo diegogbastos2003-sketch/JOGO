@@ -151,7 +151,7 @@
     handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 90, xp: 150, r: 57, boss: true },
     tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 120, xp: 190, r: 46, boss: true, zooAnimal:true },
     snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30, coins: 150, xp: 230, r: 58, boss: true, zooAnimal:true },
-    claustrophobiaBoss: { name: "Claustrofobia", hp: 3900, speed: 47, damage: 25, coins: 160, xp: 250, r: 58, boss: true },
+    claustrophobiaBoss: { name: "Claustrofobia", hp: 2900, speed: 47, damage: 25, coins: 160, xp: 250, r: 58, boss: true },
     ignoradorBoss: { name: "O Ignorador", hp: 2350, speed: 52, damage: 14.5, coins: 170, xp: 270, r: 60, boss: true },
     uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 8, xp: 18, r: 34 },
     astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 10, xp: 24, r: 25 },
