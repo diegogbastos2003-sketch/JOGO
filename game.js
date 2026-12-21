@@ -155,7 +155,11 @@
     ignoradorBoss: { name: "O Ignorador", hp: 4700, speed: 52, damage: 29, coins: 170, xp: 270, r: 60, boss: true },
     uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 8, xp: 18, r: 34 },
     astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 10, xp: 24, r: 25 },
-    professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 16, xp: 32, r: 28 }
+    professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 16, xp: 32, r: 28 },
+    zooLion: { name:"Leão",hp:115,speed:55,damage:17,coins:13,xp:26,r:27,zooAnimal:true },
+    zooMonkey: { name:"Macaco",hp:52,speed:103,damage:11,coins:8,xp:16,r:18,zooAnimal:true },
+    zooElephant: { name:"Elefante",hp:225,speed:34,damage:24,coins:18,xp:38,r:34,zooAnimal:true },
+    bodybuilder: { name:"Bodybuilder",hp:175,speed:51,damage:25,coins:17,xp:34,r:29 }
   };
 
 
@@ -205,6 +209,56 @@
     professor:{price:2200,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
   };
 
+  const mapDefs=[
+    {id:"beach",name:"Praia do Sossego",short:"Praia",tag:"MAPA 01 · INICIAL",description:"O calor reduz a velocidade em 15%. Cactos espalhados pela areia causam dano ao contato.",climate:"CALOR",difficulty:1},
+    {id:"snow",name:"Globo de Neve",short:"Globo de Neve",tag:"MAPA 02 · FRIO",description:"O frio intenso causa 1 ponto de dano a cada 5 segundos.",climate:"FRIO INTENSO",difficulty:1.1},
+    {id:"farm",name:"Chácara",short:"Chácara",tag:"MAPA 03 · CAMPO",description:"Gramado, árvores e nascentes. A água reduz a velocidade enquanto Letilça estiver dentro dela.",climate:"CAMPO ABERTO",difficulty:1.2},
+    {id:"restaurant",name:"Restaurante",short:"Restaurante",tag:"MAPA 04 · INTERIOR",description:"Mesas bloqueiam o caminho. Comidas aparecem pelo salão e recuperam 3 pontos de vida.",climate:"SALÃO",difficulty:1.3},
+    {id:"zoo",name:"Zoológico",short:"Zoológico",tag:"MAPA 05 · ANIMAIS",description:"Leões, macacos e elefantes perseguem Letilça pelo zoológico.",climate:"VIDA SELVAGEM",difficulty:1.4},
+    {id:"gym",name:"Academia",short:"Academia",tag:"MAPA 06 · FINAL",description:"Bodybuilders atacam. Zonas de calor reduzem a velocidade e o ar-condicionado causa dano de frio.",climate:"TREINO PESADO",difficulty:1.5}
+  ];
+  function getMapDef(id){return mapDefs.find(function(item){return item.id===id;})||mapDefs[0];}
+  function getMapIndex(id){const index=mapDefs.findIndex(function(item){return item.id===id;});return Math.max(0,index);}
+  function mapStrengthMultiplier(id){return 1+getMapIndex(id)*.10;}
+  function makeMapWaterZones(id){
+    if(id==="farm")return [{x:470,y:-360,r:112,angle:.2},{x:-520,y:330,r:126,angle:-.25},{x:820,y:570,r:100,angle:.1},{x:-930,y:-520,r:96,angle:.3}];
+    if(id==="beach")return [{x:-720,y:620,r:96,angle:-.18},{x:850,y:-520,r:112,angle:.24}];
+    return [];
+  }
+  function makeMapClimateZones(id){
+    if(id==="gym")return [{type:"hot",x:-620,y:-380,r:185,label:"CALOR"},{type:"hot",x:570,y:470,r:170,label:"CALOR"},{type:"cold",x:590,y:-430,r:155,label:"AR-CONDICIONADO"},{type:"cold",x:-560,y:490,r:145,label:"AR-CONDICIONADO"}];
+    return [];
+  }
+  function makeMapProps(id){
+    if(id==="beach"){
+      const props=makeBeachProps();
+      props.push({type:"cactus",x:-720,y:-390,rot:-.12,blockR:22},{type:"cactus",x:650,y:-390,rot:.15,blockR:22},{type:"cactus",x:-910,y:520,rot:.1,blockR:22},{type:"cactus",x:880,y:530,rot:-.1,blockR:22},{type:"cactus",x:-250,y:760,rot:.08,blockR:22},{type:"cactus",x:420,y:820,rot:-.08,blockR:22},{type:"cactus",x:1320,y:520,rot:.18,blockR:22});
+      return props;
+    }
+    if(id==="snow")return [{type:"snow-pine",x:-680,y:-500,blockR:35},{type:"snow-pine",x:570,y:-560,blockR:35},{type:"snow-pine",x:-1030,y:170,blockR:36},{type:"snow-pine",x:960,y:300,blockR:36},{type:"snow-pine",x:-360,y:770,blockR:34},{type:"snow-pine",x:430,y:790,blockR:34},{type:"ice-rock",x:240,y:-720,blockR:30},{type:"ice-rock",x:-760,y:680,blockR:29},{type:"ice-rock",x:1050,y:-180,blockR:28},{type:"snow-pine",x:1330,y:690,blockR:34}];
+    if(id==="farm")return [{type:"tree",x:-720,y:-540,blockR:34},{type:"tree",x:720,y:-610,blockR:34},{type:"tree",x:-1110,y:60,blockR:34},{type:"tree",x:1120,y:120,blockR:34},{type:"tree",x:-760,y:750,blockR:34},{type:"tree",x:650,y:780,blockR:34},{type:"tree",x:1380,y:-470,blockR:34},{type:"tree",x:-1390,y:-560,blockR:34},{type:"tree",x:190,y:-930,blockR:34},{type:"tree",x:170,y:1120,blockR:34}];
+    if(id==="restaurant")return [{type:"table",x:-650,y:-460,rot:.08,blockR:43},{type:"table",x:-170,y:-570,rot:-.08,blockR:43},{type:"table",x:390,y:-450,rot:.12,blockR:43},{type:"table",x:850,y:-80,rot:-.12,blockR:43},{type:"table",x:-690,y:250,rot:-.1,blockR:43},{type:"table",x:-230,y:460,rot:.08,blockR:43},{type:"table",x:370,y:520,rot:-.1,blockR:43},{type:"table",x:950,y:590,rot:.12,blockR:43},{type:"table",x:-1130,y:-750,rot:.06,blockR:43},{type:"table",x:1180,y:-680,rot:-.1,blockR:43}];
+    if(id==="zoo")return [{type:"tree",x:-680,y:-560,blockR:35},{type:"tree",x:700,y:-520,blockR:35},{type:"tree",x:-1100,y:90,blockR:35},{type:"tree",x:1120,y:210,blockR:35},{type:"tree",x:-620,y:740,blockR:35},{type:"tree",x:690,y:760,blockR:35},{type:"ice-rock",x:190,y:-880,blockR:34},{type:"ice-rock",x:-1120,y:-700,blockR:33},{type:"ice-rock",x:1190,y:-760,blockR:32}];
+    return [{type:"gym-rack",x:-650,y:-420,rot:.02,blockR:48},{type:"gym-rack",x:610,y:-470,rot:-.03,blockR:48},{type:"gym-rack",x:-930,y:310,rot:.02,blockR:48},{type:"gym-rack",x:910,y:380,rot:-.02,blockR:48},{type:"gym-rack",x:-300,y:790,rot:.03,blockR:48},{type:"gym-rack",x:350,y:820,rot:-.02,blockR:48},{type:"gym-rack",x:1200,y:-180,rot:.02,blockR:48},{type:"gym-rack",x:-1270,y:-650,rot:-.02,blockR:48}];
+  }
+  function recordMapSurvival(mapId,time){
+    if(!mapId)return false;
+    if(!save.mapBestTimes||typeof save.mapBestTimes!=="object")save.mapBestTimes={};
+    save.mapBestTimes[mapId]=Math.max(Number(save.mapBestTimes[mapId])||0,Number(time)||0);
+    const next=mapDefs[getMapIndex(mapId)+1];
+    if(next&&time>=600&&!save.unlockedMaps.includes(next.id)){
+      save.unlockedMaps.push(next.id);persist();
+      if(game&&game.mapId===mapId)toast("Novo mapa desbloqueado: "+next.name+"!");
+      return true;
+    }
+    persist();return false;
+  }
+  function updateMapUnlockProgress(){
+    if(!game||game.mapUnlockRecorded||game.elapsed<600)return;
+    game.mapUnlockRecorded=true;recordMapSurvival(game.mapId,game.elapsed);
+  }
+
+
   const defaults = {
     coins: 0, totalCoins: 0, totalKills: 0, bestTime: 0, runs: 0,
     unlockedAttacks: ["taylor"], unlockedSpecials: ["bench"], unlockedMonsters: [],
@@ -213,6 +267,7 @@
     activeUpgrades: { hp: true, speed: true, damage: true, magnet: true },
     infiniteCoins: false, allWearablesMode: false,
     discoveries: [], nextBonusRunAt: null,
+    selectedMapId:"beach",unlockedMaps:["beach"],mapBestTimes:{},
     selectedStartingWearableId:"giant-pen",selectedStartingWearables:{hand:"giant-pen",footwear:null,clothing:null,head:null},discoveredWearables:["giant-pen"]
   };
 
@@ -249,6 +304,9 @@
         unlockedSpecials: Array.isArray(data.unlockedSpecials) ? data.unlockedSpecials.filter(function(id){return !!specialDefs[id];}) : ["bench"],
         unlockedMonsters: Array.isArray(data.unlockedMonsters) ? data.unlockedMonsters : [],
         discoveries: Array.isArray(data.discoveries) ? data.discoveries : [],
+        selectedMapId: mapDefs.some(function(item){return item.id===data.selectedMapId;}) ? data.selectedMapId : "beach",
+        unlockedMaps: Array.isArray(data.unlockedMaps) ? Array.from(new Set(["beach"].concat(data.unlockedMaps.filter(function(id){return mapDefs.some(function(item){return item.id===id;});})))) : ["beach"],
+        mapBestTimes: data.mapBestTimes && typeof data.mapBestTimes==="object" ? data.mapBestTimes : {},
         selectedStartingWearableId: selectedStartingWearables.hand || defaults.selectedStartingWearableId,
         selectedStartingWearables: selectedStartingWearables,
         discoveredWearables: discoveredWearables
