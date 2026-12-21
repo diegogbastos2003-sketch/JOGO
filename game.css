@@ -2506,3 +2506,20 @@ button.map-choice.is-selected{border:3px solid #f4d18f;background:linear-gradien
  .map-choice{flex-wrap:wrap}.map-card-art{flex-basis:58px;width:58px;height:65px}
  .map-lock-copy,.map-select-state{margin-left:auto;max-width:100%;width:100%;flex-direction:row;justify-content:space-between;align-items:center}
 }
+
+
+/* Estatísticas de combate no resultado da partida */
+.run-damage-stats{margin:18px 0 8px;padding:14px;border:2px solid rgba(224,190,151,.32);background:rgba(35,27,39,.72);text-align:left;color:#f5e7d2}
+.run-damage-stats h3{margin:14px 0 8px;font:700 13px Georgia,serif;color:#f1c995}
+.run-damage-stats h3:first-child{margin-top:0}
+.run-damage-total{font:700 28px Georgia,serif;color:#f7d9a5}
+.run-damage-stats table{width:100%;border-collapse:collapse;font-size:11px}
+.run-damage-stats th,.run-damage-stats td{padding:6px 8px;border-bottom:1px solid rgba(230,205,178,.13);text-align:left}
+.run-damage-stats th:last-child,.run-damage-stats td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.run-damage-stats tfoot th{color:#f5ce94}
+.run-damage-stats p{font-size:11px;color:#d7c4bd;margin:10px 0}
+.run-damage-stats details{margin-top:12px;border-top:1px solid rgba(230,205,178,.2);padding-top:10px}
+.run-damage-stats summary{cursor:pointer;color:#e8c79a;font-size:11px;font-weight:700}
+.run-damage-stats details table{margin-top:8px}
+.run-damage-stats small{font-size:9px;color:#d6b99d}
+@media(max-width:520px){.run-damage-stats{padding:10px}.run-damage-stats table{font-size:10px}.run-damage-stats th,.run-damage-stats td{padding:5px 4px}}
