@@ -1415,7 +1415,7 @@ body.adventure-themed-screen #mainView>.prep-room{
   padding-bottom:calc(125px + env(safe-area-inset-bottom));
 }
 body.adventure-themed-screen .prep-start-dock{
-  position:fixed;z-index:45;left:50%;
+  position:fixed!important;z-index:10000;left:50%;
   bottom:calc(13px + env(safe-area-inset-bottom));
   transform:translateX(-50%);
   width:min(1240px,calc(100vw - 34px));
@@ -1504,4 +1504,11 @@ body.adventure-themed-screen .wearable-mystery-mark{
 @media(max-width:620px){
   body.adventure-themed-screen .wearable-start-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
   body.adventure-themed-screen .wearable-item-grid{grid-template-columns:1fr}
+}
+
+/* O dock é montado diretamente no body para escapar do overflow/stacking da preparação. */
+body.adventure-themed-screen>.prep-start-dock{
+  position:fixed!important;
+  z-index:10000!important;
+  pointer-events:auto;
 }
