@@ -1478,3 +1478,30 @@ body.adventure-themed-screen .prep-start-dock .prep-launch:hover b{transform:tra
 @media(prefers-reduced-motion:reduce){
   body.adventure-themed-screen .prep-start-dock .prep-launch b{transition:none}
 }
+
+
+/* Itens ainda não encontrados: não revelam raridade, nome ou efeito. */
+body.adventure-themed-screen .wearable-item-card.wearable-item-undiscovered{
+  border-style:dashed;border-color:rgba(205,176,192,.24);
+  background:linear-gradient(110deg,rgba(38,27,45,.55),rgba(30,25,39,.42));
+  opacity:.78;
+}
+body.adventure-themed-screen .wearable-item-undiscovered .wearable-item-icon{
+  border:1px dashed rgba(213,184,199,.45);
+  background:rgba(22,17,31,.72);color:#e3cbd7;font:700 25px Georgia,serif;
+}
+body.adventure-themed-screen .wearable-item-undiscovered .wearable-item-copy small{
+  color:#c1a2b3;
+}
+body.adventure-themed-screen .wearable-item-undiscovered .wearable-item-copy strong{
+  color:#ddc8d4;letter-spacing:.22em;
+}
+body.adventure-themed-screen .wearable-mystery-mark{
+  flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;
+  border:1px solid rgba(213,184,199,.35);border-radius:50%;
+  color:#ddc8d4;font:700 15px Georgia,serif;
+}
+@media(max-width:620px){
+  body.adventure-themed-screen .wearable-start-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.adventure-themed-screen .wearable-item-grid{grid-template-columns:1fr}
+}
