@@ -793,16 +793,16 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       monsters:{label:"Monstros",description:"Criaturas já encontradas na Praia do Sossego.",cards:monsters+unknownMonsters,count:4+save.unlockedMonsters.length,total:4+Object.keys(monsterShopDefs).length}
     };
     const tabs=[
-      ["wearables","Vestíveis","♧"],
-      ["attacks","Ataques","⚔"],
-      ["specials","Poderes","✧"],
-      ["skills","Cartas","◇"],
-      ["monsters","Monstros","☠"]
+      ["wearables","Vestíveis","stat-wearable"],
+      ["attacks","Ataques","stat-attack"],
+      ["specials","Poderes","stat-special"],
+      ["skills","Cartas","stat-skill"],
+      ["monsters","Monstros","stat-monster"]
     ];
     const nav=tabs.map(function(tab,index){
       const group=groups[tab[0]];
       return '<button type="button" class="collection-tab '+(collectionTab===tab[0]?"active":"")+'" data-action="collection-tab" data-tab="'+tab[0]+'">'+
-        '<span class="collection-tab-symbol">'+tab[2]+'</span><span class="collection-tab-name">'+tab[1]+'</span>'+
+        '<span class="collection-tab-symbol">'+renderItemIcon(tab[2])+'</span><span class="collection-tab-name">'+tab[1]+'</span>'+
         '<span class="collection-tab-count">'+group.count+'/'+group.total+'</span></button>';
     }).join("");
     const selected=groups[collectionTab]||groups.wearables;
@@ -833,7 +833,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
         '<div class="stats-dashboard">'+
           '<section class="stats-record"><div class="stats-record-medal"><span>✦</span><small>RECORDE</small></div><div class="stats-record-copy"><small>MELHOR TEMPO DE SOBREVIVÊNCIA</small><strong>'+formatTime(save.bestTime)+'</strong><span>Seu maior tempo em uma única partida</span></div><div class="stats-record-rule"></div></section>'+
           '<section class="stats-scoreboard" aria-label="Estatísticas gerais">'+
-            '<div class="stats-score"><span class="stats-score-icon">☠</span><div><small>MONSTROS ABATIDOS</small><strong>'+save.totalKills.toLocaleString("pt-BR")+'</strong></div></div>'+
+            '<div class="stats-score"><span class="stats-score-icon">'+renderItemIcon("stat-monster")+'</span><div><small>MONSTROS ABATIDOS</small><strong>'+save.totalKills.toLocaleString("pt-BR")+'</strong></div></div>'+
             '<div class="stats-score"><span class="stats-score-icon">⚑</span><div><small>PARTIDAS INICIADAS</small><strong>'+save.runs.toLocaleString("pt-BR")+'</strong></div></div>'+
             '<div class="stats-score"><span class="stats-score-icon">✦</span><div><small>MOEDAS CONQUISTADAS</small><strong>'+save.totalCoins.toLocaleString("pt-BR")+'</strong></div></div>'+
           '</section>'+
@@ -2517,7 +2517,7 @@ function updateSkills(dt) {
         ctx.fillStyle="#fff8fc";ctx.strokeStyle="#d67ca8";ctx.lineWidth=1.6;ctx.shadowColor="#e8a2c3";ctx.shadowBlur=9;
         ctx.beginPath();ctx.roundRect(-11,-8,22,16,3);ctx.fill();ctx.stroke();
         ctx.fillStyle="#efb3cb";ctx.beginPath();ctx.moveTo(-11,-7);ctx.lineTo(0,1);ctx.lineTo(11,-7);ctx.stroke();ctx.beginPath();ctx.moveTo(-11,8);ctx.lineTo(0,0);ctx.lineTo(11,8);ctx.stroke();
-        ctx.font="bold 10px Georgia,serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#bf5d8a";ctx.fillText("♥",0,1);ctx.restore();}
+        ctx.font="bold 10px Georgia,serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#bf5d8a";ctx.beginPath();ctx.moveTo(0,7);ctx.bezierCurveTo(-22,-7,-14,-19,0,-7);ctx.bezierCurveTo(14,-19,22,-7,0,7);ctx.fill();ctx.restore();}
       ctx.fillStyle="#fff6fb";ctx.strokeStyle="#d67ca8";ctx.lineWidth=1.6;ctx.shadowColor="#ed9fc4";ctx.shadowBlur=12;ctx.beginPath();ctx.roundRect(-30,-87,60,25,9);ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(-8,-62);ctx.lineTo(-14,-54);ctx.lineTo(0,-62);ctx.fill();ctx.stroke();
       ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#b94e7b";ctx.fillText("XOXO",0,-74);
