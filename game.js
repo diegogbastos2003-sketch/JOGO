@@ -125,7 +125,7 @@
     stillWater: { name: "Beber Água", icon:"", desc: "Enquanto Letilça fica parada, os ataques básicos causam +100% de dano e ficam 30% mais rápidos no nível 1. Os níveis seguintes ampliam o bônus de dano.", rarity: "Épica", color: "#9bd9e7", max: 5 },
     pepper: { name: "Spray de Pimenta", icon:"", desc: "Os ataques básicos deixam uma faixa de pimenta no chão. Inimigos que passam por ela recebem dano.", rarity: "Rara", color: "#e88e71", max: 5 },
     tsukiClaws: { name: "Tsuki — Arranhões", icon:"", desc: "Arranhões de Tsuki atravessam a arena e ferem todos os inimigos no caminho.", rarity: "Épica", color: "#b8b0c9", max: 5 },
-    mirrorMakeup: { name: "Espelho de Maquiagem", icon:"", desc: "Pode duplicar um ataque básico na direção oposta. A chance de duplicação cresce a cada nível.", rarity: "Rara", color: "#d8b5e8", max: 5 },
+    mirrorMakeup: { name: "Espelho de Maquiagem", icon:"", desc: "Duplica ataques direcionais na direção oposta, incluindo o Corte de Água e o Olhar Fofo. A chance cresce a cada nível. Ataques circulares e orbitais já atingem ao redor.", rarity: "Rara", color: "#d8b5e8", max: 5 },
     bite: { name: "Mordida", icon:"", desc: "Uma boca aparece à frente de Letilça em intervalos regulares e morde os inimigos próximos.", rarity: "Comum", color: "#e6b0a6", max: 5 },
     pequi: { name: "Molho de Pequi", icon:"", desc: "Arremessa um pote de molho de pequi. Ao quebrar, ele deixa uma poça venenosa na areia.", rarity: "Rara", color: "#d5bf68", max: 5 },
     dipirona: { name: "Dipirona", icon:"", desc: "Cria um escudo por alguns instantes, bloqueando golpes automaticamente em intervalos regulares.", rarity: "Comum", color: "#b8d8e4", max: 5 },
@@ -441,7 +441,43 @@
     const equip=modalRoot.querySelector("#wearableDropEquip"),keep=modalRoot.querySelector("#wearableDropKeep");if(equip)equip.addEventListener("click",function(){finish(true);});if(keep)keep.addEventListener("click",function(){finish(false);});
   }
   function environmentForTime(elapsed){const phase=elapsed%180;return {hot:phase<78,night:phase>=122,cold:phase>=122,phase:phase};}
-  function environmentStatusLabel(){if(!game||!game.environment)return "CLIMA AMENO";if(game.environment.hot)return hasWearable("bune-cap")?"DIA · CALOR ANULADO":"DIA · ONDA DE CALOR";if(game.environment.night)return hasWearable("diego-coat")?"NOITE FRIA · CASACO":"NOITE FRIA";return "CLIMA AMENO";}
+  function environmentStatusLabel(){
+    if(!game||!game.environment)return "CLIMA AMENO";
+    const phase=game.environment.phase||0;
+    if(game.nightTransition){
+      const name=game.nightTransition.to>0?"ANOITECENDO":"AMANHECENDO";
+      const left=Math.max(0,game.nightTransition.duration-game.nightTransition.elapsed);
+      return name+" · "+left.toFixed(0)+"s";
+    }
+    if(game.environment.night){
+      const coat=hasWearable("diego-coat")?" · CASACO":"";
+      return "NOITE FRIA"+coat+" · DIA EM "+formatTime(Math.max(0,180-phase));
+    }
+    if(phase<78){
+      const heat=hasWearable("bune-cap")?"DIA QUENTE · CALOR ANULADO":"DIA QUENTE";
+      return heat+" · ANOITECER EM "+formatTime(Math.max(0,122-phase));
+    }
+    return "FIM DE TARDE · ANOITECER EM "+formatTime(Math.max(0,122-phase));
+  }
+  function updateNightTransition(dt){
+    if(!game)return;
+    if(!Number.isFinite(game.nightBlend))game.nightBlend=0;
+    const target=game.environment&&game.environment.night?1:0;
+    if(game.nightBlendTarget!==target){
+      game.nightBlendTarget=target;
+      game.nightTransition={from:game.nightBlend,to:target,elapsed:0,duration:5};
+    }
+    if(!game.nightTransition)return;
+    const transition=game.nightTransition;
+    transition.elapsed=Math.min(transition.duration,transition.elapsed+dt);
+    const progress=transition.elapsed/transition.duration;
+    const eased=progress*progress*(3-2*progress);
+    game.nightBlend=transition.from+(transition.to-transition.from)*eased;
+    if(progress>=1){
+      game.nightBlend=transition.to;
+      game.nightTransition=null;
+    }
+  }
   function isPlayerInWaterZone(){if(!game||!game.player||!game.waterZones)return false;return game.waterZones.some(function(zone){return Math.hypot(game.player.x-zone.x,game.player.y-zone.y)<=zone.r;});}
   function drawWearableWaterZones(ctx,camX,camY){if(!game||!game.waterZones)return;game.waterZones.forEach(function(zone){const x=zone.x-camX,y=zone.y-camY;ctx.save();ctx.translate(x,y);ctx.fillStyle="rgba(91,174,183,.34)";ctx.strokeStyle="rgba(229,250,239,.68)";ctx.lineWidth=3;ctx.shadowColor="#a5e5df";ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(0,0,zone.r,zone.r*.68,zone.angle||0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.setLineDash([8,7]);ctx.lineWidth=1.5;ctx.strokeStyle="rgba(244,255,246,.55)";ctx.beginPath();ctx.ellipse(0,0,zone.r*.7,zone.r*.43,zone.angle||0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="rgba(245,255,250,.88)";ctx.font="800 10px system-ui";ctx.textAlign="center";ctx.fillText("NASCENTE",0,4);ctx.restore();});}
   function renderWearablePrep(){
@@ -990,7 +1026,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     game = {
       isBonusRun: isBonusRun,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
-      lastFrame: 0, elapsed: 0, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 3, nextProfessorAt: 480, bossCount: 0, carPass: null,
+      lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 3, nextProfessorAt: 480, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
       equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:[{x:-720,y:620,r:96,angle:-.18},{x:850,y:-520,r:112,angle:.24}],environment:{hot:true,night:false,cold:false,phase:0},nextColdDamageAt:126,nextDirtyFootTrail:0,nextWearableDinoAt:5,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeBeachProps(),
@@ -1302,7 +1338,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
   function updateGame(dt) {
     game.elapsed += dt;
     const player = game.player;
-    game.environment=environmentForTime(game.elapsed);
+    game.environment=environmentForTime(game.elapsed);updateNightTransition(dt);
     if(game.environment.cold&&!hasWearable("diego-coat")&&game.elapsed>=game.nextColdDamageAt){player.hp=Math.max(0,player.hp-2);game.nextColdDamageAt=game.elapsed+4;burst(player.x,player.y,"#a9c9df",5);}
     if (player.hp > 0 && game.elapsed >= game.nextNaturalRegen) {
       player.hp = Math.min(player.maxHp, player.hp + 1);
@@ -2580,11 +2616,12 @@ function updateSkills(dt) {
       ctx.fillStyle = "#10212b77"; ctx.fillRect(0, 0, w, h);
     }
     ctx.restore();
-    if(game.environment&&game.environment.night){
+    if(game.nightBlend>0.001){
       const nightVision=hasWearable("night-vision-glasses");
       const radius=Math.min(w,h)*(nightVision?.72:.43);
       const cx=w/2,cy=h/2;
       ctx.save();
+      ctx.globalAlpha=Math.max(0,Math.min(1,game.nightBlend));
       // Visão noturna: o interior permanece legível, a borda escurece
       // progressivamente e tudo além do raio fica completamente oculto.
       const darkness=ctx.createRadialGradient(cx,cy,0,cx,cy,radius);
@@ -3287,7 +3324,25 @@ function updateSkills(dt) {
   updateBasicAttack=function(dt){
     if(!game)return;const id=save.selectedAttack||"taylor",p=game.player;
     if(id==="water"){
-      if(game.autoTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x);const attackRange=215*game.stats.area*(game.stats.range||1);extEffect("waterSlash",p.x,p.y,attackRange,.48,{angle:a});extDamageArc(a,attackRange,Math.PI/3,31,95);if(game.skills.pepper)createPepperArc(p.x,p.y,attackRange,a,Math.PI*2/3);triggerPlayerAction("waterSlashSwing",.48,a);game.autoTimer=1.35/game.stats.attackSpeed;playSkillCue("water");}return;
+      if(game.autoTimer<=0){
+        const angle=Math.atan2(game.aim.y,game.aim.x);
+        const range=215*game.stats.area*(game.stats.range||1);
+        extEffect("waterSlash",p.x,p.y,range,.48,{angle:angle});
+        extDamageArc(angle,range,Math.PI/3,31,95);
+        if(game.skills.pepper)createPepperArc(p.x,p.y,range,angle,Math.PI*2/3);
+        const mirrorLevel=game.skills.mirrorMakeup||0;
+        const mirrorChance=Math.min(.6,.20+(mirrorLevel-1)*.10);
+        if(mirrorLevel>0&&Math.random()<mirrorChance){
+          const reverse=angle+Math.PI;
+          extEffect("waterSlash",p.x,p.y,range,.48,{angle:reverse,mirrorEcho:true});
+          extDamageArc(reverse,range,Math.PI/3,31,95);
+          if(game.skills.pepper)createPepperArc(p.x,p.y,range,reverse,Math.PI*2/3);
+        }
+        triggerPlayerAction("waterSlashSwing",.48,angle);
+        game.autoTimer=1.35/game.stats.attackSpeed;
+        playSkillCue("water");
+      }
+      return;
     }
     if(id==="hairShotgun"){
       const manual=game.mouseDown||game.keyboardFire||game.touchFire;
@@ -3300,11 +3355,26 @@ function updateSkills(dt) {
       if(p.shellImpactAt&&game.elapsed>=p.shellImpactAt&&!p.shellImpacted){p.shellImpacted=true;p.crouching=false;const radius=225*game.stats.area;game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<radius+e.r){damageEnemy(e,48*game.stats.damage*stillWaterDamageMultiplier(),240,true);const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*58;e.y+=Math.sin(a)*58;e.stunUntil=Math.max(e.stunUntil||0,game.elapsed+.5);}});extEffect("shellWave",p.x,p.y,radius,.62,{});if(game.skills.pepper)createPepperRing(p.x,p.y,radius);burst(p.x,p.y,"#e7d4aa",20);p.shellImpactAt=0;}return;
     }
     if(id==="cuteGaze"){
-      const level=game.skills.cuteGaze||0;if(!game.gazeNext)game.gazeNext=game.elapsed+.25;
-      if(game.elapsed>=game.gazeNext){const a=Math.atan2(game.aim.y,game.aim.x),range=430*game.stats.area;extDamageArc(a,range,.12,2.8+level*1.2,0);// Origem no centro dos olhos do sprite (os olhos ficam a 39 px acima do centro do personagem).
-        const eyeX=p.x+Math.cos(a)*8;
-        const eyeY=p.y-39+Math.sin(a)*8;
-        extEffect("cuteGaze",eyeX,eyeY,range,.22,{angle:a,length:range});if(game.skills.pepper)createPepperTrail(a);game.gazeNext=game.elapsed+.12/game.stats.attackSpeed;}return;
+      const level=game.skills.cuteGaze||0;
+      if(!game.gazeNext)game.gazeNext=game.elapsed+.25;
+      if(game.elapsed>=game.gazeNext){
+        const angle=Math.atan2(game.aim.y,game.aim.x),range=430*game.stats.area;
+        const eyeX=p.x+Math.cos(angle)*8;
+        const eyeY=p.y-39+Math.sin(angle)*8;
+        extDamageArc(angle,range,.12,2.8+level*1.2,0);
+        extEffect("cuteGaze",eyeX,eyeY,range,.22,{angle:angle,length:range});
+        if(game.skills.pepper)createPepperTrail(angle);
+        const mirrorLevel=game.skills.mirrorMakeup||0;
+        const mirrorChance=Math.min(.6,.20+(mirrorLevel-1)*.10);
+        if(mirrorLevel>0&&Math.random()<mirrorChance){
+          const reverse=angle+Math.PI;
+          extDamageArc(reverse,range,.12,2.8+level*1.2,0);
+          extEffect("cuteGaze",p.x+Math.cos(reverse)*8,p.y-39+Math.sin(reverse)*8,range,.22,{angle:reverse,length:range,mirrorEcho:true});
+          if(game.skills.pepper)createPepperTrail(reverse);
+        }
+        game.gazeNext=game.elapsed+.12/game.stats.attackSpeed;
+      }
+      return;
     }
     if(id==="paintOrbit"){
       const level=game.skills.paintOrbit||0;game.paintHitTimers=game.paintHitTimers||new WeakMap();
