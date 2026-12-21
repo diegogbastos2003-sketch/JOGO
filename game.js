@@ -966,7 +966,7 @@
     if (option.id === "attackSpeed") {game.stats.baseAttackSpeed=(game.stats.baseAttackSpeed||1)*1.15;game.stats.attackSpeed=game.stats.baseAttackSpeed;}
     if (option.id === "area") game.stats.area *= 1.12;
     if (option.id === "move") game.stats.move *= 1.07;
-    if (option.id === "hp") { game.player.maxHp += 40; game.player.hp = Math.min(game.player.maxHp, game.player.hp + 40); }
+    if (option.id === "hp") { const hpBonus=40*((game.wearableMultipliers&&game.wearableMultipliers.maxHp)||1); game.player.maxHp += hpBonus; game.player.hp = Math.min(game.player.maxHp, game.player.hp + hpBonus); }
     if (option.id === "resistance") game.stats.resistance *= 0.85;
     if (option.id === "magnet") game.stats.magnet += 55;
   }
@@ -2097,8 +2097,8 @@ function updateSkills(dt) {
   function pickupAttractionRange(item) {
     const baseRange = game.stats.magnet + 55;
     const passiveCoinXpBonus = item.type === "coin" || item.type === "xp" ? 35 : 0;
-    const dollarBonus = item.type === "coin" && hasWearable("one-dollar") ? baseRange * .6 : 0;
-    return baseRange + passiveCoinXpBonus + dollarBonus;
+    const coinRange = baseRange + passiveCoinXpBonus;
+    return coinRange * (item.type === "coin" && hasWearable("one-dollar") ? 1.6 : 1);
   }
 
   function updatePickups(dt) {
