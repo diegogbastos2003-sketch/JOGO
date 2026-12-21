@@ -396,6 +396,7 @@
     updateWallet();
     document.body.classList.toggle("game-active", screen === "game");
     document.body.classList.toggle("home-screen", screen === "home");
+    document.body.classList.toggle("adventure-themed-screen", screen === "prep" || screen === "shop" || screen === "collection");
     if (screen === "home") renderHome();
     if (screen === "prep") renderPrep();
     if (screen === "shop") renderShop();
