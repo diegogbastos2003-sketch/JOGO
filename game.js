@@ -6,6 +6,79 @@
   const modalRoot = document.getElementById("modalRoot");
   const coinBalance = document.getElementById("coinBalance");
 
+  // A interface usa sprites rasterizados em baixa resolução, na linguagem pixel-art da capa.
+  function pixelateGlyph(host){
+    if(!host||host.dataset.pixelArtDone==="1")return;
+    const glyph=(host.textContent||"").trim();
+    if(!glyph)return;
+    host.dataset.pixelArtDone="1";
+    host.classList.add("pixel-glyph-host");
+    const style=window.getComputedStyle(host);
+    const canvas=document.createElement("canvas");
+    canvas.width=32;canvas.height=32;
+    const ctx=canvas.getContext("2d");
+    if(!ctx)return;
+    const fontSize=Math.max(13,Math.min(25,parseFloat(style.fontSize)||22));
+    ctx.clearRect(0,0,32,32);
+    ctx.font=fontSize+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillStyle=style.color||"#fff0d0";
+    ctx.fillText(glyph,16,16,31);
+    canvas.className="pixel-glyph-canvas";
+    host.replaceChildren(canvas);
+  }
+  function pixelateSkillSvg(svg){
+    if(!svg||svg.dataset.pixelArtDone==="1")return;
+    svg.dataset.pixelArtDone="1";
+    let markup=new XMLSerializer().serializeToString(svg);
+    if(!/xmlns=/.test(markup))markup=markup.replace("<svg","<svg xmlns=\"http://www.w3.org/2000/svg\"");
+    const source=new Image();
+    source.onload=function(){
+      if(!svg.isConnected)return;
+      const canvas=document.createElement("canvas");
+      canvas.width=48;canvas.height=30;
+      const ctx=canvas.getContext("2d");
+      if(!ctx)return;
+      ctx.imageSmoothingEnabled=true;
+      ctx.clearRect(0,0,48,30);
+      ctx.drawImage(source,0,0,48,30);
+      canvas.className="pixel-skill-canvas";
+      svg.parentNode.insertBefore(canvas,svg);
+      svg.remove();
+    };
+    source.onerror=function(){delete svg.dataset.pixelArtDone;};
+    source.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(markup);
+  }
+  function applyPixelArtUI(root){
+    if(!root||!root.querySelectorAll)return;
+    root.querySelectorAll([
+      ".home-menu-icon",".home-menu-arrow",".coin-glyph",".quick-card .icon",
+      ".loadout-art>span",".shop-card-art>span",".catalog-art",
+      ".wearable-item-icon",".wearable-hud-slot>span",".wearable-drop-icon",
+      ".special-button>span:first-child",".stats-score-icon",".stats-progress-label>span",
+      ".prep-control-icon",".wearable-mystery-mark",".collection-tab-symbol",
+      ".shop-coin-stamp",".shop-tab-number",".shop-tab-arrow",".prep-step",
+      ".option-icon",".card-emoji",".shop-card-icon"
+    ].join(",")).forEach(pixelateGlyph);
+    root.querySelectorAll(".skill-art svg").forEach(pixelateSkillSvg);
+    root.querySelectorAll(".skill-art-stat>span").forEach(pixelateGlyph);
+  }
+  if(window.MutationObserver){
+    let pixelUiQueued=false;
+    const pixelUiObserver=new MutationObserver(function(){
+      if(pixelUiQueued)return;
+      pixelUiQueued=true;
+      window.requestAnimationFrame(function(){
+        pixelUiQueued=false;
+        applyPixelArtUI(mainView);
+        applyPixelArtUI(modalRoot);
+      });
+    });
+    pixelUiObserver.observe(mainView,{childList:true,subtree:true});
+    pixelUiObserver.observe(modalRoot,{childList:true,subtree:true});
+    window.requestAnimationFrame(function(){applyPixelArtUI(mainView);applyPixelArtUI(modalRoot);});
+  }
+
   const attackDefs = {
     taylor: { name: "Poder da Taylor", icon: "♫", desc: "Notas musicais em linha reta. Mira manual, disparo rápido e dano baixo.", price: 0, mode: "manual" },
     pingpong: { name: "Pingue-Pongue", icon: "🏓", desc: "Uma bolinha veloz causa pouco dano, mas ricocheteia entre muitos monstros.", price: 500, mode: "manual" },
