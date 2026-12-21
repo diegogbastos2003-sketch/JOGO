@@ -3126,7 +3126,7 @@ function updateSkills(dt) {
   updateBasicAttack=function(dt){
     if(!game)return;const id=save.selectedAttack||"taylor",p=game.player;
     if(id==="water"){
-      if(game.autoTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x);const attackRange=215*game.stats.area*(game.stats.range||1);extEffect("waterSlash",p.x,p.y,attackRange,.48,{angle:a});extDamageArc(a,attackRange,Math.PI/2,31,95);if(game.skills.pepper)createPepperArc(p.x,p.y,attackRange,a,Math.PI/2);triggerPlayerAction("waterSlashSwing",.48,a);game.autoTimer=1.35/game.stats.attackSpeed;playSkillCue("water");}return;
+      if(game.autoTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x);const attackRange=215*game.stats.area*(game.stats.range||1);extEffect("waterSlash",p.x,p.y,attackRange,.48,{angle:a});extDamageArc(a,attackRange,Math.PI/3,31,95);if(game.skills.pepper)createPepperArc(p.x,p.y,attackRange,a,Math.PI*2/3);triggerPlayerAction("waterSlashSwing",.48,a);game.autoTimer=1.35/game.stats.attackSpeed;playSkillCue("water");}return;
     }
     if(id==="hairShotgun"){
       const manual=game.mouseDown||game.keyboardFire||game.touchFire;
@@ -3324,6 +3324,17 @@ function updateSkills(dt) {
   const drawEnemyWithoutTags=drawEnemy;
   drawEnemy=function(ctx,e,cx,cy){
     if(e&&e.type==="migraine")drawBrainEnemy(ctx,e,cx,cy);else drawEnemyWithoutTags(ctx,e,cx,cy);
+    if(e&&!e.dead&&game&&game.elapsed<(e.hitFlashUntil||0)){
+      const x=e.x-cx,y=e.y-cy,remaining=(e.hitFlashUntil-game.elapsed)/.2;
+      ctx.save();
+      ctx.globalAlpha=.12+Math.min(1,remaining)*.13;
+      ctx.fillStyle="#e1324e";ctx.shadowColor="#ff405c";ctx.shadowBlur=15;
+      ctx.beginPath();ctx.arc(x,y,e.r+2,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=.48+Math.min(1,remaining)*.4;
+      ctx.strokeStyle="#ff5369";ctx.lineWidth=2.6;ctx.shadowBlur=12;
+      ctx.beginPath();ctx.arc(x,y,e.r+4,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+    }
     if(!e||e.dead||e.boss||e.type==="crowd")return;
     const labels={hand:"MÃO",onion:"CEBOLA",pickle:"PICLES",snake:"COBRA",soap:"SABONETE",migraine:"ENXAQUECA",milk:"LEITE AZEDO",fart:"PUM",mosquito:"PERNILONGO",mathematician:"MATEMÁTICO",uber:"UBER",astigmatismo:"ASTIGMATISMO",professor:"PROFESSOR"};
     const accents={hand:"#b86d62",onion:"#b78b47",pickle:"#6f995b",snake:"#719b57",soap:"#72b8bd",migraine:"#9a83c6",milk:"#d78b87",fart:"#9bb86c",mosquito:"#9b91ad",mathematician:"#9681a3",uber:"#c88b55",astigmatismo:"#9583b8",professor:"#7b879a"};
@@ -3452,7 +3463,7 @@ function updateSkills(dt) {
       ctx.globalAlpha=1-progress;ctx.strokeStyle="#f2a0a4";ctx.shadowColor="#ffd5d8";ctx.shadowBlur=14;ctx.lineWidth=5;
       ctx.beginPath();ctx.arc(0,0,e.radius*(.5+progress*.7),0,Math.PI*2);ctx.stroke();
       ctx.fillStyle="#fff0f0";ctx.fillRect(-5,-16,10,32);ctx.fillRect(-16,-5,32,10);
-    }else if(e.type==="waterSlash"){ctx.rotate(e.angle||0);ctx.globalAlpha=1-progress*.8;ctx.lineCap="round";ctx.shadowColor="#8fe2ed";ctx.shadowBlur=18;const r=e.radius*(.8+.2*progress),g=ctx.createLinearGradient(0,-r,0,r);g.addColorStop(0,"rgba(180,244,250,.13)");g.addColorStop(.5,"rgba(97,201,221,.78)");g.addColorStop(1,"rgba(225,252,255,.18)");ctx.strokeStyle=g;ctx.lineWidth=18;ctx.beginPath();ctx.arc(0,0,r,-Math.PI/2,Math.PI/2);ctx.stroke();ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r-10,-Math.PI/2,Math.PI/2);ctx.stroke();}
+    }else if(e.type==="waterSlash"){ctx.rotate(e.angle||0);ctx.globalAlpha=1-progress*.8;ctx.lineCap="round";ctx.shadowColor="#8fe2ed";ctx.shadowBlur=18;const r=e.radius*(.8+.2*progress),g=ctx.createLinearGradient(0,-r,0,r);g.addColorStop(0,"rgba(180,244,250,.13)");g.addColorStop(.5,"rgba(97,201,221,.78)");g.addColorStop(1,"rgba(225,252,255,.18)");ctx.strokeStyle=g;ctx.lineWidth=18;ctx.beginPath();ctx.arc(0,0,r,-Math.PI/3,Math.PI/3);ctx.stroke();ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r-10,-Math.PI/3,Math.PI/3);ctx.stroke();}
     else if(e.type==="shellCharge"||e.type==="shellWave"){ctx.globalAlpha=e.type==="shellCharge"?.28:1-progress;ctx.strokeStyle="#e7d4aa";ctx.shadowColor="#f8e8c8";ctx.shadowBlur=16;ctx.lineWidth=e.type==="shellWave"?8:4;ctx.beginPath();ctx.arc(0,0,e.type==="shellWave"?e.radius*progress:e.radius,0,Math.PI*2);ctx.stroke();if(e.type==="shellWave"){ctx.fillStyle="rgba(239,220,178,.18)";ctx.beginPath();ctx.arc(0,0,e.radius*progress,0,Math.PI*2);ctx.fill();}}
     else if(e.type==="biteMouth"){ctx.rotate(e.angle||0);ctx.globalAlpha=1-progress;ctx.fillStyle="#9f475e";ctx.strokeStyle="#542b42";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,25+Math.sin(progress*Math.PI)*13,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#fff5e8";ctx.beginPath();for(let i=0;i<5;i++){const xx=-19+i*9;ctx.moveTo(xx,-9);ctx.lineTo(xx+4,-9);ctx.lineTo(xx+2,-2);ctx.closePath();}ctx.fill();}
     else if(e.type==="pequiPuddle"){const rr=e.radius*(.88+.08*Math.sin(game.elapsed*5));ctx.globalAlpha=.58;ctx.fillStyle="#a9b852";ctx.strokeStyle="#596d35";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,rr,rr*.68,Math.sin(game.elapsed)*.15,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.globalAlpha=.8;for(let i=0;i<7;i++){const a=i*Math.PI*2/7+game.elapsed*.3;ctx.fillStyle="#d1d66b";ctx.beginPath();ctx.arc(Math.cos(a)*rr*.65,Math.sin(a)*rr*.4,3,0,Math.PI*2);ctx.fill();}}
@@ -3518,8 +3529,9 @@ function updateSkills(dt) {
 
   const previousDamageWithCards=damageEnemy;
   damageEnemy=function(enemy,amount,knockback,basicAttack){
-    const alive=!!enemy&&!enemy.dead,x=enemy?enemy.x:0,y=enemy?enemy.y:0;
+    const alive=!!enemy&&!enemy.dead,x=enemy?enemy.x:0,y=enemy?enemy.y:0,hpBefore=enemy?enemy.hp:0;
     previousDamageWithCards(enemy,amount,knockback);
+    if(alive&&enemy&&game&&enemy.hp<hpBefore)enemy.hitFlashUntil=game.elapsed+.2;
     if(alive&&enemy.dead&&basicAttack&&game&&(game.skills.tears||0)>0){
       const level=game.skills.tears,radius=(62+level*14)*game.stats.area,damage=(10+level*7)*game.stats.damage;
       game.effects.push({type:"tearsBurst",x:x,y:y,radius:radius,life:.48,max:.48});
