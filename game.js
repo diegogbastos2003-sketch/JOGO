@@ -103,35 +103,35 @@
   };
 
   const skillDefs = {
-    peony: { name: "Peônia — Dança das Pétalas", icon:"", desc: "Pétalas giram ao redor de Letilça e ferem os inimigos que chegam perto.", rarity: "Rara", color: "#f39bc5", max: 5 },
-    sunflower: { name: "Girassol — Chuva Solar", icon:"", desc: "Um raio atinge um ponto aleatório da arena e explode em uma grande área. Causa muito dano, mas demora mais para cair novamente.", rarity: "Épica", color: "#ffd36d", max: 5 },
+    peony: { name: "Peônia — Dança das Pétalas", icon:"", desc: "Pétalas giram ao redor de Letilça. A cada nível, causam mais dano e atingem cada inimigo com o dobro da frequência original.", rarity: "Rara", color: "#f39bc5", max: 5 },
+    sunflower: { name: "Girassol — Chuva Solar", icon:"", desc: "Um raio atinge um ponto aleatório da arena e explode em uma grande área. O dano é dobrado e o intervalo entre raios é reduzido pela metade.", rarity: "Épica", color: "#ffd36d", max: 5 },
     lily: { name: "Lírio — Serenidade", icon:"", desc: "Uma onda de serenidade desacelera os inimigos próximos e recupera parte da vida de Letilça.", rarity: "Rara", color: "#c6e8ed", max: 5 },
     rose: { name: "Rosa — Jardim de Espinhos", icon:"", desc: "Espinhos emergem da areia, causam dano e prendem os inimigos por alguns instantes.", rarity: "Épica", color: "#ed829c", max: 5 },
     igual: { name: "IGUAL TU!", icon:"", desc: "Copia a aparência de um inimigo e aumenta a velocidade dos ataques em 30% enquanto o efeito estiver ativo.", rarity: "Épica", color: "#bd9bea", max: 4 },
     fofoca: { name: "Fofoca — Língua Afiada", icon:"", desc: "Marca um inimigo; a fofoca se espalha para os próximos e causa dano leve em grupo.", rarity: "Rara", color: "#c6a8c4", max: 5 },
-    sushi: { name: "Festival de Sushi", icon:"", desc: "Peças de sushi procuram inimigos próximos e causam dano ao atingi-los.", rarity: "Comum", color: "#f5a77d", max: 5 },
-    espresso: { name: "Espresso — Sabrina", icon:"", desc: "Cada nível concede +7% de velocidade de movimento durante toda a partida.", rarity: "Rara", color: "#cfa77d", max: 5 },
+    sushi: { name: "Festival de Sushi", icon:"", desc: "Peças de sushi procuram inimigos próximos. Cada nível aumenta em 25% o dano-base das peças.", rarity: "Comum", color: "#f5a77d", max: 5 },
+    espresso: { name: "Espresso — Sabrina", icon:"", desc: "Cada nível concede +10% de velocidade de movimento durante toda a partida.", rarity: "Rara", color: "#cfa77d", max: 5 },
     fairy: { name: "Pó de Fada — Tinker Bell", icon:"", desc: "Envia pó mágico contra vários inimigos e reduz bastante a velocidade deles. Os níveis aumentam a lentidão e o número de alvos.", rarity: "Rara", color: "#b9d88b", max: 5 },
-    perfume: { name: "Perfume da Destruição", icon:"", desc: "Deixa uma névoa perfumada no caminho. Inimigos que a atravessam recebem dano e ficam lentos.", rarity: "Rara", color: "#e6a4cf", max: 5 },
-    rhinitis: { name: "Ataque de Rinite", icon:"", desc: "Um espirro infecta os inimigos próximos. A rinite se espalha entre eles e causa dano contínuo.", rarity: "Épica", color: "#b6d88f", max: 5 },
-    dryer: { name: "Secador Supersônico", icon:"", desc: "Dispara uma rajada de ar quente em cone, empurrando os inimigos para longe.", rarity: "Comum", color: "#b7dce5", max: 5 },
+    perfume: { name: "Perfume da Destruição", icon:"", desc: "Deixa uma névoa perfumada no caminho. O dano por aplicação é dobrado e os inimigos ficam 70% mais lentos pelo mesmo tempo.", rarity: "Rara", color: "#e6a4cf", max: 5 },
+    rhinitis: { name: "Ataque de Rinite", icon:"", desc: "Um espirro infecta os inimigos próximos. A infecção se espalha e causa 25% mais dano contínuo a cada nível.", rarity: "Épica", color: "#b6d88f", max: 5 },
+    dryer: { name: "Secador Supersônico", icon:"", desc: "Dispara uma rajada de ar quente em cone. O dano é reduzido pela metade, mas a habilidade recarrega em metade do tempo.", rarity: "Comum", color: "#b7dce5", max: 5 },
     skateboard: { name: "Skate da Velocidade", icon:"", desc: "Letilça ganha velocidade sobre o skate e avança em arrancadas que derrubam os inimigos no caminho.", rarity: "Épica", color: "#e7bd77", max: 5 },
     tennis: { name: "Bolinhas de Tênis", icon:"", desc: "Bolinhas quicam pela arena, atingem vários inimigos e liberam energia a cada impacto.", rarity: "Rara", color: "#c9d879", max: 5 },
     sal: { name: "Sal — Ataque Cardíaco", icon:"", desc: "Uma pitada de sal pode causar um ataque cardíaco e provocar dano crítico nos inimigos.", rarity: "Épica", color: "#e7d7b4", max: 5 },
-    piercing: { name: "Fura-Fila", icon:"", desc: "Os ataques básicos atravessam mais inimigos antes de desaparecer.", rarity: "Rara", color: "#9fc5e5", max: 5 },
+    piercing: { name: "Fura-Fila", icon:"", desc: "Cada nível aumenta em 5% o dano dos projéteis e permite atravessar mais inimigos antes de desaparecer.", rarity: "Rara", color: "#9fc5e5", max: 5 },
     tears: { name: "Lágrimas Explosivas", icon:"", desc: "Quando um ataque básico derrota um inimigo, ele explode em lágrimas e fere os adversários próximos.", rarity: "Épica", color: "#8fc9e8", max: 5 },
     impactWave: { name: "Onda de Impacto", icon:"", desc: "Os ataques básicos liberam uma onda de impacto que também atinge inimigos alinhados atrás do alvo.", rarity: "Rara", color: "#e8b97a", max: 5 },
-    boomerang: { name: "Bumerangue Veloz", icon:"", desc: "Arremessa um bumerangue que atravessa os inimigos e retorna para Letilça.", rarity: "Rara", color: "#d6ad6c", max: 5 },
-    stillWater: { name: "Beber Água", icon:"", desc: "Enquanto Letilça fica parada, os ataques básicos causam +100% de dano e ficam 30% mais rápidos no nível 1. Os níveis seguintes ampliam o bônus de dano.", rarity: "Épica", color: "#9bd9e7", max: 5 },
-    pepper: { name: "Spray de Pimenta", icon:"", desc: "Os ataques básicos deixam uma faixa de pimenta no chão. Inimigos que passam por ela recebem dano.", rarity: "Rara", color: "#e88e71", max: 5 },
+    boomerang: { name: "Bumerangue Veloz", icon:"", desc: "Arremessa um bumerangue que atravessa os inimigos e retorna para Letilça. O dano sobe de 40 no nível 1 para 80 no nível 5.", rarity: "Rara", color: "#d6ad6c", max: 5 },
+    stillWater: { name: "Beber Água", icon:"", desc: "Enquanto Letilça fica parada, os ataques básicos causam 2x de dano no nível 1, chegando a 4x no nível 5, e ficam 30% mais rápidos.", rarity: "Épica", color: "#9bd9e7", max: 5 },
+    pepper: { name: "Spray de Pimenta", icon:"", desc: "Os ataques básicos deixam uma faixa de pimenta no chão. O alcance dos rastros e arcos aumenta em 25%; cada nível também melhora o dano e a extensão.", rarity: "Rara", color: "#e88e71", max: 5 },
     tsukiClaws: { name: "Tsuki — Arranhões", icon:"", desc: "Arranhões de Tsuki atravessam a arena e ferem todos os inimigos no caminho.", rarity: "Épica", color: "#b8b0c9", max: 5 },
-    mirrorMakeup: { name: "Espelho de Maquiagem", icon:"", desc: "Duplica ataques direcionais na direção oposta, incluindo o Corte de Água e o Olhar Fofo. A chance cresce a cada nível. Ataques circulares e orbitais já atingem ao redor.", rarity: "Rara", color: "#d8b5e8", max: 5 },
-    bite: { name: "Mordida", icon:"", desc: "Uma boca aparece à frente de Letilça em intervalos regulares e morde os inimigos próximos.", rarity: "Comum", color: "#e6b0a6", max: 5 },
+    mirrorMakeup: { name: "Espelho de Maquiagem", icon:"", desc: "Tem 25% de chance no nível 1 de duplicar ataques direcionais na direção oposta, chegando a 80% no nível 5. Ataques circulares e orbitais já atingem ao redor.", rarity: "Rara", color: "#d8b5e8", max: 5 },
+    bite: { name: "Mordida", icon:"", desc: "Uma boca aparece em qualquer ponto visível da tela para morder um inimigo. O intervalo cai de 3,5 segundos no nível 1 para 1,8 segundo no nível 5.", rarity: "Comum", color: "#e6b0a6", max: 5 },
     pequi: { name: "Molho de Pequi", icon:"", desc: "Arremessa um pote de molho de pequi. Ao quebrar, ele deixa uma poça venenosa na areia.", rarity: "Rara", color: "#d5bf68", max: 5 },
     dipirona: { name: "Dipirona", icon:"", desc: "Cria um escudo por alguns instantes, bloqueando golpes automaticamente em intervalos regulares.", rarity: "Comum", color: "#b8d8e4", max: 5 },
-    guardianSpirit: { name: "Proteção Espiritual", icon:"", desc: "Concede 25% de chance, no nível 1, de refletir projéteis inimigos.", rarity: "Épica", color: "#b5a8ec", max: 5 },
+    guardianSpirit: { name: "Proteção Espiritual", icon:"", desc: "Reflete projéteis inimigos: 25% de chance no nível 1, aumentando até 73% no nível 5.", rarity: "Épica", color: "#b5a8ec", max: 5 },
     guacamole: { name: "Guacamole", icon:"", desc: "Um abacate é atraído até Letilça e causa dano nos inimigos que atravessa.", rarity: "Rara", color: "#9bc779", max: 5 },
-    calmPatience: { name: "Calma e Paciência", icon:"", desc: "Uma aura permanente reduz em 25% a velocidade dos inimigos próximos. Cada nível amplia o alcance e aumenta a lentidão.", rarity: "Rara", color: "#a9cfc4", max: 5 },
+    calmPatience: { name: "Calma e Paciência", icon:"", desc: "Uma aura permanente reduz a velocidade dos inimigos próximos em 25% no nível 1 até 45% no nível 5. Cada nível amplia o alcance.", rarity: "Rara", color: "#a9cfc4", max: 5 },
     batmanCape: { name: "Capa do Batman", icon:"", desc: "A cada 45 segundos, teletransporta Letilça para um ponto seguro e aleatório, longe da multidão.", rarity: "Lendária", color: "#e7c36f", max: 1 }
   };
 
@@ -1328,16 +1328,15 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       {id:"damage",type:"stat",name:"Treino de Pilates",icon:"",desc:"Dano: "+damageNow+"% → "+pct(game.stats.damage*1.15,baseDamage)+"% do valor inicial (+15% sobre o total atual).",rarity:"Comum"},
       {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"",desc:"Velocidade de ataque: "+attackSpeedNow+"% → "+pct((game.stats.baseAttackSpeed||1)*1.15,1)+"% do valor inicial.",rarity:"Comum"},
       {id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"Área dos efeitos: "+areaNow+"% → "+pct((game.stats.area||1)*1.12,1)+"% do valor inicial.",rarity:"Comum"},
-      {id:"move",type:"stat",name:"Passos Rápidos",icon:"",desc:"Movimento: "+moveNow+"% → "+pct(game.stats.move*1.07,baseMove)+"% do valor inicial.",rarity:"Comum"},
       {id:"hp",type:"stat",name:"Guaraná Zero",icon:"",desc:"Vida máxima: "+game.player.maxHp+" → "+(game.player.maxHp+40)+" pontos (+40).",rarity:"Comum"},
-      {id:"resistance",type:"stat",name:"Cobertor",icon:"",desc:"Dano recebido: "+damageTakenNow+"% → "+pct((game.stats.resistance||1)*.85,1)+"% do normal (-15% sobre o valor atual).",rarity:"Comum"},
+      {id:"resistance",type:"stat",name:"Cobertor",icon:"",desc:"Dano recebido: "+damageTakenNow+"% → "+pct((game.stats.resistance||1)*.78,1)+"% do normal (-22% sobre o valor atual).",rarity:"Comum"},
       {id:"magnet",type:"stat",name:"Encomenda da Shopee",icon:"",desc:"Alcance de coleta: "+Math.round(game.stats.magnet)+" → "+Math.round(game.stats.magnet+55)+" unidades (+55).",rarity:"Comum"}
     ];
     const instant=[
       {id:"chilique",type:"instant",name:"Chilique",icon:"",desc:"Um grito elimina todos os monstros presentes no mapa. Uso único.",rarity:"Épica",color:"#e99aa6"},
       {id:"fortune",type:"instant",name:"Sorte ou Azar",icon:"",desc:"50% de chance de ganhar +30% de dano ou ficar 15% mais lento pelo resto da partida.",rarity:"Épica",color:"#a8c98b"}
     ];
-    if(game.player.hp<game.player.maxHp)instant.push({id:"medkit",type:"instant",name:"Kit Médico",icon:"",desc:"Recupera 50 pontos de vida imediatamente. Não deixa efeito permanente.",rarity:"Comum",color:"#ef9c9c"});
+    if(game.player.hp<game.player.maxHp)instant.push({id:"medkit",type:"instant",name:"Kit Médico",icon:"",desc:"Recupera até 70 pontos de vida imediatamente. Não deixa efeito permanente.",rarity:"Comum",color:"#ef9c9c"});
     const copy=skills.concat(stats,instant);
     const weight=function(option){let value=option.rarity==="Lendária"?.14:option.rarity==="Comum"?9:option.rarity==="Rara"?3:.65;if(hasWearable("olivia-pillow")&&(option.rarity==="Épica"||option.rarity==="Lendária"))value*=1.7;return value;};
     while(options.length<3&&copy.length){
@@ -1367,7 +1366,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
         burst(game.player.x, game.player.y, "#f5c3dc", 40);
         toast("CHILIQUE! Todos os monstros foram eliminados.");
       } else if (option.id === "medkit") {
-        const healed = Math.min(50, game.player.maxHp - game.player.hp);
+        const healed = Math.min(70, game.player.maxHp - game.player.hp);
         game.player.hp += healed;
         game.effects.push({ type: "medkit", x: game.player.x, y: game.player.y, radius: 58, life: 0.65, max: 0.65 });
         burst(game.player.x, game.player.y, "#f09b9e", 16);
@@ -1395,7 +1394,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     if (option.id === "area") game.stats.area *= 1.12;
     if (option.id === "move") game.stats.move *= 1.07;
     if (option.id === "hp") { const hpBonus=40*((game.wearableMultipliers&&game.wearableMultipliers.maxHp)||1); game.player.maxHp += hpBonus; game.player.hp = Math.min(game.player.maxHp, game.player.hp + hpBonus); }
-    if (option.id === "resistance") game.stats.resistance *= 0.85;
+    if (option.id === "resistance") game.stats.resistance *= 0.78;
     if (option.id === "magnet") game.stats.magnet += 55;
   }
 
@@ -1524,7 +1523,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       const skateLevel=game.skills.skateboard||0;
       const skateSpeed=skateLevel?1+skateLevel*.055:1;
       const skateDash=game.elapsed<(game.skateBoostUntil||0)?(game.skateBoostMultiplier||1):1;
-      const espressoPassive=1+(game.skills.espresso||0)*.07;
+      const espressoPassive=1+(game.skills.espresso||0)*.10;
       const statusSlow=(game.elapsed<(player.soapSlowUntil||0)?.68:1)*(game.elapsed<(player.nauseaUntil||0)?.72:1)*(game.elapsed<(player.bottleSlowUntil||0)?.62:1);
       const ciciSpeed=game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until?1.82:1;
       const heatPenalty=game.environment.hot&&!hasWearable("bune-cap")?.85:1;const zoneHeatPenalty=isPlayerInClimateZone("hot")?.85:1;const coldBonus=game.environment.cold&&hasWearable("snow-globe")?1.15:1;const waterBonus=isPlayerInWaterZone()&&hasWearable("wakeboard")?1.3:1;const waterSlow=game.mapId==="farm"&&isPlayerInWaterZone()?.68:1;
@@ -1589,13 +1588,13 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       const pingShot={
         x:p.x+Math.cos(angle)*22,y:p.y+Math.sin(angle)*22,
         vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
-        speed:speed,damage:5*game.stats.damage*stillWaterDamageMultiplier(),radius:6*game.stats.area,
+        speed:speed,damage:5*game.stats.damage*stillWaterDamageMultiplier()*(1+(game.skills.piercing||0)*.05),radius:6*game.stats.area,
         color:"#e9f1a3",type:"pingpong",life:4.7*(game.stats.range||1),bounces:9,
         hitEnemies:[],basicAttack:true
       };
       game.projectiles.push(pingShot);
       const mirrorLevel=game.skills.mirrorMakeup||0;
-      const mirrorChance=Math.min(.6,.20+(mirrorLevel-1)*.10);
+      const mirrorChance=Math.min(.80,.25+(mirrorLevel-1)*.1375);
       if(mirrorLevel>0&&Math.random()<mirrorChance){
         game.projectiles.push(Object.assign({},pingShot,{
           x:p.x-Math.cos(angle)*22,y:p.y-Math.sin(angle)*22,
@@ -1703,14 +1702,14 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
   function createPepperTrail(angle,originPoint,custom){
     const level=game.skills.pepper||0;if(!level||!canEmitPepperSpray())return;
     const p=game.player,origin=originPoint||{x:p.x+Math.cos(angle)*16,y:p.y+Math.sin(angle)*16};
-    const options=custom||{},length=options.length||175+level*33,life=options.life||2.2+level*.28;
+    const options=custom||{},length=(options.length||175+level*33)*1.25,life=options.life||2.2+level*.28;
     game.effects.push({type:"pepperTrail",x:origin.x,y:origin.y,angle:angle,length:length,width:options.width||17+level*3,life:life,max:life,nextTick:game.elapsed+.12});
     if(!custom)game.effects.push({type:"pepperSprayBurst",x:origin.x,y:origin.y,angle:angle,radius:length,life:.38,max:.38});
   }
   function createPepperArc(x,y,radius,angle,arc){
     const level=game.skills.pepper||0;if(!level||!canEmitPepperSpray())return;
     const life=.95+level*.12;
-    game.effects.push({type:"pepperArc",x:x,y:y,radius:radius,angle:angle,arc:arc||Math.PI/2,life:life,max:life,nextTick:game.elapsed+.08});
+    game.effects.push({type:"pepperArc",x:x,y:y,radius:radius*1.25,angle:angle,arc:arc||Math.PI/2,life:life,max:life,nextTick:game.elapsed+.08});
   }
 
     function triggerBatmanCapeTeleport(){
@@ -1751,8 +1750,9 @@ function updateSkills(dt) {
           game.enemies.forEach(function(enemy){
             if(!enemy.dead&&Math.hypot(enemy.x-trail.x,enemy.y-trail.y)<trail.radius+enemy.r&&game.elapsed-(enemy.perfumeTrailHit||-99)>.42){
               enemy.perfumeTrailHit=game.elapsed;
-              damageEnemy(enemy,(7+perfumeLevel*2.6)*game.stats.damage,5);
-              enemy.slowUntil=Math.max(enemy.slowUntil||0,game.elapsed+.65+perfumeLevel*.1);
+              damageEnemy(enemy,(7+perfumeLevel*2.6)*2*game.stats.damage,5);
+              enemy.perfumeSlowUntil=Math.max(enemy.perfumeSlowUntil||0,game.elapsed+.65+perfumeLevel*.1);
+              enemy.perfumeSlowFactor=Math.min(enemy.perfumeSlowFactor||1,.30);
             }
           });
           trail.nextTick=game.elapsed+.34;
@@ -1767,7 +1767,7 @@ function updateSkills(dt) {
         if(enemy.dead||game.elapsed>=(enemy.rhinitisUntil||0))return;
         const level=enemy.rhinitisLevel||rhinitisLevel;
         if(game.elapsed>=(enemy.rhinitisNextTick||0)){
-          damageEnemy(enemy,(5+level*2.35)*game.stats.damage,2);
+          damageEnemy(enemy,(5+level*2.35)*1.25*game.stats.damage,2);
           enemy.rhinitisNextTick=game.elapsed+.56;
           burst(enemy.x,enemy.y,"#b4d58f",3);
         }
@@ -1820,7 +1820,7 @@ function updateSkills(dt) {
           const dx=enemy.x-p.x,dy=enemy.y-p.y,d=Math.hypot(dx,dy);
           const diff=Math.atan2(Math.sin(Math.atan2(dy,dx)-angle),Math.cos(Math.atan2(dy,dx)-angle));
           if(d<reach+enemy.r&&Math.abs(diff)<halfAngle){
-            damageEnemy(enemy,(15+dryerLevel*5)*.5*game.stats.damage,35);
+            damageEnemy(enemy,(15+dryerLevel*5)*.25*game.stats.damage,35);
             const push=(54+dryerLevel*12)*(1-diff*diff*.18);
             enemy.x+=Math.cos(angle)*push;enemy.y+=Math.sin(angle)*push;
             enemy.stunUntil=Math.max(enemy.stunUntil||0,game.elapsed+.12);
@@ -1828,7 +1828,7 @@ function updateSkills(dt) {
         });
         triggerPlayerAction("dryerCast",.52,angle);playSkillCue("dryer");
       }
-      game.nextDryer=game.elapsed+Math.max(1.55,3.55-(dryerLevel-1)*.39);
+      game.nextDryer=game.elapsed+Math.max(.775,(3.55-(dryerLevel-1)*.39)*.5);
     }
 
     const skateLevel=game.skills.skateboard||0;
@@ -1887,7 +1887,7 @@ function updateSkills(dt) {
       game.peonyAngle = (game.peonyAngle || 0) + dt * (1.6 + peony * 0.18);
       game.enemies.forEach(function (enemy) {
         const dist = Math.hypot(enemy.x - p.x, enemy.y - p.y);
-        if (dist < (105 + peony * 14) * 1.2 * game.stats.area && dist > 24 && game.elapsed - (enemy.peonyHit || -99) > Math.max(.34,.72-peony*.065)) {
+        if (dist < (105 + peony * 14) * 1.2 * game.stats.area && dist > 24 && game.elapsed - (enemy.peonyHit || -99) > Math.max(.17,(.72-peony*.065)*.5)) {
           enemy.peonyHit = game.elapsed;
           damageEnemy(enemy, (5 + peony * 2.8) * game.stats.damage, 28 + peony * 5);
           if(game.elapsed>(game.peonySoundAt||0)){playSkillCue("peony");game.peonySoundAt=game.elapsed+.34;}
@@ -1906,11 +1906,11 @@ function updateSkills(dt) {
       game.effects.push({type:"sunbeam",x:x,y:y,life:.68,max:.68,radius:radius});
       game.enemies.forEach(function(enemy){
         if(!enemy.dead&&Math.hypot(enemy.x-x,enemy.y-y)<radius+enemy.r){
-          damageEnemy(enemy,(35+level*12)*game.stats.damage,48+level*5);
+          damageEnemy(enemy,(35+level*12)*2*game.stats.damage,48+level*5);
         }
       });
       burst(x,y,"#ffdf77",16+level*2);
-      game.nextSunflower=game.elapsed+Math.max(3.1,5.4-(level-1)*.38);
+      game.nextSunflower=game.elapsed+Math.max(1.55,(5.4-(level-1)*.38)*.5);
     }
     if ((game.skills.lily || 0) && game.elapsed >= (game.nextLily || 0)) {
       const level = game.skills.lily;
@@ -1970,7 +1970,7 @@ function updateSkills(dt) {
         const angle = Math.atan2(target.y - p.y, target.x - p.x);
         const level=game.skills.sushi;
         const count=1+Math.min(2,level-1)+(level>=5?1:0);
-        for(let i=0;i<count;i++) fireProjectile("sushi",235+level*8,(12+level*2)*1.3,8,"#f5a77d",level>=4?3:2,level>=5?28:0,angle+(i-(count-1)/2)*.18);
+        for(let i=0;i<count;i++) fireProjectile("sushi",235+level*8,(12+level*2)*1.3*1.25,8,"#f5a77d",level>=4?3:2,level>=5?28:0,angle+(i-(count-1)/2)*.18);
       }
       game.nextSushi=game.elapsed+Math.max(1.05,1.8-(game.skills.sushi-1)*.13);
     }
@@ -2213,8 +2213,12 @@ function updateSkills(dt) {
       const calmRadius=(150+calmLevel*18)*game.stats.area;
       if(calmLevel&&playerDist<=calmRadius+enemy.r)speed*=Math.max(.5,1-(.25+(calmLevel-1)*.05));
       if (game.elapsed < (game.baduSlowUntil||0)) speed *= 0.65;
-      if (game.elapsed < (enemy.fairySlowUntil||0)) speed *= enemy.fairySlowFactor||0.28;
-      else if (game.elapsed < enemy.slowUntil) speed *= 0.43;
+      const perfumeSlowActive=game.elapsed<(enemy.perfumeSlowUntil||0);
+      const fairySlowActive=game.elapsed<(enemy.fairySlowUntil||0);
+      if(perfumeSlowActive&&fairySlowActive) speed*=Math.min(enemy.perfumeSlowFactor||.30,enemy.fairySlowFactor||.28);
+      else if(perfumeSlowActive) speed*=enemy.perfumeSlowFactor||.30;
+      else if(fairySlowActive) speed*=enemy.fairySlowFactor||.28;
+      else if(game.elapsed<enemy.slowUntil) speed*=.43;
       if (game.elapsed < enemy.stunUntil || game.elapsed < (enemy.rootedUntil||0)) speed = 0;
       if(enemy.type==="bananinhaBoss"){
         if(dist<350){enemy.x-=dx/dist*speed*.95*dt;enemy.y-=dy/dist*speed*.95*dt;}else if(dist>485){enemy.x+=dx/dist*speed*.55*dt;enemy.y+=dy/dist*speed*.55*dt;}
@@ -2479,7 +2483,7 @@ function updateSkills(dt) {
     if (!enemy || enemy.dead || enemy.type==="fart") return;
     amount *= wearableDamageMultiplier();
     if (game.disguise && game.elapsed < game.disguise.until) amount *= game.disguise.damageMultiplier || 1;
-    const saltLevel=game.skills.sal||0,critical=saltLevel>0&&Math.random()<(.08+saltLevel*.035);
+    const saltLevel=game.skills.sal||0,critical=saltLevel>0&&Math.random()<(.15+(saltLevel-1)*.0625);
     if(critical){amount*=2.25;game.effects.push({type:"saltCrit",x:enemy.x,y:enemy.y,radius:enemy.r+24,life:.5,max:.5});burst(enemy.x,enemy.y,"#fff1cb",7);}
     enemy.hp -= amount;
     if (knockback) {
@@ -3502,7 +3506,7 @@ function updateSkills(dt) {
   const oldUpdateSpecial=updateSpecial,oldUseSpecial=useSpecial,oldSpawnEnemy=spawnEnemy,oldUpdateEnemies=updateEnemies;
   const oldUpdateProjectiles=updateProjectiles,oldShowNextChoice=showNextChoice,oldDrawEnemy=drawEnemy;
   const oldDrawProjectile=drawProjectile,oldDrawEffect=drawEffect,oldDrawSkills=drawSkills,oldDrawPlayer=drawPlayer;
-  function stillWaterDamageMultiplier(){const level=game&&game.skills?game.skills.stillWater||0:0;return level&&game.player&&!game.player.walking?2+(level-1)*.12:1;}
+  function stillWaterDamageMultiplier(){const level=game&&game.skills?game.skills.stillWater||0:0;return level&&game.player&&!game.player.walking?2+(level-1)*.5:1;}
   function extAngleDelta(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
   function extNearest(x,y){let t=null,best=Infinity;game.enemies.forEach(e=>{if(e.dead)return;const d=Math.hypot(e.x-x,e.y-y);if(d<best){best=d;t=e;}});return t;}
   function extEffect(type,x,y,radius,life,extra){game.effects.push(Object.assign({type,x,y,radius,life,max:life},extra||{}));}
@@ -3513,6 +3517,7 @@ function updateSkills(dt) {
     oldFireProjectile(type,speed,damage,radius,color,pierce,splash,forcedAngle,originPoint);
     if(!game||game.projectiles.length<=before)return;
     const shot=game.projectiles[game.projectiles.length-1],attackId=save.selectedAttack;
+     const piercingLevel=game.skills.piercing||0;if(piercingLevel)shot.damage*=1+piercingLevel*.05;
     if(type==="note"&&attackId==="taylor"){
       shot.basicAttack=true;shot.damage*=stillWaterDamageMultiplier();
       shot.pierce=(game.skills.piercing||0)>0?game.skills.piercing:-1;
@@ -3535,7 +3540,7 @@ function updateSkills(dt) {
       (type==="kunai"&&attackId==="clones")||
       (type==="hairPellet"&&attackId==="hairShotgun");
     const mirrorLevel=game.skills.mirrorMakeup||0;
-    const chance=Math.min(.6,.20+(mirrorLevel-1)*.10);
+    const chance=Math.min(.80,.25+(mirrorLevel-1)*.1375);
     if(eligible&&!shot.mirrorEcho&&mirrorLevel>0&&Math.random()<chance){
       const duplicate=Object.assign({},shot,{
         x:shot.x,y:shot.y,vx:-shot.vx,vy:-shot.vy,
@@ -3557,7 +3562,7 @@ function updateSkills(dt) {
         extDamageArc(angle,range,Math.PI/3,31,95);
         if(game.skills.pepper)createPepperArc(p.x,p.y,range,angle,Math.PI*2/3);
         const mirrorLevel=game.skills.mirrorMakeup||0;
-        const mirrorChance=Math.min(.6,.20+(mirrorLevel-1)*.10);
+        const mirrorChance=Math.min(.80,.25+(mirrorLevel-1)*.1375);
         if(mirrorLevel>0&&Math.random()<mirrorChance){
           const reverse=angle+Math.PI;
           extEffect("waterSlash",p.x,p.y,range,.48,{angle:reverse,mirrorEcho:true});
@@ -3591,7 +3596,7 @@ function updateSkills(dt) {
         extEffect("cuteGaze",eyeX,eyeY,range,.22,{angle:angle,length:range});
         if(game.skills.pepper)createPepperTrail(angle);
         const mirrorLevel=game.skills.mirrorMakeup||0;
-        const mirrorChance=Math.min(.6,.20+(mirrorLevel-1)*.10);
+        const mirrorChance=Math.min(.80,.25+(mirrorLevel-1)*.1375);
         if(mirrorLevel>0&&Math.random()<mirrorChance){
           const reverse=angle+Math.PI;
           extDamageArc(reverse,range,.12,2.8+level*1.2,0);
@@ -3632,11 +3637,11 @@ function updateSkills(dt) {
 
   updateSkills=function(dt){
     oldUpdateSkills(dt);if(!game)return;const p=game.player,skills=game.skills,bite=skills.bite||0;
-    if(bite){if(!game.nextBite)game.nextBite=game.elapsed+.4;if(game.elapsed>=game.nextBite){const target=extNearest(p.x,p.y),a=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.facingY,p.facingX);if(target&&Math.hypot(target.x-p.x,target.y-p.y)<145+target.r)damageEnemy(target,(28+bite*13)*game.stats.damage,80);extEffect("biteMouth",p.x+Math.cos(a)*45,p.y+Math.sin(a)*45,52,.42,{angle:a});triggerPlayerAction("bite",.32,a);game.nextBite=game.elapsed+Math.max(1.05,2.75-bite*.22);}}
+    if(bite){if(!game.nextBite)game.nextBite=game.elapsed+.4;if(game.elapsed>=game.nextBite){const visible=game.enemies.filter(e=>!e.dead&&Math.abs(e.x-p.x)<=game.width*.5+e.r&&Math.abs(e.y-p.y)<=game.height*.5+e.r);const target=visible.length?visible[Math.floor(Math.random()*visible.length)]:null;const a=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.facingY,p.facingX);const bx=target?target.x:p.x+Math.cos(a)*Math.min(game.width,game.height)*.25,by=target?target.y:p.y+Math.sin(a)*Math.min(game.width,game.height)*.25;if(target)damageEnemy(target,(28+bite*13)*game.stats.damage,80);extEffect("biteMouth",bx,by,52,.42,{angle:a});triggerPlayerAction("bite",.32,a);game.nextBite=game.elapsed+Math.max(1.8,3.925-bite*.425);}}
     const pequi=skills.pequi||0;game.pequiShots=game.pequiShots||[];
     if(pequi){
       if(!game.nextPequi)game.nextPequi=game.elapsed+1.4;
-      if(game.elapsed>=game.nextPequi){const t=extNearest(p.x,p.y);if(t){const flight=.48;game.pequiShots.push({x:p.x,y:p.y,startX:p.x,startY:p.y,targetX:t.x,targetY:t.y,life:flight,max:flight,radius:30+pequi*8});game.nextPequi=game.elapsed+Math.max(2.25,5.2-pequi*.48);playSkillCue("pequi");}}
+      if(game.elapsed>=game.nextPequi){const t=extNearest(p.x,p.y);if(t){const flight=.48;game.pequiShots.push({x:p.x,y:p.y,startX:p.x,startY:p.y,targetX:t.x,targetY:t.y,life:flight,max:flight,radius:30+pequi*8});game.nextPequi=game.elapsed+Math.max(2,4.5-pequi*.5);playSkillCue("pequi");}}
       game.pequiShots.forEach(j=>{j.life-=dt;const pr=1-j.life/j.max;j.x=j.startX+(j.targetX-j.startX)*pr;j.y=j.startY+(j.targetY-j.startY)*pr;if(j.life<=0&&!j.broken){j.broken=true;const life=4.2+pequi*.55,radius=(80+pequi*14)*game.stats.area;game.effects.push({type:"pequiPuddle",x:j.targetX,y:j.targetY,radius,life,max:life,nextTick:game.elapsed});burst(j.targetX,j.targetY,"#b7bd55",15);}});
       game.pequiShots=game.pequiShots.filter(j=>!j.broken);
       game.effects.forEach(pool=>{if(pool.type!=="pequiPuddle"||game.elapsed<(pool.nextTick||0))return;game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-pool.x,e.y-pool.y)<pool.radius+e.r){damageEnemy(e,(7+pequi*3.4)*game.stats.damage,4);e.pequiUntil=game.elapsed+1.2;}});pool.nextTick=game.elapsed+.48;});
@@ -4024,7 +4029,7 @@ function updateSkills(dt) {
       game.projectiles.push({
         x:p.x+Math.cos(angle)*20,y:p.y+Math.sin(angle)*20,
         vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
-        speed:speed,damage:(17+level*6)*game.stats.damage,radius:9*game.stats.area,
+        speed:speed,damage:(30+level*10)*game.stats.damage,radius:9*game.stats.area,
         color:"#e6bb74",type:"boomerang",life:2.9,flightElapsed:0,outTime:.78+level*.08,
         returning:false,hitEnemies:[]
       });
@@ -4122,7 +4127,7 @@ function updateSkills(dt) {
       const y=Math.max(-BEACH.ry+80,Math.min(BEACH.ry-80,p.y+Math.sin(angle)*distance));
       game.projectiles.push({x:x,y:y,vx:0,vy:0,damage:(25+level*13)*game.stats.damage,radius:15+level,color:"#78a94e",type:"guacamoleAvocado",life:2.8,pierce:999,splash:0,hitEnemies:[]});
       burst(x,y,"#9cc56f",6);
-      game.nextGuacamole=game.elapsed+Math.max(2.8,5.8-level*.48);
+      game.nextGuacamole=game.elapsed+Math.max(2.5,4.375-level*.375);
       playSkillCue("guacamole");
     }
   };
