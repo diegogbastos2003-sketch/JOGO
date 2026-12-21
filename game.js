@@ -144,7 +144,7 @@
     soap: { name: "Sabonete Escorregadio", hp: 82.5, speed: 69, damage: 9, coins: 7, xp: 15, r: 19 },
     migraine: { name: "Enxaqueca", hp: 96, speed: 43, damage: 13, coins: 9, xp: 21, r: 24 },
     milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 7, xp: 17, r: 20 },
-    fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5, coins: 2, xp: 8, r: 15 },
+    fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5.6, coins: 2, xp: 8, r: 15 },
     mosquito: { name: "Pernilongo", hp: 25, speed: 106, damage: 7, coins: 5, xp: 12, r: 9 },
     mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 20, xp: 35, r: 25 },
     bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 34, coins: 180, xp: 280, r: 54, boss: true },
@@ -1679,15 +1679,22 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     }
   }
 
+  function canEmitPepperSpray(){
+    if(!game)return false;
+    const now=game.elapsed||0;
+    if(now<(game.nextPepperSprayAt||0))return false;
+    game.nextPepperSprayAt=now+.25;
+    return true;
+  }
   function createPepperTrail(angle,originPoint,custom){
-    const level=game.skills.pepper||0;if(!level)return;
+    const level=game.skills.pepper||0;if(!level||!canEmitPepperSpray())return;
     const p=game.player,origin=originPoint||{x:p.x+Math.cos(angle)*16,y:p.y+Math.sin(angle)*16};
     const options=custom||{},length=options.length||175+level*33,life=options.life||2.2+level*.28;
     game.effects.push({type:"pepperTrail",x:origin.x,y:origin.y,angle:angle,length:length,width:options.width||17+level*3,life:life,max:life,nextTick:game.elapsed+.12});
     if(!custom)game.effects.push({type:"pepperSprayBurst",x:origin.x,y:origin.y,angle:angle,radius:length,life:.38,max:.38});
   }
   function createPepperArc(x,y,radius,angle,arc){
-    const level=game.skills.pepper||0;if(!level)return;
+    const level=game.skills.pepper||0;if(!level||!canEmitPepperSpray())return;
     const life=.95+level*.12;
     game.effects.push({type:"pepperArc",x:x,y:y,radius:radius,angle:angle,arc:arc||Math.PI/2,life:life,max:life,nextTick:game.elapsed+.08});
   }
@@ -2101,7 +2108,7 @@ function updateSkills(dt) {
     const t=game.elapsed,pool=["hand","onion","pickle","crowd"];
     if(t>=80&&save.unlockedMonsters.includes("snake")&&Math.random()<.46)pool.push("snake");
     if(t>=110&&save.unlockedMonsters.includes("soap"))pool.push("soap");
-    if(t>=140&&save.unlockedMonsters.includes("fart"))pool.push("fart");
+    if(t>=140&&save.unlockedMonsters.includes("fart")&&Math.random()<.8)pool.push("fart");
     if(t>=170&&save.unlockedMonsters.includes("migraine"))pool.push("migraine");
     if(t>=200&&save.unlockedMonsters.includes("milk"))pool.push("milk");
     if(t>=230&&save.unlockedMonsters.includes("mosquito"))pool.push("mosquito");
@@ -2128,7 +2135,7 @@ function updateSkills(dt) {
     const group=type==="crowd"?7+Math.min(7,Math.floor(t/55))+Math.floor(Math.random()*3):1;
     for(let i=0;i<group;i++){
       const a=angle+i*2.399,spread=i===0?0:24+Math.random()*42,size=def.boss?1:(type==="crowd"?.78+Math.random()*.52:type==="mosquito"?.72+Math.random()*.2:.82+Math.random()*.58);
-      const basicGrowth=["hand","onion","pickle","crowd"].includes(type)?1+Math.min(.35,Math.floor(t/60)*.025):1;
+      const basicGrowth=["hand","onion","pickle","crowd"].includes(type)?1+Math.min(.20,Math.floor(t/60)*.025):1;
       const mapStrength=game.mapStrength||1;
       const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapStrength*basicGrowth;
       game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size,sizeScale:size,hp:hp,maxHp:hp,
