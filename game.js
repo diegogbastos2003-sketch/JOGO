@@ -569,7 +569,7 @@
     if(game.mapId==="beach"&&game.elapsed>=(p.nextCactusDamageAt||0)){
       const cactus=game.obstacles.find(function(prop){return prop.type==="cactus"&&Math.hypot(prop.x-p.x,prop.y-p.y)<p.r+prop.blockR+5;});
       if(cactus&&game.elapsed>=p.hurtUntil){
-        p.hp=Math.max(0,p.hp-7*game.stats.resistance);p.hurtUntil=game.elapsed+.72;p.nextCactusDamageAt=game.elapsed+1.05;
+        recordEnvironmentalDamage(7*game.stats.resistance);p.hp=Math.max(0,p.hp-7*game.stats.resistance);p.hurtUntil=game.elapsed+.72;p.nextCactusDamageAt=game.elapsed+1.05;
         triggerPlayerAction("hurt",.3,Math.atan2(p.y-cactus.y,p.x-cactus.x));burst(p.x,p.y,"#70a65b",8);toast("Espinhos do cacto! -7 de vida.");
       }
     }
@@ -583,7 +583,7 @@
         p.nextMapColdDamageAt=game.elapsed+5;
       }
       if(game.elapsed>=(p.nextMapColdDamageAt||Infinity)){
-        p.hp=Math.max(0,p.hp-game.stats.resistance);
+        recordEnvironmentalDamage(game.stats.resistance);p.hp=Math.max(0,p.hp-game.stats.resistance);
         p.nextMapColdDamageAt=game.elapsed+5;
         burst(p.x,p.y,"#a9d9ef",5);
       }
@@ -1168,7 +1168,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:5,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
       shotTimer: 0, autoTimer: 0, specialReadyAt: 0, specialActive: null,
-      skills: {}, level: 1, xp: 0, xpNext: 32, runCoins: 0, kills: 0, pending: 0,
+      skills: {}, level: 1, xp: 0, xpNext: 32, runCoins: 0, kills: 0, damageDealt: 0, damageReceived: {}, environmentalDamage: 0, pending: 0,
       aim: { x: 1, y: 0 }, mouseDown: false, keyboardFire: false, zoltraakQueued: false, cloneCast: null, singingUntil: 0, joystick: null, touchFire: false, pointerIds: {},
       keys: {}, discovered: [], uiTimer: 0, boss: null, bossWindup: 0,
       stats: {
@@ -1433,6 +1433,16 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     updateGameHud();
   }
 
+  function recordIncomingDamage(type,amount){if(!game||!Number.isFinite(amount)||amount<=0)return;const key=type||"unknown";game.damageReceived=game.damageReceived||{};game.damageReceived[key]=(game.damageReceived[key]||0)+amount;}
+  function recordEnvironmentalDamage(amount){if(!game||!Number.isFinite(amount)||amount<=0)return;game.environmentalDamage=(game.environmentalDamage||0)+amount;}
+  function damageStatsMarkup(){
+    const received=game.damageReceived||{};
+    const rows=Object.keys(received).filter(function(id){return received[id]>0;}).sort(function(a,b){return received[b]-received[a];}).map(function(id){const def=enemyDefs[id];return "<tr><td>"+escapeHtml(def?def.name:id)+"</td><td>"+Math.round(received[id])+"</td></tr>";}).join("");
+    const monsterRows=Object.keys(enemyDefs).map(function(id){const def=enemyDefs[id];return "<tr><td>"+escapeHtml(def.name)+(def.boss?" <small>(chefe)</small>":"")+"</td><td>"+(id==="handBoss"?6:def.damage)+"</td></tr>";}).join("");
+    const total=Object.keys(received).reduce(function(sum,id){return sum+received[id];},0);
+    return '<div class="run-damage-stats"><h3>Dano causado por Letilça</h3><div class="run-damage-total">'+Math.round(game.damageDealt||0)+'</div><h3>Dano recebido por monstro</h3><table><thead><tr><th>Monstro</th><th>Dano</th></tr></thead><tbody>'+(rows||'<tr><td colspan="2">Nenhum dano recebido de monstros.</td></tr>')+'</tbody><tfoot><tr><th>Total dos monstros</th><th>'+Math.round(total)+'</th></tr></tfoot></table><p>Dano ambiental: <strong>'+Math.round(game.environmentalDamage||0)+'</strong></p><details><summary>Dano-base de todos os monstros</summary><table><thead><tr><th>Monstro</th><th>Dano por golpe</th></tr></thead><tbody>'+monsterRows+'</tbody></table></details></div>';
+  }
+
   function finishGame() {
     if (!game || !game.running) return;
     game.running = false;
@@ -1448,7 +1458,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       time: formatTime(game.elapsed), kills: game.kills, coins: earned,
       level: game.level
     };
-    showModal('<div class="modal"><div class="eyebrow">Fim de partida</div><h2>Letilça foi vencida pelo caos.</h2><p>O importante é que ela voltou com mais experiência e algumas moedas para a próxima tentativa.</p><div class="run-summary"><div><small>Tempo sobrevivido</small><strong>' + result.time + '</strong></div><div><small>Monstros derrotados</small><strong>' + result.kills + '</strong></div><div><small>Moedas conquistadas</small><strong>' + result.coins + ' ✦</strong></div></div><p class="muted">Nível alcançado: ' + result.level + ' · Recorde: ' + formatTime(save.bestTime) + '</p><div class="modal-actions"><button class="btn btn-secondary" data-modal-action="quit">Voltar ao início</button><button class="btn btn-primary" data-modal-action="retry">Jogar novamente</button></div></div>');
+    showModal('<div class="modal"><div class="eyebrow">Fim de partida</div><h2>Letilça foi vencida pelo caos.</h2><p>O importante é que ela voltou com mais experiência e algumas moedas para a próxima tentativa.</p><div class="run-summary"><div><small>Tempo sobrevivido</small><strong>' + result.time + '</strong></div><div><small>Monstros derrotados</small><strong>' + result.kills + '</strong></div><div><small>Moedas conquistadas</small><strong>' + result.coins + ' ✦</strong></div></div><p class="muted">Nível alcançado: ' + result.level + ' · Recorde: ' + formatTime(save.bestTime) + '</p>'+damageStatsMarkup()+'<div class="modal-actions"><button class="btn btn-secondary" data-modal-action="quit">Voltar ao início</button><button class="btn btn-primary" data-modal-action="retry">Jogar novamente</button></div></div>');
     modalRoot.querySelectorAll("[data-modal-action]").forEach(function (button) {
       button.addEventListener("click", function () {
         if (button.dataset.modalAction === "quit") { stopGame(); setScreen("home"); }
@@ -2175,7 +2185,7 @@ function updateSkills(dt) {
     for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
     showModal('<div class="modal math-challenge"><div class="eyebrow">DESAFIO DO MATEMÁTICO</div><h2>Resolva para escapar.</h2><p>Responda antes do tempo acabar. Uma resposta errada ou o tempo esgotado custa 50 pontos de vida.</p><div class="math-question">'+a+' '+op+' '+b+' = ?</div><div class="math-countdown">Tempo restante: <strong id="mathCountdown">7.0</strong>s</div><div class="math-answers">'+choices.map(function(v){return '<button class="btn btn-primary" data-math-answer="'+v+'">'+v+'</button>';}).join("")+'</div></div>');
     let left=7;const timer=window.setInterval(function(){left=Math.max(0,left-.1);const node=modalRoot.querySelector("#mathCountdown");if(node)node.textContent=left.toFixed(1);if(left<=0)finish(false);},100);
-    function finish(correct){if(!game.mathChallengeOpen)return;window.clearInterval(timer);game.mathChallengeOpen=false;modalRoot.innerHTML="";if(!correct){game.player.hp=Math.max(0,game.player.hp-50);burst(game.player.x,game.player.y,"#9c83bf",18);toast("Resposta errada! -50 de vida.");}else toast("Resposta correta. Você escapou!");enemy.stunUntil=game.elapsed+1.25;enemy.mathReadyAt=game.elapsed+2.5;game.paused=false;updateGameHud();}
+    function finish(correct){if(!game.mathChallengeOpen)return;window.clearInterval(timer);game.mathChallengeOpen=false;modalRoot.innerHTML="";if(!correct){recordEnvironmentalDamage(50);game.player.hp=Math.max(0,game.player.hp-50);burst(game.player.x,game.player.y,"#9c83bf",18);toast("Resposta errada! -50 de vida.");}else toast("Resposta correta. Você escapou!");enemy.stunUntil=game.elapsed+1.25;enemy.mathReadyAt=game.elapsed+2.5;game.paused=false;updateGameHud();}
     modalRoot.querySelectorAll("[data-math-answer]").forEach(function(button){button.addEventListener("click",function(){finish(Number(button.dataset.mathAnswer)===answer);});});
   }
 
@@ -2205,7 +2215,7 @@ function updateSkills(dt) {
       if(enemy.type==="bananinhaBoss"){
         if(dist<350){enemy.x-=dx/dist*speed*.95*dt;enemy.y-=dy/dist*speed*.95*dt;}else if(dist>485){enemy.x+=dx/dist*speed*.55*dt;enemy.y+=dy/dist*speed*.55*dt;}
         enemy.attackTimer-=dt;
-        if(enemy.bottleWindup>0){enemy.bottleWindup-=dt;if(enemy.bottleWindup<=0){const target=enemy.bottleTarget||{x:p.x,y:p.y},vx=target.x-enemy.x,vy=target.y-enemy.y,flight=Math.max(.42,Math.hypot(vx,vy)/560);game.projectiles.push({x:enemy.x,y:enemy.y,vx:vx/flight,vy:vy/flight,targetX:target.x,targetY:target.y,damage:enemy.damage*1.25,radius:12,color:"#d68c55",type:"bananinhaBottle",life:flight,impactRadius:78,fromEnemy:true});}}
+        if(enemy.bottleWindup>0){enemy.bottleWindup-=dt;if(enemy.bottleWindup<=0){const target=enemy.bottleTarget||{x:p.x,y:p.y},vx=target.x-enemy.x,vy=target.y-enemy.y,flight=Math.max(.42,Math.hypot(vx,vy)/560);game.projectiles.push({x:enemy.x,y:enemy.y,vx:vx/flight,vy:vy/flight,targetX:target.x,targetY:target.y,damage:enemy.damage*1.25,radius:12,color:"#d68c55",type:"bananinhaBottle",life:flight,impactRadius:78,fromEnemy:true,sourceEnemyType:enemy.type});}}
         else if(enemy.attackTimer<=0){enemy.bottleWindup=.72;enemy.bottleTarget={x:p.x,y:p.y};enemy.attackTimer=2.35;game.effects.push({type:"bananinhaWarning",x:p.x,y:p.y,radius:83,life:.72,max:.72});}
       } else if(enemy.type==="migraine"){
         const sway=Math.sin(game.elapsed*3.8+enemy.phase)*.22;
@@ -2253,7 +2263,7 @@ function updateSkills(dt) {
             enemy.dashVy = Math.sin(angle) * config.dashSpeed;
             if (enemy.type === "snakeQueenBoss") {
               const venomAngle = Math.atan2(p.y - enemy.y, p.x - enemy.x);
-              game.projectiles.push({x:enemy.x+Math.cos(venomAngle)*42,y:enemy.y+Math.sin(venomAngle)*42,vx:Math.cos(venomAngle)*190,vy:Math.sin(venomAngle)*190,damage:enemy.damage*.62,radius:12,color:"#9cbf66",type:"venom",life:3.7,pierce:0,splash:0,fromEnemy:true});
+              game.projectiles.push({x:enemy.x+Math.cos(venomAngle)*42,y:enemy.y+Math.sin(venomAngle)*42,vx:Math.cos(venomAngle)*190,vy:Math.sin(venomAngle)*190,damage:enemy.damage*.62,radius:12,color:"#9cbf66",type:"venom",life:3.7,pierce:0,splash:0,fromEnemy:true,sourceEnemyType:enemy.type});
               enemy.mouthOpenUntil = game.elapsed + .45;
             }
           }
@@ -2289,7 +2299,7 @@ function updateSkills(dt) {
             const angle = Math.atan2(target.y - enemy.y, target.x - enemy.x);
             const sx = enemy.x + Math.cos(angle) * 24 * (enemy.sizeScale || 1);
             const sy = enemy.y + Math.sin(angle) * 24 * (enemy.sizeScale || 1);
-            game.projectiles.push({x:sx,y:sy,vx:Math.cos(angle)*110,vy:Math.sin(angle)*110,damage:enemy.damage*.72,radius:7*(enemy.sizeScale||1),color:"#a7c879",type:"venom",life:4.6,pierce:0,splash:0,fromEnemy:true});
+            game.projectiles.push({x:sx,y:sy,vx:Math.cos(angle)*110,vy:Math.sin(angle)*110,damage:enemy.damage*.72,radius:7*(enemy.sizeScale||1),color:"#a7c879",type:"venom",life:4.6,pierce:0,splash:0,fromEnemy:true,sourceEnemyType:enemy.type});
             game.effects.push({type:"snakeSpit",x:sx,y:sy,angle:angle,radius:12,life:.24,max:.24});
             playSnakeSpitSound();
           }
@@ -2314,6 +2324,7 @@ function updateSkills(dt) {
         if(enemy.type==="milk")p.nauseaUntil=game.elapsed+2.4;
         if(enemy.type==="migraine"){p.blurUntil=game.elapsed+1.15;p.nauseaUntil=game.elapsed+.9;}
         const contactDamage=enemy.type==="handBoss"?6:enemy.damage;
+        recordIncomingDamage(enemy.type,contactDamage*game.stats.resistance);
         p.hp -= contactDamage * game.stats.resistance; p.hurtUntil = game.elapsed + 0.82; p.invulnerable = true;
         if(enemy.type==="handBoss"&&game.elapsed>=(p.handBossStunReadyAt||0)){p.stunnedUntil=Math.max(p.stunnedUntil||0,game.elapsed+.85);p.handBossStunReadyAt=game.elapsed+5.2;}
         triggerPlayerAction("hurt", 0.34, Math.atan2(p.y - enemy.y, p.x - enemy.x));
@@ -2364,7 +2375,7 @@ function updateSkills(dt) {
       if (shot.life <= 0) shot.dead = true;
       if(shot.type==="bananinhaBottle"){
         const reached=shot.life<=0||Math.hypot(shot.targetX-shot.x,shot.targetY-shot.y)<24;
-        if(reached){shot.dead=true;game.effects.push({type:"bottleImpact",x:shot.targetX,y:shot.targetY,radius:shot.impactRadius,life:.48,max:.48});const p=game.player;if(Math.hypot(p.x-shot.targetX,p.y-shot.targetY)<shot.impactRadius+p.r&&game.elapsed>p.hurtUntil){if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:42,life:.45,max:.45});burst(p.x,p.y,"#b8c8e8",9);}else{p.hp-=shot.damage*game.stats.resistance;p.hurtUntil=game.elapsed+1.05;p.bottleSlowUntil=game.elapsed+2.6;p.blurUntil=game.elapsed+2.8;triggerPlayerAction("hurt",.42,Math.atan2(p.y-shot.targetY,p.x-shot.targetX));burst(p.x,p.y,"#d59b71",15);playSnakeHitSound();}}}
+        if(reached){shot.dead=true;game.effects.push({type:"bottleImpact",x:shot.targetX,y:shot.targetY,radius:shot.impactRadius,life:.48,max:.48});const p=game.player;if(Math.hypot(p.x-shot.targetX,p.y-shot.targetY)<shot.impactRadius+p.r&&game.elapsed>p.hurtUntil){if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:42,life:.45,max:.45});burst(p.x,p.y,"#b8c8e8",9);}else{recordIncomingDamage(shot.sourceEnemyType||"bananinhaBoss",shot.damage*game.stats.resistance);p.hp-=shot.damage*game.stats.resistance;p.hurtUntil=game.elapsed+1.05;p.bottleSlowUntil=game.elapsed+2.6;p.blurUntil=game.elapsed+2.8;triggerPlayerAction("hurt",.42,Math.atan2(p.y-shot.targetY,p.x-shot.targetX));burst(p.x,p.y,"#d59b71",15);playSnakeHitSound();}}}
         return;
       }
       if (shot.fromEnemy) {
@@ -2373,7 +2384,7 @@ function updateSkills(dt) {
           shot.dead = true;
           if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:36,life:.42,max:.42});burst(p.x,p.y,"#b8c8e8",8);return;}
           if (game.elapsed > p.hurtUntil) {
-            p.hp -= shot.damage * game.stats.resistance; p.hurtUntil = game.elapsed + 0.72; p.invulnerable = true;
+            recordIncomingDamage(shot.sourceEnemyType||"unknown",shot.damage*game.stats.resistance); p.hp -= shot.damage * game.stats.resistance; p.hurtUntil = game.elapsed + 0.72; p.invulnerable = true;
             if(shot.type==="migraineWave"){p.blurUntil=game.elapsed+2.1;p.nauseaUntil=game.elapsed+1.4;game.effects.push({type:"migraineHit",x:p.x,y:p.y,radius:90,life:.65,max:.65});}
             triggerPlayerAction("hurt", 0.34, Math.atan2(p.y - shot.y, p.x - shot.x));
             burst(p.x, p.y, shot.type==="migraineWave"?"#a997c8":"#b5d58a", 8); playSnakeHitSound();
@@ -3689,7 +3700,7 @@ function updateSkills(dt) {
         if(Math.hypot(e.x-p.x,e.y-p.y)>Math.max(game.width,game.height)*1.7)e.dead=true;
       }else if(e.type==="professor"){
         e.attackTimer-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<230){const a=Math.atan2(e.y-p.y,e.x-p.x),auraFactor=calmSlowFactor(e);e.x+=Math.cos(a)*e.speed*.6*dt*baduFactor*auraFactor;e.y+=Math.sin(a)*e.speed*.6*dt*baduFactor*auraFactor;}
-        if(e.attackTimer<=0&&d<720){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=440;game.projectiles.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:e.damage,radius:12,color:"#e8dce7",type:"professorFail",life:2.7,fromEnemy:true});e.attackTimer=2.4+Math.random()*.5;}
+        if(e.attackTimer<=0&&d<720){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=440;game.projectiles.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:e.damage,radius:12,color:"#e8dce7",type:"professorFail",life:2.7,fromEnemy:true,sourceEnemyType:enemy.type});e.attackTimer=2.4+Math.random()*.5;}
       }
     });
     if(game.boss&&game.boss.type==="claustrophobiaBoss"&&!game.boss.dead){
@@ -3986,7 +3997,7 @@ function updateSkills(dt) {
   damageEnemy=function(enemy,amount,knockback,basicAttack){
     const alive=!!enemy&&!enemy.dead,x=enemy?enemy.x:0,y=enemy?enemy.y:0,hpBefore=enemy?enemy.hp:0;
     previousDamageWithCards(enemy,amount,knockback);
-    if(alive&&enemy&&game&&enemy.hp<hpBefore)enemy.hitFlashUntil=game.elapsed+.2;
+    if(alive&&enemy&&game&&enemy.hp<hpBefore){game.damageDealt=(game.damageDealt||0)+Math.min(hpBefore,Math.max(0,hpBefore-enemy.hp));enemy.hitFlashUntil=game.elapsed+.2;}
     if(alive&&enemy.dead&&basicAttack&&game&&(game.skills.tears||0)>0){
       const level=game.skills.tears,radius=(62+level*14)*game.stats.area,damage=(10+level*7)*game.stats.damage;
       game.effects.push({type:"tearsBurst",x:x,y:y,radius:radius,life:.48,max:.48});
