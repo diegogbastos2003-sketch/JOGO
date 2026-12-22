@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="281" viewBox="0 0 500 281">
+  <title>Menu principal da Aventura de Letilça</title>
+  <image href="./home-screen.webp.jpeg" xlink:href="./home-screen.webp.jpeg" x="0" y="0" width="500" height="281" preserveAspectRatio="none"/>
+  <defs>
+    <linearGradient id="menuFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a14d68"/>
+      <stop offset=".18" stop-color="#8e3d5a"/>
+      <stop offset=".82" stop-color="#78334f"/>
+      <stop offset="1" stop-color="#552840"/>
+    </linearGradient>
+    <linearGradient id="menuSheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f5ce92" stop-opacity=".12"/>
+      <stop offset=".18" stop-color="#f5ce92" stop-opacity=".025"/>
+      <stop offset=".82" stop-color="#32182e" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#32182e" stop-opacity=".18"/>
+    </linearGradient>
+    <pattern id="pixelTexture" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 0h2v2H0zM4 4h2v2H4z" fill="#f4c58e" opacity=".055"/>
+      <path d="M2 6h2v2H2z" fill="#321a30" opacity=".08"/>
+    </pattern>
+  </defs>
+  <g shape-rendering="crispEdges">
+    <rect x="9" y="109" width="162" height="148" fill="#6c304c" stroke="#d8ad75" stroke-width="2"/>
+    <rect x="11" y="111" width="158" height="144" fill="#7c3652" stroke="#4a273e" stroke-width="1"/>
+    <g id="menu-start">
+      <rect x="12" y="112" width="156" height="21" fill="url(#menuFill)" stroke="#d6a66e" stroke-width="1"/>
+      <rect x="13" y="113" width="154" height="19" fill="url(#menuSheen)"/>
+      <rect x="13" y="113" width="154" height="19" fill="url(#pixelTexture)"/>
+      <path d="M15 114h3v2h-3zM162 114h3v2h-3zM15 129h3v2h-3zM162 129h3v2h-3z" fill="#f0ca8d"/>
+      <text x="90" y="122.5" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#ffe9c2" stroke="#54263e" stroke-width="1" paint-order="stroke">Começar</text>
+    </g>
+    <g id="menu-shop">
+      <rect x="12" y="137" width="156" height="21" fill="url(#menuFill)" stroke="#d6a66e" stroke-width="1"/>
+      <rect x="13" y="138" width="154" height="19" fill="url(#menuSheen)"/>
+      <rect x="13" y="138" width="154" height="19" fill="url(#pixelTexture)"/>
+      <path d="M15 139h3v2h-3zM162 139h3v2h-3zM15 154h3v2h-3zM162 154h3v2h-3z" fill="#f0ca8d"/>
+      <text x="90" y="147.5" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#ffe9c2" stroke="#54263e" stroke-width="1" paint-order="stroke">Loja</text>
+    </g>
+    <g id="menu-collection">
+      <rect x="12" y="162" width="156" height="21" fill="url(#menuFill)" stroke="#d6a66e" stroke-width="1"/>
+      <rect x="13" y="163" width="154" height="19" fill="url(#menuSheen)"/>
+      <rect x="13" y="163" width="154" height="19" fill="url(#pixelTexture)"/>
+      <path d="M15 164h3v2h-3zM162 164h3v2h-3zM15 179h3v2h-3zM162 179h3v2h-3z" fill="#f0ca8d"/>
+      <text x="90" y="172.5" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#ffe9c2" stroke="#54263e" stroke-width="1" paint-order="stroke">Coleção</text>
+    </g>
+    <g id="menu-options">
+      <rect x="12" y="188" width="156" height="21" fill="url(#menuFill)" stroke="#d6a66e" stroke-width="1"/>
+      <rect x="13" y="189" width="154" height="19" fill="url(#menuSheen)"/>
+      <rect x="13" y="189" width="154" height="19" fill="url(#pixelTexture)"/>
+      <path d="M15 190h3v2h-3zM162 190h3v2h-3zM15 205h3v2h-3zM162 205h3v2h-3z" fill="#f0ca8d"/>
+      <text x="90" y="198.5" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#ffe9c2" stroke="#54263e" stroke-width="1" paint-order="stroke">Opções</text>
+    </g>
+    <g id="menu-stats">
+      <rect x="12" y="214" width="156" height="21" fill="url(#menuFill)" stroke="#d6a66e" stroke-width="1"/>
+      <rect x="13" y="215" width="154" height="19" fill="url(#menuSheen)"/>
+      <rect x="13" y="215" width="154" height="19" fill="url(#pixelTexture)"/>
+      <path d="M15 216h3v2h-3zM162 216h3v2h-3zM15 231h3v2h-3zM162 231h3v2h-3z" fill="#f0ca8d"/>
+      <text x="90" y="224.5" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="12.5" font-weight="bold" fill="#ffe9c2" stroke="#54263e" stroke-width="1" paint-order="stroke">Estatísticas</text>
+    </g>
+    <g id="menu-exit">
+      <rect x="12" y="240" width="156" height="21" fill="url(#menuFill)" stroke="#d6a66e" stroke-width="1"/>
+      <rect x="13" y="241" width="154" height="19" fill="url(#menuSheen)"/>
+      <rect x="13" y="241" width="154" height="19" fill="url(#pixelTexture)"/>
+      <path d="M15 242h3v2h-3zM162 242h3v2h-3zM15 257h3v2h-3zM162 257h3v2h-3z" fill="#f0ca8d"/>
+      <text x="90" y="250.5" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#ffe9c2" stroke="#54263e" stroke-width="1" paint-order="stroke">Sair</text>
+    </g>
+    <rect x="9" y="109" width="162" height="148" fill="none" stroke="#f0cb91" stroke-width=".7"/>
+  </g>
+</svg>
