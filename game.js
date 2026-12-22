@@ -1189,7 +1189,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       {center:centers[0],label:"Começar"},
       {center:centers[1],label:"Loja"},
       {center:centers[2],label:"Coleção"},
-      {center:centers[3],label:"Prêmios"},
+      {center:centers[3],label:""},
       {center:centers[4],label:"Estatísticas"},
       {center:centers[5],label:"Sair"}
     ];
@@ -1217,6 +1217,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     });
     ctx.putImageData(frame,0,0);
     patches.forEach(function(patch){
+      if(!patch.label)return;
       const glyph=document.createElement("canvas");
       glyph.width=360;glyph.height=58;
       const g=glyph.getContext("2d");
@@ -1255,7 +1256,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
           <button class="home-menu-button" type="button" data-action="go-prep" aria-label="Começar"></button>
           <button class="home-menu-button" type="button" data-action="go-shop" aria-label="Loja"></button>
           <button class="home-menu-button" type="button" data-action="go-collection" aria-label="Coleção"></button>
-          <button class="home-menu-button" type="button" data-action="go-vouchers" aria-label="Prêmios"></button>
+          <button class="home-menu-button" type="button" data-action="go-vouchers" aria-label="Prêmios" data-art-label="Prêmios"></button>
           <button class="home-menu-button" type="button" data-action="go-stats" aria-label="Estatísticas"></button>
           <button class="home-menu-button" type="button" data-action="exit-app" aria-label="Sair"></button>
         </nav>
