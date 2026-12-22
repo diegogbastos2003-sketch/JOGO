@@ -2049,7 +2049,7 @@ function updateSkills(dt) {
       const level=game.skills.sunflower;
       const x=Math.max(-BEACH.rx+90,Math.min(BEACH.rx-90,p.x+(Math.random()-.5)*game.width*.88));
       const y=Math.max(-BEACH.ry+90,Math.min(BEACH.ry-90,p.y+(Math.random()-.5)*game.height*.82));
-      const radius=(88+level*14)*1.5*game.stats.area*1.3;
+      const radius=(88+14)*1.5*game.stats.area*1.3;
       const angle=Math.atan2(y-p.y,x-p.x);
       triggerPlayerAction("sunflowerCast",.48,angle);
       playSkillCue("sunflower");
@@ -2060,7 +2060,7 @@ function updateSkills(dt) {
         }
       });
       burst(x,y,"#ffdf77",16+level*2);
-      game.nextSunflower=game.elapsed+Math.max(1.55,(5.4-(level-1)*.38)*.5);
+      game.nextSunflower=game.elapsed+Math.max(1.3,2.7-(level-1)*.35);
     }
     if ((game.skills.lily || 0) && game.elapsed >= (game.nextLily || 0)) {
       const level = game.skills.lily;
