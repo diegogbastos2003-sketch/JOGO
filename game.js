@@ -3814,7 +3814,7 @@ function updateSkills(dt) {
   const oldUpdateSpecial=updateSpecial,oldUseSpecial=useSpecial,oldSpawnEnemy=spawnEnemy,oldUpdateEnemies=updateEnemies;
   const oldUpdateProjectiles=updateProjectiles,oldShowNextChoice=showNextChoice,oldDrawEnemy=drawEnemy;
   const oldDrawProjectile=drawProjectile,oldDrawEffect=drawEffect,oldDrawSkills=drawSkills,oldDrawPlayer=drawPlayer;
-  function stillWaterDamageMultiplier(){const level=game&&game.skills?game.skills.stillWater||0:0;return level&&game.player&&!game.player.walking?1+(1+(level-1)*.5)*skillDamageScale("stillWater",level):1;}
+  function stillWaterDamageMultiplier(){const level=game&&game.skills?game.skills.stillWater||0:0;return level&&game.player&&!game.player.walking?(2+(level-1)*.5)*skillDamageScale("stillWater",level):1;}
   function extAngleDelta(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
   function extNearest(x,y){let t=null,best=Infinity;game.enemies.forEach(e=>{if(e.dead)return;const d=Math.hypot(e.x-x,e.y-y);if(d<best){best=d;t=e;}});return t;}
   function extEffect(type,x,y,radius,life,extra){game.effects.push(Object.assign({type,x,y,radius,life,max:life},extra||{}));}
