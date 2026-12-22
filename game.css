@@ -2594,26 +2594,25 @@ body.game-active .special-button.special-button-overlay small{
 }
 
 
-/* Menu principal com o novo acesso aos vales. */
-.home-menu-button:nth-child(1){--button-top:36%}
-.home-menu-button:nth-child(2){--button-top:43.2%}
-.home-menu-button:nth-child(3){--button-top:50.4%}
-.home-menu-button:nth-child(4){--button-top:57.6%}
-.home-menu-button:nth-child(5){--button-top:64.8%}
-.home-menu-button:nth-child(6){--button-top:72%}
-.home-menu-button:nth-child(7){--button-top:79.2%}
-.home-menu-button{height:6.45%}
-.home-menu-button-vouchers{background:linear-gradient(105deg,rgba(123,46,83,.99),rgba(193,91,132,.99) 54%,rgba(136,53,94,.99))}
+/* Menu principal: seis opções, alinhadas às seis faixas da arte de fundo. */
+.home-menu-button:nth-child(1){--button-top:39.2%}
+.home-menu-button:nth-child(2){--button-top:48.8%}
+.home-menu-button:nth-child(3){--button-top:58.4%}
+.home-menu-button:nth-child(4){--button-top:68%}
+.home-menu-button:nth-child(5){--button-top:77.6%}
+.home-menu-button:nth-child(6){--button-top:87.2%}
+.home-menu-button{height:9%;background:linear-gradient(105deg,rgba(111,39,70,1),rgba(170,61,96,1) 54%,rgba(126,43,75,1))}
+.home-menu-button-start{background:linear-gradient(105deg,rgba(154,55,91,1),rgba(210,91,125,1) 54%,rgba(157,54,92,1))}
+.home-menu-button-vouchers{background:linear-gradient(105deg,rgba(123,46,83,1),rgba(193,91,132,1) 54%,rgba(136,53,94,1))}
 .home-menu-button-vouchers .home-menu-icon{color:#ffe3ed;text-shadow:0 2px 1px #54263c,0 0 10px rgba(255,219,230,.55)}
 @media(max-width:700px){
-  .home-menu-button{height:6.45%}
-  .home-menu-button:nth-child(1){--button-top:35.6%}
-  .home-menu-button:nth-child(2){--button-top:42.8%}
-  .home-menu-button:nth-child(3){--button-top:50%}
-  .home-menu-button:nth-child(4){--button-top:57.2%}
-  .home-menu-button:nth-child(5){--button-top:64.4%}
-  .home-menu-button:nth-child(6){--button-top:71.6%}
-  .home-menu-button:nth-child(7){--button-top:78.8%}
+  .home-menu-button{height:9%}
+  .home-menu-button:nth-child(1){--button-top:39.2%}
+  .home-menu-button:nth-child(2){--button-top:48.8%}
+  .home-menu-button:nth-child(3){--button-top:58.4%}
+  .home-menu-button:nth-child(4){--button-top:68%}
+  .home-menu-button:nth-child(5){--button-top:77.6%}
+  .home-menu-button:nth-child(6){--button-top:87.2%}
 }
 
 /* Vales da vida real: cupons em papel rosa, com missão e carimbo de resgate. */
