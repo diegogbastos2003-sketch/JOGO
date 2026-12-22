@@ -368,8 +368,10 @@
     const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
     try{
       if(!audioContext)audioContext=new C();
-      if(audioContext.state==="suspended")audioContext.resume().catch(function(){});
-      if(musicEnabled&&game&&game.running)startBackgroundMusic();
+      if(audioContext.state==="suspended"){
+        const resumed=audioContext.resume();
+        if(musicEnabled&&game&&game.running&&resumed&&typeof resumed.then==="function")resumed.then(function(){startBackgroundMusic();}).catch(function(){});
+      }else if(musicEnabled&&game&&game.running)startBackgroundMusic();
     }catch(_){}
   }
   function playTone(f,d,w,v,delay){
