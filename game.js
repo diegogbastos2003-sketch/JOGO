@@ -1449,7 +1449,6 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     const baseDamage=1+save.upgrades.damage*.08;
     const baseMove=(225+save.upgrades.speed*11)*.616;
     const damageNow=pct(game.stats.damage,baseDamage);
-    const attackSpeedNow=pct(game.stats.baseAttackSpeed||1,1);
     const areaNow=pct(game.stats.area||1,1);
     const moveNow=pct(game.stats.move,baseMove);
     const damageTakenNow=pct(game.stats.resistance||1,1);
@@ -1459,7 +1458,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     });
     const stats=[
       {id:"damage",type:"stat",name:"Treino de Pilates",icon:"",desc:"Dano: "+damageNow+"% → "+pct(game.stats.damage*1.15,baseDamage)+"% do valor inicial (+15% sobre o total atual).",rarity:"Comum"},
-      {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"",desc:"Velocidade de ataque: "+attackSpeedNow+"% → "+pct((game.stats.baseAttackSpeed||1)*1.15,1)+"% do valor inicial.",rarity:"Comum"},
+      {id:"chocolate",type:"stat",name:"Barra de Chocolate",icon:"",desc:"Dano: "+damageNow+"% → "+pct(game.stats.damage*1.2,baseDamage)+"% do valor inicial (+20% sobre o dano atual).",rarity:"Comum"},
       {id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"Área dos efeitos: "+areaNow+"% → "+pct((game.stats.area||1)*1.12,1)+"% do valor inicial.",rarity:"Comum"},
       {id:"hp",type:"stat",name:"Guaraná Zero",icon:"",desc:"Vida máxima: "+game.player.maxHp+" → "+(game.player.maxHp+40)+" pontos (+40).",rarity:"Comum"},
       {id:"resistance",type:"stat",name:"Cobertor",icon:"",desc:"Dano recebido: "+damageTakenNow+"% → "+pct((game.stats.resistance||1)*.78,1)+"% do normal (-22% sobre o valor atual).",rarity:"Comum"},
@@ -1523,7 +1522,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       return;
     }
     if (option.id === "damage") game.stats.damage *= 1.15;
-    if (option.id === "attackSpeed") {game.stats.baseAttackSpeed=(game.stats.baseAttackSpeed||1)*1.15;game.stats.attackSpeed=game.stats.baseAttackSpeed;}
+    if (option.id === "chocolate") game.stats.damage *= 1.2;
     if (option.id === "area") game.stats.area *= 1.12;
     if (option.id === "move") game.stats.move *= 1.07;
     if (option.id === "hp") { const hpBonus=40*((game.wearableMultipliers&&game.wearableMultipliers.maxHp)||1); game.player.maxHp += hpBonus; game.player.hp = Math.min(game.player.maxHp, game.player.hp + hpBonus); }
