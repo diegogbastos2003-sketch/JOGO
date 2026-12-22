@@ -247,13 +247,14 @@
   function getMapDef(id){return mapDefs.find(function(item){return item.id===id;})||mapDefs[0];}
   function getMapIndex(id){const index=mapDefs.findIndex(function(item){return item.id===id;});return Math.max(0,index);}
   function mapEnemyHpMultiplier(id){
-    const values={beach:1,snow:1,farm:1.10,restaurant:1.20,zoo:1.30,gym:1.40};
+    const values={beach:1,snow:1,farm:1.05,restaurant:1.10,zoo:1.15,gym:1.20};
     return values[id]||1;
   }
   function mapEnemyDamageMultiplier(id){
-    const values={beach:1,snow:1.10,farm:1.10,restaurant:1.20,zoo:1.20,gym:1.30};
+    const values={beach:1,snow:1.05,farm:1.05,restaurant:1.10,zoo:1.10,gym:1.15};
     return values[id]||1;
   }
+  function mapEnemySpawnMultiplier(id){return 1+getMapIndex(id)*.05;}
   function mapCoinRewardMultiplier(id){return 1+getMapIndex(id)*.20;}
   function mapXpRewardMultiplier(id){return 1+getMapIndex(id)*.10;}
   function makeMapWaterZones(id){
@@ -1480,7 +1481,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     const isBonusRun = save.runs + 1 >= save.nextBonusRunAt;
     game = {
       isBonusRun: isBonusRun,
-      mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapEnemyHp:mapEnemyHpMultiplier(save.selectedMapId||"beach"),mapEnemyDamage:mapEnemyDamageMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
+      mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapEnemyHp:mapEnemyHpMultiplier(save.selectedMapId||"beach"),mapEnemyDamage:mapEnemyDamageMultiplier(save.selectedMapId||"beach"),mapEnemySpawn:mapEnemySpawnMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
       lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, nextProfessorAt: 480, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
@@ -2446,7 +2447,7 @@ function updateSkills(dt) {
     const t=game.elapsed;
     game.nextSpawn-=dt;
     const baseInterval=t<60?1.55:t<180?1.25:t<300?.9:t<600?.52:Math.max(.12,.36*Math.exp(-(t-600)/1500));
-    const interval=baseInterval*(t>=300?1/0.9:1);
+    const interval=baseInterval*(t>=300?1/0.9:1)/(game.mapEnemySpawn||1);
     const cap=Math.min(420,190+Math.floor(t/10));
     if(game.nextSpawn<=0&&game.enemies.length<cap){
       const batch=t<300?1:t<600?3:4;
