@@ -43,12 +43,12 @@
       <path d="M15 164h3v2h-3zM162 164h3v2h-3zM15 179h3v2h-3zM162 179h3v2h-3z" fill="#f0ca8d"/>
       <text x="90" y="172.5" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#ffe9c2" stroke="#54263e" stroke-width="1" paint-order="stroke">Coleção</text>
     </g>
-    <g id="menu-options">
+    <g id="menu-vouchers">
       <rect x="12" y="188" width="156" height="21" fill="url(#menuFill)" stroke="#d6a66e" stroke-width="1"/>
       <rect x="13" y="189" width="154" height="19" fill="url(#menuSheen)"/>
       <rect x="13" y="189" width="154" height="19" fill="url(#pixelTexture)"/>
       <path d="M15 190h3v2h-3zM162 190h3v2h-3zM15 205h3v2h-3zM162 205h3v2h-3z" fill="#f0ca8d"/>
-      <text x="90" y="198.5" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#ffe9c2" stroke="#54263e" stroke-width="1" paint-order="stroke">Opções</text>
+      <text x="90" y="198.5" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#ffe9c2" stroke="#54263e" stroke-width="1" paint-order="stroke">Prêmios</text>
     </g>
     <g id="menu-stats">
       <rect x="12" y="214" width="156" height="21" fill="url(#menuFill)" stroke="#d6a66e" stroke-width="1"/>
