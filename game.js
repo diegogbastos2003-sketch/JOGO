@@ -1463,7 +1463,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       {id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"Tamanho e alcance dos ataques básicos: "+areaNow+"% → "+pct((game.stats.basicAttackArea||1)*1.12,1)+"% do valor inicial (+12% por escolha).",rarity:"Comum"},
       {id:"hp",type:"stat",name:"Guaraná Zero",icon:"",desc:"Vida máxima: "+game.player.maxHp+" → "+(game.player.maxHp+40)+" pontos (+40).",rarity:"Comum"},
       {id:"resistance",type:"stat",name:"Cobertor",icon:"",desc:"Dano recebido: "+damageTakenNow+"% → "+pct((game.stats.resistance||1)*.78,1)+"% do normal (-22% sobre o valor atual).",rarity:"Comum"},
-      {id:"magnet",type:"stat",name:"Encomenda da Shopee",icon:"",desc:"Alcance de coleta: "+Math.round(game.stats.magnet)+" → "+Math.round(game.stats.magnet+55)+" unidades (+55).",rarity:"Comum"}
+      {id:"magnet",type:"stat",name:"Encomenda da Shopee",icon:"",desc:"Alcance de coleta: "+Math.round(game.stats.magnet)+" → "+Math.round(game.stats.magnet+75)+" unidades (+75).",rarity:"Comum"}
     ];
     const instant=[
       {id:"chilique",type:"instant",name:"Chilique",icon:"",desc:"Um grito elimina todos os monstros presentes no mapa. Uso único.",rarity:"Épica",color:"#e99aa6"},
@@ -1528,7 +1528,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     if (option.id === "move") game.stats.move *= 1.07;
     if (option.id === "hp") { const hpBonus=40*((game.wearableMultipliers&&game.wearableMultipliers.maxHp)||1); game.player.maxHp += hpBonus; game.player.hp = Math.min(game.player.maxHp, game.player.hp + hpBonus); }
     if (option.id === "resistance") game.stats.resistance *= 0.78;
-    if (option.id === "magnet") game.stats.magnet += 55;
+    if (option.id === "magnet") game.stats.magnet += 75;
   }
 
   function useSpecial() {
