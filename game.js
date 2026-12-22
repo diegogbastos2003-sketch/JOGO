@@ -1142,20 +1142,24 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     const left0=Math.round(width*.061),left1=Math.round(width*.077);
     const right0=Math.round(width*.297),right1=Math.round(width*.316);
     const patches=[
-      {top:.497,bottom:.559,label:"Loja"},
-      {top:.592,bottom:.654,label:"Coleção"},
-      {top:.778,bottom:.838,label:"Estatísticas"}
+      {center:.435,label:"Começar"},
+      {center:.528,label:"Loja"},
+      {center:.623,label:"Coleção"},
+      {center:.715,label:"Opções"},
+      {center:.808,label:"Estatísticas"},
+      {center:.900,label:"Sair"}
     ];
     function average(y,a,b){
       let r=0,g=0,bl=0,n=0;
       for(let x=a;x<=b;x++){
-        const i=(y*width+x)*4;r+=data[i];g+=data[i+1];bl+=data[i+2];n++;
+        const i=(y*width+x)*4;
+        r+=data[i];g+=data[i+1];bl+=data[i+2];n++;
       }
       return [r/n,g/n,bl/n];
     }
     patches.forEach(function(patch){
-      const y0=Math.max(0,Math.round(height*patch.top));
-      const y1=Math.min(height-1,Math.round(height*patch.bottom));
+      const y0=Math.max(0,Math.round(height*(patch.center-.032)));
+      const y1=Math.min(height-1,Math.round(height*(patch.center+.032)));
       for(let y=y0;y<=y1;y++){
         const left=average(y,left0,left1),right=average(y,right0,right1);
         for(let x=x0;x<=x1;x++){
@@ -1168,22 +1172,22 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       }
     });
     ctx.putImageData(frame,0,0);
-    function drawPixelLabel(label,centerY){
+    patches.forEach(function(patch){
       const glyph=document.createElement("canvas");
-      glyph.width=320;glyph.height=44;
+      glyph.width=320;glyph.height=52;
       const g=glyph.getContext("2d");
       g.imageSmoothingEnabled=false;
-      g.font='bold 20px Arial, sans-serif';
+      g.font='bold 24px Arial, sans-serif';
       g.textAlign="left";g.textBaseline="middle";g.lineJoin="miter";
       g.shadowColor="#51243a";g.shadowBlur=0;g.shadowOffsetX=1;g.shadowOffsetY=1;
       g.lineWidth=1.8;g.strokeStyle="#663047";g.fillStyle="#f8dfc5";
-      g.strokeText(label,2,22);g.fillText(label,2,22);
+      g.strokeText(patch.label,2,26);g.fillText(patch.label,2,26);
       ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(glyph,0,0,glyph.width,glyph.height,Math.round(width*.084),Math.round(centerY-height*.044),glyph.width*2,glyph.height*2);
-    }
-    drawPixelLabel("Loja",height*.528);
-    drawPixelLabel("Coleção",height*.623);
-    drawPixelLabel("Estatísticas",height*.808);
+      ctx.drawImage(
+        glyph,0,0,glyph.width,glyph.height,
+        Math.round(width*.084),Math.round(height*patch.center-glyph.height),glyph.width*2,glyph.height*2
+      );
+    });
     canvas.classList.add("is-ready");
   }
 
