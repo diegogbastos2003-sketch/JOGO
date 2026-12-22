@@ -3528,11 +3528,6 @@ function updateSkills(dt) {
       ctx.fillStyle = "#9be3d8"; ctx.strokeStyle = "#448e8a"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(8, 0); ctx.lineTo(0, 9); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    if((item.stackCount||1)>1){
-      ctx.shadowBlur=0;ctx.fillStyle="#3d3a45";ctx.beginPath();ctx.arc(10,-10,7.5,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#fff";ctx.font="bold 8px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
-      ctx.fillText(String(item.stackCount),10,-10);
-    }
     ctx.restore();
   }
   function drawFiat500(ctx, car, camX, camY) {
