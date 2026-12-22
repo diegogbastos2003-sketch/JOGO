@@ -1629,7 +1629,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       isBonusRun: isBonusRun,
       mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapEnemyHp:mapEnemyHpMultiplier(save.selectedMapId||"beach"),mapEnemyDamage:mapEnemyDamageMultiplier(save.selectedMapId||"beach"),mapEnemySpawn:mapEnemySpawnMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
-      lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMonsterSpeechAt:4+Math.random()*3, monsterSpeech:null, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, nextProfessorAt: 380, bossCount: 0, carPass: null,
+      lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMonsterSpeechAt:4+Math.random()*3, monsterSpeech:null, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
       equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:2.4,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
@@ -2636,10 +2636,10 @@ function updateSkills(dt) {
     if(t>=320&&save.unlockedMonsters.includes("mathematician")&&Math.random()<.075)pool.push("mathematician");
     if(t>=140&&save.unlockedMonsters.includes("uber")&&Math.random()<.05)pool.push("uber");
     if(t>=260&&save.unlockedMonsters.includes("astigmatismo")&&Math.random()<.055)pool.push("astigmatismo");
-    if(t>=(game.nextProfessorAt||500)&&save.unlockedMonsters.includes("professor")&&Math.random()<.008)pool.push("professor");
+    if(t>=380&&save.unlockedMonsters.includes("professor"))pool.push("professor");
     if(game.mapId==="zoo")pool.push("zooLion","zooMonkey","zooElephant");
     if(game.mapId==="gym")pool.push("bodybuilder");
-    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.18,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
+    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:1,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
     let type=typeOverride;
     if(!type){
       let roll=Math.random()*pool.reduce((sum,id)=>sum+(weights[id]||1),0);
@@ -4582,7 +4582,7 @@ function updateSkills(dt) {
     const before=game?game.enemies.length:0;oldSpawnEnemy(typeOverride);if(!game||game.enemies.length<=before)return;
     game.enemies.slice(before).forEach(e=>{
       if(e.type==="uber"){const a=Math.random()*Math.PI*2,dx=Math.cos(a),dy=Math.sin(a),span=Math.max(game.width,game.height)*1.25;e.x=game.player.x-dx*span;e.y=game.player.y-dy*span;e.uberVx=dx*920;e.uberVy=dy*920;e.uberWarnUntil=game.elapsed+1.08;e.uberHit=false;e.uberAngle=a;extEffect("uberWarning",game.player.x,game.player.y,0,1.08,{angle:a,length:span*2.2});}
-      if(e.type==="professor"){e.speed=26;e.attackTimer=1.2+Math.random()*.5;game.nextProfessorAt=game.elapsed+60;}
+      if(e.type==="professor"){e.speed=26;e.attackTimer=1.2+Math.random()*.5;}
       if(e.type==="astigmatismo")e.distortionPhase=Math.random()*6.28;
     });
   };
