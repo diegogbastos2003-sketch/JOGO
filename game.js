@@ -81,25 +81,25 @@
 
   const attackDefs = {
     taylor: { name: "Poder da Taylor", icon: "♫", desc: "Notas musicais em linha reta. Mira manual, disparo rápido e dano baixo.", price: 0, mode: "manual" },
-    pingpong: { name: "Pingue-Pongue", icon:"", desc: "Uma bolinha veloz causa pouco dano, mas ricocheteia entre muitos monstros.", price: 500, mode: "manual" },
-    zoltraak: { name: "Zoltraak", icon: "✧", desc: "Magia arcana de longo alcance: cada toque dispara um selo rúnico pesado, com impacto explosivo.", price: 1300, mode: "manual" },
-    water: { name: "Respiração da Água", icon:"", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 1100, mode: "area" },
-    clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 900, mode: "auto" },
-    hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon:"", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 1700, mode: "manual" },
-    turtleShell: { name: "Casquinha de Luchinha", icon:"", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 700, mode: "manual" },
-    cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Dispara raios fofos quase contínuos pelos olhos, em linha reta e a uma distância maior.", price: 300, mode: "auto" },
-    paintOrbit: { name: "Órbitas de Tinta", icon:"", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 1500, mode: "area" }
+    pingpong: { name: "Pingue-Pongue", icon:"", desc: "Uma bolinha veloz causa pouco dano, mas ricocheteia entre muitos monstros.", price: 600, mode: "manual" },
+    zoltraak: { name: "Zoltraak", icon: "✧", desc: "Magia arcana de longo alcance: cada toque dispara um selo rúnico pesado, com impacto explosivo.", price: 1560, mode: "manual" },
+    water: { name: "Respiração da Água", icon:"", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 1320, mode: "area" },
+    clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 1080, mode: "auto" },
+    hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon:"", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 2040, mode: "manual" },
+    turtleShell: { name: "Casquinha de Luchinha", icon:"", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 840, mode: "manual" },
+    cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Dispara raios fofos quase contínuos pelos olhos, em linha reta e a uma distância maior.", price: 360, mode: "auto" },
+    paintOrbit: { name: "Órbitas de Tinta", icon:"", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 1800, mode: "area" }
   };
 
   const specialDefs = {
     bench: { name: "Banquinho da Superioridade", icon:"", desc: "Letilça fica imóvel por alguns segundos e libera ondas de impacto ao redor.", price: 0, cooldown: 30 },
-    badu: { name: "Badu — Preguiça Contagiante", icon:"", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 1700, cooldown: 58 },
-    letisla: { name: "Fúria da Letilsa", icon:"", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 1300, cooldown: 40 },
-    pasta: { name: "Macarronada da Família", icon:"", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 2100, cooldown: 42 },
-    barbie: { name: "Desfile da Barbie", icon:"", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 500, cooldown: 42 },
-    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon:"", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 900, cooldown: 42 },
-    invisibility: { name: "Capa da Invisibilidade", icon:"", desc: "Fica invisível e atravessa monstros por 6 segundos. Recarga de 50 segundos.", price: 3000, cooldown: 50 },
-    ciciSkates: { name: "Patins da Cici", icon:"", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 2500, cooldown: 48 }
+    badu: { name: "Badu — Preguiça Contagiante", icon:"", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 2040, cooldown: 58 },
+    letisla: { name: "Fúria da Letilsa", icon:"", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 1560, cooldown: 40 },
+    pasta: { name: "Macarronada da Família", icon:"", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 2520, cooldown: 42 },
+    barbie: { name: "Desfile da Barbie", icon:"", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 600, cooldown: 42 },
+    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon:"", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 1080, cooldown: 42 },
+    invisibility: { name: "Capa da Invisibilidade", icon:"", desc: "Fica invisível e atravessa monstros por 6 segundos. Recarga de 50 segundos.", price: 3600, cooldown: 50 },
+    ciciSkates: { name: "Patins da Cici", icon:"", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 3000, cooldown: 48 }
   };
 
   const skillDefs = {
@@ -197,16 +197,16 @@
   wearableDefs.forEach(function(item){wearableById[item.id]=item;});
 
   const monsterShopDefs = {
-    snake:{price:300,icon:"",desc:"Cobra veloz que cospe veneno. Pode aparecer a partir de 1 minuto e 20 segundos."},
-    soap:{price:500,icon:"",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
-    migraine:{price:1700,icon:"",desc:"Ataca de longe com ondas que provocam distorção visual e lentidão."},
-    milk:{price:700,icon:"",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
-    fart:{price:1100,icon:"",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
-    mosquito:{price:1300,icon:"",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
-    mathematician:{price:900,icon:"",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
-    uber:{price:1500,icon:"",desc:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem."},
-    astigmatismo:{price:1900,icon:"",desc:"Uma criatura visualmente distorcida e difícil de distinguir."},
-    professor:{price:2200,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
+    snake:{price:360,icon:"",desc:"Cobra veloz que cospe veneno. Pode aparecer a partir de 1 minuto e 20 segundos."},
+    soap:{price:600,icon:"",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
+    migraine:{price:2040,icon:"",desc:"Ataca de longe com ondas que provocam distorção visual e lentidão."},
+    milk:{price:840,icon:"",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
+    fart:{price:1320,icon:"",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
+    mosquito:{price:1560,icon:"",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
+    mathematician:{price:1080,icon:"",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
+    uber:{price:1800,icon:"",desc:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem."},
+    astigmatismo:{price:2280,icon:"",desc:"Uma criatura visualmente distorcida e difícil de distinguir."},
+    professor:{price:2640,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
   };
 
   const mapDefs=[
@@ -989,7 +989,8 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       magnet: { name: "Encomenda da Shopee", icon:"", desc: "A encomenda chega até Letilça: aumenta o alcance para atrair moedas e XP.", base: 90, stat: "Coleta" }
     };
     const info = defs[id];
-    return Object.assign({}, info, { level: level, price: Math.round(info.base * Math.pow(1.55, level)) });
+    const previousPrice = Math.round(info.base * Math.pow(1.55, level));
+    return Object.assign({}, info, { level: level, price: Math.round(previousPrice * 1.2) });
   }
 
   function renderShopCard(id, category) {
