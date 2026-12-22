@@ -257,8 +257,24 @@
   function mapEnemySpawnMultiplier(id){return 1+getMapIndex(id)*.05;}
   function mapCoinRewardMultiplier(id){return 1+getMapIndex(id)*.20;}
   function mapXpRewardMultiplier(id){return 1+getMapIndex(id)*.10;}
+  const FARM_RIVER_POINTS=[[-2050,-470],[-1750,-410],[-1430,-270],[-1100,-170],[-760,-215],[-430,-85],[-90,25],[250,150],[590,130],[930,300],[1270,410],[1610,440],[1970,570]];
+  function isNearFarmRiver(x,y){
+    if(!game||game.mapId!=="farm")return false;
+    for(let i=0;i<FARM_RIVER_POINTS.length-1;i++){
+      const a=FARM_RIVER_POINTS[i],b=FARM_RIVER_POINTS[i+1],dx=b[0]-a[0],dy=b[1]-a[1];
+      const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));
+      if(Math.hypot(x-(a[0]+dx*t),y-(a[1]+dy*t))<=78)return true;
+    }
+    return false;
+  }
   function makeMapWaterZones(id){
-    if(id==="farm")return [{x:470,y:-360,r:112,angle:.2},{x:-520,y:330,r:126,angle:-.25},{x:820,y:570,r:100,angle:.1},{x:-930,y:-520,r:96,angle:.3}];
+    if(id==="farm")return [
+      {x:-1510,y:-300,r:178,angle:.18},{x:-1110,y:-150,r:172,angle:-.16},
+      {x:-710,y:-190,r:160,angle:.22},{x:-270,y:-35,r:185,angle:-.12},
+      {x:170,y:115,r:180,angle:.18},{x:610,y:170,r:168,angle:-.2},
+      {x:1030,y:330,r:188,angle:.12},{x:1510,y:450,r:172,angle:-.18},
+      {x:-970,y:760,r:150,angle:.28},{x:850,y:-700,r:155,angle:-.24}
+    ];
     if(id==="beach")return [{x:-720,y:620,r:96,angle:-.18},{x:850,y:-520,r:112,angle:.24}];
     return [];
   }
@@ -307,22 +323,40 @@
       {type:"flower-bed",x:-280,y:-1060},{type:"flower-bed",x:890,y:430},
       {type:"flower-bed",x:-1080,y:900},{type:"flower-bed",x:1370,y:-180}
     ];
-    if(id==="restaurant")return [
-      {type:"table",x:-650,y:-460,rot:.08,blockR:43},{type:"table",x:-170,y:-570,rot:-.08,blockR:43},
-      {type:"table",x:390,y:-450,rot:.12,blockR:43},{type:"table",x:850,y:-80,rot:-.12,blockR:43},
-      {type:"table",x:-690,y:250,rot:-.1,blockR:43},{type:"table",x:-230,y:460,rot:.08,blockR:43},
-      {type:"table",x:370,y:520,rot:-.1,blockR:43},{type:"table",x:950,y:590,rot:.12,blockR:43},
-      {type:"table",x:-1130,y:-750,rot:.06,blockR:43},{type:"table",x:1180,y:-680,rot:-.1,blockR:43},
-      {type:"table",x:-1450,y:150,rot:.05,blockR:43},{type:"table",x:1470,y:230,rot:-.08,blockR:43},
-      {type:"table",x:-1050,y:930,rot:.1,blockR:43},{type:"table",x:620,y:1080,rot:-.08,blockR:43},
-      {type:"counter",x:0,y:-1160,blockW:430,blockH:34},{type:"counter",x:-1450,y:-430,blockW:210,blockH:34},
-      {type:"counter",x:1450,y:-420,blockW:210,blockH:34},
-      {type:"booth",x:-390,y:-900,rot:.04,blockR:32},{type:"booth",x:410,y:-880,rot:-.04,blockR:32},
-      {type:"booth",x:-1330,y:650,rot:.03,blockR:32},{type:"booth",x:1320,y:850,rot:-.03,blockR:32},
-      {type:"plant-pot",x:-890,y:-1050,blockR:15},{type:"plant-pot",x:900,y:-1060,blockR:15},
-      {type:"plant-pot",x:-1510,y:1050,blockR:15},{type:"plant-pot",x:1510,y:-1000,blockR:15},
-      {type:"menu-board",x:-520,y:-1250,blockR:12},{type:"menu-board",x:520,y:-1250,blockR:12}
-    ];
+    if(id==="restaurant"){
+      const props=[
+        {type:"table",x:-650,y:-460,rot:.08,blockR:43},{type:"table",x:-170,y:-570,rot:-.08,blockR:43},
+        {type:"table",x:390,y:-450,rot:.12,blockR:43},{type:"table",x:850,y:-80,rot:-.12,blockR:43},
+        {type:"table",x:-690,y:250,rot:-.1,blockR:43},{type:"table",x:-230,y:460,rot:.08,blockR:43},
+        {type:"table",x:370,y:520,rot:-.1,blockR:43},{type:"table",x:950,y:590,rot:.12,blockR:43},
+        {type:"table",x:-1130,y:-750,rot:.06,blockR:43},{type:"table",x:1180,y:-680,rot:-.1,blockR:43},
+        {type:"table",x:-1450,y:150,rot:.05,blockR:43},{type:"table",x:1470,y:230,rot:-.08,blockR:43},
+        {type:"table",x:-1050,y:930,rot:.1,blockR:43},{type:"table",x:620,y:1080,rot:-.08,blockR:43},
+        {type:"table",x:-970,y:-210,rot:.05,blockR:43},{type:"table",x:-350,y:900,rot:-.1,blockR:43},
+        {type:"table",x:10,y:860,rot:.08,blockR:43},{type:"table",x:1450,y:-930,rot:-.08,blockR:43},
+        {type:"counter",x:0,y:-1160,blockW:430,blockH:34},{type:"counter",x:-1450,y:-430,blockW:210,blockH:34},
+        {type:"counter",x:1450,y:-420,blockW:210,blockH:34},
+        {type:"booth",x:-390,y:-900,rot:.04,blockR:32},{type:"booth",x:410,y:-880,rot:-.04,blockR:32},
+        {type:"booth",x:-1330,y:650,rot:.03,blockR:32},{type:"booth",x:1320,y:850,rot:-.03,blockR:32},
+        {type:"booth",x:-1600,y:-920,rot:.02,blockR:32},{type:"booth",x:1600,y:950,rot:-.02,blockR:32},
+        {type:"plant-pot",x:-890,y:-1050,blockR:15},{type:"plant-pot",x:900,y:-1060,blockR:15},
+        {type:"plant-pot",x:-1510,y:1050,blockR:15},{type:"plant-pot",x:1510,y:-1000,blockR:15},
+        {type:"plant-pot",x:-1720,y:380,blockR:15},{type:"plant-pot",x:1720,y:-360,blockR:15},
+        {type:"plant-pot",x:-650,y:-1190,blockR:15},{type:"plant-pot",x:650,y:-1190,blockR:15},
+        {type:"flower-bed",x:-1550,y:-40},{type:"flower-bed",x:1550,y:-30},
+        {type:"flower-bed",x:-850,y:1180},{type:"flower-bed",x:850,y:1190},
+        {type:"menu-board",x:-520,y:-1250,blockR:12},{type:"menu-board",x:520,y:-1250,blockR:12},
+        {type:"menu-board",x:-1720,y:-650,blockR:12},{type:"menu-board",x:1720,y:620,blockR:12},
+        {type:"restaurant-lamp",x:-1750,y:-1130,blockR:14},{type:"restaurant-lamp",x:1750,y:-1110,blockR:14},
+        {type:"restaurant-lamp",x:-1740,y:1120,blockR:14},{type:"restaurant-lamp",x:1740,y:1120,blockR:14}
+      ];
+      props.filter(function(item){return item.type==="table";}).forEach(function(table){
+        const angle=table.rot||0,dx=Math.sin(angle)*64,dy=Math.cos(angle)*64;
+        props.push({type:"dining-chair",x:table.x-dx,y:table.y+dy,rot:angle,blockR:15});
+        props.push({type:"dining-chair",x:table.x+dx,y:table.y-dy,rot:angle+Math.PI,blockR:15});
+      });
+      return props;
+    }
     if(id==="zoo"){
       const props=[
         {type:"tree",x:-680,y:-560,blockR:35},{type:"tree",x:700,y:-520,blockR:35},
@@ -795,7 +829,7 @@
       game.nightTransition=null;
     }
   }
-  function isPlayerInWaterZone(){if(!game||!game.player||!game.waterZones)return false;return game.waterZones.some(function(zone){return Math.hypot(game.player.x-zone.x,game.player.y-zone.y)<=zone.r;});}
+  function isPlayerInWaterZone(){if(!game||!game.player||!game.waterZones)return false;return isNearFarmRiver(game.player.x,game.player.y)||game.waterZones.some(function(zone){return Math.hypot(game.player.x-zone.x,game.player.y-zone.y)<=zone.r;});}
   function isPlayerInClimateZone(type){if(!game||!game.player||!game.climateZones)return false;return game.climateZones.some(function(zone){return zone.type===type&&Math.hypot(game.player.x-zone.x,game.player.y-zone.y)<=zone.r;});}
   function updateMapHazards(){
     if(!game)return;
@@ -3310,6 +3344,12 @@ function updateSkills(dt) {
       mapPath([[-260,-1450],[-180,-1050],[-80,-690],[40,-330],[-80,30],[40,430],[240,830],[320,1350]],"#9b7749","#c7a36c",54);
       const plots=[[-1120,-830],[-620,-880],[650,-920],[1120,-520],[-1190,660],[1160,850],[-480,1060],[720,1190]];
       plots.forEach(function(plot,index){const x=plot[0]-camX,y=plot[1]-camY;ctx.fillStyle=index%2?"rgba(68,102,51,.34)":"rgba(94,121,59,.3)";ctx.strokeStyle="rgba(64,78,43,.34)";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x-112,y-70,224,140,12);ctx.fill();ctx.stroke();ctx.save();ctx.beginPath();ctx.roundRect(x-104,y-62,208,124,8);ctx.clip();for(let row=-4;row<=4;row++){ctx.strokeStyle=row%2?"rgba(193,163,102,.62)":"rgba(54,96,51,.72)";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-100,y+row*14);ctx.lineTo(x+100,y+row*14);ctx.stroke();for(let col=-4;col<=4;col++){ctx.fillStyle="#77995b";ctx.beginPath();ctx.ellipse(x+col*23,y+row*14,5,3,.4,0,Math.PI*2);ctx.fill();}}ctx.restore();});
+      // Rio sinuoso atravessando a Chácara de uma margem à outra.
+      mapPath(FARM_RIVER_POINTS,"#927a50","#927a50",178);
+      mapPath(FARM_RIVER_POINTS,"#356f82","#5da9ba",146);
+      mapPath(FARM_RIVER_POINTS,"#a7d9d9","#a7d9d9",5);
+      mapPath([[-520,-1450],[-490,-1120],[-420,-810],[-390,-460],[-430,-80]],"#356f82","#68b8c4",58);
+      mapPath([[910,-1370],[850,-1050],[825,-700],[880,-400],[930,300]],"#356f82","#68b8c4",50);
     }else if(id==="restaurant"){
       ctx.fillStyle="rgba(76,39,31,.16)";ctx.beginPath();ctx.roundRect(-200-camX,-1370-camY,400,273,22);ctx.fill();
       ctx.fillStyle="rgba(177,130,83,.22)";ctx.strokeStyle="rgba(83,55,42,.28)";ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(-174-camX,-1342-camY,348,220,14);ctx.fill();ctx.stroke();
@@ -3421,8 +3461,21 @@ function updateSkills(dt) {
         ctx.fillStyle="#76543d";ctx.fillRect(-5,5,10,23);for(let i=0;i<3;i++){const yy=-47+i*19,half=30-i*5;ctx.fillStyle="#397369";ctx.beginPath();ctx.moveTo(0,yy-14);ctx.lineTo(half,yy+25);ctx.lineTo(-half,yy+25);ctx.closePath();ctx.fill();ctx.strokeStyle="#e4f2f5";ctx.lineWidth=3;ctx.stroke();}
       }else if(p.type==="ice-rock"){
         ctx.fillStyle="#a7cbd9";ctx.strokeStyle="#4e798b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-29,17);ctx.lineTo(-22,-14);ctx.lineTo(-4,-31);ctx.lineTo(13,-25);ctx.lineTo(31,4);ctx.lineTo(20,23);ctx.closePath();ctx.fill();ctx.stroke();
+      }else if(p.type==="dining-chair"){
+        ctx.fillStyle="rgba(49,35,27,.16)";ctx.beginPath();ctx.ellipse(2,10,21,15,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#75503a";ctx.strokeStyle="#453329";ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(-15,-20,30,37,5);ctx.fill();ctx.stroke();
+        ctx.fillStyle="#b77d59";ctx.strokeStyle="#644331";ctx.beginPath();ctx.roundRect(-14,-23,28,17,5);ctx.fill();ctx.stroke();
+        ctx.fillStyle="#d5a477";ctx.beginPath();ctx.roundRect(-14,-39,28,17,5);ctx.fill();ctx.stroke();
+        ctx.strokeStyle="#5a4131";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-11,14);ctx.lineTo(-13,27);ctx.moveTo(11,14);ctx.lineTo(13,27);ctx.stroke();
+      }else if(p.type==="restaurant-lamp"){
+        ctx.fillStyle="rgba(49,35,27,.16)";ctx.beginPath();ctx.ellipse(2,23,20,10,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#564132";ctx.fillRect(-3,-12,6,37);ctx.fillStyle="#9a704b";ctx.beginPath();ctx.roundRect(-12,20,24,7,3);ctx.fill();ctx.strokeStyle="#5a4232";ctx.lineWidth=2;ctx.stroke();
+        const glow=ctx.createRadialGradient(0,-38,2,0,-38,35);glow.addColorStop(0,"rgba(255,226,153,.72)");glow.addColorStop(1,"rgba(255,226,153,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,-38,35,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#e8c887";ctx.strokeStyle="#70513b";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-14,-59,28,35,7);ctx.fill();ctx.stroke();ctx.strokeStyle="#fff0c5";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,-51);ctx.lineTo(9,-51);ctx.moveTo(-9,-33);ctx.lineTo(9,-33);ctx.stroke();
       }else if(p.type==="table"){
+        ctx.fillStyle="rgba(65,43,30,.16)";ctx.beginPath();ctx.ellipse(0,14,42,18,0,0,Math.PI*2);ctx.fill();
         ctx.fillStyle="#4d392d";ctx.fillRect(-28,0,6,31);ctx.fillRect(22,0,6,31);ctx.fillStyle="#b98c60";ctx.strokeStyle="#563d2c";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-39,-18,78,36,7);ctx.fill();ctx.stroke();
+        ctx.fillStyle="#e6c28f";ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#81583a";ctx.lineWidth=1.5;ctx.stroke();
       }else if(p.type==="gym-rack"){
         ctx.strokeStyle="#353c45";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-34,23);ctx.lineTo(-34,-28);ctx.moveTo(34,23);ctx.lineTo(34,-28);ctx.stroke();ctx.strokeStyle="#9da9ae";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-45,-26);ctx.lineTo(45,-26);ctx.stroke();ctx.fillStyle="#343c46";[-43,-35,35,43].forEach(function(x){ctx.fillRect(x-6,-37,12,23);});
       }else if(p.type==="snowman"){
