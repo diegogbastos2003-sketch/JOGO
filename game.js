@@ -2049,7 +2049,7 @@ function updateSkills(dt) {
       const level=game.skills.sunflower;
       const x=Math.max(-BEACH.rx+90,Math.min(BEACH.rx-90,p.x+(Math.random()-.5)*game.width*.88));
       const y=Math.max(-BEACH.ry+90,Math.min(BEACH.ry-90,p.y+(Math.random()-.5)*game.height*.82));
-      const radius=(88+level*14)*1.5*game.stats.area;
+      const radius=(88+level*14)*1.5*game.stats.area*1.3;
       const angle=Math.atan2(y-p.y,x-p.x);
       triggerPlayerAction("sunflowerCast",.48,angle);
       playSkillCue("sunflower");
