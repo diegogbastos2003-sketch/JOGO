@@ -4582,7 +4582,7 @@ function updateSkills(dt) {
     const before=game?game.enemies.length:0;oldSpawnEnemy(typeOverride);if(!game||game.enemies.length<=before)return;
     game.enemies.slice(before).forEach(e=>{
       if(e.type==="uber"){const a=Math.random()*Math.PI*2,dx=Math.cos(a),dy=Math.sin(a),span=Math.max(game.width,game.height)*1.25;e.x=game.player.x-dx*span;e.y=game.player.y-dy*span;e.uberVx=dx*920;e.uberVy=dy*920;e.uberWarnUntil=game.elapsed+1.08;e.uberHit=false;e.uberAngle=a;extEffect("uberWarning",game.player.x,game.player.y,0,1.08,{angle:a,length:span*2.2});}
-      if(e.type==="professor"){e.speed=26;e.attackTimer=1.2+Math.random()*.5;game.nextProfessorAt=game.elapsed+360;}
+      if(e.type==="professor"){e.speed=26;e.attackTimer=1.2+Math.random()*.5;game.nextProfessorAt=game.elapsed+60;}
       if(e.type==="astigmatismo")e.distortionPhase=Math.random()*6.28;
     });
   };
