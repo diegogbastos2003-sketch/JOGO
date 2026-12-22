@@ -1292,7 +1292,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       isBonusRun: isBonusRun,
       mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapStrength:mapStrengthMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
-      lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 3, nextProfessorAt: 480, bossCount: 0, carPass: null,
+      lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, nextProfessorAt: 480, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
       equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:2.4,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
@@ -1627,7 +1627,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     game.environment=environmentForTime(game.elapsed);updateNightTransition(dt);updateMapUnlockProgress();checkVoucherUnlocks();
     if (player.hp > 0 && game.elapsed >= game.nextNaturalRegen) {
       player.hp = Math.min(player.maxHp, player.hp + 1);
-      game.nextNaturalRegen = game.elapsed + 3;
+      game.nextNaturalRegen = game.elapsed + 5;
     }
     game.shotTimer = Math.max(0, game.shotTimer - dt);
     game.autoTimer = Math.max(0, game.autoTimer - dt);
