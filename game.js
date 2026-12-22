@@ -226,7 +226,7 @@
     {id:"cosquinha-bestiario",name:"Vale-Cosquinha (Bestiário)",icon:"📖",description:"Você descobriu todos os monstros do jogo... e ganhou uma sessão de cosquinha!",mission:"Descobrir todos os tipos de monstros existentes no jogo.",complete:function(){return Object.keys(enemyDefs).every(function(id){return save.encounteredMonsters.includes(id);});}},
     {id:"cosquinha-furia",name:"Vale-Cosquinha (Fúria)",icon:"💥",description:"Pelo estrago feito em uma única partida, ganhou uma sessão de cosquinha!",mission:"Matar 2.000 inimigos em uma única partida.",complete:function(){return Math.max(save.bestRunKills||0,game&&game.kills||0)>=2000;}},
     {id:"cosquinha-viciada",name:"Vale-Cosquinha (Viciada!)",icon:"🎮",description:"50 partidas jogadas! A recompensa pela dedicação é uma sessão de cosquinha!",mission:"Jogar 50 partidas no total.",complete:function(){return save.matchesPlayed>=50;}},
-    {id:"chocolate",name:"Chocolate",icon:"🍫",description:"Direito a um chocolate favorito.",mission:"Juntar 500 de ouro acumulados.",complete:function(){return save.totalCoins>=500;}},
+    {id:"chocolate",name:"Chocolate",icon:"🍫",description:"Direito a um chocolate favorito.",mission:"Acumular 2.500 moedas ao longo das partidas.",complete:function(){return save.totalCoins>=2500;}},
     {id:"filme",name:"Escolher o Filme",icon:"🎬",description:"Direito a escolher o filme ou série da noite sem reclamação.",mission:"Derrotar o primeiro chefe.",complete:function(){return save.defeatedBossTypes.length>=1;}},
     {id:"acai",name:"Açaí",icon:"🍧",description:"Um açaí caprichado do jeito que você gosta.",mission:"Equipar qualquer item Raro ou Épico em uma partida.",complete:function(){return save.voucherFlags.rareOrEpicEquipped===true;}},
     {id:"massagem-pes",name:"Vale Massagem nos Pés",icon:"🦶",description:"Uma massagem caprichada nos pés.",mission:"Equipar o Salto Alto em uma partida.",complete:function(){return save.voucherFlags.highHeelsEquipped===true;}},
@@ -694,7 +694,7 @@
       case "cosquinha-bestiario": return encountered+" / "+Object.keys(enemyDefs).length+" monstros";
       case "cosquinha-furia": return Math.min(2000,Math.max(save.bestRunKills||0,game&&game.kills||0)).toLocaleString("pt-BR")+" / 2.000 abates";
       case "cosquinha-viciada": return Math.min(50,save.matchesPlayed)+" / 50 partidas";
-      case "chocolate": return Math.min(500,save.totalCoins).toLocaleString("pt-BR")+" / 500 moedas";
+      case "chocolate": return Math.min(2500,save.totalCoins).toLocaleString("pt-BR")+" / 2.500 moedas";
       case "filme": return Math.min(1,bossCount)+" / 1 chefe";
       case "acai": return save.voucherFlags.rareOrEpicEquipped?"Equipamento usado":"Nenhum item Raro/Épico equipado";
       case "massagem-pes": return save.voucherFlags.highHeelsEquipped?"Salto Alto usado":"Salto Alto não equipado";
@@ -707,7 +707,7 @@
       default: return "";
     }
   }
-  function voucherIsUnlocked(id){return save.unlockedVouchers.includes(id);}
+  function voucherIsUnlocked(id){return save.unlockedVouchers.includes(id)&&(id!=="chocolate"||(Number(save.totalCoins)||0)>=2500||save.redeemedVouchers.includes(id));}
   function checkVoucherUnlocks(){
     if(!save||!Array.isArray(save.unlockedVouchers))return;
     const fresh=[];
@@ -745,7 +745,7 @@
   }
   function renderVouchers(){
     modalRoot.innerHTML="";
-    const unlocked=save.unlockedVouchers.length;
+    const unlocked=voucherDefinitions.filter(function(voucher){return voucherIsUnlocked(voucher.id);}).length;
     const redeemed=save.redeemedVouchers.length;
     const cards=voucherDefinitions.map(function(voucher,index){
       const isUnlocked=voucherIsUnlocked(voucher.id);
