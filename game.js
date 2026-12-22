@@ -4471,7 +4471,7 @@ function updateSkills(dt) {
       ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.arc(5,-4,4,0,Math.PI*2);ctx.arc(-4,-3,3.5,0,Math.PI*2);ctx.fill();ctx.stroke();
     }else if(e.type==="monkeyPoopHit"){
       ctx.globalAlpha=1-progress;ctx.fillStyle="#805238";ctx.strokeStyle="#503322";ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.ellipse(-5,2,e.radius*.62,e.radius*.25,-.2,0,Math.PI*2);ctx.ellipse(5,-2,e.radius*.44,effect.radius*.2,.22,0,Math.PI*2);ctx.ellipse(0,-7,5,8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.ellipse(-5,2,e.radius*.62,e.radius*.25,-.2,0,Math.PI*2);ctx.ellipse(5,-2,e.radius*.44,e.radius*.2,.22,0,Math.PI*2);ctx.ellipse(0,-7,5,8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
     }else if(e.type==="cuteGaze"){
       ctx.rotate(e.angle||0);
       const length=e.length||e.radius||430;
