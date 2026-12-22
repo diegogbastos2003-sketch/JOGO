@@ -732,7 +732,7 @@
     }
     const notice=document.createElement("div");
     notice.className="voucher-unlock-notice";
-    notice.innerHTML='<span class="voucher-notice-icon">🎁</span><div><small>VALE DESBLOQUEADO!</small><strong>'+escapeHtml(voucher.name)+'</strong><p>'+escapeHtml(voucher.description)+'</p></div><b>✦</b>';
+    notice.innerHTML='<span class="voucher-notice-icon">🎁</span><div><small>VALE MISTERIOSO DESBLOQUEADO!</small><strong>Uma nova recompensa secreta foi liberada.</strong></div><b>✦</b>';
     stack.appendChild(notice);
     window.requestAnimationFrame(function(){notice.classList.add("is-visible");});
     window.setTimeout(function(){
@@ -747,12 +747,12 @@
     modalRoot.innerHTML="";
     const unlocked=save.unlockedVouchers.length;
     const redeemed=save.redeemedVouchers.length;
-    const cards=voucherDefinitions.map(function(voucher){
+    const cards=voucherDefinitions.map(function(voucher,index){
       const isUnlocked=voucherIsUnlocked(voucher.id);
       const isRedeemed=save.redeemedVouchers.includes(voucher.id);
       return '<article class="voucher-card '+(isUnlocked?"is-unlocked":"is-locked")+(isRedeemed?" is-redeemed":"")+'">'+
         '<div class="voucher-card-top"><span>AVENTURA DE LETILÇA · VALE ESPECIAL</span><b>'+(isUnlocked?"LIBERADO":"🔒 BLOQUEADO")+'</b></div>'+
-        '<div class="voucher-card-main"><div class="voucher-card-icon">'+(isUnlocked?voucher.icon:"🔒")+'</div><div class="voucher-card-copy"><small>PRÊMIO DA VIDA REAL</small><h3>'+escapeHtml(voucher.name)+'</h3><p>'+escapeHtml(voucher.description)+'</p></div></div>'+
+        '<div class="voucher-card-main"><div class="voucher-card-icon">🎁</div><div class="voucher-card-copy"><small>RECOMPENSA SURPRESA</small><h3>Vale Misterioso #'+String(index+1).padStart(2,"0")+'</h3></div></div>'+
         '<div class="voucher-perforation"><span></span><i></i><span></span></div>'+
         '<div class="voucher-mission"><small>'+(isUnlocked?"MISSÃO CONCLUÍDA":"MISSÃO PARA DESBLOQUEAR")+'</small><p>'+escapeHtml(voucher.mission)+'</p><b>PROGRESSO · '+escapeHtml(voucherProgressText(voucher.id))+'</b></div>'+
         (isUnlocked?'<button class="voucher-redeem-button" type="button" data-action="redeem-voucher" data-id="'+voucher.id+'" '+(isRedeemed?"disabled":"")+'>'+(isRedeemed?"Já usei":"Resgatar")+'</button>':'<div class="voucher-locked-note">🔒 Complete a missão para liberar este cupom</div>')+
@@ -767,7 +767,7 @@
     save.redeemedVouchers.push(id);
     persist();
     renderVouchers();
-    toast("Vale marcado como resgatado. Guarde essa lembrança!",3200);
+    toast("Vale misterioso resgatado. A recompensa continua em segredo!",3200);
   }
 
   function setScreen(next) {
