@@ -218,7 +218,7 @@
 
   const mapDefs=[
     {id:"beach",name:"Praia do Sossego",short:"Praia",tag:"MAPA 01 · INICIAL",description:"O calor reduz a velocidade em 15%. Cactos espalhados pela areia causam dano ao contato.",climate:"CALOR",difficulty:1},
-    {id:"snow",name:"Globo de Neve",short:"Globo de Neve",tag:"MAPA 02 · FRIO",description:"O frio intenso causa 1 ponto de dano a cada 5 segundos.",climate:"FRIO INTENSO",difficulty:1.1},
+    {id:"snow",name:"Globo de Neve",short:"Globo de Neve",tag:"MAPA 02 · FRIO",description:"O frio intenso causa 1 ponto de dano a cada 2,5 segundos.",climate:"FRIO INTENSO",difficulty:1.1},
     {id:"farm",name:"Chácara",short:"Chácara",tag:"MAPA 03 · CAMPO",description:"Gramado, árvores e nascentes. A água reduz a velocidade enquanto Letilça estiver dentro dela.",climate:"CAMPO ABERTO",difficulty:1.2},
     {id:"restaurant",name:"Restaurante",short:"Restaurante",tag:"MAPA 04 · INTERIOR",description:"Mesas bloqueiam o caminho. Comidas aparecem pelo salão e recuperam 3 pontos de vida.",climate:"SALÃO",difficulty:1.3},
     {id:"zoo",name:"Zoológico",short:"Zoológico",tag:"MAPA 05 · ANIMAIS",description:"Leões, macacos e elefantes perseguem Letilça pelo zoológico.",climate:"VIDA SELVAGEM",difficulty:1.4},
@@ -684,15 +684,15 @@
     const coldExposure=(game.environment.cold||isPlayerInClimateZone("cold"))&&!hasWearable("diego-coat");
     if(!coldExposure){
       p.mapColdExposureActive=false;
-      p.nextMapColdDamageAt=game.elapsed+5;
+      p.nextMapColdDamageAt=game.elapsed+2.5;
     }else{
       if(!p.mapColdExposureActive){
         p.mapColdExposureActive=true;
-        p.nextMapColdDamageAt=game.elapsed+5;
+        p.nextMapColdDamageAt=game.elapsed+2.5;
       }
       if(game.elapsed>=(p.nextMapColdDamageAt||Infinity)){
         recordEnvironmentalDamage(game.stats.resistance);p.hp=Math.max(0,p.hp-game.stats.resistance);
-        p.nextMapColdDamageAt=game.elapsed+5;
+        p.nextMapColdDamageAt=game.elapsed+2.5;
         burst(p.x,p.y,"#a9d9ef",5);
       }
     }
