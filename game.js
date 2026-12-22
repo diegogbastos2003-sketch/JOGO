@@ -217,6 +217,26 @@
     {id:"zoo",name:"Zoológico",short:"Zoológico",tag:"MAPA 05 · ANIMAIS",description:"Leões, macacos e elefantes perseguem Letilça pelo zoológico.",climate:"VIDA SELVAGEM",difficulty:1.4},
     {id:"gym",name:"Academia",short:"Academia",tag:"MAPA 06 · FINAL",description:"Bodybuilders atacam. Zonas de calor reduzem a velocidade e o ar-condicionado causa dano de frio.",climate:"TREINO PESADO",difficulty:1.5}
   ];
+
+  const BOSS_TYPE_IDS=["handBoss","tsukiBoss","snakeQueenBoss","bananinhaBoss","claustrophobiaBoss","ignoradorBoss"];
+  const voucherDefinitions=[
+    {id:"bombom",name:"Bombom",icon:"🍫",description:"Direito a um bombom para comemorar a estreia no jogo.",mission:"Jogar a primeira partida.",complete:function(){return save.matchesPlayed>=1;}},
+    {id:"carinho",name:"Sessão de Carinho",icon:"💕",description:"Vale carinho e atenção total, sem pressa.",mission:"Sobreviver por 5 minutos em uma partida.",complete:function(){return voucherBestSurvival()>=300;}},
+    {id:"cosquinha-picles",name:"Vale-Cosquinha (Pegadinha!)",icon:"😈",description:"Parabéns! Você desbloqueou... uma sessão de cosquinha em VOCÊ! Sem direito a devolução.",mission:"Encontrar a Camisa do Internacional.",complete:function(){return save.discoveredWearables.includes("inter-shirt");}},
+    {id:"cosquinha-bestiario",name:"Vale-Cosquinha (Bestiário)",icon:"📖",description:"Você descobriu todos os monstros do jogo... e ganhou uma sessão de cosquinha!",mission:"Descobrir todos os tipos de monstros existentes no jogo.",complete:function(){return Object.keys(enemyDefs).every(function(id){return save.encounteredMonsters.includes(id);});}},
+    {id:"cosquinha-furia",name:"Vale-Cosquinha (Fúria)",icon:"💥",description:"Pelo estrago feito em uma única partida, ganhou uma sessão de cosquinha!",mission:"Matar 2.000 inimigos em uma única partida.",complete:function(){return Math.max(save.bestRunKills||0,game&&game.kills||0)>=2000;}},
+    {id:"cosquinha-viciada",name:"Vale-Cosquinha (Viciada!)",icon:"🎮",description:"50 partidas jogadas! A recompensa pela dedicação é uma sessão de cosquinha!",mission:"Jogar 50 partidas no total.",complete:function(){return save.matchesPlayed>=50;}},
+    {id:"chocolate",name:"Chocolate",icon:"🍫",description:"Direito a um chocolate favorito.",mission:"Juntar 500 de ouro acumulados.",complete:function(){return save.totalCoins>=500;}},
+    {id:"filme",name:"Escolher o Filme",icon:"🎬",description:"Direito a escolher o filme ou série da noite sem reclamação.",mission:"Derrotar o primeiro chefe.",complete:function(){return save.defeatedBossTypes.length>=1;}},
+    {id:"acai",name:"Açaí",icon:"🍧",description:"Um açaí caprichado do jeito que você gosta.",mission:"Equipar qualquer item Raro ou Épico em uma partida.",complete:function(){return save.voucherFlags.rareOrEpicEquipped===true;}},
+    {id:"massagem-pes",name:"Vale Massagem nos Pés",icon:"🦶",description:"Uma massagem caprichada nos pés.",mission:"Equipar o Salto Alto em uma partida.",complete:function(){return save.voucherFlags.highHeelsEquipped===true;}},
+    {id:"sanduiche",name:"Sanduíche",icon:"🥪",description:"Um sanduíche gostoso garantido.",mission:"Sobreviver por 12 minutos em uma partida.",complete:function(){return voucherBestSurvival()>=720;}},
+    {id:"preguica",name:"Dia da Preguiça",icon:"🛌",description:"Um dia inteirinho de folga, descanso e zero obrigação.",mission:"Sobreviver por 20 minutos em uma partida.",complete:function(){return voucherBestSurvival()>=1200;}},
+    {id:"massagem-completa",name:"Vale Massagem Completa",icon:"🌸",description:"Uma massagem completa nas costas e ombros para relaxar de verdade.",mission:"Derrotar 5 tipos diferentes de chefes.",complete:function(){return save.defeatedBossTypes.length>=5;}},
+    {id:"cinema",name:"Cinema",icon:"🍿",description:"Um vale cinema completo com direito ao filme que você escolher.",mission:"Matar 20.000 inimigos no total, acumulados entre as partidas.",complete:function(){return save.totalKills>=20000;}},
+    {id:"princesa",name:"Dia de Princesa em Casa",icon:"👑",description:"Um dia inteiro de mimos em casa, cuidados, comida pronta e zero estresse.",mission:"Chegar à última fase: desbloquear a Academia.",complete:function(){return save.unlockedMaps.includes("gym");}},
+    {id:"pedido",name:"Peça Qualquer Coisa",icon:"💝",description:"Prêmio máximo! Direito a fazer um pedido à sua escolha.",mission:"Zerar o jogo: sobreviver por pelo menos 10 minutos em cada mapa e derrotar os 6 tipos de chefes.",complete:function(){return mapDefs.every(function(map){return (Number(save.mapBestTimes[map.id])||0)>=600;})&&BOSS_TYPE_IDS.every(function(id){return save.defeatedBossTypes.includes(id);});}}
+  ];
   function getMapDef(id){return mapDefs.find(function(item){return item.id===id;})||mapDefs[0];}
   function getMapIndex(id){const index=mapDefs.findIndex(function(item){return item.id===id;});return Math.max(0,index);}
   function mapStrengthMultiplier(id){return 1+getMapIndex(id)*.10;}
@@ -270,7 +290,9 @@
     infiniteCoins: false, allWearablesMode: false, allMapsMode:false,
     discoveries: [], nextBonusRunAt: null,
     selectedMapId:"beach",unlockedMaps:["beach"],mapBestTimes:{},
-    selectedStartingWearableId:"giant-pen",selectedStartingWearables:{hand:"giant-pen",footwear:null,clothing:null,head:null},discoveredWearables:["giant-pen"]
+    selectedStartingWearableId:"giant-pen",selectedStartingWearables:{hand:"giant-pen",footwear:null,clothing:null,head:null},discoveredWearables:["giant-pen"],
+    matchesPlayed:0,bestRunKills:0,encounteredMonsters:[],defeatedBossTypes:[],unlockedVouchers:[],redeemedVouchers:[],
+    voucherFlags:{rareOrEpicEquipped:false,highHeelsEquipped:false}
   };
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -312,7 +334,14 @@
         mapBestTimes: data.mapBestTimes && typeof data.mapBestTimes==="object" ? data.mapBestTimes : {},
         selectedStartingWearableId: selectedStartingWearables.hand || defaults.selectedStartingWearableId,
         selectedStartingWearables: selectedStartingWearables,
-        discoveredWearables: discoveredWearables
+        discoveredWearables: discoveredWearables,
+        matchesPlayed: Math.max(Number(data.matchesPlayed)||0,Number(data.runs)||0),
+        bestRunKills: Math.max(0,Number(data.bestRunKills)||0),
+        encounteredMonsters: Array.isArray(data.encounteredMonsters)?Array.from(new Set(data.encounteredMonsters.filter(function(id){return !!enemyDefs[id];}))):[],
+        defeatedBossTypes: Array.isArray(data.defeatedBossTypes)?Array.from(new Set(data.defeatedBossTypes.filter(function(id){return BOSS_TYPE_IDS.includes(id);}))):[],
+        unlockedVouchers: Array.isArray(data.unlockedVouchers)?Array.from(new Set(data.unlockedVouchers.filter(function(id){return voucherDefinitions.some(function(v){return v.id===id;});}))):[],
+        redeemedVouchers: Array.isArray(data.redeemedVouchers)?Array.from(new Set(data.redeemedVouchers.filter(function(id){return voucherDefinitions.some(function(v){return v.id===id;});}))):[],
+        voucherFlags: Object.assign({},defaults.voucherFlags,data.voucherFlags||{})
       });
     } catch (_) { return clone(defaults); }
   }
@@ -326,6 +355,7 @@
   let toastTimer = null;
   let pendingChoices = 0;
   let wearablePrepSlot = "hand";
+  checkVoucherUnlocks();
 
   const BEACH_BASE = { rx: 2050, ry: 1580 };
   const BEACH_SCALE = 1.15;
