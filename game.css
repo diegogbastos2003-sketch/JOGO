@@ -1466,7 +1466,7 @@ body.adventure-themed-screen .prep-start-dock .prep-launch:hover b{transform:tra
   }
   body.adventure-themed-screen .prep-start-dock .deployment-summary{display:none}
   body.adventure-themed-screen .prep-start-dock .deployment-actions{
-    display:grid;grid-template-columns:75px minmax(0,1fr);width:100%;gap:7px;
+    display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:7px;
   }
   body.adventure-themed-screen .prep-start-dock .deployment-actions .btn{
     min-height:46px;padding:9px 7px;font-size:8px;
@@ -2594,25 +2594,28 @@ body.game-active .special-button.special-button-overlay small{
 }
 
 
-/* Menu principal: seis opções, alinhadas às seis faixas da arte de fundo. */
-.home-menu-button:nth-child(1){--button-top:39.2%}
-.home-menu-button:nth-child(2){--button-top:48.8%}
-.home-menu-button:nth-child(3){--button-top:58.4%}
-.home-menu-button:nth-child(4){--button-top:68%}
-.home-menu-button:nth-child(5){--button-top:77.6%}
-.home-menu-button:nth-child(6){--button-top:87.2%}
-.home-menu-button{height:9%;background:linear-gradient(105deg,rgba(111,39,70,1),rgba(170,61,96,1) 54%,rgba(126,43,75,1))}
+/* Menu principal: sete opções em sequência, sem misturar os atalhos com a preparação. */
+.home-menu-button:nth-child(1){--button-top:36.2%}
+.home-menu-button:nth-child(2){--button-top:44.0%}
+.home-menu-button:nth-child(3){--button-top:51.8%}
+.home-menu-button:nth-child(4){--button-top:59.6%}
+.home-menu-button:nth-child(5){--button-top:67.4%}
+.home-menu-button:nth-child(6){--button-top:75.2%}
+.home-menu-button:nth-child(7){--button-top:83.0%}
+.home-menu-button{height:7.2%;background:linear-gradient(105deg,rgba(111,39,70,1),rgba(170,61,96,1) 54%,rgba(126,43,75,1))}
 .home-menu-button-start{background:linear-gradient(105deg,rgba(154,55,91,1),rgba(210,91,125,1) 54%,rgba(157,54,92,1))}
+.home-menu-button-shop{background:linear-gradient(105deg,rgba(135,74,54,1),rgba(190,119,75,1) 54%,rgba(133,65,52,1))}
 .home-menu-button-vouchers{background:linear-gradient(105deg,rgba(123,46,83,1),rgba(193,91,132,1) 54%,rgba(136,53,94,1))}
 .home-menu-button-vouchers .home-menu-icon{color:#ffe3ed;text-shadow:0 2px 1px #54263c,0 0 10px rgba(255,219,230,.55)}
 @media(max-width:700px){
-  .home-menu-button{height:9%}
-  .home-menu-button:nth-child(1){--button-top:39.2%}
-  .home-menu-button:nth-child(2){--button-top:48.8%}
-  .home-menu-button:nth-child(3){--button-top:58.4%}
-  .home-menu-button:nth-child(4){--button-top:68%}
-  .home-menu-button:nth-child(5){--button-top:77.6%}
-  .home-menu-button:nth-child(6){--button-top:87.2%}
+  .home-menu-button{height:7.2%}
+  .home-menu-button:nth-child(1){--button-top:36.2%}
+  .home-menu-button:nth-child(2){--button-top:44.0%}
+  .home-menu-button:nth-child(3){--button-top:51.8%}
+  .home-menu-button:nth-child(4){--button-top:59.6%}
+  .home-menu-button:nth-child(5){--button-top:67.4%}
+  .home-menu-button:nth-child(6){--button-top:75.2%}
+  .home-menu-button:nth-child(7){--button-top:83.0%}
 }
 
 /* Vales da vida real: cupons em papel rosa, com missão e carimbo de resgate. */
