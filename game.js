@@ -1304,7 +1304,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
         damage: 1 + (save.activeUpgrades.damage ? save.upgrades.damage : 0) * 0.08,
         move: (225 + (save.activeUpgrades.speed ? save.upgrades.speed : 0) * 11) * 0.616,
         magnet: 92 + (save.activeUpgrades.magnet ? save.upgrades.magnet : 0) * 22,
-        area: 1, attackSpeed: 1, baseAttackSpeed: 1, resistance: 1
+        area: 1, basicAttackArea: 1, attackSpeed: 1, baseAttackSpeed: 1, resistance: 1
       },
       rhinitisChains: [], mathChallengeOpen: false
     };
@@ -1450,7 +1450,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     const baseMove=(225+save.upgrades.speed*11)*.616;
     const damageNow=pct(game.stats.damage,baseDamage);
     const attackSpeedNow=pct(game.stats.baseAttackSpeed||1,1);
-    const areaNow=pct(game.stats.area||1,1);
+    const areaNow=pct(game.stats.basicAttackArea||1,1);
     const moveNow=pct(game.stats.move,baseMove);
     const damageTakenNow=pct(game.stats.resistance||1,1);
     const skills=Object.keys(skillDefs).filter(function(id){return (game.skills[id]||0)<skillDefs[id].max;}).map(function(id){
@@ -1460,7 +1460,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     const stats=[
       {id:"damage",type:"stat",name:"Treino de Pilates",icon:"",desc:"Dano: "+damageNow+"% → "+pct(game.stats.damage*1.2,baseDamage)+"% do valor inicial (+20% sobre o dano atual).",rarity:"Comum"},
       {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"",desc:"Velocidade de ataque: "+attackSpeedNow+"% → "+pct((game.stats.baseAttackSpeed||1)*1.2,1)+"% do valor inicial (+20% sobre a velocidade atual).",rarity:"Comum"},
-      {id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"Área dos efeitos: "+areaNow+"% → "+pct((game.stats.area||1)*1.12,1)+"% do valor inicial.",rarity:"Comum"},
+      {id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"Tamanho e alcance dos ataques básicos: "+areaNow+"% → "+pct((game.stats.basicAttackArea||1)*1.12,1)+"% do valor inicial (+12% por escolha).",rarity:"Comum"},
       {id:"hp",type:"stat",name:"Guaraná Zero",icon:"",desc:"Vida máxima: "+game.player.maxHp+" → "+(game.player.maxHp+40)+" pontos (+40).",rarity:"Comum"},
       {id:"resistance",type:"stat",name:"Cobertor",icon:"",desc:"Dano recebido: "+damageTakenNow+"% → "+pct((game.stats.resistance||1)*.78,1)+"% do normal (-22% sobre o valor atual).",rarity:"Comum"},
       {id:"magnet",type:"stat",name:"Encomenda da Shopee",icon:"",desc:"Alcance de coleta: "+Math.round(game.stats.magnet)+" → "+Math.round(game.stats.magnet+55)+" unidades (+55).",rarity:"Comum"}
@@ -1524,7 +1524,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     }
     if (option.id === "damage") game.stats.damage *= 1.2;
     if (option.id === "attackSpeed") {game.stats.baseAttackSpeed=(game.stats.baseAttackSpeed||1)*1.2;game.stats.attackSpeed=game.stats.baseAttackSpeed;}
-    if (option.id === "area") game.stats.area *= 1.12;
+    if (option.id === "area") game.stats.basicAttackArea = (game.stats.basicAttackArea||1) * 1.12;
     if (option.id === "move") game.stats.move *= 1.07;
     if (option.id === "hp") { const hpBonus=40*((game.wearableMultipliers&&game.wearableMultipliers.maxHp)||1); game.player.maxHp += hpBonus; game.player.hp = Math.min(game.player.maxHp, game.player.hp + hpBonus); }
     if (option.id === "resistance") game.stats.resistance *= 0.78;
@@ -1712,7 +1712,8 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     }
     if (id === "zoltraak" && manual && game.shotTimer <= 0) {
       const angle = Math.atan2(game.aim.y, game.aim.x);
-      game.effects.push({ type: "zoltraakSeal", x: p.x + Math.cos(angle) * 30, y: p.y + Math.sin(angle) * 30, angle: angle, radius: 48, life: 0.46, max: 0.46 });
+      const attackAreaScale=(game.stats.area||1)*(game.stats.basicAttackArea||1);
+      game.effects.push({ type: "zoltraakSeal", x: p.x + Math.cos(angle) * 30, y: p.y + Math.sin(angle) * 30, angle: angle, radius: 48*attackAreaScale, life: 0.46, max: 0.46 });
       fireProjectile("zoltraak", 205, 42, 18, "#b7a5ef", 7, 58, angle);
       if(game.skills.pepper)createPepperTrail(angle);
       game.shotTimer = 1.3 / game.stats.attackSpeed;
@@ -1723,8 +1724,8 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       const pingShot={
         x:p.x+Math.cos(angle)*22,y:p.y+Math.sin(angle)*22,
         vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
-        speed:speed,damage:8*game.stats.damage*stillWaterDamageMultiplier()*(1+(game.skills.piercing||0)*.05),radius:6*game.stats.area,
-        color:"#e9f1a3",type:"pingpong",life:4.7*(game.stats.range||1),bounces:9,
+        speed:speed,damage:8*game.stats.damage*stillWaterDamageMultiplier()*(1+(game.skills.piercing||0)*.05),radius:6*game.stats.area*(game.stats.basicAttackArea||1),
+        color:"#e9f1a3",type:"pingpong",life:4.7*(game.stats.range||1),bounces:9,areaScale:(game.stats.area||1)*(game.stats.basicAttackArea||1),
         hitEnemies:[],basicAttack:true
       };
       game.projectiles.push(pingShot);
@@ -1735,9 +1736,9 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
           x:p.x-Math.cos(angle)*22,y:p.y-Math.sin(angle)*22,
           vx:-pingShot.vx,vy:-pingShot.vy,hitEnemies:[],mirrorEcho:true
         }));
-        game.effects.push({type:"pingpongServe",x:p.x,y:p.y,angle:angle+Math.PI,radius:30,life:.25,max:.25});
+        game.effects.push({type:"pingpongServe",x:p.x,y:p.y,angle:angle+Math.PI,radius:30*(game.stats.area||1)*(game.stats.basicAttackArea||1),life:.25,max:.25});
       }
-      game.effects.push({ type: "pingpongServe", x: p.x, y: p.y, angle: angle, radius: 30, life: 0.25, max: 0.25 });
+      game.effects.push({ type: "pingpongServe", x: p.x, y: p.y, angle: angle, radius: 30*(game.stats.area||1)*(game.stats.basicAttackArea||1), life: 0.25, max: 0.25 });
       triggerPlayerAction("singShot", 0.2, angle);
       if (game.skills.pepper) createPepperTrail(angle);
       game.shotTimer = 0.5 / game.stats.attackSpeed;
@@ -3732,10 +3733,14 @@ function updateSkills(dt) {
   function extDamageArc(angle,range,halfAngle,damage,knockback){const p=game.player,bonus=(save.selectedAttack==="water"||save.selectedAttack==="cuteGaze")?stillWaterDamageMultiplier():1;game.enemies.forEach(e=>{if(e.dead)return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<range+e.r&&Math.abs(extAngleDelta(a,angle))<=halfAngle){const hitDamage=damage*game.stats.damage*bonus;damageEnemy(e,hitDamage,knockback,true);applyImpactWave(e,{vx:Math.cos(angle),vy:Math.sin(angle),damage:hitDamage});}});}
 
   fireProjectile=function(type,speed,damage,radius,color,pierce,splash,forcedAngle,originPoint){
+    const attackId=save.selectedAttack||"taylor";
+    const isBasicAttackProjectile=(type==="note"&&attackId==="taylor")||(type==="zoltraak"&&attackId==="zoltraak")||(type==="kunai"&&attackId==="clones")||(type==="hairPellet"&&attackId==="hairShotgun");
+    const basicAreaScale=isBasicAttackProjectile?(game.stats.basicAttackArea||1):1;
     const before=game?game.projectiles.length:0;
     oldFireProjectile(type,speed,damage,radius,color,pierce,splash,forcedAngle,originPoint);
     if(!game||game.projectiles.length<=before)return;
-    const shot=game.projectiles[game.projectiles.length-1],attackId=save.selectedAttack;
+    const shot=game.projectiles[game.projectiles.length-1];
+    if(isBasicAttackProjectile){shot.radius*=basicAreaScale;shot.splash=(shot.splash||0)*basicAreaScale;shot.areaScale=(shot.areaScale||1)*basicAreaScale;}
      const piercingLevel=game.skills.piercing||0;if(piercingLevel)shot.damage*=1+piercingLevel*.05;
     if(type==="note"&&attackId==="taylor"){
       shot.basicAttack=true;shot.damage*=stillWaterDamageMultiplier();
@@ -3752,7 +3757,7 @@ function updateSkills(dt) {
       if(game.skills.piercing)shot.pierce=Math.max(shot.pierce,game.skills.piercing);
     }
     if(type==="hairPellet"){
-      shot.maxRange=(shot.maxRange||300)*(game.stats.range||1);shot.distanceTravelled=0;shot.initialDamage=shot.damage;
+      shot.maxRange=(shot.maxRange||300)*(game.stats.range||1)*(attackId==="hairShotgun"?(game.stats.basicAttackArea||1):1);shot.distanceTravelled=0;shot.initialDamage=shot.damage;
     }
     const eligible=(type==="note"&&attackId==="taylor")||
       (type==="zoltraak"&&attackId==="zoltraak")||
@@ -3776,7 +3781,7 @@ function updateSkills(dt) {
     if(id==="water"){
       if(game.autoTimer<=0){
         const angle=Math.atan2(game.aim.y,game.aim.x);
-        const range=215*game.stats.area*(game.stats.range||1);
+        const range=215*game.stats.area*(game.stats.basicAttackArea||1)*(game.stats.range||1);
         extEffect("waterSlash",p.x,p.y,range,.48,{angle:angle});
         extDamageArc(angle,range,Math.PI/3,31,95);
         if(game.skills.pepper)createPepperArc(p.x,p.y,range,angle,Math.PI*2/3);
@@ -3802,24 +3807,24 @@ function updateSkills(dt) {
       const manual=game.mouseDown||game.keyboardFire||game.touchFire;
       if(manual&&game.shotTimer<=0&&!p.crouching){p.crouching=true;p.shellUntil=game.elapsed+1.12;p.shellImpactAt=p.shellUntil;p.shellImpacted=false;game.shotTimer=5.8/game.stats.attackSpeed;triggerPlayerAction("shellCrouch",1.12,Math.atan2(game.aim.y,game.aim.x));extEffect("shellCharge",p.x,p.y,70,1.12,{});}
       p.crouching=game.elapsed<(p.shellUntil||0);
-      if(p.shellImpactAt&&game.elapsed>=p.shellImpactAt&&!p.shellImpacted){p.shellImpacted=true;p.crouching=false;const radius=225*game.stats.area;game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<radius+e.r){damageEnemy(e,48*game.stats.damage*stillWaterDamageMultiplier(),240,true);const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*58;e.y+=Math.sin(a)*58;e.stunUntil=Math.max(e.stunUntil||0,game.elapsed+.5);}});extEffect("shellWave",p.x,p.y,radius,.62,{});if(game.skills.pepper)createPepperRing(p.x,p.y,radius);burst(p.x,p.y,"#e7d4aa",20);p.shellImpactAt=0;}return;
+      if(p.shellImpactAt&&game.elapsed>=p.shellImpactAt&&!p.shellImpacted){p.shellImpacted=true;p.crouching=false;const radius=225*game.stats.area*(game.stats.basicAttackArea||1);game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<radius+e.r){damageEnemy(e,48*game.stats.damage*stillWaterDamageMultiplier(),240,true);const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*58;e.y+=Math.sin(a)*58;e.stunUntil=Math.max(e.stunUntil||0,game.elapsed+.5);}});extEffect("shellWave",p.x,p.y,radius,.62,{});if(game.skills.pepper)createPepperRing(p.x,p.y,radius);burst(p.x,p.y,"#e7d4aa",20);p.shellImpactAt=0;}return;
     }
     if(id==="cuteGaze"){
       const level=game.skills.cuteGaze||0;
       if(!game.gazeNext)game.gazeNext=game.elapsed+.25;
       if(game.elapsed>=game.gazeNext){
-        const angle=Math.atan2(game.aim.y,game.aim.x),range=430*game.stats.area;
+        const angle=Math.atan2(game.aim.y,game.aim.x),range=430*game.stats.area*(game.stats.basicAttackArea||1);
         const eyeX=p.x+Math.cos(angle)*8;
         const eyeY=p.y-39+Math.sin(angle)*8;
         extDamageArc(angle,range,.12,2.8+level*1.2,0);
-        extEffect("cuteGaze",eyeX,eyeY,range,.22,{angle:angle,length:range});
+        extEffect("cuteGaze",eyeX,eyeY,range,.22,{angle:angle,length:range,attackAreaScale:game.stats.basicAttackArea||1});
         if(game.skills.pepper)createPepperTrail(angle);
         const mirrorLevel=game.skills.mirrorMakeup||0;
         const mirrorChance=Math.min(.80,.25+(mirrorLevel-1)*.1375);
         if(mirrorLevel>0&&Math.random()<mirrorChance){
           const reverse=angle+Math.PI;
           extDamageArc(reverse,range,.12,2.8+level*1.2,0);
-          extEffect("cuteGaze",p.x+Math.cos(reverse)*8,p.y-39+Math.sin(reverse)*8,range,.22,{angle:reverse,length:range,mirrorEcho:true});
+          extEffect("cuteGaze",p.x+Math.cos(reverse)*8,p.y-39+Math.sin(reverse)*8,range,.22,{angle:reverse,length:range,mirrorEcho:true,attackAreaScale:game.stats.basicAttackArea||1});
           if(game.skills.pepper)createPepperTrail(reverse);
         }
         game.gazeNext=game.elapsed+.12/game.stats.attackSpeed;
@@ -3828,17 +3833,17 @@ function updateSkills(dt) {
     }
     if(id==="paintOrbit"){
       const level=game.skills.paintOrbit||0;game.paintHitTimers=game.paintHitTimers||new WeakMap();
-      const radius=124*game.stats.area,orbitSpeed=1.9*game.stats.attackSpeed;
+      const paintAreaScale=(game.stats.area||1)*(game.stats.basicAttackArea||1),radius=124*paintAreaScale,orbitSpeed=1.9*game.stats.attackSpeed;
       game.paintPepperNext=game.paintPepperNext||[0,0];
       for(let i=0;i<2;i++){
         const a=game.elapsed*orbitSpeed+i*Math.PI,bx=p.x+Math.cos(a)*radius,by=p.y+Math.sin(a)*radius;
-        extEffect("paintTrail",bx,by,12,.16,{hue:i});
+        extEffect("paintTrail",bx,by,12*paintAreaScale,.16,{hue:i});
         if(game.skills.pepper&&game.elapsed>=(game.paintPepperNext[i]||0)){
           createPepperTrail(a+Math.PI/2,{x:bx,y:by},{length:86,width:20+(game.skills.pepper||0)*3,life:1.1});
           game.paintPepperNext[i]=game.elapsed+.13;
         }
         game.enemies.forEach(e=>{
-          if(e.dead||Math.hypot(e.x-bx,e.y-by)>e.r+17)return;
+          if(e.dead||Math.hypot(e.x-bx,e.y-by)>e.r+17*paintAreaScale)return;
           const last=game.paintHitTimers.get(e)||0;
           if(game.elapsed-last>.34/game.stats.attackSpeed){
             game.paintHitTimers.set(e,game.elapsed);
@@ -4087,19 +4092,19 @@ function updateSkills(dt) {
       ctx.shadowColor="#ff3fa9";
       ctx.shadowBlur=34;
       ctx.strokeStyle="rgba(255,65,166,.96)";
-      ctx.lineWidth=27;
+      ctx.lineWidth=27*(e.attackAreaScale||1);
       ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
 
       ctx.shadowColor="#ff72bf";
       ctx.shadowBlur=25;
       ctx.strokeStyle="rgba(255,112,194,.99)";
-      ctx.lineWidth=16;
+      ctx.lineWidth=16*(e.attackAreaScale||1);
       ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
 
       ctx.shadowColor="#ffd2ed";
       ctx.shadowBlur=15;
       ctx.strokeStyle="rgba(255,220,241,.99)";
-      ctx.lineWidth=6;
+      ctx.lineWidth=6*(e.attackAreaScale||1);
       ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
 
       // Brilhos móveis percorrem o feixe e destacam o sentido do disparo.
@@ -4161,7 +4166,7 @@ function updateSkills(dt) {
     else if(e.type==="shellCharge"||e.type==="shellWave"){ctx.globalAlpha=e.type==="shellCharge"?.28:1-progress;ctx.strokeStyle="#e7d4aa";ctx.shadowColor="#f8e8c8";ctx.shadowBlur=16;ctx.lineWidth=e.type==="shellWave"?8:4;ctx.beginPath();ctx.arc(0,0,e.type==="shellWave"?e.radius*progress:e.radius,0,Math.PI*2);ctx.stroke();if(e.type==="shellWave"){ctx.fillStyle="rgba(239,220,178,.18)";ctx.beginPath();ctx.arc(0,0,e.radius*progress,0,Math.PI*2);ctx.fill();}}
     else if(e.type==="biteMouth"){ctx.rotate(e.angle||0);ctx.globalAlpha=1-progress;ctx.fillStyle="#9f475e";ctx.strokeStyle="#542b42";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,25+Math.sin(progress*Math.PI)*13,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#fff5e8";ctx.beginPath();for(let i=0;i<5;i++){const xx=-19+i*9;ctx.moveTo(xx,-9);ctx.lineTo(xx+4,-9);ctx.lineTo(xx+2,-2);ctx.closePath();}ctx.fill();}
     else if(e.type==="pequiPuddle"){const rr=e.radius*(.88+.08*Math.sin(game.elapsed*5));ctx.globalAlpha=.58;ctx.fillStyle="#a9b852";ctx.strokeStyle="#596d35";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,rr,rr*.68,Math.sin(game.elapsed)*.15,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.globalAlpha=.8;for(let i=0;i<7;i++){const a=i*Math.PI*2/7+game.elapsed*.3;ctx.fillStyle="#d1d66b";ctx.beginPath();ctx.arc(Math.cos(a)*rr*.65,Math.sin(a)*rr*.4,3,0,Math.PI*2);ctx.fill();}}
-    else if(e.type==="paintTrail"){ctx.globalAlpha=.76;ctx.strokeStyle=e.hue?"#ef80aa":"#69b9d0";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-12,5);ctx.quadraticCurveTo(0,-8,13,5);ctx.stroke();}
+    else if(e.type==="paintTrail"){const scale=(e.radius||12)/12;ctx.globalAlpha=.76;ctx.strokeStyle=e.hue?"#ef80aa":"#69b9d0";ctx.lineWidth=5*scale;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-12*scale,5*scale);ctx.quadraticCurveTo(0,-8*scale,13*scale,5*scale);ctx.stroke();}
     
     else if(e.type==="dipironaShield"){ctx.globalAlpha=.52;ctx.strokeStyle="#c5ebf7";ctx.lineWidth=4;ctx.shadowColor="#dff9ff";ctx.shadowBlur=15;ctx.beginPath();ctx.arc(0,0,45,0,Math.PI*2);ctx.stroke();}
     else if(e.type==="pepperTrail"){
@@ -4183,7 +4188,7 @@ function updateSkills(dt) {
   drawSkills=function(ctx,x,y){
     oldDrawSkills(ctx,x,y);const p=game.player;
     if(game.skills.dipirona&&game.elapsed<(p.dipironaUntil||0)){ctx.save();ctx.strokeStyle="#c8edf8";ctx.shadowColor="#ddfaff";ctx.shadowBlur=18;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(x,y,39+Math.sin(game.elapsed*13)*3,0,Math.PI*2);ctx.stroke();ctx.fillStyle="rgba(201,239,248,.08)";ctx.beginPath();ctx.arc(x,y,37,0,Math.PI*2);ctx.fill();ctx.restore();}
-    if(game.skills.paintOrbit||save.selectedAttack==="paintOrbit"){for(let i=0;i<2;i++){const a=game.elapsed*1.9+i*Math.PI,xx=x+Math.cos(a)*124,yy=y+Math.sin(a)*124;ctx.save();ctx.translate(xx,yy);ctx.rotate(a+.4);ctx.fillStyle=i?"#ed86a9":"#73bacd";ctx.strokeStyle="#594b57";ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(-3,-17,6,26,3);ctx.fill();ctx.stroke();ctx.fillStyle="#d2aa78";ctx.beginPath();ctx.moveTo(-5,-16);ctx.lineTo(0,-28);ctx.lineTo(5,-16);ctx.closePath();ctx.fill();ctx.restore();}}
+    if(game.skills.paintOrbit||save.selectedAttack==="paintOrbit"){const paintAreaScale=(game.stats.area||1)*(game.stats.basicAttackArea||1);for(let i=0;i<2;i++){const a=game.elapsed*1.9+i*Math.PI,xx=x+Math.cos(a)*124*paintAreaScale,yy=y+Math.sin(a)*124*paintAreaScale;ctx.save();ctx.translate(xx,yy);ctx.rotate(a+.4);ctx.scale(paintAreaScale,paintAreaScale);ctx.fillStyle=i?"#ed86a9":"#73bacd";ctx.strokeStyle="#594b57";ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(-3,-17,6,26,3);ctx.fill();ctx.stroke();ctx.fillStyle="#d2aa78";ctx.beginPath();ctx.moveTo(-5,-16);ctx.lineTo(0,-28);ctx.lineTo(5,-16);ctx.closePath();ctx.fill();ctx.restore();}}
     if(game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until){for(let i=0;i<2;i++){const a=game.elapsed*3.3+i*Math.PI,xx=x+Math.cos(a)*112,yy=y+Math.sin(a)*112,handX=x+(i===0?-10:10),handY=y+3;ctx.save();ctx.strokeStyle="#e6cfaa";ctx.lineWidth=2.4;ctx.lineCap="round";ctx.shadowColor="rgba(230,207,170,.55)";ctx.shadowBlur=5;ctx.beginPath();ctx.moveTo(handX,handY);ctx.quadraticCurveTo(x+(xx-x)*.48+(i===0?-8:8),y+(yy-y)*.48-7,xx,yy);ctx.stroke();ctx.fillStyle="#d9c39d";ctx.beginPath();ctx.arc(handX,handY,2.2,0,Math.PI*2);ctx.fill();ctx.translate(xx,yy);ctx.rotate(a);ctx.strokeStyle=i?"#e8a6d0":"#8ccad5";ctx.lineWidth=4;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#f5e8df";ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();ctx.restore();}ctx.save();ctx.fillStyle="#e6b76f";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText("CICI",x,y+38);ctx.restore();}
     if(p.crouching){ctx.save();ctx.strokeStyle="#d5b98c";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x-13,y-9);ctx.quadraticCurveTo(x-25,y-30,x-8,y-30);ctx.moveTo(x+13,y-9);ctx.quadraticCurveTo(x+25,y-30,x+8,y-30);ctx.stroke();ctx.fillStyle="#e7d0ab";ctx.beginPath();ctx.ellipse(x,y-4,13,8,0,0,Math.PI*2);ctx.fill();ctx.restore();}
   };
