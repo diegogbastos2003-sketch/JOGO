@@ -2600,7 +2600,7 @@ function updateSkills(dt) {
           recordIncomingDamage(enemy.type,incomingDamage*game.stats.resistance);
           p.hp-=incomingDamage*game.stats.resistance;
           if(!enemy.boss){p.hurtUntil=game.elapsed+.82;p.invulnerable=true;}
-          if(enemy.type==="handBoss"&&game.elapsed>=(p.handBossStunReadyAt||0)){p.stunnedUntil=Math.max(p.stunnedUntil||0,game.elapsed+.85);p.handBossStunReadyAt=game.elapsed+5.2;}
+          if(enemy.type==="handBoss"&&game.elapsed>=(p.handBossStunReadyAt||0)){p.stunnedUntil=Math.max(p.stunnedUntil||0,game.elapsed+1.275);p.handBossStunReadyAt=game.elapsed+5.2;}
           triggerPlayerAction("hurt",0.34,Math.atan2(p.y-enemy.y,p.x-enemy.x));
           const angle=Math.atan2(p.y-enemy.y,p.x-enemy.x);
           p.x+=Math.cos(angle)*23;p.y+=Math.sin(angle)*23;burst(p.x,p.y,"#f7a4ae",8);
