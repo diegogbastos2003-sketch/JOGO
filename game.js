@@ -1080,15 +1080,14 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
         '</header>'+
         '<div class="boss-track" id="bossTrack"><span id="bossFill"></span></div>'+
         '<div class="bonus-run-banner" id="bonusRunBanner" style="display:none">✦ PARTIDA BÔNUS · OURO EM DOBRO ✦</div>'+
-        '<div class="canvas-wrap"><canvas class="game-canvas" id="gameCanvas" aria-label="Campo de batalha da Aventura de Letilça"></canvas></div>'+
-        '<footer class="arena-bottom">'+
-          '<div class="controls-note"><span class="controls-label">CONTROLES</span><span>WASD / setas para mover · mouse para mirar</span></div>'+
-          '<div class="arena-actions">'+
-            '<button class="special-button" id="specialButton" data-action="use-special" type="button">'+renderItemIcon(special.id)+'<span class="special-button-copy">'+special.name+'<small id="specialStatus">DISPONÍVEL · RECARGA '+special.cooldown+'S</small></span></button>'+
+        '<div class="canvas-wrap">'+
+          '<canvas class="game-canvas" id="gameCanvas" aria-label="Campo de batalha da Aventura de Letilça"></canvas>'+
+          '<div class="arena-overlay-actions"><div class="arena-actions">'+
             '<button class="pause-button" data-action="pause-game" type="button">Ⅱ PAUSAR</button>'+
             '<button class="pause-button quit-button" data-action="quit-game" type="button">SAIR</button>'+
-          '</div>'+
-        '</footer>'+
+          '</div></div>'+
+          '<button class="special-button special-button-overlay" id="specialButton" data-action="use-special" type="button">'+renderItemIcon(special.id)+'<span class="special-button-copy">'+special.name+'<small id="specialStatus">DISPONÍVEL · RECARGA '+special.cooldown+'S</small></span></button>'+
+        '</div>'+
       '</section>';
     startGame();
     updateFullscreenButton();
