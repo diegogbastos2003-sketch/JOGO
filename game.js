@@ -1476,7 +1476,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       isBonusRun: isBonusRun,
       mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapEnemyHp:mapEnemyHpMultiplier(save.selectedMapId||"beach"),mapEnemyDamage:mapEnemyDamageMultiplier(save.selectedMapId||"beach"),mapEnemySpawn:mapEnemySpawnMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
-      lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMonsterSpeechAt:8+Math.random()*6, monsterSpeech:null, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, nextProfessorAt: 480, bossCount: 0, carPass: null,
+      lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMonsterSpeechAt:4+Math.random()*3, monsterSpeech:null, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, nextProfessorAt: 480, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
       equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:2.4,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
@@ -2494,7 +2494,7 @@ function updateSkills(dt) {
       const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapHpStrength*basicGrowth;
       game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size,sizeScale:size,hp:hp,maxHp:hp,
         speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*mapDamageStrength*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
-        coins:def.coins,coinChance:def.coinChance,coinMin:def.coinMin,coinMax:def.coinMax,xp:def.xp,boss:!!def.boss,nextSpeechAt:def.boss&&monsterSpeechLine(type)?t+15:0,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():type==="zooMonkey"?2.5+Math.random()*1.2:2.2+Math.random()*1.5,poopWindup:0,poopTarget:null,
+        coins:def.coins,coinChance:def.coinChance,coinMin:def.coinMin,coinMax:def.coinMax,xp:def.xp,boss:!!def.boss,nextSpeechAt:def.boss&&monsterSpeechLine(type)?t+12:0,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():type==="zooMonkey"?2.5+Math.random()*1.2:2.2+Math.random()*1.5,poopWindup:0,poopTarget:null,
         spitWindup:0,mouthOpenUntil:0,slowUntil:0,stunUntil:0,rootedUntil:0,dead:false,phase:Math.random()*Math.PI*2,variant:Math.floor(Math.random()*5),
         despawnAt:type==="fart"?t+8+Math.random()*4:undefined,dodgeAt:t+.3+Math.random()*.8,
         wanderAngle:Math.random()*Math.PI*2,wanderUntil:t+1+Math.random()*2});
@@ -3750,7 +3750,7 @@ function updateSkills(dt) {
       readyBoss.sort(function(a,b){return (a.nextSpeechAt||0)-(b.nextSpeechAt||0);});
       const boss=readyBoss[0];
       game.monsterSpeech={enemy:boss,text:monsterSpeechLine(boss.type),until:game.elapsed+4};
-      boss.nextSpeechAt=game.elapsed+15;
+      boss.nextSpeechAt=game.elapsed+12;
       return;
     }
     if(game.elapsed<(game.nextMonsterSpeechAt||0))return;
@@ -3762,7 +3762,7 @@ function updateSkills(dt) {
     if(!candidates.length){game.nextMonsterSpeechAt=game.elapsed+2;return;}
     const speaker=candidates[Math.floor(Math.random()*candidates.length)];
     game.monsterSpeech={enemy:speaker,text:monsterSpeechLine(speaker.type),until:game.elapsed+4};
-    game.nextMonsterSpeechAt=game.elapsed+14+Math.random()*8;
+    game.nextMonsterSpeechAt=game.elapsed+7+Math.random()*4;
   }
   function drawMonsterSpeechBubble(ctx,enemy,camX,camY){
     const bubble=game&&game.monsterSpeech;
