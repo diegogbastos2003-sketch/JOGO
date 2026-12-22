@@ -139,7 +139,7 @@
     hand: { name: "Mão da Cosquinha", hp: 28, speed: 46, damage: 8, coins: 2, xp: 8, r: 19 },
     onion: { name: "Cebola Mutante", hp: 35, speed: 39, damage: 10, coins: 3, xp: 10, r: 19 },
     pickle: { name: "Picles Mutante", hp: 22, speed: 65, damage: 7, coins: 2, xp: 7, r: 15 },
-    crowd: { name: "Multidão Invasora", hp: 48, speed: 43, damage: 10, coins: 4, xp: 13, r: 22 },
+    crowd: { name: "Multidão Invasora", hp: 33.6, speed: 43, damage: 10, coins: 4, xp: 13, r: 22 },
     snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 8, xp: 19, r: 20, zooAnimal:true },
     soap: { name: "Sabonete Escorregadio", hp: 94.875, speed: 75.9, damage: 9, coins: 7, xp: 15, r: 19 },
     migraine: { name: "Enxaqueca", hp: 96, speed: 43, damage: 13, coins: 9, xp: 21, r: 24 },
@@ -151,7 +151,7 @@
     handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 90, xp: 150, r: 57, boss: true },
     tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 120, xp: 190, r: 46, boss: true, zooAnimal:true },
     snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30, coins: 150, xp: 230, r: 58, boss: true, zooAnimal:true },
-    claustrophobiaBoss: { name: "Claustrofobia", hp: 2900, speed: 47, damage: 25, coins: 160, xp: 250, r: 58, boss: true },
+    claustrophobiaBoss: { name: "Claustrofobia", hp: 4060, speed: 23.5, damage: 25, coins: 160, xp: 250, r: 58, boss: true },
     ignoradorBoss: { name: "O Ignorador", hp: 2350, speed: 52, damage: 14.5, coins: 170, xp: 270, r: 60, boss: true },
     uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 8, xp: 18, r: 34 },
     astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 10, xp: 24, r: 25 },
@@ -2429,7 +2429,9 @@ function updateSkills(dt) {
             ? { windup: .72, dash: .88, dashSpeed: 490, interval: 3.5, chase: 1.34, weave: .52 }
             : enemy.type === "handBoss"
           ? { windup: .46, dash: 2.35, dashSpeed: 565, interval: 9.4, chase: 1.14, weave: .22 }
-          : { windup: .82, dash: .82, dashSpeed: 470, interval: 3.8, chase: 1.3, weave: .12 };
+          : enemy.type === "claustrophobiaBoss"
+            ? { windup: .82, dash: .82, dashSpeed: 235, interval: 3.8, chase: 1.3, weave: .12 }
+            : { windup: .82, dash: .82, dashSpeed: 470, interval: 3.8, chase: 1.3, weave: .12 };
         enemy.attackTimer -= dt;
         if (enemy.attackTimer <= 0 && !(enemy.windup > 0) && !(enemy.dashUntil && game.elapsed < enemy.dashUntil)) {
           enemy.windup = config.windup;
@@ -3898,6 +3900,7 @@ function updateSkills(dt) {
       if(e.type==="astigmatismo")e.distortionPhase=Math.random()*6.28;
     });
   };
+  const CLAUSTRO_WALL_INTERVAL=10/1.5;
   function addClaustrophobiaWall(){
     if(!game||!game.claustroBounds)return;const p=game.player,b=game.claustroBounds;let vertical=(game.claustroWallCount||0)%2===0;
     if(vertical&&b.right-b.left<=1000)vertical=false;else if(!vertical&&b.bottom-b.top<=800)vertical=true;let wall=null;
@@ -3912,7 +3915,7 @@ function updateSkills(dt) {
     oldSpawnEnemy(selected);game.boss=game.enemies[game.enemies.length-1];const def=enemyDefs[selected],scale=1+Math.floor((game.bossCount||0)/3)*.28;
     game.boss.hp=def.hp*(1+game.elapsed/2000)*scale*(game.mapStrength||1);game.boss.maxHp=game.boss.hp;game.bossCount=(game.bossCount||0)+1;game.lastBossType=selected;if(selected==="claustrophobiaBoss"){
       game.boss.claustroStart=game.elapsed;game.claustroWalls=[];game.claustroWallCount=0;
-      game.claustroBounds={left:-BEACH.rx*.9,right:BEACH.rx*.9,top:-BEACH.ry*.9,bottom:BEACH.ry*.9};game.claustroNextWallAt=game.elapsed+10;
+      game.claustroBounds={left:-BEACH.rx*.9,right:BEACH.rx*.9,top:-BEACH.ry*.9,bottom:BEACH.ry*.9};game.claustroNextWallAt=game.elapsed+CLAUSTRO_WALL_INTERVAL;
     }else{game.claustroWalls=[];game.claustroBounds=null;game.claustroNextWallAt=0;}
     toast("CHEFE: "+def.name.toUpperCase()+"!");updateGameHud();
   };
@@ -3932,8 +3935,8 @@ function updateSkills(dt) {
       }
     });
     if(game.boss&&game.boss.type==="claustrophobiaBoss"&&!game.boss.dead){
-      if(!Array.isArray(game.claustroWalls)||!game.claustroBounds){game.claustroWalls=[];game.claustroWallCount=0;game.claustroBounds={left:-BEACH.rx*.9,right:BEACH.rx*.9,top:-BEACH.ry*.9,bottom:BEACH.ry*.9};game.claustroNextWallAt=game.elapsed+10;}
-      if(game.elapsed>=(game.claustroNextWallAt||Infinity)){addClaustrophobiaWall();game.claustroNextWallAt=game.elapsed+10;}
+      if(!Array.isArray(game.claustroWalls)||!game.claustroBounds){game.claustroWalls=[];game.claustroWallCount=0;game.claustroBounds={left:-BEACH.rx*.9,right:BEACH.rx*.9,top:-BEACH.ry*.9,bottom:BEACH.ry*.9};game.claustroNextWallAt=game.elapsed+CLAUSTRO_WALL_INTERVAL;}
+      if(game.elapsed>=(game.claustroNextWallAt||Infinity)){addClaustrophobiaWall();game.claustroNextWallAt=game.elapsed+CLAUSTRO_WALL_INTERVAL;}
     }else{game.claustroWalls=[];game.claustroBounds=null;game.claustroWallCount=0;game.claustroNextWallAt=0;}
     BEACH.rx=BEACH_BASE.rx*BEACH_SCALE;BEACH.ry=BEACH_BASE.ry*BEACH_SCALE;
     if(game.skills.dipirona&&game.elapsed<(p.dipironaUntil||0)&&p.hp<hpBefore){p.hp=hpBefore;burst(p.x,p.y,"#d6f2fa",5);}
