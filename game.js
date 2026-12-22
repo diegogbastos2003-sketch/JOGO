@@ -2731,9 +2731,14 @@ function updateSkills(dt) {
 
   function pickupAttractionRange(item) {
     const baseRange = game.stats.magnet + 55;
-    const passiveCoinXpBonus = item.type === "coin" || item.type === "xp" ? 35 : 0;
+    const isCurrency = item.type === "coin" || item.type === "xp";
+    const passiveCoinXpBonus = isCurrency ? 35 : 0;
     const coinRange = baseRange + passiveCoinXpBonus;
-    return coinRange * (item.type === "coin" && hasWearable("one-dollar") ? 1.6 : 1);
+    if (isCurrency) {
+      const coinBonus = item.type === "coin" && hasWearable("one-dollar") ? 1.6 : 1;
+      return coinRange * 0.5 * coinBonus;
+    }
+    return baseRange;
   }
 
   function spawnRestaurantFood(){
