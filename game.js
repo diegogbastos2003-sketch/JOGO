@@ -152,7 +152,7 @@
     migraine: { name: "Enxaqueca", hp: 96, speed: 64.5, damage: 7.8, coins: 52, coinChance: 0.7, coinMin: 40, coinMax: 64, xp: 21, r: 24 },
     milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 20, coinChance: 0.53, coinMin: 15, coinMax: 24, xp: 17, r: 20 },
     fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5.6, coins: 0, coinChance: 0, coinMin: 0, coinMax: 0, xp: 8, r: 15 },
-    mosquito: { name: "Pernilongo", hp: 25, speed: 106, damage: 7, coins: 7, coinChance: 0.43, coinMin: 5, coinMax: 8, xp: 12, r: 9 },
+    mosquito: { name: "Pernilongo", hp: 16.25, speed: 106, damage: 7, coins: 7, coinChance: 0.43, coinMin: 5, coinMax: 8, xp: 12, r: 9 },
     mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 163, coinChance: 1, coinMin: 125, coinMax: 200, xp: 35, r: 25 },
     bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 30.6, coins: 325, coinChance: 1, coinMin: 275, coinMax: 375, xp: 280, r: 54, boss: true },
     handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 238, coinChance: 1, coinMin: 200, coinMax: 275, xp: 150, r: 57, boss: true },
