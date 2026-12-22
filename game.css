@@ -2836,3 +2836,21 @@ body.game-active .special-button.special-button-overlay small{
   .home-menu-button:nth-child(5){top:76.2%!important}
   .home-menu-button:nth-child(6){top:85.4%!important}
 }
+
+
+/* Cursor de seleção: coração original recortado da arte da tela inicial. */
+.home-menu-pointer{
+  position:absolute;z-index:3;left:4.7%;top:40.45%;
+  width:3.4%;height:6.1%;display:block;opacity:0;
+  image-rendering:pixelated;pointer-events:none;
+  filter:drop-shadow(0 1px 1px rgba(63,22,44,.62));
+  transition:top .16s steps(4,end),filter .12s ease;
+}
+.home-menu-pointer.is-ready{opacity:1}
+.home-menu-button[data-pointer-active="true"]{outline:none!important}
+.home-menu-button[data-pointer-active="true"]:focus-visible{
+  outline:2px solid rgba(255,224,157,.85)!important;outline-offset:-3px!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .home-menu-pointer{transition:none}
+}
