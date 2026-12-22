@@ -269,11 +269,11 @@
     save.mapBestTimes[mapId]=Math.max(Number(save.mapBestTimes[mapId])||0,Number(time)||0);
     const next=mapDefs[getMapIndex(mapId)+1];
     if(next&&time>=600&&!save.allMapsMode&&!save.unlockedMaps.includes(next.id)){
-      save.unlockedMaps.push(next.id);persist();
+      save.unlockedMaps.push(next.id);persist();checkVoucherUnlocks();
       if(game&&game.mapId===mapId)toast("Novo mapa desbloqueado: "+next.name+"!");
       return true;
     }
-    persist();return false;
+    persist();checkVoucherUnlocks();return false;
   }
   function updateMapUnlockProgress(){
     if(!game||game.mapUnlockRecorded||game.elapsed<600)return;
@@ -491,7 +491,7 @@
   function getWearable(id){return wearableById[id]||null;}
   function hasWearable(id){return !!(game&&game.equipment&&Object.keys(game.equipment).some(function(slot){return game.equipment[slot]===id;}));}
   function wearableRarityClass(rarity){return ({Comum:"common",Raro:"rare","Épico":"epic","Lendário":"legendary"})[rarity]||"common";}
-  function rememberWearable(id){if(!wearableById[id])return;if(!Array.isArray(save.discoveredWearables))save.discoveredWearables=[];if(!save.discoveredWearables.includes(id)){save.discoveredWearables.push(id);persist();}}
+  function rememberWearable(id){if(!wearableById[id])return;if(!Array.isArray(save.discoveredWearables))save.discoveredWearables=[];if(!save.discoveredWearables.includes(id)){save.discoveredWearables.push(id);persist();}checkVoucherUnlocks();}
   function getAvailableWearables(){return save.allWearablesMode?wearableDefs:(save.discoveredWearables||[]).map(getWearable).filter(Boolean);}
   function canUseWearable(item){return !!(item&&(save.allWearablesMode||(save.discoveredWearables||[]).includes(item.id)));}
   function getStartingWearables(){return Object.assign({},defaults.selectedStartingWearables,save.selectedStartingWearables||{});}
@@ -1308,6 +1308,14 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       rhinitisChains: [], mathChallengeOpen: false
     };
     const startingWearables=getStartingWearables();Object.keys(wearableSlotLabels).forEach(function(slot){const item=getWearable(startingWearables[slot]);if(item&&item.slot===slot&&canUseWearable(item))game.equipment[slot]=item.id;});game.environment=environmentForTime(0);recalculateWearableStats();
+    if(!game.voucherStartRecorded){
+      game.voucherStartRecorded=true;
+      save.matchesPlayed=(Number(save.matchesPlayed)||0)+1;
+      const equippedItems=Object.keys(game.equipment).map(function(slot){return getWearable(game.equipment[slot]);}).filter(Boolean);
+      if(equippedItems.some(function(item){return item.rarity==="Raro"||item.rarity==="Épico";}))save.voucherFlags.rareOrEpicEquipped=true;
+      if(game.equipment.footwear==="high-heels")save.voucherFlags.highHeelsEquipped=true;
+      persist();checkVoucherUnlocks();
+    }
     for(let opening=0;opening<3;opening++)spawnEnemy();
     game.nextSpawn=1.6;
     ensureAudio();
@@ -1576,10 +1584,12 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     game.paused = true;
     const earned = Math.max(0, game.runCoins);
     save.totalKills += game.kills;
+    save.bestRunKills = Math.max(Number(save.bestRunKills)||0,game.kills);
     save.runs += 1;
     if (game.isBonusRun) save.nextBonusRunAt = save.runs + 8 + Math.floor(Math.random() * 8);
     save.bestTime = Math.max(save.bestTime, game.elapsed);
     recordMapSurvival(game.mapId,game.elapsed);
+    checkVoucherUnlocks();
     persist();
     const result = {
       time: formatTime(game.elapsed), kills: game.kills, coins: earned,
@@ -1613,7 +1623,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
   function updateGame(dt) {
     game.elapsed += dt;
     const player = game.player;
-    game.environment=environmentForTime(game.elapsed);updateNightTransition(dt);updateMapUnlockProgress();
+    game.environment=environmentForTime(game.elapsed);updateNightTransition(dt);updateMapUnlockProgress();checkVoucherUnlocks();
     if (player.hp > 0 && game.elapsed >= game.nextNaturalRegen) {
       player.hp = Math.min(player.maxHp, player.hp + 1);
       game.nextNaturalRegen = game.elapsed + 3;
@@ -2264,6 +2274,7 @@ function updateSkills(dt) {
       for(const id of pool){roll-=weights[id]||1;if(roll<=0){type=id;break;}}
     }
     const def=enemyDefs[type];if(!def)return;
+    if(!save.encounteredMonsters.includes(type)){save.encounteredMonsters.push(type);persist();checkVoucherUnlocks();}
     const late=Math.max(0,t-1200),difficulty=(1+Math.max(0,t-35)/180)*Math.pow(1.045,late/60);
     let sx=game.player.x+Math.cos(angle)*radius,sy=game.player.y+Math.sin(angle)*radius;
     const edge=Math.hypot(sx/(BEACH.rx-90),sy/(BEACH.ry-90));if(edge>.9){sx*=.9/edge;sy*=.9/edge;}
@@ -2659,6 +2670,7 @@ function updateSkills(dt) {
       enemy.dead = true;
       if(enemy.type==="soap")game.enemies.forEach(function(other){if(!other.dead&&other!==enemy&&Math.hypot(other.x-enemy.x,other.y-enemy.y)<130)other.slowUntil=Math.max(other.slowUntil||0,game.elapsed+1.4);});
       game.kills += 1;
+      checkVoucherUnlocks();
       const reward=Math.max(0,Math.round(Number(enemy.coins)||0));
       if(reward>0)game.pickups.push({type:"coin",x:enemy.x,y:enemy.y,value:reward,r:10,life:18,maxLife:18});
       game.pickups.push({type:"xp",x:enemy.x+7,y:enemy.y-7,value:enemy.xp,r:7,life:16,maxLife:16});
@@ -2668,6 +2680,8 @@ function updateSkills(dt) {
       }
       playEnemyDeathSound(!!enemy.boss);
       if(enemy.boss){
+        if(!save.defeatedBossTypes.includes(enemy.type)){save.defeatedBossTypes.push(enemy.type);persist();}
+        checkVoucherUnlocks();
         toast("Chefe derrotado! +"+reward+" moedas.");
         game.boss = null;
         const wearableDrop=rollWearableDrop();if(wearableDrop)showWearableDrop(wearableDrop);
@@ -2757,7 +2771,7 @@ function updateSkills(dt) {
       if (dist < p.r + item.r + 8) {
         if(item.type==="coin"){
           const coinValue=Math.round(item.value*mapCoinRewardMultiplier(game.mapId)*(game.isBonusRun?2:1));
-          game.runCoins+=coinValue;save.coins+=coinValue;save.totalCoins+=coinValue;persist();
+          game.runCoins+=coinValue;save.coins+=coinValue;save.totalCoins+=coinValue;persist();checkVoucherUnlocks();
           if(coinValue>0)playCoinSound();
         }else if(item.type==="heal"||item.type==="food"){
           const healed=Math.min(item.value,p.maxHp-p.hp);
