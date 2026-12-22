@@ -151,7 +151,7 @@
     handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 90, xp: 150, r: 57, boss: true },
     tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 120, xp: 190, r: 46, boss: true, zooAnimal:true },
     snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30, coins: 150, xp: 230, r: 58, boss: true, zooAnimal:true },
-    claustrophobiaBoss: { name: "Claustrofobia", hp: 4060, speed: 23.5, damage: 25, coins: 160, xp: 250, r: 58, boss: true },
+    claustrophobiaBoss: { name: "Claustrofobia", hp: 5075, speed: 23.5, damage: 25, coins: 160, xp: 250, r: 58, boss: true },
     ignoradorBoss: { name: "O Ignorador", hp: 2350, speed: 52, damage: 14.5, coins: 170, xp: 270, r: 60, boss: true },
     uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 8, xp: 18, r: 34 },
     astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 10, xp: 24, r: 25 },
@@ -470,10 +470,10 @@
       for(const wall of walls){
         const half=wall.width*.5;
         if(wall.orientation==="vertical"&&y+r>wall.y1&&y-r<wall.y2&&Math.abs(x-wall.x)<r+half){
-          const side=Math.abs(x-wall.x)<.001?(fromX<=wall.x?-1:1):Math.sign(x-wall.x);
+          const side=fromX<wall.x?-1:fromX>wall.x?1:(x<=wall.x?-1:1);
           x=wall.x+side*(r+half+.2);corrected=true;
         }else if(wall.orientation==="horizontal"&&x+r>wall.x1&&x-r<wall.x2&&Math.abs(y-wall.y)<r+half){
-          const side=Math.abs(y-wall.y)<.001?(fromY<=wall.y?-1:1):Math.sign(y-wall.y);
+          const side=fromY<wall.y?-1:fromY>wall.y?1:(y<=wall.y?-1:1);
           y=wall.y+side*(r+half+.2);corrected=true;
         }
       }
@@ -2953,16 +2953,24 @@ function updateSkills(dt) {
 
   function drawClaustrophobiaWall(ctx,camX,camY){
     const walls=game&&Array.isArray(game.claustroWalls)?game.claustroWalls:[];if(!walls.length)return;
-    ctx.save();ctx.lineCap="round";
-    walls.forEach(function(wall){ctx.shadowColor="rgba(91,75,119,.48)";ctx.shadowBlur=16;
+    ctx.save();ctx.lineCap="square";
+    walls.forEach(function(wall){
+      const thickness=Math.max(52,wall.width||54),half=thickness/2;
+      ctx.shadowColor="rgba(116,83,157,.85)";ctx.shadowBlur=25;
       if(wall.orientation==="vertical"){
         const x=wall.x-camX,top=Math.max(-80,wall.y1-camY),bottom=Math.min(game.height+80,wall.y2-camY);if(bottom<=top)return;
-        const stone=ctx.createLinearGradient(x-18,0,x+18,0);stone.addColorStop(0,"#554e68");stone.addColorStop(.28,"#89809a");stone.addColorStop(.55,"#716981");stone.addColorStop(1,"#4d485f");ctx.fillStyle=stone;ctx.fillRect(x-17,top,34,bottom-top);ctx.shadowBlur=0;ctx.strokeStyle="#d1c4dc";ctx.lineWidth=3;ctx.strokeRect(x-17,top,34,bottom-top);ctx.strokeStyle="rgba(232,220,244,.52)";ctx.lineWidth=2;
-        for(let y=top+32;y<bottom;y+=58){ctx.beginPath();ctx.moveTo(x-14,y);ctx.lineTo(x+14,y);ctx.stroke();const offset=Math.floor(y/58)%2?0:-7;ctx.beginPath();ctx.moveTo(x+offset,y-28);ctx.lineTo(x+offset,y);ctx.stroke();}
+        const stone=ctx.createLinearGradient(x-half,0,x+half,0);stone.addColorStop(0,"#433b57");stone.addColorStop(.18,"#aa9bbb");stone.addColorStop(.42,"#716482");stone.addColorStop(.72,"#9283a8");stone.addColorStop(1,"#40384f");
+        ctx.fillStyle=stone;ctx.fillRect(x-half,top,thickness,bottom-top);
+        ctx.shadowBlur=0;ctx.strokeStyle="#e5d8f2";ctx.lineWidth=4;ctx.strokeRect(x-half,top,thickness,bottom-top);ctx.strokeStyle="rgba(239,226,255,.82)";ctx.lineWidth=2;
+        for(let y=top+34;y<bottom;y+=54){ctx.beginPath();ctx.moveTo(x-half+4,y);ctx.lineTo(x+half-4,y);ctx.stroke();const offset=Math.floor(y/54)%2?0:-10;ctx.beginPath();ctx.moveTo(x+offset,y-27);ctx.lineTo(x+offset,y);ctx.stroke();}
+        ctx.fillStyle="#d9c9eb";ctx.fillRect(x-half-5,top,thickness+10,7);ctx.fillRect(x-half-5,bottom-7,thickness+10,7);
       }else{
         const y=wall.y-camY,left=Math.max(-80,wall.x1-camX),right=Math.min(game.width+80,wall.x2-camX);if(right<=left)return;
-        const stone=ctx.createLinearGradient(0,y-18,0,y+18);stone.addColorStop(0,"#554e68");stone.addColorStop(.28,"#89809a");stone.addColorStop(.55,"#716981");stone.addColorStop(1,"#4d485f");ctx.fillStyle=stone;ctx.fillRect(left,y-17,right-left,34);ctx.shadowBlur=0;ctx.strokeStyle="#d1c4dc";ctx.lineWidth=3;ctx.strokeRect(left,y-17,right-left,34);ctx.strokeStyle="rgba(232,220,244,.52)";ctx.lineWidth=2;
-        for(let x=left+34;x<right;x+=58){ctx.beginPath();ctx.moveTo(x,y-14);ctx.lineTo(x,y+14);ctx.stroke();const offset=Math.floor(x/58)%2?0:-7;ctx.beginPath();ctx.moveTo(x-28,y+offset);ctx.lineTo(x,y+offset);ctx.stroke();}
+        const stone=ctx.createLinearGradient(0,y-half,0,y+half);stone.addColorStop(0,"#433b57");stone.addColorStop(.18,"#aa9bbb");stone.addColorStop(.42,"#716482");stone.addColorStop(.72,"#9283a8");stone.addColorStop(1,"#40384f");
+        ctx.fillStyle=stone;ctx.fillRect(left,y-half,right-left,thickness);
+        ctx.shadowBlur=0;ctx.strokeStyle="#e5d8f2";ctx.lineWidth=4;ctx.strokeRect(left,y-half,right-left,thickness);ctx.strokeStyle="rgba(239,226,255,.82)";ctx.lineWidth=2;
+        for(let x=left+34;x<right;x+=54){ctx.beginPath();ctx.moveTo(x,y-half+4);ctx.lineTo(x,y+half-4);ctx.stroke();const offset=Math.floor(x/54)%2?0:-10;ctx.beginPath();ctx.moveTo(x-27,y+offset);ctx.lineTo(x,y+offset);ctx.stroke();}
+        ctx.fillStyle="#d9c9eb";ctx.fillRect(left,y-half-5,right-left,7);ctx.fillRect(left,y+half-2,right-left,7);
       }
     });ctx.restore();
   }
@@ -3902,11 +3910,37 @@ function updateSkills(dt) {
   };
   const CLAUSTRO_WALL_INTERVAL=10/1.5;
   function addClaustrophobiaWall(){
-    if(!game||!game.claustroBounds)return;const p=game.player,b=game.claustroBounds;let vertical=(game.claustroWallCount||0)%2===0;
-    if(vertical&&b.right-b.left<=1000)vertical=false;else if(!vertical&&b.bottom-b.top<=800)vertical=true;let wall=null;
-    if(vertical){const mid=(b.left+b.right)/2;if(p.x>=mid){const x=Math.min(b.left+360,p.x-260,b.right-900);if(x>b.left+40){b.left=x;wall={orientation:"vertical",x:x,y1:-BEACH.ry*1.25,y2:BEACH.ry*1.25,width:34,bossId:game.boss};}}else{const x=Math.max(b.right-360,p.x+260,b.left+900);if(x<b.right-40){b.right=x;wall={orientation:"vertical",x:x,y1:-BEACH.ry*1.25,y2:BEACH.ry*1.25,width:34,bossId:game.boss};}}}
-    else{const mid=(b.top+b.bottom)/2;if(p.y>=mid){const y=Math.min(b.top+300,p.y-220,b.bottom-760);if(y>b.top+40){b.top=y;wall={orientation:"horizontal",y:y,x1:-BEACH.rx*1.25,x2:BEACH.rx*1.25,width:34,bossId:game.boss};}}else{const y=Math.max(b.bottom-300,p.y+220,b.top+760);if(y<b.bottom-40){b.bottom=y;wall={orientation:"horizontal",y:y,x1:-BEACH.rx*1.25,x2:BEACH.rx*1.25,width:34,bossId:game.boss};}}}
-    game.claustroWallCount=(game.claustroWallCount||0)+1;if(wall){game.claustroWalls.push(wall);burst(wall.orientation==="vertical"?wall.x:p.x,wall.orientation==="horizontal"?wall.y:p.y,"#b8a8ce",16);toast("A Claustrofobia fechou mais um trecho da arena!");}
+    if(!game||!game.claustroBounds||!game.boss||game.boss.dead)return false;
+    const p=game.player,b=game.claustroBounds,count=game.claustroWallCount||0,stage=Math.floor(count/4);
+    const gapX=Math.max(120,380-stage*70),gapY=Math.max(90,230-stage*40),minOpposite=80;
+    const candidates=[
+      {side:"left",orientation:"vertical",distance:p.x-b.left,opposite:b.right-p.x,gap:gapX},
+      {side:"right",orientation:"vertical",distance:b.right-p.x,opposite:p.x-b.left,gap:gapX},
+      {side:"top",orientation:"horizontal",distance:p.y-b.top,opposite:b.bottom-p.y,gap:gapY},
+      {side:"bottom",orientation:"horizontal",distance:b.bottom-p.y,opposite:p.y-b.top,gap:gapY}
+    ].filter(function(item){return item.distance>item.gap+24&&item.opposite>minOpposite;});
+    if(!candidates.length)return false;
+    candidates.sort(function(a,b){return b.distance-a.distance;});
+    const chosen=candidates[0];
+    if(chosen.side==="left"){
+      const x=p.x-gapX;b.left=x;
+      game.claustroWalls.push({orientation:"vertical",x:x,y1:-BEACH.ry*1.35,y2:BEACH.ry*1.35,width:58,bossId:game.boss});
+    }else if(chosen.side==="right"){
+      const x=p.x+gapX;b.right=x;
+      game.claustroWalls.push({orientation:"vertical",x:x,y1:-BEACH.ry*1.35,y2:BEACH.ry*1.35,width:58,bossId:game.boss});
+    }else if(chosen.side==="top"){
+      const y=p.y-gapY;b.top=y;
+      game.claustroWalls.push({orientation:"horizontal",y:y,x1:-BEACH.rx*1.35,x2:BEACH.rx*1.35,width:58,bossId:game.boss});
+    }else{
+      const y=p.y+gapY;b.bottom=y;
+      game.claustroWalls.push({orientation:"horizontal",y:y,x1:-BEACH.rx*1.35,x2:BEACH.rx*1.35,width:58,bossId:game.boss});
+    }
+    game.claustroWallCount=count+1;
+    const wall=game.claustroWalls[game.claustroWalls.length-1];
+    const fx=wall.orientation==="vertical"?wall.x:p.x,fy=wall.orientation==="horizontal"?wall.y:p.y;
+    burst(fx,fy,"#d6c2ed",28);
+    toast("A Claustrofobia fechou a arena por "+(chosen.side==="left"?"esquerda":chosen.side==="right"?"direita":chosen.side==="top"?"cima":"baixo")+"! O espaço seguro diminuiu.");
+    return true;
   }
 
   spawnBoss=function(){
@@ -3936,7 +3970,7 @@ function updateSkills(dt) {
     });
     if(game.boss&&game.boss.type==="claustrophobiaBoss"&&!game.boss.dead){
       if(!Array.isArray(game.claustroWalls)||!game.claustroBounds){game.claustroWalls=[];game.claustroWallCount=0;game.claustroBounds={left:-BEACH.rx*.9,right:BEACH.rx*.9,top:-BEACH.ry*.9,bottom:BEACH.ry*.9};game.claustroNextWallAt=game.elapsed+CLAUSTRO_WALL_INTERVAL;}
-      if(game.elapsed>=(game.claustroNextWallAt||Infinity)){addClaustrophobiaWall();game.claustroNextWallAt=game.elapsed+CLAUSTRO_WALL_INTERVAL;}
+      if(game.elapsed>=(game.claustroNextWallAt||Infinity)){const closed=addClaustrophobiaWall();game.claustroNextWallAt=game.elapsed+(closed?CLAUSTRO_WALL_INTERVAL:2.5);}
     }else{game.claustroWalls=[];game.claustroBounds=null;game.claustroWallCount=0;game.claustroNextWallAt=0;}
     BEACH.rx=BEACH_BASE.rx*BEACH_SCALE;BEACH.ry=BEACH_BASE.ry*BEACH_SCALE;
     if(game.skills.dipirona&&game.elapsed<(p.dipironaUntil||0)&&p.hp<hpBefore){p.hp=hpBefore;burst(p.x,p.y,"#d6f2fa",5);}
