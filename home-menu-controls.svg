@@ -46,7 +46,7 @@
       <rect x="8" y="8" width="488" height="61" fill="url(#pixelGrain)"/>
       <path d="M9 9h486v3H9zM9 66h486v2H9z" fill="#f9dba8" opacity=".62"/>
       <use href="#corner" x="2" y="2"/>
-      <use href="#corner" x="502" y="2" transform="translate(1006 0) scale(-1 1)"/>
+      <use href="#corner" transform="translate(504 0) scale(-1 1)"/>
       <use href="#corner" x="2" y="59" transform="translate(0 121) scale(1 -1)"/>
       <use href="#corner" x="502" y="59" transform="translate(1006 121) scale(-1 -1)"/>
       <use href="#sideGem" x="474" y="31"/>
