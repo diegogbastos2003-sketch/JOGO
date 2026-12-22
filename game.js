@@ -917,13 +917,18 @@
       wardrobeCharacterPortraitImage.onerror=function(){
         console.error("Não foi possível carregar o retrato da personagem na tela de vestuário.");
       };
-      wardrobeCharacterPortraitImage.src="./assets/letilca-wardrobe-character.webp?v=20261222-1";
+      wardrobeCharacterPortraitImage.src="./Gemini_Generated_Image.png?v=20261222-wardrobe-art-v1";
       return;
     }
     if(!wardrobeCharacterPortraitImage.complete||!wardrobeCharacterPortraitImage.naturalWidth)return;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.imageSmoothingEnabled=true;
-    ctx.drawImage(wardrobeCharacterPortraitImage,0,0,canvas.width,canvas.height);
+    const imageWidth=wardrobeCharacterPortraitImage.naturalWidth;
+    const imageHeight=wardrobeCharacterPortraitImage.naturalHeight;
+    const scale=Math.min(canvas.width/imageWidth,canvas.height/imageHeight);
+    const drawWidth=imageWidth*scale;
+    const drawHeight=imageHeight*scale;
+    ctx.drawImage(wardrobeCharacterPortraitImage,(canvas.width-drawWidth)/2,(canvas.height-drawHeight)/2,drawWidth,drawHeight);
   }
   function renderWearablesScreen(){
     const selected=Object.assign({},getStartingWearables(),wearableDraftSelection||{});
@@ -981,7 +986,7 @@
     }else{
       detail='<div class="wardrobe-detail-empty"><span>?</span><strong>Nenhum item descoberto nesta categoria</strong><small>Encontre equipamentos durante as partidas para adicioná-los ao inventário.</small></div>';
     }
-    mainView.innerHTML='<section class="wardrobe-screen"><header class="wardrobe-hero"><div class="wardrobe-profile"><div class="wardrobe-profile-mark">L</div><div><strong>LETILÇA</strong><small>'+equippedCount+' / 4 ITENS EQUIPADOS</small></div></div><div class="wardrobe-title"><small>ITENS VESTÍVEIS</small><h1>EQUIPAR PERSONAGEM</h1><p>Escolha roupas, calçados, armas e acessórios para a jornada de Letilça.</p></div><div class="wardrobe-count"><strong>'+equippedCount+'/4</strong><small>SLOTS USADOS</small></div></header><div class="wardrobe-layout"><section class="wardrobe-panel wardrobe-character-panel"><header class="wardrobe-panel-heading"><span>♥</span><strong>PERSONAGEM &amp; VESTUÁRIO</strong><i>✦ ✧</i></header><div class="wardrobe-character-stage"><div class="wardrobe-character-halo"></div><canvas id="wardrobeCharacterCanvas" width="176" height="316" aria-label="Prévia da personagem Letilça"></canvas>'+slotCards+'</div><div class="wardrobe-stats-panel"><header>ATRIBUTOS DO CONJUNTO</header><div class="wardrobe-stats-grid">'+stats+'</div></div></section><section class="wardrobe-panel wardrobe-inventory-panel"><header class="wardrobe-panel-heading"><span>♥</span><strong>INVENTÁRIO DE VESTÍVEIS</strong><i>✦ ✧</i></header><nav class="wardrobe-tabs" aria-label="Categorias de vestíveis">'+tabs+'</nav><div class="wardrobe-inventory-grid">'+(cards||'<div class="wardrobe-empty-inventory">Nenhum item cadastrado nesta categoria.</div>')+'</div><section class="wardrobe-detail-panel">'+detail+'</section></section></div><footer class="wardrobe-bottom-actions"><button type="button" class="wardrobe-back-button" data-action="cancel-wearable-loadout">◀ VOLTAR</button><span>As mudanças só serão salvas após a confirmação.</span><button type="button" class="wardrobe-confirm-button" data-action="confirm-wearable-loadout">CONFIRMAR <b>▶</b></button></footer></section>';
+    mainView.innerHTML='<section class="wardrobe-screen"><header class="wardrobe-hero"><div class="wardrobe-profile"><div class="wardrobe-profile-mark">L</div><div><strong>LETILÇA</strong><small>'+equippedCount+' / 4 ITENS EQUIPADOS</small></div></div><div class="wardrobe-title"><small>ITENS VESTÍVEIS</small><h1>EQUIPAR PERSONAGEM</h1><p>Escolha roupas, calçados, armas e acessórios para a jornada de Letilça.</p></div><div class="wardrobe-count"><strong>'+equippedCount+'/4</strong><small>SLOTS USADOS</small></div></header><div class="wardrobe-layout"><section class="wardrobe-panel wardrobe-character-panel"><header class="wardrobe-panel-heading"><span>♥</span><strong>PERSONAGEM &amp; VESTUÁRIO</strong><i>✦ ✧</i></header><div class="wardrobe-character-stage"><div class="wardrobe-character-halo"></div><canvas id="wardrobeCharacterCanvas" width="832" height="1240" aria-label="Prévia da personagem Letilça"></canvas>'+slotCards+'</div><div class="wardrobe-stats-panel"><header>ATRIBUTOS DO CONJUNTO</header><div class="wardrobe-stats-grid">'+stats+'</div></div></section><section class="wardrobe-panel wardrobe-inventory-panel"><header class="wardrobe-panel-heading"><span>♥</span><strong>INVENTÁRIO DE VESTÍVEIS</strong><i>✦ ✧</i></header><nav class="wardrobe-tabs" aria-label="Categorias de vestíveis">'+tabs+'</nav><div class="wardrobe-inventory-grid">'+(cards||'<div class="wardrobe-empty-inventory">Nenhum item cadastrado nesta categoria.</div>')+'</div><section class="wardrobe-detail-panel">'+detail+'</section></section></div><footer class="wardrobe-bottom-actions"><button type="button" class="wardrobe-back-button" data-action="cancel-wearable-loadout">◀ VOLTAR</button><span>As mudanças só serão salvas após a confirmação.</span><button type="button" class="wardrobe-confirm-button" data-action="confirm-wearable-loadout">CONFIRMAR <b>▶</b></button></footer></section>';
     renderWearableCharacterPreview();
   }
 
