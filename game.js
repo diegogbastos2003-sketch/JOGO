@@ -1189,7 +1189,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       {center:centers[0],label:"Começar"},
       {center:centers[1],label:"Loja"},
       {center:centers[2],label:"Coleção"},
-      {center:centers[3],label:"Opções"},
+      {center:centers[3],label:"Prêmios"},
       {center:centers[4],label:"Estatísticas"},
       {center:centers[5],label:"Sair"}
     ];
@@ -1251,11 +1251,11 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     mainView.innerHTML=`
       <section class="game-menu illustrated-menu" aria-label="Menu principal da Aventura de Letilça">
         <div class="home-scene-glow" aria-hidden="true"></div>
-        <nav class="home-menu-buttons" aria-label="Opções do jogo">
+        <nav class="home-menu-buttons" aria-label="Menu principal">
           <button class="home-menu-button" type="button" data-action="go-prep" aria-label="Começar"></button>
           <button class="home-menu-button" type="button" data-action="go-shop" aria-label="Loja"></button>
           <button class="home-menu-button" type="button" data-action="go-collection" aria-label="Coleção"></button>
-          <button class="home-menu-button" type="button" data-action="open-options" aria-label="Opções"></button>
+          <button class="home-menu-button" type="button" data-action="go-vouchers" aria-label="Prêmios"></button>
           <button class="home-menu-button" type="button" data-action="go-stats" aria-label="Estatísticas"></button>
           <button class="home-menu-button" type="button" data-action="exit-app" aria-label="Sair"></button>
         </nav>
