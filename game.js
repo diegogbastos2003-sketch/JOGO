@@ -2060,7 +2060,7 @@ function updateSkills(dt) {
         }
       });
       burst(x,y,"#ffdf77",16+level*2);
-      game.nextSunflower=game.elapsed+Math.max(1.3,2.7-(level-1)*.35);
+      game.nextSunflower=game.elapsed+Math.max(1,2.7-(level-1)*.425);
     }
     if ((game.skills.lily || 0) && game.elapsed >= (game.nextLily || 0)) {
       const level = game.skills.lily;
