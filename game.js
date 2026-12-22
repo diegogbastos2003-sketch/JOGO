@@ -2767,8 +2767,14 @@ function updateSkills(dt) {
   function showMathChallenge(enemy){
     if(game.mathChallengeOpen||!game||!game.running)return;
     game.mathChallengeOpen=true;game.paused=true;enemy.mathReadyAt=game.elapsed+2.5;
-    const a=2+Math.floor(Math.random()*18),b=2+Math.floor(Math.random()*16),op=Math.random()<.5?"+":"×",answer=op==="+"?a+b:a*b;
-    const choices=[answer,answer+3,Math.max(1,answer-4),answer+9];
+    let a=1+Math.floor(Math.random()*9),b=1+Math.floor(Math.random()*9);
+    const op=Math.random()<.5?"+":"−";
+    if(op==="−"&&b>a){const swap=a;a=b;b=swap;}
+    const answer=op==="+"?a+b:a-b;
+    const wrongAnswers=[answer-2,answer-1,answer+1,answer+2,answer-3,answer+3,answer-4,answer+4]
+      .filter(function(value,index,values){return value>=0&&value<=18&&value!==answer&&values.indexOf(value)===index;});
+    for(let i=wrongAnswers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wrongAnswers[i],wrongAnswers[j]]=[wrongAnswers[j],wrongAnswers[i]];}
+    const choices=[answer].concat(wrongAnswers.slice(0,3));
     for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
     showModal('<div class="modal math-challenge"><div class="eyebrow">DESAFIO DO MATEMÁTICO</div><h2>Resolva para escapar.</h2><p>Responda antes do tempo acabar. Uma resposta errada ou o tempo esgotado custa 50 pontos de vida.</p><div class="math-question">'+a+' '+op+' '+b+' = ?</div><div class="math-countdown">Tempo restante: <strong id="mathCountdown">7.0</strong>s</div><div class="math-answers">'+choices.map(function(v){return '<button class="btn btn-primary" data-math-answer="'+v+'">'+v+'</button>';}).join("")+'</div></div>');
     let left=7;const timer=window.setInterval(function(){left=Math.max(0,left-.1);const node=modalRoot.querySelector("#mathCountdown");if(node)node.textContent=left.toFixed(1);if(left<=0)finish(false);},100);
@@ -3169,7 +3175,8 @@ function updateSkills(dt) {
       const coinChance=Math.max(0,Math.min(1,Number.isFinite(enemy.coinChance)?enemy.coinChance:1));
       const coinMin=Math.max(0,Math.round(Number.isFinite(enemy.coinMin)?enemy.coinMin:(Number(enemy.coins)||0)));
       const coinMax=Math.max(coinMin,Math.round(Number.isFinite(enemy.coinMax)?enemy.coinMax:coinMin));
-      const reward=Math.random()<coinChance?coinMin+Math.floor(Math.random()*(coinMax-coinMin+1)):0;
+      const rolledReward=Math.random()<coinChance?coinMin+Math.floor(Math.random()*(coinMax-coinMin+1)):0;
+      const reward=rolledReward>0?Math.ceil(rolledReward*1.10):0;
       if(reward>0)game.pickups.push({type:"coin",x:enemy.x,y:enemy.y,value:reward,r:10,life:18,maxLife:18});
       game.pickups.push({type:"xp",x:enemy.x+7,y:enemy.y-7,value:enemy.xp,r:7,life:16,maxLife:16});
       if(!enemy.boss&&game.player.hp<game.player.maxHp&&game.elapsed>=(game.nextHealDropAt||65)&&Math.random()<.16){
