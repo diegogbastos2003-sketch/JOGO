@@ -1174,18 +1174,20 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     ctx.putImageData(frame,0,0);
     patches.forEach(function(patch){
       const glyph=document.createElement("canvas");
-      glyph.width=320;glyph.height=52;
+      glyph.width=360;glyph.height=58;
       const g=glyph.getContext("2d");
       g.imageSmoothingEnabled=false;
-      g.font='bold 24px Arial, sans-serif';
-      g.textAlign="left";g.textBaseline="middle";g.lineJoin="miter";
+      g.font='bold 27px Arial, sans-serif';
+      g.textAlign="center";g.textBaseline="middle";g.lineJoin="miter";
       g.shadowColor="#51243a";g.shadowBlur=0;g.shadowOffsetX=1;g.shadowOffsetY=1;
       g.lineWidth=1.8;g.strokeStyle="#663047";g.fillStyle="#f8dfc5";
-      g.strokeText(patch.label,2,26);g.fillText(patch.label,2,26);
+      g.strokeText(patch.label,glyph.width/2,glyph.height/2);
+      g.fillText(patch.label,glyph.width/2,glyph.height/2);
       ctx.imageSmoothingEnabled=false;
+      const menuCenterX=Math.round(width*.195);
       ctx.drawImage(
         glyph,0,0,glyph.width,glyph.height,
-        Math.round(width*.084),Math.round(height*patch.center-glyph.height),glyph.width*2,glyph.height*2
+        menuCenterX-glyph.width,Math.round(height*patch.center-glyph.height),glyph.width*2,glyph.height*2
       );
     });
     canvas.classList.add("is-ready");
