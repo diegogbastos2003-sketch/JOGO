@@ -139,7 +139,7 @@
     hand: { name: "Mão da Cosquinha", hp: 28, speed: 46, damage: 8, coins: 2, xp: 8, r: 19 },
     onion: { name: "Cebola Mutante", hp: 35, speed: 39, damage: 10, coins: 3, xp: 10, r: 19 },
     pickle: { name: "Picles Mutante", hp: 22, speed: 65, damage: 7, coins: 2, xp: 7, r: 15 },
-    crowd: { name: "Multidão Invasora", hp: 33.6, speed: 43, damage: 10, coins: 4, xp: 13, r: 22 },
+    crowd: { name: "Multidão Invasora", hp: 33.6, speed: 43, damage: 7, coins: 4, xp: 13, r: 22 },
     snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 8, xp: 19, r: 20, zooAnimal:true },
     soap: { name: "Sabonete Escorregadio", hp: 94.875, speed: 75.9, damage: 9, coins: 7, xp: 15, r: 19 },
     migraine: { name: "Enxaqueca", hp: 96, speed: 43, damage: 13, coins: 9, xp: 21, r: 24 },
