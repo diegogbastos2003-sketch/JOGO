@@ -1135,7 +1135,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
         <div class="home-scene-glow" aria-hidden="true"></div>
         <nav class="home-menu-buttons" aria-label="Opções do jogo">
           <button class="home-menu-button home-menu-button-start" type="button" data-action="go-prep" aria-label="Começar">
-            <span class="home-menu-icon" aria-hidden="true">'+renderItemIcon("menu-start")+'</span><span class="home-menu-label">Começar</span><span class="home-menu-arrow" aria-hidden="true">›</span>
+            <span class="home-menu-icon" aria-hidden="true">${renderItemIcon("menu-start")}</span><span class="home-menu-label">Começar</span><span class="home-menu-arrow" aria-hidden="true">›</span>
           </button>
           <button class="home-menu-button home-menu-button-shop" type="button" data-action="go-shop" aria-label="Loja">
             <span class="home-menu-icon" aria-hidden="true">✦</span><span class="home-menu-label">Loja</span><span class="home-menu-arrow" aria-hidden="true">›</span>
@@ -1147,13 +1147,13 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
             <span class="home-menu-icon" aria-hidden="true">🎁</span><span class="home-menu-label">Vales</span><span class="home-menu-arrow" aria-hidden="true">›</span>
           </button>
           <button class="home-menu-button" type="button" data-action="open-options" aria-label="Opções">
-            <span class="home-menu-icon" aria-hidden="true">'+renderItemIcon("menu-settings")+'</span><span class="home-menu-label">Opções</span><span class="home-menu-arrow" aria-hidden="true">›</span>
+            <span class="home-menu-icon" aria-hidden="true">${renderItemIcon("menu-settings")}</span><span class="home-menu-label">Opções</span><span class="home-menu-arrow" aria-hidden="true">›</span>
           </button>
           <button class="home-menu-button" type="button" data-action="go-stats" aria-label="Estatísticas">
             <span class="home-menu-icon" aria-hidden="true">▤</span><span class="home-menu-label">Estatísticas</span><span class="home-menu-arrow" aria-hidden="true">›</span>
           </button>
           <button class="home-menu-button" type="button" data-action="exit-app" aria-label="Sair">
-            <span class="home-menu-icon" aria-hidden="true">'+renderItemIcon("menu-exit")+'</span><span class="home-menu-label">Sair</span><span class="home-menu-arrow" aria-hidden="true">›</span>
+            <span class="home-menu-icon" aria-hidden="true">${renderItemIcon("menu-exit")}</span><span class="home-menu-label">Sair</span><span class="home-menu-arrow" aria-hidden="true">›</span>
           </button>
         </nav>
       </section>`;
