@@ -1042,10 +1042,6 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     return '<div class="skill-art skill-art-stat skill-art-'+option.id+'">'+visual+'<small>'+kind+'</small><i>✦</i></div>';
   }
 
-  function showAdventureModal(){
-    modalRoot.innerHTML='<div class="home-dialog-backdrop"><section class="home-dialog" role="dialog" aria-modal="true" aria-labelledby="adventureDialogTitle"><div class="home-dialog-kicker">AVENTURA DE LETILÇA</div><h2 id="adventureDialogTitle">Modo Aventura</h2><p>Sobreviva na Praia do Sossego, enfrente as criaturas e aprimore suas habilidades a cada partida.</p><div class="home-dialog-actions"><button class="home-dialog-secondary" data-action="close-home-dialog">VOLTAR</button><button class="home-dialog-primary" data-action="go-prep">JOGAR <span>→</span></button></div></section></div>';
-  }
-
   function showOptionsModal(){
     modalRoot.innerHTML='<div class="home-dialog-backdrop"><section class="home-dialog" role="dialog" aria-modal="true" aria-labelledby="optionsDialogTitle"><div class="home-dialog-kicker">PERSONALIZAÇÃO</div><h2 id="optionsDialogTitle">Opções</h2><p>Controle a música de fundo e os efeitos de forma independente.</p><div class="home-option-row"><span>Efeitos sonoros</span><strong>'+(effectsEnabled?'Ligados':'Desligados')+'</strong></div><div class="home-option-row"><span>Música de fundo</span><strong>'+(musicEnabled?'Ligada':'Desligada')+'</strong></div><div class="home-dialog-actions"><button class="home-dialog-secondary" data-action="close-home-dialog">FECHAR</button><button class="home-dialog-primary" data-action="options-toggle-audio">'+(effectsEnabled?'DESLIGAR':'LIGAR')+' EFEITOS</button><button class="home-dialog-primary" data-action="options-toggle-music">'+(musicEnabled?'DESLIGAR':'LIGAR')+' MÚSICA</button></div></section></div>';
   }
@@ -1084,9 +1080,6 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
         <nav class="home-menu-buttons" aria-label="Opções do jogo">
           <button class="home-menu-button home-menu-button-start" type="button" data-action="go-prep" aria-label="Começar">
             <span class="home-menu-icon" aria-hidden="true">'+renderItemIcon("menu-start")+'</span><span class="home-menu-label">Começar</span><span class="home-menu-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="home-menu-button" type="button" data-action="go-adventure" aria-label="Modo Aventura">
-            <span class="home-menu-icon" aria-hidden="true">✦</span><span class="home-menu-label">Modo Aventura</span><span class="home-menu-arrow" aria-hidden="true">›</span>
           </button>
           <button class="home-menu-button" type="button" data-action="go-collection" aria-label="Desbloqueios">
             <span class="home-menu-icon" aria-hidden="true">◇</span><span class="home-menu-label">Desbloqueios</span><span class="home-menu-arrow" aria-hidden="true">›</span>
@@ -4748,7 +4741,6 @@ function updateSkills(dt) {
     if (action === "go-collection") setScreen("collection");
     if (action === "go-vouchers") setScreen("vouchers");
     if (action === "redeem-voucher") redeemVoucher(button.dataset.id);
-    if (action === "go-adventure") showAdventureModal();
     if (action === "open-options") showOptionsModal();
     if (action === "options-toggle-audio") { toggleAudio(); showOptionsModal(); }
     if (action === "options-toggle-music") { toggleMusic(); showOptionsModal(); }
