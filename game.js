@@ -2332,7 +2332,8 @@ function updateSkills(dt) {
   function spawnEnemies(dt) {
     const t=game.elapsed;
     game.nextSpawn-=dt;
-    const interval=t<60?1.55:t<180?1.25:t<300?.9:t<600?.52:Math.max(.12,.36*Math.exp(-(t-600)/1500));
+    const baseInterval=t<60?1.55:t<180?1.25:t<300?.9:t<600?.52:Math.max(.12,.36*Math.exp(-(t-600)/1500));
+    const interval=baseInterval*(t>=300?1/0.9:1);
     const cap=Math.min(420,190+Math.floor(t/10));
     if(game.nextSpawn<=0&&game.enemies.length<cap){
       const batch=t<300?1:t<600?3:4;
