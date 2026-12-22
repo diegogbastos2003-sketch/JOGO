@@ -2231,7 +2231,7 @@ function updateSkills(dt) {
         const y=target?target.y:p.y+Math.sin(facing)*86;
         game.effects.push({type:"wearableDinosaur",x:x,y:y,radius:104,life:1.45,max:1.45,phase:Math.random()*Math.PI*2});
         game.enemies.forEach(function(enemy){
-          if(!enemy.dead&&Math.hypot(enemy.x-x,enemy.y-y)<94+enemy.r)damageEnemy(enemy,34*game.stats.damage,18);
+          if(!enemy.dead&&Math.hypot(enemy.x-x,enemy.y-y)<94+enemy.r)damageEnemy(enemy,47.6*game.stats.damage,18);
         });
         burst(x,y,"#a9c77c",16);
         game.nextWearableDinoAt=game.elapsed+7.5;
