@@ -1483,7 +1483,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       isBonusRun: isBonusRun,
       mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapEnemyHp:mapEnemyHpMultiplier(save.selectedMapId||"beach"),mapEnemyDamage:mapEnemyDamageMultiplier(save.selectedMapId||"beach"),mapEnemySpawn:mapEnemySpawnMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
-      lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, nextProfessorAt: 480, bossCount: 0, carPass: null,
+      lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMonsterSpeechAt:8+Math.random()*6, monsterSpeech:null, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, nextProfessorAt: 480, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
       equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:2.4,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
@@ -1882,6 +1882,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     updateSkills(dt);
     spawnEnemies(dt);
     updateEnemies(dt);
+    updateMonsterSpeech();
     updateCarPass(dt);
     updateProjectiles(dt);
     spawnRestaurantFood();
@@ -2500,7 +2501,7 @@ function updateSkills(dt) {
       const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapHpStrength*basicGrowth;
       game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size,sizeScale:size,hp:hp,maxHp:hp,
         speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*mapDamageStrength*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
-        coins:def.coins,coinChance:def.coinChance,coinMin:def.coinMin,coinMax:def.coinMax,xp:def.xp,boss:!!def.boss,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():2.2+Math.random()*1.5,
+        coins:def.coins,coinChance:def.coinChance,coinMin:def.coinMin,coinMax:def.coinMax,xp:def.xp,boss:!!def.boss,nextSpeechAt:def.boss&&monsterSpeechLine(type)?t+15:0,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():2.2+Math.random()*1.5,
         spitWindup:0,mouthOpenUntil:0,slowUntil:0,stunUntil:0,rootedUntil:0,dead:false,phase:Math.random()*Math.PI*2,variant:Math.floor(Math.random()*5),
         despawnAt:type==="fart"?t+8+Math.random()*4:undefined,dodgeAt:t+.3+Math.random()*.8,
         wanderAngle:Math.random()*Math.PI*2,wanderUntil:t+1+Math.random()*2});
@@ -3693,6 +3694,70 @@ function updateSkills(dt) {
     ctx.fillStyle="#e8d8a6";ctx.font="bold 9px Georgia,serif";ctx.textAlign="center";ctx.fillText("♛",0,-82+Math.sin(phase*2)*2);ctx.restore();
   }
 
+
+  const monsterSpeechLines={
+    hand:"tictictic",handBoss:"tictictic",snake:"shhhh",snakeQueenBoss:"shhhh",
+    crowd:"bláblábláblá",soap:"vai tomar banho",tsukiBoss:"miau",bananinhaBoss:"51,52...Bananinha",
+    mathematician:"37+73=?",mosquito:"zummmmmm",fart:"foi tu?",milk:"da só um golin",
+    migraine:"toma um dipirona ai!",onion:"Chore não",pickle:"Não esquece de tirar do sanduiche",
+    astigmatismo:"Dor nas vista?",uber:"Motorista a caminho",professor:"Reprovou!"
+  };
+  function monsterSpeechLine(type){return monsterSpeechLines[type]||"";}
+  function updateMonsterSpeech(){
+    if(!game)return;
+    const active=game.monsterSpeech;
+    if(active&&(!active.enemy||active.enemy.dead||game.elapsed>=active.until))game.monsterSpeech=null;
+    if(game.monsterSpeech)return;
+    const readyBoss=game.enemies.filter(function(enemy){
+      return !enemy.dead&&enemy.boss&&monsterSpeechLine(enemy.type)&&game.elapsed>=(enemy.nextSpeechAt||0);
+    });
+    if(readyBoss.length){
+      readyBoss.sort(function(a,b){return (a.nextSpeechAt||0)-(b.nextSpeechAt||0);});
+      const boss=readyBoss[0];
+      game.monsterSpeech={enemy:boss,text:monsterSpeechLine(boss.type),until:game.elapsed+4};
+      boss.nextSpeechAt=game.elapsed+15;
+      return;
+    }
+    if(game.elapsed<(game.nextMonsterSpeechAt||0))return;
+    const p=game.player,halfW=game.width/(2*.92),halfH=game.height/(2*.92);
+    const candidates=game.enemies.filter(function(enemy){
+      return !enemy.dead&&!enemy.boss&&monsterSpeechLine(enemy.type)&&
+        Math.abs(enemy.x-p.x)<=halfW+enemy.r&&Math.abs(enemy.y-p.y)<=halfH+enemy.r;
+    });
+    if(!candidates.length){game.nextMonsterSpeechAt=game.elapsed+2;return;}
+    const speaker=candidates[Math.floor(Math.random()*candidates.length)];
+    game.monsterSpeech={enemy:speaker,text:monsterSpeechLine(speaker.type),until:game.elapsed+4};
+    game.nextMonsterSpeechAt=game.elapsed+14+Math.random()*8;
+  }
+  function drawMonsterSpeechBubble(ctx,enemy,camX,camY){
+    const bubble=game&&game.monsterSpeech;
+    if(!bubble||bubble.enemy!==enemy||game.elapsed>=bubble.until)return;
+    const text=bubble.text||"",x=enemy.x-camX;
+    const bob=Math.sin(enemy.phase||0)*(enemy.type==="snake"?1.1:2);
+    const top=enemy.y-camY+bob-enemy.r*(enemy.boss?1.85:1.2)-7;
+    ctx.save();
+    ctx.font="bold 12px 'Courier New', monospace";
+    const maxTextWidth=190,words=text.split(/\s+/),lines=[];
+    let line="";
+    words.forEach(function(word){
+      const test=line?line+" "+word:word;
+      if(line&&ctx.measureText(test).width>maxTextWidth){lines.push(line);line=word;}else line=test;
+    });
+    if(line)lines.push(line);
+    const lineHeight=15,padX=9,padY=6;
+    const textWidth=Math.min(maxTextWidth,Math.max(0,...lines.map(function(item){return ctx.measureText(item).width;})));
+    const boxW=Math.max(42,textWidth+padX*2),boxH=lines.length*lineHeight+padY*2;
+    const boxX=x-boxW/2,boxY=top-boxH-9;
+    ctx.shadowColor="rgba(18,25,32,.28)";ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+    ctx.fillStyle="#fff8df";ctx.strokeStyle="#453b36";ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(boxX,boxY,boxW,boxH,7);ctx.fill();ctx.stroke();
+    ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    ctx.beginPath();ctx.moveTo(x-6,boxY+boxH-1);ctx.lineTo(x+6,boxY+boxH-1);ctx.lineTo(x,top);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle="#28262a";ctx.textAlign="center";ctx.textBaseline="middle";
+    lines.forEach(function(item,index){ctx.fillText(item,x,boxY+padY+lineHeight*(index+.5));});
+    ctx.restore();
+  }
+
   function drawEnemy(ctx, enemy, camX, camY) {
     const x = enemy.x - camX, y = enemy.y - camY;
     ctx.save(); ctx.translate(x, y);
@@ -3712,6 +3777,7 @@ function updateSkills(dt) {
       else if(enemy.type==="snakeQueenBoss"){ctx.scale(1.62,1.62);drawSnakeQueenBoss(ctx,enemy.phase);}
       else{ctx.scale(1.9,1.9);drawHandEnemy(ctx,enemy.phase);}
       ctx.restore();
+      drawMonsterSpeechBubble(ctx,enemy,camX,camY);
       return;
     }
     const scale = enemy.sizeScale || 1; ctx.scale(scale, scale);
@@ -3730,6 +3796,7 @@ function updateSkills(dt) {
     if (enemy.markedUntil > game.elapsed) {ctx.strokeStyle="#d97ca8";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,enemy.r/scale+9,0,Math.PI*2);ctx.stroke();}
     if (enemy.bleedUntil > game.elapsed) {ctx.strokeStyle="#ca5870";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,enemy.r/scale+5,0,Math.PI*2);ctx.stroke();}
     ctx.restore();
+    drawMonsterSpeechBubble(ctx,enemy,camX,camY);
   }
 
   function drawHandEnemy(ctx,phase){ctx.save();const skin=ctx.createLinearGradient(-20,-35,24,42);skin.addColorStop(0,"#d6a18c");skin.addColorStop(.3,"#ad7b70");skin.addColorStop(.7,"#75514d");skin.addColorStop(1,"#44383a");const edge="#49393a";ctx.fillStyle="rgba(104,86,69,.10)";ctx.beginPath();ctx.ellipse(1,34,22,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=skin;ctx.strokeStyle=edge;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-15,30);ctx.quadraticCurveTo(-22,14,-16,0);ctx.quadraticCurveTo(-17,-11,-8,-12);ctx.quadraticCurveTo(0,-17,9,-11);ctx.quadraticCurveTo(18,-9,18,4);ctx.lineTo(14,30);ctx.closePath();ctx.fill();ctx.stroke();[-10,-1,8].forEach(function(x){ctx.save();ctx.translate(x,-5);ctx.fillStyle=skin;ctx.strokeStyle=edge;ctx.lineWidth=2.1;ctx.beginPath();ctx.moveTo(-4,17);ctx.quadraticCurveTo(-8,8,-6,0);ctx.quadraticCurveTo(-12,-5,-10,-12);ctx.quadraticCurveTo(-8,-18,-2,-14);ctx.quadraticCurveTo(4,-11,3,-5);ctx.lineTo(5,7);ctx.quadraticCurveTo(6,14,3,18);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();});ctx.save();ctx.translate(14,8);ctx.rotate(.72);ctx.fillStyle=skin;ctx.strokeStyle=edge;ctx.lineWidth=2.3;ctx.beginPath();ctx.moveTo(-4,11);ctx.quadraticCurveTo(-7,0,-13,-10);ctx.quadraticCurveTo(-17,-18,-11,-22);ctx.quadraticCurveTo(-5,-25,-2,-17);ctx.lineTo(7,-1);ctx.quadraticCurveTo(9,7,4,12);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();const flex=Math.sin(phase*4.1)*.25+.12;ctx.save();ctx.translate(14,-7);ctx.rotate(flex);ctx.fillStyle=skin;ctx.strokeStyle=edge;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-4,16);ctx.quadraticCurveTo(-8,5,-6,-10);ctx.lineTo(-4,-33);ctx.quadraticCurveTo(-3,-42,2,-42);ctx.quadraticCurveTo(9,-41,9,-33);ctx.lineTo(7,-10);ctx.quadraticCurveTo(9,4,4,16);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#e4bdae";ctx.beginPath();ctx.roundRect(-2,-39,9,5,2);ctx.fill();ctx.stroke();ctx.strokeStyle="rgba(47,31,32,.55)";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-3,-20);ctx.lineTo(6,-18);ctx.moveTo(-4,-7);ctx.lineTo(6,-5);ctx.stroke();ctx.restore();ctx.strokeStyle="rgba(239,197,174,.46)";ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(-11,10);ctx.quadraticCurveTo(0,4,10,10);ctx.moveTo(-9,19);ctx.quadraticCurveTo(0,14,9,19);ctx.stroke();ctx.restore();}
