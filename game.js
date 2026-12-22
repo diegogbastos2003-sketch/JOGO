@@ -86,7 +86,7 @@
     water: { name: "Respiração da Água", icon:"", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 13200, mode: "area" },
     clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 10800, mode: "auto" },
     hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon:"", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 20400, mode: "manual" },
-    turtleShell: { name: "Casquinha de Luchinha", icon:"", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 8400, mode: "manual" },
+    turtleShell: { name: "Conchinha de defesa", icon:"", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 8400, mode: "manual" },
     cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Dispara raios fofos quase contínuos pelos olhos, em linha reta e a uma distância maior.", price: 3600, mode: "auto" },
     paintOrbit: { name: "Órbitas de Tinta", icon:"", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 18000, mode: "area" }
   };
