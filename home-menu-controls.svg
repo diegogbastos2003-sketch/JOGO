@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="920" viewBox="0 0 1640 920">
+  <defs>
+    <linearGradient id="buttonFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ad5a74"/>
+      <stop offset=".16" stop-color="#a34d6a"/>
+      <stop offset=".52" stop-color="#91415f"/>
+      <stop offset="1" stop-color="#79344f"/>
+    </linearGradient>
+    <linearGradient id="buttonSheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe3b5" stop-opacity=".20"/>
+      <stop offset=".45" stop-color="#f6c9a0" stop-opacity=".035"/>
+      <stop offset="1" stop-color="#351a31" stop-opacity=".14"/>
+    </linearGradient>
+    <linearGradient id="goldEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe2a4"/>
+      <stop offset=".48" stop-color="#d5a36c"/>
+      <stop offset="1" stop-color="#9c644f"/>
+    </linearGradient>
+    <pattern id="pixelGrain" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M1 1h3v3H1zM8 7h2v2H8z" fill="#ffe5b7" opacity=".09"/>
+      <path d="M5 9h2v2H5z" fill="#35172e" opacity=".13"/>
+    </pattern>
+    <g id="corner">
+      <path d="M0 0h18v4H4v14H0z" fill="url(#goldEdge)"/>
+      <path d="M4 4h8v3H7v5H4z" fill="#ffe9bb"/>
+      <path d="M14 4h4v4h-4zM4 14h4v4H4z" fill="#9c604f"/>
+    </g>
+    <g id="sideGem">
+      <path d="M0 7 7 0 14 7 7 14z" fill="#f4d18c" stroke="#714051" stroke-width="2"/>
+      <path d="M7 3v8M3 7h8" stroke="#fff0c9" stroke-width="1"/>
+    </g>
+  </defs>
+
+  <!-- Rebuilt menu-button bank. The former baked-in button artwork is fully covered. -->
+  <g shape-rendering="crispEdges">
+    <rect x="48" y="351" width="520" height="540" fill="#6f304d" stroke="#e7bb82" stroke-width="4"/>
+    <rect x="53" y="356" width="510" height="530" fill="#8a3b59" stroke="#49243a" stroke-width="3"/>
+    <path d="M57 359h502v4H57zM57 879h502v4H57z" fill="#f4d49a"/>
+    <path d="M61 366h494v508H61z" fill="url(#pixelGrain)" opacity=".9"/>
+
+    <g transform="translate(54 361)">
+      <rect x="4" y="5" width="504" height="77" fill="#4a2039" opacity=".72"/>
+      <rect width="504" height="77" fill="#71334e" stroke="#f0c98c" stroke-width="4"/>
+      <rect x="4" y="4" width="496" height="69" fill="url(#buttonFace)" stroke="#54263e" stroke-width="2"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#buttonSheen)"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#pixelGrain)"/>
+      <path d="M9 9h486v3H9zM9 66h486v2H9z" fill="#f9dba8" opacity=".62"/>
+      <use href="#corner" x="2" y="2"/>
+      <use href="#corner" x="502" y="2" transform="translate(1006 0) scale(-1 1)"/>
+      <use href="#corner" x="2" y="59" transform="translate(0 121) scale(1 -1)"/>
+      <use href="#corner" x="502" y="59" transform="translate(1006 121) scale(-1 -1)"/>
+      <use href="#sideGem" x="474" y="31"/>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#4d263d" opacity=".8" transform="translate(2 3)">Começar</text>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#ffe8c9" stroke="#6a3049" stroke-width="3" paint-order="stroke">Começar</text>
+    </g>
+
+    <g transform="translate(54 447)">
+      <rect x="4" y="5" width="504" height="77" fill="#4a2039" opacity=".72"/>
+      <rect width="504" height="77" fill="#71334e" stroke="#f0c98c" stroke-width="4"/>
+      <rect x="4" y="4" width="496" height="69" fill="url(#buttonFace)" stroke="#54263e" stroke-width="2"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#buttonSheen)"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#pixelGrain)"/>
+      <path d="M9 9h486v3H9zM9 66h486v2H9z" fill="#f9dba8" opacity=".62"/>
+      <use href="#corner" x="2" y="2"/>
+      <use href="#corner" transform="translate(504 0) scale(-1 1)"/>
+      <use href="#corner" transform="translate(0 77) scale(1 -1)"/>
+      <use href="#corner" transform="translate(504 77) scale(-1 -1)"/>
+      <use href="#sideGem" x="474" y="31"/>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#4d263d" opacity=".8" transform="translate(2 3)">Loja</text>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#ffe8c9" stroke="#6a3049" stroke-width="3" paint-order="stroke">Loja</text>
+    </g>
+
+    <g transform="translate(54 533)">
+      <rect x="4" y="5" width="504" height="77" fill="#4a2039" opacity=".72"/>
+      <rect width="504" height="77" fill="#71334e" stroke="#f0c98c" stroke-width="4"/>
+      <rect x="4" y="4" width="496" height="69" fill="url(#buttonFace)" stroke="#54263e" stroke-width="2"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#buttonSheen)"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#pixelGrain)"/>
+      <path d="M9 9h486v3H9zM9 66h486v2H9z" fill="#f9dba8" opacity=".62"/>
+      <use href="#corner" x="2" y="2"/>
+      <use href="#corner" transform="translate(504 0) scale(-1 1)"/>
+      <use href="#corner" transform="translate(0 77) scale(1 -1)"/>
+      <use href="#corner" transform="translate(504 77) scale(-1 -1)"/>
+      <use href="#sideGem" x="474" y="31"/>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#4d263d" opacity=".8" transform="translate(2 3)">Coleção</text>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#ffe8c9" stroke="#6a3049" stroke-width="3" paint-order="stroke">Coleção</text>
+    </g>
+
+    <g transform="translate(54 619)">
+      <rect x="4" y="5" width="504" height="77" fill="#4a2039" opacity=".72"/>
+      <rect width="504" height="77" fill="#71334e" stroke="#f0c98c" stroke-width="4"/>
+      <rect x="4" y="4" width="496" height="69" fill="url(#buttonFace)" stroke="#54263e" stroke-width="2"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#buttonSheen)"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#pixelGrain)"/>
+      <path d="M9 9h486v3H9zM9 66h486v2H9z" fill="#f9dba8" opacity=".62"/>
+      <use href="#corner" x="2" y="2"/>
+      <use href="#corner" transform="translate(504 0) scale(-1 1)"/>
+      <use href="#corner" transform="translate(0 77) scale(1 -1)"/>
+      <use href="#corner" transform="translate(504 77) scale(-1 -1)"/>
+      <use href="#sideGem" x="474" y="31"/>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#4d263d" opacity=".8" transform="translate(2 3)">Prêmios</text>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#ffe8c9" stroke="#6a3049" stroke-width="3" paint-order="stroke">Prêmios</text>
+    </g>
+
+    <g transform="translate(54 705)">
+      <rect x="4" y="5" width="504" height="77" fill="#4a2039" opacity=".72"/>
+      <rect width="504" height="77" fill="#71334e" stroke="#f0c98c" stroke-width="4"/>
+      <rect x="4" y="4" width="496" height="69" fill="url(#buttonFace)" stroke="#54263e" stroke-width="2"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#buttonSheen)"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#pixelGrain)"/>
+      <path d="M9 9h486v3H9zM9 66h486v2H9z" fill="#f9dba8" opacity=".62"/>
+      <use href="#corner" x="2" y="2"/>
+      <use href="#corner" transform="translate(504 0) scale(-1 1)"/>
+      <use href="#corner" transform="translate(0 77) scale(1 -1)"/>
+      <use href="#corner" transform="translate(504 77) scale(-1 -1)"/>
+      <use href="#sideGem" x="474" y="31"/>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="43" font-weight="700" fill="#4d263d" opacity=".8" transform="translate(2 3)">Estatísticas</text>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="43" font-weight="700" fill="#ffe8c9" stroke="#6a3049" stroke-width="3" paint-order="stroke">Estatísticas</text>
+    </g>
+
+    <g transform="translate(54 791)">
+      <rect x="4" y="5" width="504" height="77" fill="#4a2039" opacity=".72"/>
+      <rect width="504" height="77" fill="#71334e" stroke="#f0c98c" stroke-width="4"/>
+      <rect x="4" y="4" width="496" height="69" fill="url(#buttonFace)" stroke="#54263e" stroke-width="2"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#buttonSheen)"/>
+      <rect x="8" y="8" width="488" height="61" fill="url(#pixelGrain)"/>
+      <path d="M9 9h486v3H9zM9 66h486v2H9z" fill="#f9dba8" opacity=".62"/>
+      <use href="#corner" x="2" y="2"/>
+      <use href="#corner" transform="translate(504 0) scale(-1 1)"/>
+      <use href="#corner" transform="translate(0 77) scale(1 -1)"/>
+      <use href="#corner" transform="translate(504 77) scale(-1 -1)"/>
+      <use href="#sideGem" x="474" y="31"/>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#4d263d" opacity=".8" transform="translate(2 3)">Sair</text>
+      <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#ffe8c9" stroke="#6a3049" stroke-width="3" paint-order="stroke">Sair</text>
+    </g>
+  </g>
+</svg>
