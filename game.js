@@ -533,6 +533,7 @@
   let wearablePrepSlot = "hand";
   checkVoucherUnlocks();
 
+  const GAME_RENDER_ZOOM = 1;
   const BEACH_BASE = { rx: 2050, ry: 1580 };
   const BEACH_SCALE = 1.15;
   const BEACH = { rx: BEACH_BASE.rx * BEACH_SCALE, ry: BEACH_BASE.ry * BEACH_SCALE };
@@ -3382,7 +3383,7 @@ function updateSkills(dt) {
   function drawGame() {
     if (!game) return;
     const ctx = game.ctx, w = game.width, h = game.height, p = game.player;
-    const zoom=.92,camX=p.x-w/(2*zoom),camY=p.y-h/(2*zoom);
+    const zoom=GAME_RENDER_ZOOM,camX=p.x-w/(2*zoom),camY=p.y-h/(2*zoom);
     ctx.clearRect(0,0,w,h);
     ctx.save();ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-w/2,-h/2);
     drawBeach(ctx, w, h, camX, camY);
@@ -4049,7 +4050,7 @@ function updateSkills(dt) {
       return;
     }
     if(game.elapsed<(game.nextMonsterSpeechAt||0))return;
-    const p=game.player,halfW=game.width/(2*.92),halfH=game.height/(2*.92);
+    const p=game.player,halfW=game.width/(2*GAME_RENDER_ZOOM),halfH=game.height/(2*GAME_RENDER_ZOOM);
     const candidates=game.enemies.filter(function(enemy){
       return !enemy.dead&&!enemy.boss&&monsterSpeechLine(enemy.type)&&
         Math.abs(enemy.x-p.x)<=halfW+enemy.r&&Math.abs(enemy.y-p.y)<=halfH+enemy.r;
