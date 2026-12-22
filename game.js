@@ -132,7 +132,8 @@
     guardianSpirit: { name: "Proteção Espiritual", icon:"", desc: "Reflete projéteis inimigos: 25% de chance no nível 1, aumentando até 73% no nível 5.", rarity: "Épica", color: "#b5a8ec", max: 5 },
     guacamole: { name: "Guacamole", icon:"", desc: "Um abacate é atraído até Letilça e causa dano nos inimigos que atravessa.", rarity: "Rara", color: "#9bc779", max: 5 },
     calmPatience: { name: "Calma e Paciência", icon:"", desc: "Uma aura permanente reduz a velocidade dos inimigos próximos em 25% no nível 1 até 45% no nível 5. Cada nível amplia o alcance.", rarity: "Rara", color: "#a9cfc4", max: 5 },
-    batmanCape: { name: "Capa do Batman", icon:"", desc: "A cada 45 segundos, teletransporta Letilça para um ponto seguro e aleatório, longe da multidão.", rarity: "Lendária", color: "#e7c36f", max: 1 }
+    batmanCape: { name: "Capa do Batman", icon:"", desc: "A cada 45 segundos, teletransporta Letilça para um ponto seguro e aleatório, longe da multidão.", rarity: "Lendária", color: "#e7c36f", max: 1 },
+    rivotril: { name: "Rivotril", icon:"", desc: "A cada 30 segundos, reduz em 50% a velocidade de todos os monstros por 5 segundos.", rarity: "Lendária", color: "#d9c1f0", max: 1 }
   };
 
   function skillDamageScale(id,level){
@@ -1071,7 +1072,8 @@
       mirrorMakeup:'<svg viewBox="0 0 240 150"><path d="M80 28q40-18 80 0v72q-40 19-80 0z" fill="#c9a4dd" stroke="#684c7e" stroke-width="6"/><path d="M90 39q30-13 60 0v48q-30 13-60 0z" fill="#f8e9f4" stroke="#f6c8de" stroke-width="4"/><path d="M93 110h54l17 18H76z" fill="#d37ca8" stroke="#684c7e" stroke-width="5"/><path d="M108 61l12-13 12 13-12 16z" fill="#fff" opacity=".8"/><path d="M45 42l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#ffe3a0"/></svg>',
       tears:'<svg viewBox="0 0 240 150"><path d="M120 17q-27 42-27 62a27 27 0 0 0 54 0q0-20-27-62z" fill="#82cce8" stroke="#3c759d" stroke-width="5"/><path d="M115 48q-12 18-12 31" stroke="#e7faff" stroke-width="6" stroke-linecap="square"/><path d="M50 84q-16 25 0 39 16-14 0-39zm140-8q-16 25 0 39 16-14 0-39z" fill="#a6d9ee" stroke="#5d9fbe" stroke-width="4"/><path d="M120 113v21m-53-28-13 9m119-9 13 9" stroke="#f5d18c" stroke-width="5"/></svg>',
       impactWave:'<svg viewBox="0 0 240 150"><circle cx="120" cy="76" r="18" fill="#f0be78" stroke="#9b633e" stroke-width="5"/><path d="M120 19v28m0 58v28M62 76h29m58 0h29M79 35l20 20m42 42 20 20m0-82-20 20m-42 42-20 20" stroke="#edc17d" stroke-width="8"/><path d="M120 10q-66 0-66 66m132 0q0-66-66-66M120 142q-66 0-66-66m132 0q0 66-66 66" fill="none" stroke="#e4a2a0" stroke-width="4" stroke-dasharray="9 7"/></svg>',
-      boomerang:'<svg viewBox="0 0 240 150"><path d="M52 36q28-10 62 17l67 56q-39 14-77-14L45 53z" fill="#c88d57" stroke="#704736" stroke-width="7"/><path d="M57 44q35 4 56 26m-9 25q27 16 59 14" fill="none" stroke="#f4d39a" stroke-width="5"/><path d="M34 104q-6-31 24-48M184 28q30 12 28 43" fill="none" stroke="#f1d38f" stroke-width="4" stroke-dasharray="7 7"/></svg>'
+      boomerang:'<svg viewBox="0 0 240 150"><path d="M52 36q28-10 62 17l67 56q-39 14-77-14L45 53z" fill="#c88d57" stroke="#704736" stroke-width="7"/><path d="M57 44q35 4 56 26m-9 25q27 16 59 14" fill="none" stroke="#f4d39a" stroke-width="5"/><path d="M34 104q-6-31 24-48M184 28q30 12 28 43" fill="none" stroke="#f1d38f" stroke-width="4" stroke-dasharray="7 7"/></svg>',
+       rivotril:'<svg viewBox="0 0 240 150"><circle cx="120" cy="75" r="65" fill="#d8c3f1" opacity=".24"/><g transform="translate(120 75) rotate(-32)"><rect x="-57" y="-25" width="114" height="50" rx="25" fill="#e8def4" stroke="#77638f" stroke-width="6"/><path d="M0-24h32q25 0 25 24T32 24H0z" fill="#a58ac8" stroke="#77638f" stroke-width="4"/><path d="M0-22v44" stroke="#77638f" stroke-width="4"/><path d="M-40-12h25" stroke="#fff9ff" stroke-width="5" stroke-linecap="round"/></g><g fill="#f3e8ff" stroke="#8c75aa" stroke-width="2"><path d="M54 29l7 15 15 6-15 6-7 15-6-15-15-6 15-6z"/><path d="M190 83l5 10 10 4-10 4-5 10-4-10-10-4 10-4z"/></g><path d="M72 111q15-11 30 0m36-68q14-10 27 0" fill="none" stroke="#b69bd7" stroke-width="4" stroke-linecap="round"/></svg>'
     };
     return '<div class="skill-art skill-art-'+id+'">'+(d[id]||'<svg viewBox="0 0 240 150"><circle cx="120" cy="75" r="40" fill="#e7d8b6" opacity=".7"/><path d="M120 42L130 68L158 75L130 82L120 108L110 82L82 75L110 68Z" fill="#fff1c4" stroke="#b58e55" stroke-width="2"/></svg>')+'<span class="art-glint">✦</span><span class="art-glint second">✧</span></div>';
   }
@@ -1758,6 +1760,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       game.skills[option.id] = (game.skills[option.id] || 0) + 1;
       if (!save.discoveries.includes(option.id)) save.discoveries.push(option.id);
       if (option.id === "batmanCape") { game.batmanCapeNextAt = game.elapsed + 45; toast("Capa do Batman equipada: teletransporte automático a cada 45 segundos."); }
+      if (option.id === "rivotril") { game.nextRivotrilAt = game.elapsed + 30; toast("Rivotril adquirido: todos os monstros ficarão 50% mais lentos por 5 segundos a cada 30 segundos."); }
       persist();
       return;
     }
@@ -1896,7 +1899,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       const oldX = player.x, oldY = player.y;
        const riverFlow=game.mapId==="farm"?getFarmRiverFlow(player.x,player.y):null;
        const riverAlignment=riverFlow?(mx/len)*riverFlow.x+(my/len)*riverFlow.y:0;
-       const riverCurrentMultiplier=riverFlow?(riverAlignment>.45?1.3:riverAlignment<-.45?.7:1):1;
+       const riverCurrentMultiplier=riverFlow?(riverAlignment>.45?1.3:riverAlignment<-.45?.45:1):1;
       const coffeeSpeed = game.elapsed < (game.espressoBoostUntil || 0) ? (game.espressoBoostMultiplier || 1) : 1;
       const skateLevel=game.skills.skateboard||0;
       const skateSpeed=skateLevel?1+skateLevel*.055:1;
@@ -2109,6 +2112,15 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
 
 function updateSkills(dt) {
     const p = game.player;
+    if(game.skills.rivotril){
+      if(!Number.isFinite(game.nextRivotrilAt))game.nextRivotrilAt=game.elapsed+30;
+      if(game.elapsed>=game.nextRivotrilAt){
+        game.rivotrilSlowUntil=game.elapsed+5;
+        game.nextRivotrilAt=game.elapsed+30;
+        toast("RIVOTRIL! Todos os monstros estão 50% mais lentos por 5 segundos.");
+        burst(p.x,p.y,"#cbb5e8",18);
+      }
+    }
     if(game.skills.batmanCape){if(!game.batmanCapeNextAt)game.batmanCapeNextAt=game.elapsed+45;if(game.elapsed>=game.batmanCapeNextAt){triggerBatmanCapeTeleport();game.batmanCapeNextAt=game.elapsed+45;}}
 
     if(hasWearable("dirty-foot")){if(p.walking&&game.elapsed>=game.nextDirtyFootTrail){game.effects.push({type:"dirtyFootTrail",x:p.x,y:p.y,radius:31,life:2.6,max:2.6,nextTick:game.elapsed+.1});game.nextDirtyFootTrail=game.elapsed+.34;}game.effects.forEach(function(trail){if(trail.type!=="dirtyFootTrail"||game.elapsed<(trail.nextTick||0))return;game.enemies.forEach(function(enemy){if(!enemy.dead&&Math.hypot(enemy.x-trail.x,enemy.y-trail.y)<trail.radius+enemy.r)damageEnemy(enemy,12*game.stats.damage,2);});trail.nextTick=game.elapsed+.48;});}
@@ -2630,6 +2642,8 @@ function updateSkills(dt) {
       const dist=Math.max(1,Math.hypot(dx,dy));
       const playerDist=Math.hypot(p.x-enemy.x,p.y-enemy.y);
       let speed = enemy.speed;
+      const rivotrilSlowActive=game.elapsed<(game.rivotrilSlowUntil||0);
+      if(rivotrilSlowActive)speed*=.5;
       const calmLevel=game.skills.calmPatience||0;
       const calmRadius=(150+calmLevel*18)*game.stats.area;
       if(calmLevel&&playerDist<=calmRadius+enemy.r)speed*=Math.max(.5,1-(.25+(calmLevel-1)*.05));
@@ -2738,8 +2752,9 @@ function updateSkills(dt) {
           }
         }
         if (enemy.dashUntil && game.elapsed < enemy.dashUntil) {
-          enemy.x += enemy.dashVx * dt;
-          enemy.y += enemy.dashVy * dt;
+          const dashSlowMultiplier=rivotrilSlowActive?.5:1;
+          enemy.x += enemy.dashVx * dashSlowMultiplier * dt;
+          enemy.y += enemy.dashVy * dashSlowMultiplier * dt;
         } else if (enemy.windup > 0) {
           enemy.x += dx / dist * speed * .22 * dt;
           enemy.y += dy / dist * speed * .22 * dt;
