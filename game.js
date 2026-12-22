@@ -1141,25 +1141,25 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
   }
 
 
-  function drawHomeMenuArtwork(canvas,image,pointer){
+  function drawHomeMenuArtwork(image,pointer){
     const width=image.naturalWidth,height=image.naturalHeight;
-    canvas.width=width;canvas.height=height;
-    const ctx=canvas.getContext("2d",{willReadFrequently:true});
-    if(!ctx)throw new Error("Canvas 2D indisponível.");
-    ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(image,0,0,width,height);
-    const frame=ctx.getImageData(0,0,width,height);
-    const data=frame.data;
-
-    // Recorta o coração dourado original para usá-lo como cursor móvel.
     const heart={
       x:Math.round(width*.047),y:Math.round(height*.405),
       w:Math.round(width*.034),h:Math.round(height*.061)
     };
+    const sampleCanvas=document.createElement("canvas");
+    sampleCanvas.width=width;sampleCanvas.height=height;
+    const sampleContext=sampleCanvas.getContext("2d",{willReadFrequently:true});
+    if(!sampleContext)throw new Error("Canvas 2D indisponível para o cursor.");
+    sampleContext.imageSmoothingEnabled=false;
+    sampleContext.drawImage(image,0,0,width,height);
+    const sourcePixels=sampleContext.getImageData(0,0,width,height).data;
     pointer.width=heart.w;
     pointer.height=heart.h;
     const pctx=pointer.getContext("2d",{willReadFrequently:true});
+    if(!pctx)throw new Error("Canvas 2D indisponível para o cursor.");
     pctx.imageSmoothingEnabled=false;
+    pctx.clearRect(0,0,heart.w,heart.h);
     pctx.drawImage(image,heart.x,heart.y,heart.w,heart.h,0,0,heart.w,heart.h);
     const heartPixels=pctx.getImageData(0,0,heart.w,heart.h);
     const hp=heartPixels.data;
@@ -1168,83 +1168,17 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       const sourceY=heart.y+y;
       for(let x=Math.round(width*.078);x<=Math.round(width*.081);x++){
         const i=(sourceY*width+x)*4;
-        br+=data[i];bg+=data[i+1];bb+=data[i+2];n++;
+        br+=sourcePixels[i];bg+=sourcePixels[i+1];bb+=sourcePixels[i+2];n++;
       }
       br/=n;bg/=n;bb/=n;
       for(let x=0;x<heart.w;x++){
         const i=(y*heart.w+x)*4;
         const dr=hp[i]-br,dg=hp[i+1]-bg,db=hp[i+2]-bb;
-        const distance=Math.sqrt(dr*dr+dg*dg+db*db);
-        hp[i+3]=distance>37?255:0;
+        hp[i+3]=Math.sqrt(dr*dr+dg*dg+db*db)>37?255:0;
       }
     }
     pctx.putImageData(heartPixels,0,0);
     pointer.classList.add("is-ready");
-
-    const centers=[.435,.528,.623,.715,.808,.900];
-    const x0=Math.round(width*.080),x1=Math.round(width*.294);
-    const left0=Math.round(width*.061),left1=Math.round(width*.077);
-    const right0=Math.round(width*.297),right1=Math.round(width*.316);
-    const patches=[
-      {center:centers[0],label:"Começar"},
-      {center:centers[1],label:"Loja"},
-      {center:centers[2],label:"Coleção"},
-      {center:centers[3],label:""},
-      {center:centers[4],label:"Estatísticas"},
-      {center:centers[5],label:"Sair"}
-    ];
-    function average(y,a,b){
-      let r=0,g=0,bl=0,n=0;
-      for(let x=a;x<=b;x++){
-        const i=(y*width+x)*4;
-        r+=data[i];g+=data[i+1];bl+=data[i+2];n++;
-      }
-      return [r/n,g/n,bl/n];
-    }
-    patches.forEach(function(patch){
-      const y0=Math.max(0,Math.round(height*(patch.center-.032)));
-      const y1=Math.min(height-1,Math.round(height*(patch.center+.032)));
-      for(let y=y0;y<=y1;y++){
-        const left=average(y,left0,left1),right=average(y,right0,right1);
-        for(let x=x0;x<=x1;x++){
-          const t=(x-x0)/Math.max(1,x1-x0),i=(y*width+x)*4;
-          data[i]=left[0]+(right[0]-left[0])*t;
-          data[i+1]=left[1]+(right[1]-left[1])*t;
-          data[i+2]=left[2]+(right[2]-left[2])*t;
-          data[i+3]=255;
-        }
-      }
-    });
-    ctx.putImageData(frame,0,0);
-    patches.forEach(function(patch){
-      if(!patch.label)return;
-      const glyph=document.createElement("canvas");
-      glyph.width=360;glyph.height=58;
-      const g=glyph.getContext("2d");
-      g.imageSmoothingEnabled=false;
-      g.font='bold 27px Arial, sans-serif';
-      g.textAlign="center";g.textBaseline="middle";g.lineJoin="miter";
-      g.shadowColor="#51243a";g.shadowBlur=0;g.shadowOffsetX=1;g.shadowOffsetY=1;
-      g.lineWidth=1.8;g.strokeStyle="#663047";g.fillStyle="#f8dfc5";
-      g.strokeText(patch.label,glyph.width/2,glyph.height/2);
-      g.fillText(patch.label,glyph.width/2,glyph.height/2);
-      ctx.imageSmoothingEnabled=false;
-      const menuCenterX=Math.round(width*.195);
-      ctx.drawImage(
-        glyph,0,0,glyph.width,glyph.height,
-        menuCenterX-glyph.width,Math.round(height*patch.center-glyph.height),glyph.width*2,glyph.height*2
-      );
-    });
-    // Remove o coração fixo da imagem depois de redesenhar os rótulos.
-    // O mesmo coração, recortado acima, passa a ser o cursor móvel.
-    const eraseX=Math.round(width*.047),eraseY=Math.round(height*.405);
-    const eraseW=Math.round(width*.034),eraseH=Math.round(height*.061);
-    ctx.drawImage(
-      image,
-      Math.round(width*.218),eraseY,eraseW,eraseH,
-      eraseX,eraseY,eraseW,eraseH
-    );
-    canvas.classList.add("is-ready");
   }
 
   function renderHome(){
@@ -1252,54 +1186,59 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     mainView.innerHTML=`
       <section class="game-menu illustrated-menu" aria-label="Menu principal da Aventura de Letilça">
         <div class="home-scene-glow" aria-hidden="true"></div>
+        <img class="home-menu-controls-art" src="./home-menu-controls.svg?v=20261222-redrawn-menu" alt="" aria-hidden="true">
         <nav class="home-menu-buttons" aria-label="Menu principal">
           <button class="home-menu-button" type="button" data-action="go-prep" aria-label="Começar"></button>
           <button class="home-menu-button" type="button" data-action="go-shop" aria-label="Loja"></button>
           <button class="home-menu-button" type="button" data-action="go-collection" aria-label="Coleção"></button>
-          <button class="home-menu-button" type="button" data-action="go-vouchers" aria-label="Prêmios" data-art-label="Prêmios"></button>
+          <button class="home-menu-button" type="button" data-action="go-vouchers" aria-label="Prêmios"></button>
           <button class="home-menu-button" type="button" data-action="go-stats" aria-label="Estatísticas"></button>
           <button class="home-menu-button" type="button" data-action="exit-app" aria-label="Sair"></button>
         </nav>
       </section>`;
     const scene=mainView.querySelector(".illustrated-menu");
-    if(scene){
-      const canvas=document.createElement("canvas");
-      canvas.className="home-menu-canvas";
-      canvas.setAttribute("aria-hidden","true");
-      scene.insertBefore(canvas,scene.firstChild);
-      const pointer=document.createElement("canvas");
-      pointer.className="home-menu-pointer";
-      pointer.setAttribute("aria-hidden","true");
-      scene.appendChild(pointer);
-      const menuButtons=Array.from(scene.querySelectorAll(".home-menu-button"));
-      const menuCenters=[.435,.528,.623,.715,.808,.900];
-      function moveMenuPointer(index){
-        const safeIndex=Math.max(0,Math.min(menuCenters.length-1,index));
-        pointer.style.top=((menuCenters[safeIndex]-.0305)*100).toFixed(2)+"%";
-        menuButtons.forEach(function(button,i){
-          if(i===safeIndex)button.setAttribute("data-pointer-active","true");
-          else button.removeAttribute("data-pointer-active");
-        });
-      }
-      menuButtons.forEach(function(button,index){
-        button.addEventListener("pointerenter",function(){moveMenuPointer(index);});
-        button.addEventListener("focus",function(){moveMenuPointer(index);});
-        button.addEventListener("click",function(){moveMenuPointer(index);});
+    if(!scene)return;
+    const pointer=document.createElement("canvas");
+    pointer.className="home-menu-pointer";
+    pointer.setAttribute("aria-hidden","true");
+    scene.appendChild(pointer);
+    const menuButtons=Array.from(scene.querySelectorAll(".home-menu-button"));
+    const menuCenters=[.435,.528,.623,.715,.808,.900];
+    function moveMenuPointer(index){
+      const safeIndex=Math.max(0,Math.min(menuCenters.length-1,index));
+      pointer.style.top=((menuCenters[safeIndex]-.0305)*100).toFixed(2)+"%";
+      menuButtons.forEach(function(button,i){
+        if(i===safeIndex)button.setAttribute("data-pointer-active","true");
+        else button.removeAttribute("data-pointer-active");
       });
-      scene.addEventListener("pointerleave",function(){moveMenuPointer(0);});
-      moveMenuPointer(0);
-      const image=new Image();
-      image.onload=function(){
-        if(!scene.isConnected)return;
-        try{drawHomeMenuArtwork(canvas,image,pointer);}
-        catch(error){console.error("Não foi possível atualizar os rótulos do menu.",error);}
-      };
-      image.onerror=function(){console.error("Não foi possível carregar a arte original da tela inicial.");};
-      image.src="./home-screen.webp.jpeg";
     }
+    menuButtons.forEach(function(button,index){
+      button.addEventListener("pointerenter",function(){moveMenuPointer(index);});
+      button.addEventListener("focus",function(){moveMenuPointer(index);});
+      button.addEventListener("click",function(){moveMenuPointer(index);});
+    });
+    // Route this entry directly to rewards, independently of generic dispatch.
+    const prizesButton=menuButtons[3];
+    if(prizesButton){
+      prizesButton.addEventListener("click",function(event){
+        event.preventDefault();
+        event.stopPropagation();
+        setScreen("vouchers");
+      });
+    }
+    scene.addEventListener("pointerleave",function(){moveMenuPointer(0);});
+    moveMenuPointer(0);
+    const image=new Image();
+    image.onload=function(){
+      if(!scene.isConnected)return;
+      try{drawHomeMenuArtwork(image,pointer);}
+      catch(error){console.error("Não foi possível preparar o cursor do menu.",error);}
+    };
+    image.onerror=function(){console.error("Não foi possível carregar a arte original da tela inicial.");};
+    image.src="./home-screen.webp.jpeg";
   }
 
-    function renderPrep(){const oldDock=document.querySelector(".prep-start-dock");if(oldDock)oldDock.remove();const attacks=save.unlockedAttacks.map(function(id){const item=attackDefs[id];if(!item)return "";const kind=id==="taylor"?"ATAQUE MUSICAL":id==="zoltraak"?"MAGIA DE LONGO ALCANCE":id==="water"?"DEFESA DE ÁREA":"ATAQUE AUTOMÁTICO";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small>'+kind+'</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=save.unlockedSpecials.map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small>PODER ESPECIAL · '+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p>Defina o ataque principal e escolha o recurso especial desta partida.</p></div><button class="back-link prep-back" data-action="go-home">← MENU PRINCIPAL</button></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">01</span><div><small>ARMAMENTO PRINCIPAL</small><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">02</span><div><small>RECURSO TÁTICO</small><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment prep-start-dock"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';renderMapPrep();renderPrepControls();renderWearablePrep();const startDock=mainView.querySelector(".prep-start-dock");if(startDock)document.body.appendChild(startDock);}
+  function renderPrep(){const oldDock=document.querySelector(".prep-start-dock");if(oldDock)oldDock.remove();const attacks=save.unlockedAttacks.map(function(id){const item=attackDefs[id];if(!item)return "";const kind=id==="taylor"?"ATAQUE MUSICAL":id==="zoltraak"?"MAGIA DE LONGO ALCANCE":id==="water"?"DEFESA DE ÁREA":"ATAQUE AUTOMÁTICO";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small>'+kind+'</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=save.unlockedSpecials.map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small>PODER ESPECIAL · '+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p>Defina o ataque principal e escolha o recurso especial desta partida.</p></div><button class="back-link prep-back" data-action="go-home">← MENU PRINCIPAL</button></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">01</span><div><small>ARMAMENTO PRINCIPAL</small><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><span class="prep-step">02</span><div><small>RECURSO TÁTICO</small><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment prep-start-dock"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';renderMapPrep();renderPrepControls();renderWearablePrep();const startDock=mainView.querySelector(".prep-start-dock");if(startDock)document.body.appendChild(startDock);}
 
 
   function renderMapPrep(){
