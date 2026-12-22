@@ -3063,3 +3063,16 @@ body.adventure-themed-screen .wardrobe-entry-button:hover{filter:brightness(1.13
   .wardrobe-bottom-actions{margin:10px 0;padding:8px}
   .wardrobe-back-button,.wardrobe-confirm-button{padding:8px 6px;font-size:9px}
 }
+
+/* Retrato de corpo inteiro usado exclusivamente na tela de equipamentos. */
+.wardrobe-character-stage{min-height:420px}
+.wardrobe-character-halo{width:236px;height:350px}
+#wardrobeCharacterCanvas{
+  width:220px;height:395px;top:50%;transform:translate(-50%,-50%);
+  image-rendering:auto
+}
+@media(max-width:440px){
+  .wardrobe-character-stage{min-height:370px}
+  .wardrobe-character-halo{width:194px;height:300px}
+  #wardrobeCharacterCanvas{width:176px;height:316px}
+}
