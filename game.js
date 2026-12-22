@@ -261,15 +261,112 @@
   function makeMapProps(id){
     if(id==="beach"){
       const props=makeBeachProps();
-      props.push({type:"cactus",x:-720,y:-390,rot:-.12,blockR:22},{type:"cactus",x:650,y:-390,rot:.15,blockR:22},{type:"cactus",x:-910,y:520,rot:.1,blockR:22},{type:"cactus",x:880,y:530,rot:-.1,blockR:22},{type:"cactus",x:-250,y:760,rot:.08,blockR:22},{type:"cactus",x:420,y:820,rot:-.08,blockR:22},{type:"cactus",x:1320,y:520,rot:.18,blockR:22});
+      props.push(
+        {type:"rock",x:-1780,y:300,rot:.18,blockR:31},{type:"rock",x:1780,y:-260,rot:-.22,blockR:30},
+        {type:"palm",x:-1640,y:1030,rot:.12,blockR:10},{type:"palm",x:1650,y:-1080,rot:-.2,blockR:10},
+        {type:"cabana",x:1510,y:1110,rot:.04,blockR:37},{type:"surfboard",x:-1610,y:-1040,rot:.34,blockR:15}
+      );
       return props;
     }
-    if(id==="snow")return [{type:"snow-pine",x:-680,y:-500,blockR:35},{type:"snow-pine",x:570,y:-560,blockR:35},{type:"snow-pine",x:-1030,y:170,blockR:36},{type:"snow-pine",x:960,y:300,blockR:36},{type:"snow-pine",x:-360,y:770,blockR:34},{type:"snow-pine",x:430,y:790,blockR:34},{type:"ice-rock",x:240,y:-720,blockR:30},{type:"ice-rock",x:-760,y:680,blockR:29},{type:"ice-rock",x:1050,y:-180,blockR:28},{type:"snow-pine",x:1330,y:690,blockR:34}];
-    if(id==="farm")return [{type:"tree",x:-720,y:-540,blockR:34},{type:"tree",x:720,y:-610,blockR:34},{type:"tree",x:-1110,y:60,blockR:34},{type:"tree",x:1120,y:120,blockR:34},{type:"tree",x:-760,y:750,blockR:34},{type:"tree",x:650,y:780,blockR:34},{type:"tree",x:1380,y:-470,blockR:34},{type:"tree",x:-1390,y:-560,blockR:34},{type:"tree",x:190,y:-930,blockR:34},{type:"tree",x:170,y:1120,blockR:34}];
-    if(id==="restaurant")return [{type:"table",x:-650,y:-460,rot:.08,blockR:43},{type:"table",x:-170,y:-570,rot:-.08,blockR:43},{type:"table",x:390,y:-450,rot:.12,blockR:43},{type:"table",x:850,y:-80,rot:-.12,blockR:43},{type:"table",x:-690,y:250,rot:-.1,blockR:43},{type:"table",x:-230,y:460,rot:.08,blockR:43},{type:"table",x:370,y:520,rot:-.1,blockR:43},{type:"table",x:950,y:590,rot:.12,blockR:43},{type:"table",x:-1130,y:-750,rot:.06,blockR:43},{type:"table",x:1180,y:-680,rot:-.1,blockR:43}];
-    if(id==="zoo")return [{type:"tree",x:-680,y:-560,blockR:35},{type:"tree",x:700,y:-520,blockR:35},{type:"tree",x:-1100,y:90,blockR:35},{type:"tree",x:1120,y:210,blockR:35},{type:"tree",x:-620,y:740,blockR:35},{type:"tree",x:690,y:760,blockR:35},{type:"ice-rock",x:190,y:-880,blockR:34},{type:"ice-rock",x:-1120,y:-700,blockR:33},{type:"ice-rock",x:1190,y:-760,blockR:32}];
-    return [{type:"gym-rack",x:-650,y:-420,rot:.02,blockR:48},{type:"gym-rack",x:610,y:-470,rot:-.03,blockR:48},{type:"gym-rack",x:-930,y:310,rot:.02,blockR:48},{type:"gym-rack",x:910,y:380,rot:-.02,blockR:48},{type:"gym-rack",x:-300,y:790,rot:.03,blockR:48},{type:"gym-rack",x:350,y:820,rot:-.02,blockR:48},{type:"gym-rack",x:1200,y:-180,rot:.02,blockR:48},{type:"gym-rack",x:-1270,y:-650,rot:-.02,blockR:48}];
+    if(id==="snow")return [
+      {type:"snow-pine",x:-680,y:-500,blockR:35},{type:"snow-pine",x:570,y:-560,blockR:35},
+      {type:"snow-pine",x:-1030,y:170,blockR:36},{type:"snow-pine",x:960,y:300,blockR:36},
+      {type:"snow-pine",x:-360,y:770,blockR:34},{type:"snow-pine",x:430,y:790,blockR:34},
+      {type:"snow-pine",x:1330,y:690,blockR:34},{type:"snow-pine",x:-1460,y:-760,blockR:36},
+      {type:"snow-pine",x:1470,y:-820,blockR:36},{type:"snow-pine",x:-1450,y:850,blockR:35},
+      {type:"snow-pine",x:1450,y:1110,blockR:35},{type:"snow-pine",x:780,y:1170,blockR:34},
+      {type:"ice-rock",x:240,y:-720,blockR:30},{type:"ice-rock",x:-760,y:680,blockR:29},
+      {type:"ice-rock",x:1050,y:-180,blockR:28},{type:"ice-rock",x:-1330,y:480,blockR:29},
+      {type:"ice-rock",x:1420,y:470,blockR:30},{type:"ice-rock",x:40,y:1120,blockR:28},
+      {type:"snowman",x:-1120,y:-900,blockR:17},{type:"snowman",x:1120,y:900,blockR:17},
+      {type:"snowman",x:420,y:-1050,blockR:17},{type:"frozen-log",x:-320,y:1110,rot:.28,blockR:28},
+      {type:"frozen-log",x:1220,y:-350,rot:-.32,blockR:28},{type:"snow-cabin",x:-1510,y:70,blockR:42}
+    ];
+    if(id==="farm")return [
+      {type:"tree",x:-720,y:-540,blockR:34},{type:"tree",x:720,y:-610,blockR:34},
+      {type:"tree",x:-1110,y:60,blockR:34},{type:"tree",x:1120,y:120,blockR:34},
+      {type:"tree",x:-760,y:750,blockR:34},{type:"tree",x:650,y:780,blockR:34},
+      {type:"tree",x:1380,y:-470,blockR:34},{type:"tree",x:-1390,y:-560,blockR:34},
+      {type:"tree",x:190,y:-930,blockR:34},{type:"tree",x:170,y:1120,blockR:34},
+      {type:"tree",x:-1530,y:920,blockR:35},{type:"tree",x:1510,y:920,blockR:35},
+      {type:"rock",x:-420,y:-920,blockR:26},{type:"rock",x:1030,y:-1030,blockR:28},
+      {type:"rock",x:-1270,y:480,blockR:27},{type:"rock",x:1350,y:520,blockR:28},
+      {type:"rock",x:460,y:1190,blockR:25},{type:"hay-bale",x:-520,y:520,blockR:23},
+      {type:"hay-bale",x:520,y:-820,blockR:23},{type:"hay-bale",x:1190,y:780,blockR:23},
+      {type:"hay-bale",x:-1450,y:-100,blockR:23},{type:"hay-bale",x:70,y:1320,blockR:23},
+      {type:"barn",x:1510,y:-990,blockR:48},{type:"barn",x:-1560,y:1150,blockR:48},
+      {type:"windmill",x:0,y:-1330,blockR:36},{type:"farm-cart",x:950,y:1030,blockR:30},
+      {type:"flower-bed",x:-280,y:-1060},{type:"flower-bed",x:890,y:430},
+      {type:"flower-bed",x:-1080,y:900},{type:"flower-bed",x:1370,y:-180}
+    ];
+    if(id==="restaurant")return [
+      {type:"table",x:-650,y:-460,rot:.08,blockR:43},{type:"table",x:-170,y:-570,rot:-.08,blockR:43},
+      {type:"table",x:390,y:-450,rot:.12,blockR:43},{type:"table",x:850,y:-80,rot:-.12,blockR:43},
+      {type:"table",x:-690,y:250,rot:-.1,blockR:43},{type:"table",x:-230,y:460,rot:.08,blockR:43},
+      {type:"table",x:370,y:520,rot:-.1,blockR:43},{type:"table",x:950,y:590,rot:.12,blockR:43},
+      {type:"table",x:-1130,y:-750,rot:.06,blockR:43},{type:"table",x:1180,y:-680,rot:-.1,blockR:43},
+      {type:"table",x:-1450,y:150,rot:.05,blockR:43},{type:"table",x:1470,y:230,rot:-.08,blockR:43},
+      {type:"table",x:-1050,y:930,rot:.1,blockR:43},{type:"table",x:620,y:1080,rot:-.08,blockR:43},
+      {type:"counter",x:0,y:-1160,blockW:430,blockH:34},{type:"counter",x:-1450,y:-430,blockW:210,blockH:34},
+      {type:"counter",x:1450,y:-420,blockW:210,blockH:34},
+      {type:"booth",x:-390,y:-900,rot:.04,blockR:32},{type:"booth",x:410,y:-880,rot:-.04,blockR:32},
+      {type:"booth",x:-1330,y:650,rot:.03,blockR:32},{type:"booth",x:1320,y:850,rot:-.03,blockR:32},
+      {type:"plant-pot",x:-890,y:-1050,blockR:15},{type:"plant-pot",x:900,y:-1060,blockR:15},
+      {type:"plant-pot",x:-1510,y:1050,blockR:15},{type:"plant-pot",x:1510,y:-1000,blockR:15},
+      {type:"menu-board",x:-520,y:-1250,blockR:12},{type:"menu-board",x:520,y:-1250,blockR:12}
+    ];
+    if(id==="zoo"){
+      const props=[
+        {type:"tree",x:-680,y:-560,blockR:35},{type:"tree",x:700,y:-520,blockR:35},
+        {type:"tree",x:-1100,y:90,blockR:35},{type:"tree",x:1120,y:210,blockR:35},
+        {type:"tree",x:-620,y:740,blockR:35},{type:"tree",x:690,y:760,blockR:35},
+        {type:"tree",x:190,y:-880,blockR:34},{type:"tree",x:-1510,y:-760,blockR:36},
+        {type:"tree",x:1510,y:-800,blockR:36},{type:"tree",x:-1510,y:950,blockR:36},
+        {type:"tree",x:1500,y:1060,blockR:36},{type:"tree",x:100,y:1280,blockR:35},
+        {type:"rock",x:-1260,y:-930,blockR:30},{type:"rock",x:1270,y:-1030,blockR:30},
+        {type:"rock",x:-1350,y:540,blockR:29},{type:"rock",x:1370,y:500,blockR:29},
+        {type:"rock",x:-260,y:1160,blockR:27},{type:"rock",x:340,y:-1230,blockR:28},
+        {type:"shrub",x:-520,y:-970,blockR:18},{type:"shrub",x:520,y:-1010,blockR:18},
+        {type:"shrub",x:-1320,y:-220,blockR:18},{type:"shrub",x:1330,y:-180,blockR:18},
+        {type:"shrub",x:-1260,y:1000,blockR:18},{type:"shrub",x:1260,y:1120,blockR:18},
+        {type:"zoo-pond",x:-930,y:-650,blockR:20},{type:"zoo-pond",x:950,y:-650,blockR:20},
+        {type:"zoo-pond",x:-930,y:700,blockR:20},{type:"zoo-pond",x:950,y:700,blockR:20},
+        {type:"zoo-sign",x:0,y:-1180,blockR:16},{type:"zoo-bench",x:-240,y:0,rot:.12,blockR:27},
+        {type:"zoo-bench",x:280,y:40,rot:-.12,blockR:27}
+      ];
+      function fence(x,y,w,h){props.push({type:"zoo-fence",x:x,y:y,blockW:w,blockH:h});}
+      function pen(cx,cy,w,h){
+        const gap=104,halfW=w/2,halfH=h/2,seg=(w-gap)/2;
+        fence(cx,cy-halfH,w,18);
+        fence(cx-halfW,cy,18,h);
+        fence(cx+halfW,cy,18,h);
+        fence(cx-gap/2-seg/2,cy+halfH,seg,18);
+        fence(cx+gap/2+seg/2,cy+halfH,seg,18);
+      }
+      pen(-930,-650,420,290);
+      pen(950,-650,440,300);
+      pen(-930,700,440,300);
+      pen(950,700,460,310);
+      return props;
+    }
+    return [
+      {type:"gym-rack",x:-650,y:-420,rot:.02,blockR:48},{type:"gym-rack",x:610,y:-470,rot:-.03,blockR:48},
+      {type:"gym-rack",x:-930,y:310,rot:.02,blockR:48},{type:"gym-rack",x:910,y:380,rot:-.02,blockR:48},
+      {type:"gym-rack",x:-300,y:790,rot:.03,blockR:48},{type:"gym-rack",x:350,y:820,rot:-.02,blockR:48},
+      {type:"gym-rack",x:1200,y:-180,rot:.02,blockR:48},{type:"gym-rack",x:-1270,y:-650,rot:-.02,blockR:48},
+      {type:"bench-press",x:-1120,y:-1040,rot:.03,blockR:44},{type:"bench-press",x:1100,y:-1030,rot:-.03,blockR:44},
+      {type:"bench-press",x:-1450,y:740,rot:.02,blockR:44},{type:"bench-press",x:1440,y:780,rot:-.02,blockR:44},
+      {type:"locker",x:-1700,y:-240,blockR:32},{type:"locker",x:1700,y:-270,blockR:32},
+      {type:"locker",x:-1680,y:980,blockR:32},{type:"locker",x:1680,y:1000,blockR:32},
+      {type:"gym-mat",x:-400,y:-1080,rot:.12},{type:"gym-mat",x:420,y:-1080,rot:-.12},
+      {type:"gym-mat",x:-400,y:1110,rot:-.12},{type:"gym-mat",x:420,y:1110,rot:.12},
+      {type:"dumbbell",x:-150,y:-1260,rot:.25,blockR:13},{type:"dumbbell",x:150,y:-1260,rot:-.25,blockR:13},
+      {type:"dumbbell",x:-150,y:1280,rot:-.25,blockR:13},{type:"dumbbell",x:150,y:1280,rot:.25,blockR:13},
+      {type:"water-cooler",x:0,y:-1420,blockR:20},{type:"water-cooler",x:0,y:1420,blockR:20},
+      {type:"plant-pot",x:-1500,y:0,blockR:15},{type:"plant-pot",x:1500,y:0,blockR:15}
+    ];
   }
+
   function recordMapSurvival(mapId,time){
     if(!mapId)return false;
     if(!save.mapBestTimes||typeof save.mapBestTimes!=="object")save.mapBestTimes={};
