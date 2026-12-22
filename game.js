@@ -679,6 +679,97 @@
     });
   }
 
+  function voucherBestSurvival(){
+    return Math.max(Number(save.bestTime)||0,game?Number(game.elapsed)||0:0);
+  }
+  function voucherProgressText(id){
+    const time=voucherBestSurvival();
+    const encountered=save.encounteredMonsters.length;
+    const bossCount=save.defeatedBossTypes.length;
+    const mapsCleared=mapDefs.filter(function(map){return (Number(save.mapBestTimes[map.id])||0)>=600;}).length;
+    switch(id){
+      case "bombom": return Math.min(1,save.matchesPlayed)+" / 1 partida";
+      case "carinho": return formatTime(Math.min(300,time))+" / 05:00";
+      case "cosquinha-picles": return save.discoveredWearables.includes("inter-shirt")?"Encontrada":"Ainda não encontrada";
+      case "cosquinha-bestiario": return encountered+" / "+Object.keys(enemyDefs).length+" monstros";
+      case "cosquinha-furia": return Math.min(2000,Math.max(save.bestRunKills||0,game&&game.kills||0)).toLocaleString("pt-BR")+" / 2.000 abates";
+      case "cosquinha-viciada": return Math.min(50,save.matchesPlayed)+" / 50 partidas";
+      case "chocolate": return Math.min(500,save.totalCoins).toLocaleString("pt-BR")+" / 500 moedas";
+      case "filme": return Math.min(1,bossCount)+" / 1 chefe";
+      case "acai": return save.voucherFlags.rareOrEpicEquipped?"Equipamento usado":"Nenhum item Raro/Épico equipado";
+      case "massagem-pes": return save.voucherFlags.highHeelsEquipped?"Salto Alto usado":"Salto Alto não equipado";
+      case "sanduiche": return formatTime(Math.min(720,time))+" / 12:00";
+      case "preguica": return formatTime(Math.min(1200,time))+" / 20:00";
+      case "massagem-completa": return Math.min(5,bossCount)+" / 5 chefes diferentes";
+      case "cinema": return Math.min(20000,save.totalKills).toLocaleString("pt-BR")+" / 20.000 abates";
+      case "princesa": return save.unlockedMaps.includes("gym")?"Academia desbloqueada":"Academia bloqueada";
+      case "pedido": return mapsCleared+" / 6 mapas · "+bossCount+" / 6 chefes";
+      default: return "";
+    }
+  }
+  function voucherIsUnlocked(id){return save.unlockedVouchers.includes(id);}
+  function checkVoucherUnlocks(){
+    if(!save||!Array.isArray(save.unlockedVouchers))return;
+    const fresh=[];
+    voucherDefinitions.forEach(function(voucher){
+      if(!save.unlockedVouchers.includes(voucher.id)&&voucher.complete()){
+        save.unlockedVouchers.push(voucher.id);
+        fresh.push(voucher);
+      }
+    });
+    if(fresh.length){
+      persist();
+      fresh.forEach(showVoucherUnlockNotice);
+    }
+  }
+  function showVoucherUnlockNotice(voucher){
+    let stack=document.querySelector(".voucher-notice-stack");
+    if(!stack){
+      stack=document.createElement("div");
+      stack.className="voucher-notice-stack";
+      stack.setAttribute("aria-live","polite");
+      document.body.appendChild(stack);
+    }
+    const notice=document.createElement("div");
+    notice.className="voucher-unlock-notice";
+    notice.innerHTML='<span class="voucher-notice-icon">🎁</span><div><small>VALE DESBLOQUEADO!</small><strong>'+escapeHtml(voucher.name)+'</strong><p>'+escapeHtml(voucher.description)+'</p></div><b>✦</b>';
+    stack.appendChild(notice);
+    window.requestAnimationFrame(function(){notice.classList.add("is-visible");});
+    window.setTimeout(function(){
+      notice.classList.remove("is-visible");
+      window.setTimeout(function(){
+        notice.remove();
+        if(stack&&!stack.children.length)stack.remove();
+      },260);
+    },5600);
+  }
+  function renderVouchers(){
+    modalRoot.innerHTML="";
+    const unlocked=save.unlockedVouchers.length;
+    const redeemed=save.redeemedVouchers.length;
+    const cards=voucherDefinitions.map(function(voucher){
+      const isUnlocked=voucherIsUnlocked(voucher.id);
+      const isRedeemed=save.redeemedVouchers.includes(voucher.id);
+      return '<article class="voucher-card '+(isUnlocked?"is-unlocked":"is-locked")+(isRedeemed?" is-redeemed":"")+'">'+
+        '<div class="voucher-card-top"><span>AVENTURA DE LETILÇA · VALE ESPECIAL</span><b>'+(isUnlocked?"LIBERADO":"🔒 BLOQUEADO")+'</b></div>'+
+        '<div class="voucher-card-main"><div class="voucher-card-icon">'+(isUnlocked?voucher.icon:"🔒")+'</div><div class="voucher-card-copy"><small>PRÊMIO DA VIDA REAL</small><h3>'+escapeHtml(voucher.name)+'</h3><p>'+escapeHtml(voucher.description)+'</p></div></div>'+
+        '<div class="voucher-perforation"><span></span><i></i><span></span></div>'+
+        '<div class="voucher-mission"><small>'+(isUnlocked?"MISSÃO CONCLUÍDA":"MISSÃO PARA DESBLOQUEAR")+'</small><p>'+escapeHtml(voucher.mission)+'</p><b>PROGRESSO · '+escapeHtml(voucherProgressText(voucher.id))+'</b></div>'+
+        (isUnlocked?'<button class="voucher-redeem-button" type="button" data-action="redeem-voucher" data-id="'+voucher.id+'" '+(isRedeemed?"disabled":"")+'>'+(isRedeemed?"Já usei":"Resgatar")+'</button>':'<div class="voucher-locked-note">🔒 Complete a missão para liberar este cupom</div>')+
+        (isRedeemed?'<div class="voucher-redeemed-stamp" aria-label="Resgatado">RESGATADO</div>':"")+
+      '</article>';
+    }).join("");
+    mainView.innerHTML='<section class="voucher-screen"><header class="voucher-screen-header"><div><small>RECOMPENSAS FORA DO JOGO</small><h1>Vales da Letilça</h1><p>Conquiste missões durante as partidas e troque os prêmios por momentos especiais na vida real.</p></div><button class="voucher-back-button" type="button" data-action="go-home">← MENU PRINCIPAL</button></header><div class="voucher-summary"><span>🎁 <b>'+unlocked+'</b> / '+voucherDefinitions.length+' vales liberados</span><span>✦ <b>'+redeemed+'</b> resgatados</span></div><div class="voucher-grid">'+cards+'</div></section>';
+  }
+  function redeemVoucher(id){
+    const voucher=voucherDefinitions.find(function(item){return item.id===id;});
+    if(!voucher||!voucherIsUnlocked(id)||save.redeemedVouchers.includes(id))return;
+    save.redeemedVouchers.push(id);
+    persist();
+    renderVouchers();
+    toast("Vale marcado como resgatado. Guarde essa lembrança!",3200);
+  }
+
   function setScreen(next) {
     if (screen === "game" && next !== "game") stopGame();
     screen = next;
@@ -695,12 +786,13 @@
     updateWallet();
     document.body.classList.toggle("game-active", screen === "game");
     document.body.classList.toggle("home-screen", screen === "home");
-    document.body.classList.toggle("adventure-themed-screen", screen === "prep" || screen === "shop" || screen === "collection" || screen === "stats");
+    document.body.classList.toggle("adventure-themed-screen", screen === "prep" || screen === "shop" || screen === "collection" || screen === "stats" || screen === "vouchers");
     if (screen === "home") renderHome();
     if (screen === "prep") renderPrep();
     if (screen === "shop") renderShop();
     if (screen === "collection") renderCollection();
     if (screen === "stats") renderStats();
+    if (screen === "vouchers") renderVouchers();
     if (screen === "game") renderGame();
   }
 
@@ -809,6 +901,9 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
           </button>
           <button class="home-menu-button" type="button" data-action="go-collection" aria-label="Desbloqueios">
             <span class="home-menu-icon" aria-hidden="true">◇</span><span class="home-menu-label">Desbloqueios</span><span class="home-menu-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="home-menu-button home-menu-button-vouchers" type="button" data-action="go-vouchers" aria-label="Vales">
+            <span class="home-menu-icon" aria-hidden="true">🎁</span><span class="home-menu-label">Vales</span><span class="home-menu-arrow" aria-hidden="true">›</span>
           </button>
           <button class="home-menu-button" type="button" data-action="open-options" aria-label="Opções">
             <span class="home-menu-icon" aria-hidden="true">'+renderItemIcon("menu-settings")+'</span><span class="home-menu-label">Opções</span><span class="home-menu-arrow" aria-hidden="true">›</span>
@@ -4212,6 +4307,8 @@ function updateSkills(dt) {
     if (action === "go-shop") setScreen("shop");
     if (action === "go-stats") setScreen("stats");
     if (action === "go-collection") setScreen("collection");
+    if (action === "go-vouchers") setScreen("vouchers");
+    if (action === "redeem-voucher") redeemVoucher(button.dataset.id);
     if (action === "go-adventure") showAdventureModal();
     if (action === "open-options") showOptionsModal();
     if (action === "options-toggle-audio") { toggleAudio(); showOptionsModal(); }
