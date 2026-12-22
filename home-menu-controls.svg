@@ -47,8 +47,8 @@
       <path d="M9 9h486v3H9zM9 66h486v2H9z" fill="#f9dba8" opacity=".62"/>
       <use href="#corner" x="2" y="2"/>
       <use href="#corner" transform="translate(504 0) scale(-1 1)"/>
-      <use href="#corner" x="2" y="59" transform="translate(0 121) scale(1 -1)"/>
-      <use href="#corner" x="502" y="59" transform="translate(1006 121) scale(-1 -1)"/>
+      <use href="#corner" transform="translate(0 77) scale(1 -1)"/>
+      <use href="#corner" transform="translate(504 77) scale(-1 -1)"/>
       <use href="#sideGem" x="474" y="31"/>
       <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#4d263d" opacity=".8" transform="translate(2 3)">Começar</text>
       <text x="252" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="49" font-weight="700" fill="#ffe8c9" stroke="#6a3049" stroke-width="3" paint-order="stroke">Começar</text>
