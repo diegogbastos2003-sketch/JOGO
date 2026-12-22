@@ -2708,3 +2708,47 @@ body.game-active .special-button.special-button-overlay small{
   .voucher-card{min-height:260px}
   .voucher-notice-stack{right:10px;bottom:10px;width:calc(100vw - 20px)}
 }
+
+
+/* Menu principal: usa os botões originais incorporados à arte pixelada. */
+.home-menu-buttons{position:absolute!important;z-index:5!important;inset:0!important}
+.home-menu-button{
+  position:absolute!important;display:block!important;left:3.25%!important;width:30.9%!important;height:7.8%!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;filter:none!important;transform:none!important;cursor:pointer!important;
+  appearance:none!important;-webkit-appearance:none!important;-webkit-tap-highlight-color:transparent;
+}
+.home-menu-button:nth-child(1){top:39.6%!important}
+.home-menu-button:nth-child(2){top:48.6%!important}
+.home-menu-button:nth-child(3){top:57.6%!important}
+.home-menu-button:nth-child(4){top:66.8%!important}
+.home-menu-button:nth-child(5){top:76.2%!important}
+.home-menu-button:nth-child(6){top:85.6%!important}
+.home-menu-button>*{display:none!important}
+.home-menu-button::before,.home-menu-button::after{content:none!important;display:none!important}
+.home-menu-button:hover,.home-menu-button:active{background:transparent!important;box-shadow:none!important;filter:none!important;transform:none!important}
+.home-menu-button:focus-visible{outline:2px solid #ffe7ad!important;outline-offset:-3px!important;border-radius:0!important}
+.home-menu-button[data-art-label]::before{
+  content:attr(data-art-label)!important;display:grid!important;place-items:center;
+  position:absolute;left:6%;top:12%;width:88%;height:76%;
+  padding:0 4px;box-sizing:border-box;
+  color:#f8dfad;font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,2.2vh,19px);
+  font-weight:700;line-height:1;letter-spacing:.01em;text-shadow:1px 1px 0 #55253b,0 0 4px #6a3047;
+  background:linear-gradient(180deg,#91435e 0%,#873c57 48%,#7e354f 100%);
+  border-top:1px solid rgba(235,190,120,.65);border-bottom:1px solid rgba(235,190,120,.65);
+  box-shadow:inset 0 1px 0 rgba(255,222,165,.12),inset 0 -1px 0 rgba(48,19,38,.25);
+  pointer-events:none;
+}
+.home-menu-button[data-art-label]:hover::before{filter:brightness(1.08)}
+.shop-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){
+  .home-menu-button{left:3%!important;width:31.5%!important;height:8%!important}
+  .home-menu-button:nth-child(1){top:39.6%!important}
+  .home-menu-button:nth-child(2){top:48.6%!important}
+  .home-menu-button:nth-child(3){top:57.6%!important}
+  .home-menu-button:nth-child(4){top:66.8%!important}
+  .home-menu-button:nth-child(5){top:76.2%!important}
+  .home-menu-button:nth-child(6){top:85.6%!important}
+  .home-menu-button[data-art-label]::before{font-size:clamp(11px,2.1vh,16px)}
+  .shop-header-actions{width:100%;justify-content:flex-end}
+}
