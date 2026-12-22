@@ -2767,12 +2767,29 @@ function updateSkills(dt) {
   function showMathChallenge(enemy){
     if(game.mathChallengeOpen||!game||!game.running)return;
     game.mathChallengeOpen=true;game.paused=true;enemy.mathReadyAt=game.elapsed+2.5;
-    let a=1+Math.floor(Math.random()*9),b=1+Math.floor(Math.random()*9);
-    const op=Math.random()<.5?"+":"−";
-    if(op==="−"&&b>a){const swap=a;a=b;b=swap;}
-    const answer=op==="+"?a+b:a-b;
+
+    let a,b,op,answer;
+    const operationRoll=Math.random();
+    if(operationRoll<0.4){
+      a=5+Math.floor(Math.random()*16);
+      b=5+Math.floor(Math.random()*16);
+      op="+";
+      answer=a+b;
+    }else if(operationRoll<0.7){
+      a=5+Math.floor(Math.random()*16);
+      b=5+Math.floor(Math.random()*16);
+      if(b>a){const swap=a;a=b;b=swap;}
+      op="−";
+      answer=a-b;
+    }else{
+      a=2+Math.floor(Math.random()*4);
+      b=2+Math.floor(Math.random()*4);
+      op="×";
+      answer=a*b;
+    }
+
     const wrongAnswers=[answer-2,answer-1,answer+1,answer+2,answer-3,answer+3,answer-4,answer+4]
-      .filter(function(value,index,values){return value>=0&&value<=18&&value!==answer&&values.indexOf(value)===index;});
+      .filter(function(value,index,values){return value>=0&&value<=40&&value!==answer&&values.indexOf(value)===index;});
     for(let i=wrongAnswers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wrongAnswers[i],wrongAnswers[j]]=[wrongAnswers[j],wrongAnswers[i]];}
     const choices=[answer].concat(wrongAnswers.slice(0,3));
     for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
