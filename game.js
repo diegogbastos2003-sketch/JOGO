@@ -165,8 +165,8 @@
     professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 245, coinChance: 1, coinMin: 190, coinMax: 300, xp: 32, r: 28 },
     zooLion: { name:"Leão",hp:115,speed:55,damage:17,coins:41,coinChance:0.65,coinMin:32,coinMax:50,xp:26,r:27,zooAnimal:true },
     zooMonkey: { name:"Macaco",hp:52,speed:103,damage:11,coins:11,coinChance:0.47,coinMin:8,coinMax:13,xp:16,r:18,zooAnimal:true },
-    zooElephant: { name:"Elefante",hp:225,speed:34,damage:24,coins:113,coinChance:0.9,coinMin:85,coinMax:140,xp:38,r:34,zooAnimal:true },
-    bodybuilder: { name:"Bodybuilder",hp:175,speed:51,damage:25,coins:65,coinChance:0.8,coinMin:50,coinMax:80,xp:34,r:29 }
+    zooElephant: { name:"Elefante",hp:450,speed:34,damage:24,coins:113,coinChance:0.9,coinMin:85,coinMax:140,xp:38,r:42,zooAnimal:true },
+    bodybuilder: { name:"Bodybuilder",hp:192.5,speed:51,damage:25,coins:65,coinChance:0.8,coinMin:50,coinMax:80,xp:34,r:29 }
   };
 
 
@@ -263,7 +263,7 @@
     return [];
   }
   function makeMapClimateZones(id){
-    if(id==="gym")return [{type:"hot",x:-620,y:-380,r:185,label:"CALOR"},{type:"hot",x:570,y:470,r:170,label:"CALOR"},{type:"cold",x:590,y:-430,r:155,label:"AR-CONDICIONADO"},{type:"cold",x:-560,y:490,r:145,label:"AR-CONDICIONADO"}];
+    if(id==="gym")return [{type:"hot",x:-620,y:-380,r:370,label:"CALOR"},{type:"hot",x:570,y:470,r:340,label:"CALOR"},{type:"cold",x:590,y:-430,r:310,label:"AR-CONDICIONADO"},{type:"cold",x:-560,y:490,r:290,label:"AR-CONDICIONADO"}];
     return [];
   }
   function makeMapProps(id){
@@ -2611,6 +2611,20 @@ function updateSkills(dt) {
         enemy.x+=Math.cos(wanderAngle)*speed*.82*dt;
         enemy.y+=Math.sin(wanderAngle)*speed*.82*dt;
         if(game.elapsed>=(enemy.foamAt||0)){game.effects.push({type:"soapBubble",x:enemy.x,y:enemy.y,radius:enemy.r+8,life:.48,max:.48});enemy.foamAt=game.elapsed+1.1;}
+      } else if(enemy.type==="zooElephant"){
+        if(game.elapsed>=(enemy.wanderUntil||0)){
+          enemy.wanderAngle=Math.random()*Math.PI*2;
+          enemy.wanderUntil=game.elapsed+1.6+Math.random()*2.8;
+        }
+        let wanderAngle=enemy.wanderAngle||0;
+        const edge=Math.hypot(enemy.x/Math.max(1,BEACH.rx-150),enemy.y/Math.max(1,BEACH.ry-150));
+        if(edge>.78){
+          wanderAngle=Math.atan2(-enemy.y,-enemy.x);
+          enemy.wanderAngle=wanderAngle;
+          enemy.wanderUntil=game.elapsed+.9;
+        }
+        enemy.x+=Math.cos(wanderAngle)*speed*.82*dt;
+        enemy.y+=Math.sin(wanderAngle)*speed*.82*dt;
       } else if(enemy.type==="zooMonkey"){
         enemy.attackTimer-=dt;
         if(enemy.poopWindup>0){
@@ -4276,7 +4290,7 @@ function updateSkills(dt) {
       if(e.type==="astigmatismo")e.distortionPhase=Math.random()*6.28;
     });
   };
-  const CLAUSTRO_WALL_INTERVAL=10/1.5;
+  const CLAUSTRO_WALL_INTERVAL=20/1.5;
   function addClaustrophobiaWall(){
     if(!game||!game.claustroBounds||!game.boss||game.boss.dead)return false;
     const p=game.player,b=game.claustroBounds,count=game.claustroWallCount||0,stage=Math.floor(count/4);
@@ -4338,7 +4352,7 @@ function updateSkills(dt) {
     });
     if(game.boss&&game.boss.type==="claustrophobiaBoss"&&!game.boss.dead){
       if(!Array.isArray(game.claustroWalls)||!game.claustroBounds){game.claustroWalls=[];game.claustroWallCount=0;game.claustroBounds={left:-BEACH.rx*.9,right:BEACH.rx*.9,top:-BEACH.ry*.9,bottom:BEACH.ry*.9};game.claustroNextWallAt=game.elapsed+CLAUSTRO_WALL_INTERVAL;}
-      if(game.elapsed>=(game.claustroNextWallAt||Infinity)){const closed=addClaustrophobiaWall();game.claustroNextWallAt=game.elapsed+(closed?CLAUSTRO_WALL_INTERVAL:2.5);}
+      if(game.elapsed>=(game.claustroNextWallAt||Infinity)){const closed=addClaustrophobiaWall();game.claustroNextWallAt=game.elapsed+(closed?CLAUSTRO_WALL_INTERVAL:5);}
     }else{game.claustroWalls=[];game.claustroBounds=null;game.claustroWallCount=0;game.claustroNextWallAt=0;}
     BEACH.rx=BEACH_BASE.rx*BEACH_SCALE;BEACH.ry=BEACH_BASE.ry*BEACH_SCALE;
     if(game.skills.dipirona&&game.elapsed<(p.dipironaUntil||0)&&p.hp<hpBefore){p.hp=hpBefore;burst(p.x,p.y,"#d6f2fa",5);}
@@ -4386,7 +4400,7 @@ function updateSkills(dt) {
     ctx.fillStyle="rgba(28,30,24,.2)";ctx.beginPath();ctx.ellipse(0,e.r*.72,e.r*1.05,e.r*.35,0,0,Math.PI*2);ctx.fill();
     if(e.type==="zooLion"){ctx.fillStyle="#9b6a39";ctx.strokeStyle="#553e2d";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#d6a45d";ctx.beginPath();ctx.ellipse(0,-7,19,17,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#edc98c";ctx.beginPath();ctx.ellipse(0,4,15,11,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#3d312b";ctx.beginPath();ctx.arc(-7,-8,2.5,0,Math.PI*2);ctx.arc(7,-8,2.5,0,Math.PI*2);ctx.fill();}
     else if(e.type==="zooMonkey"){ctx.fillStyle="#76513c";ctx.strokeStyle="#3e302a";ctx.lineWidth=2.4;ctx.beginPath();ctx.ellipse(0,3,17,22,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#a8795c";ctx.beginPath();ctx.arc(0,-17,17,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#d5a98a";ctx.beginPath();ctx.ellipse(0,-12,12,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#292725";ctx.beginPath();ctx.arc(-6,-19,2,0,Math.PI*2);ctx.arc(6,-19,2,0,Math.PI*2);ctx.fill();}
-    else if(e.type==="zooElephant"){ctx.fillStyle="#89969b";ctx.strokeStyle="#4a5c63";ctx.lineWidth=2.8;ctx.beginPath();ctx.ellipse(0,1,29,22,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#a9b4b7";ctx.beginPath();ctx.ellipse(-23,-7,12,18,-.4,0,Math.PI*2);ctx.ellipse(23,-7,12,18,.4,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle="#66797f";ctx.lineWidth=8;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(7,-5);ctx.bezierCurveTo(18,6,14,20,5,22);ctx.stroke();}
+    else if(e.type==="zooElephant"){ctx.save();ctx.scale(1.18,1.18);ctx.fillStyle="#89969b";ctx.strokeStyle="#4a5c63";ctx.lineWidth=2.8;ctx.beginPath();ctx.ellipse(0,1,29,22,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#a9b4b7";ctx.beginPath();ctx.ellipse(-23,-7,12,18,-.4,0,Math.PI*2);ctx.ellipse(23,-7,12,18,.4,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle="#66797f";ctx.lineWidth=8;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(7,-5);ctx.bezierCurveTo(18,6,14,20,5,22);ctx.stroke();ctx.restore();}
     else if(e.type==="bodybuilder"){const skin=ctx.createLinearGradient(-23,-22,22,22);skin.addColorStop(0,"#e2b18d");skin.addColorStop(1,"#9a6554");ctx.fillStyle=skin;ctx.strokeStyle="#2d2726";ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(-16,-35,32,62,9);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(0,-42,12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle="#cda984";ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-18,-18);ctx.lineTo(-30,-31);ctx.moveTo(18,-18);ctx.lineTo(30,-31);ctx.stroke();ctx.strokeStyle="#e6c99f";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-33,-34);ctx.lineTo(33,-34);ctx.stroke();}
     ctx.restore();
   }
