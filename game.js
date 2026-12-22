@@ -143,30 +143,30 @@
   }
 
   const enemyDefs = {
-    hand: { name: "Mão da Cosquinha", hp: 28, speed: 46, damage: 8, coins: 1, coinChance: .10, coinMin: 1, coinMax: 2, xp: 8, r: 19 },
-    onion: { name: "Cebola Mutante", hp: 35, speed: 39, damage: 10, coins: 1, coinChance: .10, coinMin: 1, coinMax: 2, xp: 10, r: 19 },
+    hand: { name: "Mão da Cosquinha", hp: 28, speed: 46, damage: 8, coins: 1, coinChance: 0.35, coinMin: 1, coinMax: 2, xp: 8, r: 19 },
+    onion: { name: "Cebola Mutante", hp: 35, speed: 39, damage: 10, coins: 1, coinChance: 0.35, coinMin: 1, coinMax: 2, xp: 10, r: 19 },
     pickle: { name: "Picles Mutante", hp: 22, speed: 65, damage: 7, coins: 1, coinChance: .10, coinMin: 1, coinMax: 2, xp: 7, r: 15 },
-    crowd: { name: "Multidão Invasora", hp: 33.6, speed: 43, damage: 7, coins: 1, coinChance: .10, coinMin: 1, coinMax: 2, xp: 13, r: 22 },
-    snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 6, coinChance: .28, coinMin: 4, coinMax: 8, xp: 19, r: 20, zooAnimal:true },
-    soap: { name: "Sabonete Escorregadio", hp: 94.875, speed: 75.9, damage: 9, coins: 8, coinChance: .35, coinMin: 6, coinMax: 10, xp: 15, r: 19 },
-    migraine: { name: "Enxaqueca", hp: 96, speed: 43, damage: 13, coins: 14, coinChance: .45, coinMin: 10, coinMax: 18, xp: 21, r: 24 },
-    milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 6, coinChance: .28, coinMin: 4, coinMax: 8, xp: 17, r: 20 },
+    crowd: { name: "Multidão Invasora", hp: 33.6, speed: 43, damage: 7, coins: 1, coinChance: 0.35, coinMin: 1, coinMax: 2, xp: 13, r: 22 },
+    snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 6, coinChance: 0.53, coinMin: 4, coinMax: 8, xp: 19, r: 20, zooAnimal:true },
+    soap: { name: "Sabonete Escorregadio", hp: 94.875, speed: 75.9, damage: 9, coins: 8, coinChance: 0.6, coinMin: 6, coinMax: 10, xp: 15, r: 19 },
+    migraine: { name: "Enxaqueca", hp: 96, speed: 43, damage: 13, coins: 14, coinChance: 0.7, coinMin: 10, coinMax: 18, xp: 21, r: 24 },
+    milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 6, coinChance: 0.53, coinMin: 4, coinMax: 8, xp: 17, r: 20 },
     fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5.6, coins: 0, coinChance: 0, coinMin: 0, coinMax: 0, xp: 8, r: 15 },
-    mosquito: { name: "Pernilongo", hp: 25, speed: 106, damage: 7, coins: 3, coinChance: .18, coinMin: 2, coinMax: 4, xp: 12, r: 9 },
-    mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 52, coinChance: .80, coinMin: 40, coinMax: 65, xp: 35, r: 25 },
+    mosquito: { name: "Pernilongo", hp: 25, speed: 106, damage: 7, coins: 3, coinChance: 0.43, coinMin: 2, coinMax: 4, xp: 12, r: 9 },
+    mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 52, coinChance: 1, coinMin: 40, coinMax: 65, xp: 35, r: 25 },
     bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 30.6, coins: 325, coinChance: 1, coinMin: 275, coinMax: 375, xp: 280, r: 54, boss: true },
     handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 238, coinChance: 1, coinMin: 200, coinMax: 275, xp: 150, r: 57, boss: true },
     tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 288, coinChance: 1, coinMin: 250, coinMax: 325, xp: 190, r: 46, boss: true, zooAnimal:true },
     snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30.6, coins: 350, coinChance: 1, coinMin: 300, coinMax: 400, xp: 230, r: 58, boss: true, zooAnimal:true },
     claustrophobiaBoss: { name: "Claustrofobia", hp: 5075, speed: 23.5, damage: 25, coins: 413, coinChance: 1, coinMin: 350, coinMax: 475, xp: 250, r: 58, boss: true },
     ignoradorBoss: { name: "O Ignorador", hp: 2350, speed: 52, damage: 14.5, coins: 375, coinChance: 1, coinMin: 325, coinMax: 425, xp: 270, r: 60, boss: true },
-    uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 11, coinChance: .35, coinMin: 8, coinMax: 14, xp: 18, r: 34 },
-    astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 20, coinChance: .55, coinMin: 15, coinMax: 25, xp: 24, r: 25 },
-    professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 82, coinChance: .80, coinMin: 65, coinMax: 100, xp: 32, r: 28 },
-    zooLion: { name:"Leão",hp:115,speed:55,damage:17,coins:11,coinChance:.40,coinMin:8,coinMax:14,xp:26,r:27,zooAnimal:true },
-    zooMonkey: { name:"Macaco",hp:52,speed:103,damage:11,coins:4,coinChance:.22,coinMin:3,coinMax:6,xp:16,r:18,zooAnimal:true },
-    zooElephant: { name:"Elefante",hp:225,speed:34,damage:24,coins:29,coinChance:.65,coinMin:22,coinMax:35,xp:38,r:34,zooAnimal:true },
-    bodybuilder: { name:"Bodybuilder",hp:175,speed:51,damage:25,coins:23,coinChance:.55,coinMin:18,coinMax:28,xp:34,r:29 }
+    uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 11, coinChance: 0.6, coinMin: 8, coinMax: 14, xp: 18, r: 34 },
+    astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 20, coinChance: 0.8, coinMin: 15, coinMax: 25, xp: 24, r: 25 },
+    professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 82, coinChance: 1, coinMin: 65, coinMax: 100, xp: 32, r: 28 },
+    zooLion: { name:"Leão",hp:115,speed:55,damage:17,coins:11,coinChance:0.65,coinMin:8,coinMax:14,xp:26,r:27,zooAnimal:true },
+    zooMonkey: { name:"Macaco",hp:52,speed:103,damage:11,coins:4,coinChance:0.47,coinMin:3,coinMax:6,xp:16,r:18,zooAnimal:true },
+    zooElephant: { name:"Elefante",hp:225,speed:34,damage:24,coins:29,coinChance:0.9,coinMin:22,coinMax:35,xp:38,r:34,zooAnimal:true },
+    bodybuilder: { name:"Bodybuilder",hp:175,speed:51,damage:25,coins:23,coinChance:0.8,coinMin:18,coinMax:28,xp:34,r:29 }
   };
 
 
