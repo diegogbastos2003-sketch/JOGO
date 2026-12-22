@@ -2536,3 +2536,59 @@ button.map-choice.is-selected{border:3px solid #f4d18f;background:linear-gradien
 .map-card-copy>em+em{color:#f4d89f}
 .map-selected-summary>small:last-child{font-size:8px;color:#f4d89f}
 @media(max-width:520px){.map-test-tools{align-items:stretch;flex-direction:column}.map-test-toggle{width:100%}}
+
+
+/* Campo de batalha ampliado: controles sobrepostos sem roubar altura da arena. */
+body.game-active .arena-shell{
+  grid-template-rows:auto auto auto minmax(0,1fr) 0!important;
+  gap:clamp(4px,.55vh,7px)!important;
+}
+body.game-active .canvas-wrap{
+  position:relative!important;
+  min-height:0!important;
+  height:100%!important;
+  box-shadow:none!important;
+}
+body.game-active .arena-bottom{display:none!important}
+body.game-active .arena-overlay-actions{
+  position:absolute;z-index:5;left:clamp(8px,1.15vw,16px);bottom:clamp(8px,1.15vw,16px);
+  display:flex;align-items:center;pointer-events:none;
+}
+body.game-active .arena-overlay-actions .arena-actions{
+  display:flex;align-items:center;gap:7px;pointer-events:auto;
+}
+body.game-active .arena-overlay-actions .pause-button{
+  min-height:38px;padding:7px 10px;font-size:9px;letter-spacing:.04em;
+}
+body.game-active .arena-overlay-actions .quit-button{color:#f0b5a7!important}
+body.game-active .special-button.special-button-overlay{
+  position:absolute;z-index:6;right:clamp(8px,1.15vw,16px);bottom:clamp(8px,1.15vw,16px);
+  min-width:0;width:auto;max-width:min(38vw,320px);min-height:44px;margin:0;
+  padding:7px 11px;pointer-events:auto;
+  box-shadow:2px 3px 0 #1b1229!important;
+}
+body.game-active .special-button.special-button-overlay .special-button-copy{
+  font-size:10px;line-height:1.15;
+}
+body.game-active .special-button.special-button-overlay small{
+  font-size:8px;line-height:1.15;
+}
+@media(max-width:700px){
+  body.game-active .arena-shell{
+    grid-template-rows:auto auto auto minmax(0,1fr) 0!important;
+    gap:4px!important;
+  }
+  body.game-active .arena-overlay-actions{left:6px;bottom:7px}
+  body.game-active .arena-overlay-actions .arena-actions{gap:4px}
+  body.game-active .arena-overlay-actions .pause-button{
+    min-height:33px;padding:5px 7px;font-size:8px;
+  }
+  body.game-active .special-button.special-button-overlay{
+    right:6px;bottom:7px;max-width:54vw;min-height:37px;padding:5px 7px;gap:5px;
+  }
+  body.game-active .special-button.special-button-overlay>span:first-child{
+    width:20px;flex-basis:20px;font-size:17px;
+  }
+  body.game-active .special-button.special-button-overlay .special-button-copy{font-size:8px}
+  body.game-active .special-button.special-button-overlay small{font-size:6px}
+}
