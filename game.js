@@ -2494,7 +2494,7 @@ function updateSkills(dt) {
       const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapHpStrength*basicGrowth;
       game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size,sizeScale:size,hp:hp,maxHp:hp,
         speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*mapDamageStrength*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
-        coins:def.coins,coinChance:def.coinChance,coinMin:def.coinMin,coinMax:def.coinMax,xp:def.xp,boss:!!def.boss,nextSpeechAt:def.boss&&monsterSpeechLine(type)?t+15:0,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():2.2+Math.random()*1.5,
+        coins:def.coins,coinChance:def.coinChance,coinMin:def.coinMin,coinMax:def.coinMax,xp:def.xp,boss:!!def.boss,nextSpeechAt:def.boss&&monsterSpeechLine(type)?t+15:0,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():type==="zooMonkey"?2.5+Math.random()*1.2:2.2+Math.random()*1.5,poopWindup:0,poopTarget:null,
         spitWindup:0,mouthOpenUntil:0,slowUntil:0,stunUntil:0,rootedUntil:0,dead:false,phase:Math.random()*Math.PI*2,variant:Math.floor(Math.random()*5),
         despawnAt:type==="fart"?t+8+Math.random()*4:undefined,dodgeAt:t+.3+Math.random()*.8,
         wanderAngle:Math.random()*Math.PI*2,wanderUntil:t+1+Math.random()*2});
@@ -2611,6 +2611,30 @@ function updateSkills(dt) {
         enemy.x+=Math.cos(wanderAngle)*speed*.82*dt;
         enemy.y+=Math.sin(wanderAngle)*speed*.82*dt;
         if(game.elapsed>=(enemy.foamAt||0)){game.effects.push({type:"soapBubble",x:enemy.x,y:enemy.y,radius:enemy.r+8,life:.48,max:.48});enemy.foamAt=game.elapsed+1.1;}
+      } else if(enemy.type==="zooMonkey"){
+        enemy.attackTimer-=dt;
+        if(enemy.poopWindup>0){
+          enemy.poopWindup-=dt;
+          if(enemy.poopWindup<=0){
+            const target=enemy.poopTarget||{x:p.x,y:p.y},angle=Math.atan2(target.y-enemy.y,target.x-enemy.x);
+            const sx=enemy.x+Math.cos(angle)*18,sy=enemy.y+Math.sin(angle)*18;
+            game.projectiles.push({x:sx,y:sy,vx:Math.cos(angle)*345,vy:Math.sin(angle)*345,damage:enemy.damage*.9,radius:9,color:"#795038",type:"monkeyPoop",life:Math.max(1.8,Math.hypot(target.x-sx,target.y-sy)/345+1),fromEnemy:true,sourceEnemyType:enemy.type});
+            game.effects.push({type:"monkeyPoopLaunch",x:sx,y:sy,angle:angle,radius:13,life:.26,max:.26});
+          }
+        }else if(dist<540&&enemy.attackTimer<=0){
+          enemy.poopWindup=.62;
+          enemy.poopTarget={x:p.x,y:p.y};
+          enemy.attackTimer=4.4+Math.random()*1.2;
+          game.effects.push({type:"monkeyPoopWarning",x:enemy.x,y:enemy.y-27,radius:18,life:.62,max:.62});
+        }
+        const angle=Math.atan2(dy,dx);
+        if(dist>250){enemy.x+=Math.cos(angle)*speed*.62*dt;enemy.y+=Math.sin(angle)*speed*.62*dt;}
+        else if(dist<145){enemy.x-=Math.cos(angle)*speed*.5*dt;enemy.y-=Math.sin(angle)*speed*.5*dt;}
+        else{
+          const side=Math.sin(game.elapsed*1.8+enemy.phase)>=0?1:-1;
+          enemy.x+=(-Math.sin(angle))*speed*.24*side*dt;
+          enemy.y+=(Math.cos(angle))*speed*.24*side*dt;
+        }
       } else if (enemy.boss) {
         const config = enemy.type === "tsukiBoss"
           ? { windup: .42, dash: .68, dashSpeed: 560, interval: 2.9, chase: 1.42, weave: .24 }
@@ -2767,6 +2791,10 @@ function updateSkills(dt) {
         if (Math.hypot(p.x - shot.x, p.y - shot.y) < p.r + shot.radius) {
           shot.dead = true;
           if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:36,life:.42,max:.42});burst(p.x,p.y,"#b8c8e8",8);return;}
+          if(shot.type==="monkeyPoop"){
+            game.effects.push({type:"monkeyPoopHit",x:p.x,y:p.y,radius:20,life:.42,max:.42});
+            burst(p.x,p.y,"#8b6345",7);
+          }
           const sourceType=shot.sourceEnemyType;
           const sourceIsBoss=!!(sourceType&&enemyDefs[sourceType]&&enemyDefs[sourceType].boss);
           const attackType=shot.type==="venom"?"venom":"projectile";
@@ -4406,20 +4434,16 @@ function updateSkills(dt) {
       ctx.beginPath();ctx.arc(x,y,e.r+4,0,Math.PI*2);ctx.stroke();
       ctx.restore();
     }
-    if(!e||e.dead||e.boss||e.type==="crowd")return;
-    const labels={hand:"MÃO",onion:"CEBOLA",pickle:"PICLES",snake:"COBRA",soap:"SABONETE",migraine:"ENXAQUECA",milk:"LEITE AZEDO",fart:"PUM",mosquito:"PERNILONGO",mathematician:"MATEMÁTICO",uber:"UBER",astigmatismo:"ASTIGMATISMO",professor:"PROFESSOR",zooLion:"LEÃO",zooMonkey:"MACACO",zooElephant:"ELEFANTE",bodybuilder:"BODYBUILDER"};
-    const accents={hand:"#b86d62",onion:"#b78b47",pickle:"#6f995b",snake:"#719b57",soap:"#72b8bd",migraine:"#9a83c6",milk:"#d78b87",fart:"#9bb86c",mosquito:"#9b91ad",mathematician:"#9681a3",uber:"#c88b55",astigmatismo:"#9583b8",professor:"#7b879a",zooLion:"#bd9256",zooMonkey:"#a27650",zooElephant:"#8495a0",bodybuilder:"#b86e76"};
-    const label=labels[e.type];if(!label)return;
-    const x=e.x-cx,y=e.y-cy,top=y-e.r-25;
-    ctx.save();ctx.font="700 9px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
-    const width=ctx.measureText(label).width+16,height=17;
-    ctx.fillStyle="rgba(255,249,237,.96)";ctx.strokeStyle=accents[e.type]||"#68747b";ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.roundRect(x-width/2,top-height/2,width,height,6);ctx.fill();ctx.stroke();
-    ctx.fillStyle=accents[e.type]||"#68747b";ctx.beginPath();ctx.arc(x-width/2+7,top,2.2,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#28343a";ctx.fillText(label,x+3,top+.3);ctx.restore();
   };
   drawProjectile=function(ctx,shot,cx,cy){
     oldDrawProjectile(ctx,shot,cx,cy);
+    if(shot.type==="monkeyPoop"){
+      const x=shot.x-cx,y=shot.y-cy;
+      ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));
+      ctx.shadowColor="#5b3a29";ctx.shadowBlur=8;ctx.fillStyle="#805439";ctx.strokeStyle="#493023";ctx.lineWidth=1.8;ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(-10,5);ctx.bezierCurveTo(-13,-2,-8,-10,-1,-8);ctx.bezierCurveTo(1,-16,12,-11,9,-4);ctx.bezierCurveTo(17,0,12,10,4,9);ctx.bezierCurveTo(-2,13,-8,10,-10,5);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.shadowBlur=0;ctx.fillStyle="rgba(239,204,155,.8)";ctx.beginPath();ctx.ellipse(-3,-4,3.3,2,-.5,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
     if(shot.type==="boomerang"){
       const x=shot.x-cx,y=shot.y-cy;
       ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));
@@ -4436,7 +4460,19 @@ function updateSkills(dt) {
     if(shot.type==="professorFail"){const x=shot.x-cx,y=shot.y-cy;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.fillStyle="#fff8f6";ctx.strokeStyle="#9b4e68";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-37,-12,74,24,5);ctx.fill();ctx.stroke();ctx.fillStyle="#a12d4d";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("REPROVADA",0,1);ctx.restore();}else if(shot.type==="hairPellet"){const x=shot.x-cx,y=shot.y-cy;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.lineCap="round";ctx.shadowColor="#b98b78";ctx.shadowBlur=9;for(let i=0;i<3;i++){ctx.strokeStyle=i===1?"#f0d7c5":"#b88e7c";ctx.lineWidth=i===1?2.8:3.6;ctx.beginPath();ctx.moveTo(-11,i*2-2);ctx.quadraticCurveTo(-3,-7+i*3,4,1-i*2);ctx.quadraticCurveTo(9,5-i*2,14,i*2-2);ctx.stroke();}ctx.restore();}else if(shot.type==="guacamoleAvocado"){ctx.save();ctx.shadowColor="#8fbd59";ctx.shadowBlur=18;ctx.fillStyle="#386d3d";ctx.strokeStyle="#1d492c";ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(0,0,16,11,-.32,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#9fc96a";ctx.beginPath();ctx.ellipse(0,0,11.8,7.6,-.32,0,Math.PI*2);ctx.fill();ctx.fillStyle="#79502f";ctx.beginPath();ctx.ellipse(2,0,4.2,5.2,-.32,0,Math.PI*2);ctx.fill();ctx.fillStyle="rgba(255,255,230,.8)";ctx.beginPath();ctx.ellipse(-6,-3,3.2,1.7,-.4,0,Math.PI*2);ctx.fill();ctx.restore();}};
   drawEffect=function(ctx,e,cx,cy){
     oldDrawEffect(ctx,e,cx,cy);const x=e.x-cx,y=e.y-cy,progress=1-e.life/e.max;ctx.save();ctx.translate(x,y);
-    if(e.type==="cuteGaze"){
+    if(e.type==="monkeyPoopWarning"){
+      const pulse=.9+.14*Math.sin(game.elapsed*18);
+      ctx.globalAlpha=.8*(e.life/e.max);ctx.strokeStyle="#f1d38c";ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.arc(0,0,e.radius*pulse,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle="#fff2c9";ctx.strokeStyle="#76513c";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-13,8,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#69452f";ctx.font="bold 12px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("!",0,-12);
+    }else if(e.type==="monkeyPoopLaunch"){
+      ctx.globalAlpha=1-progress;ctx.rotate(e.angle||0);ctx.fillStyle="#795038";ctx.strokeStyle="#493023";ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.arc(5,-4,4,0,Math.PI*2);ctx.arc(-4,-3,3.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+    }else if(e.type==="monkeyPoopHit"){
+      ctx.globalAlpha=1-progress;ctx.fillStyle="#805238";ctx.strokeStyle="#503322";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.ellipse(-5,2,e.radius*.62,e.radius*.25,-.2,0,Math.PI*2);ctx.ellipse(5,-2,e.radius*.44,effect.radius*.2,.22,0,Math.PI*2);ctx.ellipse(0,-7,5,8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    }else if(e.type==="cuteGaze"){
       ctx.rotate(e.angle||0);
       const length=e.length||e.radius||430;
       const fade=Math.min(1,e.life/.22)*Math.min(1,(1-progress)*5+.22);
