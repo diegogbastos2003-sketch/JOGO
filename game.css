@@ -2732,7 +2732,7 @@ body.game-active .special-button.special-button-overlay small{
   content:attr(data-art-label)!important;display:grid!important;place-items:center;
   position:absolute;left:6%;top:12%;width:88%;height:76%;
   padding:0 4px;box-sizing:border-box;
-  color:#f8dfad;font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,2.2vh,19px);
+  color:#f8dfad;font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,4.5vh,50px);-webkit-font-smoothing:none;text-rendering:optimizeSpeed;white-space:nowrap;
   font-weight:700;line-height:1;letter-spacing:.01em;text-shadow:1px 1px 0 #55253b,0 0 4px #6a3047;
   background:linear-gradient(180deg,#91435e 0%,#873c57 48%,#7e354f 100%);
   border-top:1px solid rgba(235,190,120,.65);border-bottom:1px solid rgba(235,190,120,.65);
@@ -2749,6 +2749,6 @@ body.game-active .special-button.special-button-overlay small{
   .home-menu-button:nth-child(4){top:66.8%!important}
   .home-menu-button:nth-child(5){top:76.2%!important}
   .home-menu-button:nth-child(6){top:85.6%!important}
-  .home-menu-button[data-art-label]::before{font-size:clamp(11px,2.1vh,16px)}
+  .home-menu-button[data-art-label]::before{font-size:clamp(11px,4.2vh,36px)}
   .shop-header-actions{width:100%;justify-content:flex-end}
 }
