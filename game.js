@@ -1128,6 +1128,65 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     });
   }
 
+
+  function drawHomeMenuArtwork(canvas,image){
+    const width=image.naturalWidth,height=image.naturalHeight;
+    canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});
+    if(!ctx)throw new Error("Canvas 2D indisponível.");
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(image,0,0,width,height);
+    const frame=ctx.getImageData(0,0,width,height);
+    const data=frame.data;
+    const x0=Math.round(width*.080),x1=Math.round(width*.294);
+    const left0=Math.round(width*.061),left1=Math.round(width*.077);
+    const right0=Math.round(width*.297),right1=Math.round(width*.316);
+    const patches=[
+      {top:.497,bottom:.559,label:"Loja"},
+      {top:.592,bottom:.654,label:"Coleção"},
+      {top:.778,bottom:.838,label:"Estatísticas"}
+    ];
+    function average(y,a,b){
+      let r=0,g=0,bl=0,n=0;
+      for(let x=a;x<=b;x++){
+        const i=(y*width+x)*4;r+=data[i];g+=data[i+1];bl+=data[i+2];n++;
+      }
+      return [r/n,g/n,bl/n];
+    }
+    patches.forEach(function(patch){
+      const y0=Math.max(0,Math.round(height*patch.top));
+      const y1=Math.min(height-1,Math.round(height*patch.bottom));
+      for(let y=y0;y<=y1;y++){
+        const left=average(y,left0,left1),right=average(y,right0,right1);
+        for(let x=x0;x<=x1;x++){
+          const t=(x-x0)/Math.max(1,x1-x0),i=(y*width+x)*4;
+          data[i]=left[0]+(right[0]-left[0])*t;
+          data[i+1]=left[1]+(right[1]-left[1])*t;
+          data[i+2]=left[2]+(right[2]-left[2])*t;
+          data[i+3]=255;
+        }
+      }
+    });
+    ctx.putImageData(frame,0,0);
+    function drawPixelLabel(label,centerY){
+      const glyph=document.createElement("canvas");
+      glyph.width=320;glyph.height=44;
+      const g=glyph.getContext("2d");
+      g.imageSmoothingEnabled=false;
+      g.font='bold 20px Arial, sans-serif';
+      g.textAlign="left";g.textBaseline="middle";g.lineJoin="miter";
+      g.shadowColor="#51243a";g.shadowBlur=0;g.shadowOffsetX=1;g.shadowOffsetY=1;
+      g.lineWidth=1.8;g.strokeStyle="#663047";g.fillStyle="#f8dfc5";
+      g.strokeText(label,2,22);g.fillText(label,2,22);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(glyph,0,0,glyph.width,glyph.height,Math.round(width*.084),Math.round(centerY-height*.044),glyph.width*2,glyph.height*2);
+    }
+    drawPixelLabel("Loja",height*.528);
+    drawPixelLabel("Coleção",height*.623);
+    drawPixelLabel("Estatísticas",height*.808);
+    canvas.classList.add("is-ready");
+  }
+
   function renderHome(){
     modalRoot.innerHTML="";
     mainView.innerHTML=`
@@ -1135,30 +1194,27 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
         <div class="home-scene-glow" aria-hidden="true"></div>
         <nav class="home-menu-buttons" aria-label="Opções do jogo">
           <button class="home-menu-button" type="button" data-action="go-prep" aria-label="Começar"></button>
-          <button class="home-menu-button" type="button" data-action="go-shop" aria-label="Loja" data-art-label="Loja"></button>
-          <button class="home-menu-button" type="button" data-action="go-collection" aria-label="Coleção" data-art-label="Coleção"></button>
+          <button class="home-menu-button" type="button" data-action="go-shop" aria-label="Loja"></button>
+          <button class="home-menu-button" type="button" data-action="go-collection" aria-label="Coleção"></button>
           <button class="home-menu-button" type="button" data-action="open-options" aria-label="Opções"></button>
-          <button class="home-menu-button" type="button" data-action="go-stats" aria-label="Estatísticas" data-art-label="Estatísticas"></button>
+          <button class="home-menu-button" type="button" data-action="go-stats" aria-label="Estatísticas"></button>
           <button class="home-menu-button" type="button" data-action="exit-app" aria-label="Sair"></button>
         </nav>
       </section>`;
     const scene=mainView.querySelector(".illustrated-menu");
     if(scene){
-      scene.addEventListener("pointermove",function(event){
-        const rect=scene.getBoundingClientRect();
-        const offsetX=(event.clientX-rect.left)/Math.max(1,rect.width)-.5;
-        const offsetY=(event.clientY-rect.top)/Math.max(1,rect.height)-.5;
-        scene.style.setProperty("--pointer-x",((offsetX+.5)*100).toFixed(2)+"%");
-        scene.style.setProperty("--pointer-y",((offsetY+.5)*100).toFixed(2)+"%");
-        scene.style.setProperty("--scene-shift-x",(offsetX*-12).toFixed(2)+"px");
-        scene.style.setProperty("--scene-shift-y",(offsetY*-9).toFixed(2)+"px");
-      });
-      scene.addEventListener("pointerleave",function(){
-        scene.style.setProperty("--pointer-x","74%");
-        scene.style.setProperty("--pointer-y","45%");
-        scene.style.setProperty("--scene-shift-x","0px");
-        scene.style.setProperty("--scene-shift-y","0px");
-      });
+      const canvas=document.createElement("canvas");
+      canvas.className="home-menu-canvas";
+      canvas.setAttribute("aria-hidden","true");
+      scene.insertBefore(canvas,scene.firstChild);
+      const image=new Image();
+      image.onload=function(){
+        if(!scene.isConnected)return;
+        try{drawHomeMenuArtwork(canvas,image);}
+        catch(error){console.error("Não foi possível atualizar os rótulos do menu.",error);}
+      };
+      image.onerror=function(){console.error("Não foi possível carregar a arte original da tela inicial.");};
+      image.src="./home-screen.webp.jpeg";
     }
   }
 
