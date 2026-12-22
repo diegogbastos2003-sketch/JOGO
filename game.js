@@ -1134,27 +1134,12 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       <section class="game-menu illustrated-menu" aria-label="Menu principal da Aventura de Letilça">
         <div class="home-scene-glow" aria-hidden="true"></div>
         <nav class="home-menu-buttons" aria-label="Opções do jogo">
-          <button class="home-menu-button home-menu-button-start" type="button" data-action="go-prep" aria-label="Começar">
-            <span class="home-menu-icon" aria-hidden="true">${renderItemIcon("menu-start")}</span><span class="home-menu-label">Começar</span><span class="home-menu-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="home-menu-button home-menu-button-shop" type="button" data-action="go-shop" aria-label="Loja">
-            <span class="home-menu-icon" aria-hidden="true">✦</span><span class="home-menu-label">Loja</span><span class="home-menu-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="home-menu-button" type="button" data-action="go-collection" aria-label="Coleção">
-            <span class="home-menu-icon" aria-hidden="true">◇</span><span class="home-menu-label">Coleção</span><span class="home-menu-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="home-menu-button home-menu-button-vouchers" type="button" data-action="go-vouchers" aria-label="Vales">
-            <span class="home-menu-icon" aria-hidden="true">🎁</span><span class="home-menu-label">Vales</span><span class="home-menu-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="home-menu-button" type="button" data-action="open-options" aria-label="Opções">
-            <span class="home-menu-icon" aria-hidden="true">${renderItemIcon("menu-settings")}</span><span class="home-menu-label">Opções</span><span class="home-menu-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="home-menu-button" type="button" data-action="go-stats" aria-label="Estatísticas">
-            <span class="home-menu-icon" aria-hidden="true">▤</span><span class="home-menu-label">Estatísticas</span><span class="home-menu-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="home-menu-button" type="button" data-action="exit-app" aria-label="Sair">
-            <span class="home-menu-icon" aria-hidden="true">${renderItemIcon("menu-exit")}</span><span class="home-menu-label">Sair</span><span class="home-menu-arrow" aria-hidden="true">›</span>
-          </button>
+          <button class="home-menu-button" type="button" data-action="go-prep" aria-label="Começar"></button>
+          <button class="home-menu-button" type="button" data-action="go-shop" aria-label="Loja" data-art-label="Loja"></button>
+          <button class="home-menu-button" type="button" data-action="go-collection" aria-label="Coleção" data-art-label="Coleção"></button>
+          <button class="home-menu-button" type="button" data-action="open-options" aria-label="Opções"></button>
+          <button class="home-menu-button" type="button" data-action="go-stats" aria-label="Estatísticas" data-art-label="Estatísticas"></button>
+          <button class="home-menu-button" type="button" data-action="exit-app" aria-label="Sair"></button>
         </nav>
       </section>`;
     const scene=mainView.querySelector(".illustrated-menu");
@@ -1281,7 +1266,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     const labels={attacks:"ARSENAL",specials:"TÉCNICAS",monsters:"BESTIÁRIO",upgrades:"APRIMORAMENTOS"};
     mainView.innerHTML=
       '<section class="page shop-page">'+
-        '<header class="section-head"><div><div class="eyebrow">Mercado da praia</div><h2>Loja da aventura</h2><p>Use as moedas conquistadas nas partidas para ampliar seu arsenal.</p></div><button class="back-link" data-action="go-home">← MENU</button></header>'+
+        '<header class="section-head"><div><div class="eyebrow">Mercado da praia</div><h2>Loja da aventura</h2><p>Use as moedas conquistadas nas partidas para ampliar seu arsenal.</p></div><div class="shop-header-actions"><button class="back-link" data-action="go-vouchers">VALES</button><button class="back-link" data-action="go-home">← MENU</button></div></header>'+
         '<div class="shop-layout">'+
           '<aside class="shop-sidebar"><div class="shop-sidebar-heading"><small>COMÉRCIO</small><strong>Categorias</strong></div>'+tabHtml+
             '<div class="shop-sidebar-footer"><span class="shop-coin-stamp">✦</span><small>SALDO DISPONÍVEL</small><strong>'+(save.infiniteCoins?"∞":save.coins)+'</strong><em>moedas</em></div>'+
