@@ -5,6 +5,13 @@
   const mainView = document.getElementById("mainView");
   const modalRoot = document.getElementById("modalRoot");
   const coinBalance = document.getElementById("coinBalance");
+  const MENU_UI_PATCH = window.MenuUiPatch;
+  if (!MENU_UI_PATCH) throw new Error("menu-ui-patch.js não foi carregado antes de game.js.");
+  const MENU_UI_ICONS = MENU_UI_PATCH.MENU_UI_ICONS;
+  const renderMenuIcon = MENU_UI_PATCH.renderMenuIcon;
+  const normalizeStatsIcons = MENU_UI_PATCH.normalizeStatsIcons;
+  const PREP_UPGRADE_COPY = MENU_UI_PATCH.PREP_UPGRADE_COPY;
+  const buildShopLayoutHtml = MENU_UI_PATCH.buildShopLayoutHtml;
 
   // A interface usa sprites rasterizados em baixa resolução, na linguagem pixel-art da capa.
   function pixelateGlyph(host){
@@ -517,7 +524,9 @@
   if (!save.specialOrderV2) { save.unlockedSpecials = save.unlockedSpecials.filter(function(id){ return id !== "fiat500"; }); save.specialOrderV2 = true; } if (!save.unlockedSpecials.includes("bench")) save.unlockedSpecials.unshift("bench"); if (!save.unlockedSpecials.includes(save.selectedSpecial)) save.selectedSpecial = "bench"; persist();
   let screen = "home";
   let shopTab = "attacks";
+  let shopSelectionId = null;
   let collectionTab = "wearables";
+  let collectionSelectionId = null;
   let game = null;
   let toastTimer = null;
   let pendingChoices = 0;
@@ -894,10 +903,10 @@
     const summary=Object.keys(wearableSlotLabels).map(function(slot){
       const item=getWearable(selected[slot]);
       const visible=canUseWearable(item);
-      return '<div class="wearable-start-slot"><small>'+wearableSlotLabels[slot]+'</small><strong>'+(visible?renderItemIcon(item.id)+" "+escapeHtml(item.name):"Vazio")+'</strong></div>';
+      return '<div class="wearable-start-slot wearable-slot '+(visible?'is-equipped':'')+'"><small>'+wearableSlotLabels[slot]+'</small><strong>'+(visible?renderItemIcon(item.id)+" "+escapeHtml(item.name):"Vazio")+'</strong></div>';
     }).join("");
     const rates=wearableRarityChances.map(function(entry){return entry.chance+"% "+entry.rarity.toLowerCase();}).join(" · ");
-    const html='<section class="wearable-prep-panel"><div class="wearable-prep-heading"><div><small>ITENS VESTÍVEIS · EQUIPAMENTO INICIAL</small><h3>Monte seu conjunto.</h3><p>Escolha até um item de cada categoria. Você pode combinar calçado, roupa, acessório de pulso/mão e item de cabeça. Itens desconhecidos permanecem como mistério até serem encontrados.</p></div><span class="wearable-drop-rates">Drops de chefes: '+rates+'</span></div><div class="wearable-start-summary">'+summary+'</div><div class="wearable-slot-tabs">'+tabs+'</div><div class="wearable-item-grid">'+cards+'</div></section>';
+    const html='<section class="wearable-prep-panel"><div class="wearable-prep-heading"><div><small>ITENS VESTÍVEIS · EQUIPAMENTO INICIAL</small><h3>Monte seu conjunto.</h3><p>Escolha até um item de cada categoria. Você pode combinar calçado, roupa, acessório de pulso/mão e item de cabeça. Itens desconhecidos permanecem como mistério até serem encontrados.</p></div><span class="wearable-drop-rates">Drops de chefes: '+rates+'</span></div><div class="wearable-start-summary wearable-slots">'+summary+'</div><div class="wearable-slot-tabs">'+tabs+'</div><div class="wearable-item-grid">'+cards+'</div></section>';
     const deployment=mainView.querySelector(".prep-deployment");if(deployment)deployment.insertAdjacentHTML("beforebegin",html);
   }
 
@@ -1029,6 +1038,9 @@
     const stalePrepDock=document.querySelector(".prep-start-dock");if(stalePrepDock)stalePrepDock.remove();
     updateWallet();
     document.body.classList.toggle("game-active", screen === "game");
+    document.body.classList.toggle("in-game", screen === "game");
+    document.body.classList.toggle("menu-ui", screen !== "game");
+    mainView.classList.toggle("in-game", screen === "game");
     document.body.classList.toggle("home-screen", screen === "home");
     document.body.classList.toggle("adventure-themed-screen", screen === "prep" || screen === "shop" || screen === "collection" || screen === "stats" || screen === "vouchers");
     if (screen === "home") renderHome();
@@ -1311,8 +1323,8 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     const defs=[
       {id:"hp",icon:"",name:"Vida",detail:"+12 pontos de vida por nível"},
       {id:"speed",icon:"",name:"Velocidade",detail:"+11 de velocidade base por nível"},
-      {id:"damage",icon:"",name:"Dano",detail:"+8% de dano por nível"},
-      {id:"magnet",icon:"",name:"Atração",detail:"+22 de alcance de coleta por nível"}
+      {id:"damage",icon:"",name:"Dano",detail:PREP_UPGRADE_COPY.damage},
+      {id:"magnet",icon:"",name:"Atração",detail:PREP_UPGRADE_COPY.magnet}
     ];
     const cards=defs.map(function(item){
       const level=save.upgrades[item.id]||0,owned=level>0,active=save.activeUpgrades[item.id]!==false;
@@ -1347,39 +1359,55 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     let item,owned=false,price=0;
     if(category==="attacks"){item=attackDefs[id];owned=save.unlockedAttacks.includes(id);price=item&&item.price;}
     else if(category==="specials"){item=specialDefs[id];owned=save.unlockedSpecials.includes(id);price=item&&item.price;}
-    else if(category==="monsters"){const m=monsterShopDefs[id],e=enemyDefs[id];if(!m||!e)return "";item={name:e.name,desc:m.desc};owned=save.unlockedMonsters.includes(id);price=m.price;}
-    else{item=upgradeInfo(id);price=item.price;owned=false;}
+    else if(category==="monsters"){
+      const m=monsterShopDefs[id],e=enemyDefs[id];if(!m||!e)return "";
+      item={name:e.name,desc:m.desc,rarity:m.rarity||e.rarity||"Comum"};
+      owned=save.unlockedMonsters.includes(id);price=m.price;
+    }else{item=upgradeInfo(id);price=item&&item.price;}
     if(!item)return "";
+    const rarityClass=wearableRarityClass(item.rarity||"Comum");
     const mysteryAbility=(category==="attacks"||category==="specials")&&!owned;
     let detail=mysteryAbility?"":(item.desc||"");
     if(category==="upgrades")detail+=" Nível atual: "+item.level+".";
     const action=category==="upgrades"?"buy-upgrade":category==="monsters"?"buy-monster":"buy-item";
     const categoryNames={attacks:"ATAQUE",specials:"PODER ESPECIAL",monsters:"CRIATURA",upgrades:"MELHORIA"};
-    const cardIcon=mysteryAbility?"?":"";
     const buttonText=owned?"ADQUIRIDO":(category==="upgrades"?"MELHORAR":"DESBLOQUEAR");
-    return '<article class="shop-card shop-card-'+category+(owned?' is-owned':'')+'">'+
+    const selected=shopSelectionId===id;
+    return '<article class="shop-card shop-card-'+category+' rarity-'+rarityClass+(owned?' is-owned':'')+(selected?' is-selected':'')+'">'+
       '<div class="shop-card-art">'+(mysteryAbility?'<span class="pixel-mystery-icon">?</span>':renderItemIcon(id))+'<small>'+categoryNames[category]+'</small></div>'+
-      '<div class="shop-body">'+
-        '<div class="shop-card-title"><strong>'+escapeHtml(item.name)+'</strong>'+(owned?'<span class="shop-owned-mark">✓ ADQUIRIDO</span>':'')+'</div>'+
-        (detail?'<p>'+escapeHtml(detail)+'</p>':"")+
-        (mysteryAbility?'<small class="mystery-hint">Efeito revelado após a compra.</small>':"")+
-        '<div class="shop-card-foot"><span class="cost">'+(owned?"NO INVENTÁRIO":(save.infiniteCoins?"∞":price)+" ✦")+'</span>'+
-        '<button class="shop-buy" data-action="'+action+'" data-id="'+id+'"'+(owned?" disabled":"")+'>'+buttonText+'</button></div>'+
-      '</div></article>';
+      '<div class="shop-body"><div class="shop-card-title"><strong>'+escapeHtml(item.name)+'</strong>'+(owned?'<span class="shop-owned-mark">✓ ADQUIRIDO</span>':'')+'</div>'+
+      (detail?'<p>'+escapeHtml(detail)+'</p>':"")+(mysteryAbility?'<small class="mystery-hint">Efeito revelado após a compra.</small>':"")+
+      '<div class="shop-card-foot"><span class="cost">'+(owned?"NO INVENTÁRIO":(save.infiniteCoins?"∞":price)+" ✦")+'</span>'+
+      '<div class="shop-card-actions"><button class="shop-detail-trigger" type="button" data-action="select-shop-detail" data-id="'+id+'">DETALHES</button>'+
+      '<button class="shop-buy" type="button" data-action="'+action+'" data-id="'+id+'"'+(owned?" disabled":"")+'>'+buttonText+'</button></div></div></div></article>';
+  }
+  function renderShopDetail(id,category){
+    if(!id)return '<section class="shop-detail menu-panel"><small>DETALHES DO ITEM</small><h3>Selecione um item</h3><p>Escolha um card para consultar as informações.</p></section>';
+    let item,owned=false,price=0;
+    if(category==="attacks"){item=attackDefs[id];owned=save.unlockedAttacks.includes(id);price=item&&item.price;}
+    else if(category==="specials"){item=specialDefs[id];owned=save.unlockedSpecials.includes(id);price=item&&item.price;}
+    else if(category==="monsters"){const m=monsterShopDefs[id],e=enemyDefs[id];if(m&&e){item={name:e.name,desc:m.desc,rarity:m.rarity||e.rarity||"Comum"};owned=save.unlockedMonsters.includes(id);price=m.price;}}
+    else{item=upgradeInfo(id);price=item&&item.price;}
+    if(!item)return "";
+    const mystery=(category==="attacks"||category==="specials")&&!owned;
+    const rarity=item.rarity||"Comum";
+    const desc=mystery?"O efeito permanece em segredo até o desbloqueio.":(item.desc||"Melhoria permanente de atributo.");
+    return '<section class="shop-detail menu-panel rarity-'+wearableRarityClass(rarity)+'"><div class="shop-detail-art">'+(mystery?'<span class="pixel-mystery-icon">?</span>':renderItemIcon(id,true))+'</div>'+
+      '<div class="shop-detail-copy"><small>DETALHES · '+escapeHtml(rarity.toUpperCase())+'</small><h3>'+escapeHtml(item.name)+'</h3><p>'+escapeHtml(desc)+'</p>'+
+      '<div class="shop-detail-meta"><span>'+(owned?"ADQUIRIDO":"DISPONÍVEL")+'</span><strong>'+(owned?"NO INVENTÁRIO":(save.infiniteCoins?"∞":price)+" ✦")+'</strong></div></div></section>';
   }
   function renderShop() {
     const tabs=[
-      ["attacks","Ataques básicos","Combate"],
-      ["specials","Poderes especiais","Habilidades"],
-      ["monsters","Monstros","Criaturas"],
-      ["upgrades","Melhorias permanentes","Atributos"]
+      ["attacks","Ataques básicos","stat-attack","⚔"],["specials","Poderes especiais","stat-special","✦"],
+      ["monsters","Monstros","stat-monster","☠"],["upgrades","Melhorias permanentes","shop-chest","✧"]
     ];
+    const ids=shopItems[shopTab]||[];
+    if(!ids.includes(shopSelectionId))shopSelectionId=ids[0]||null;
     const tabHtml=tabs.map(function(tab,index){
       const count=(shopItems[tab[0]]||[]).length;
-      return '<button type="button" class="shop-tab '+(shopTab===tab[0]?"active":"")+'" data-action="shop-tab" data-tab="'+tab[0]+'">'+
-        '<span class="shop-tab-number">0'+(index+1)+'</span><span class="shop-tab-copy"><strong>'+tab[1]+'</strong><small>'+count+' opções</small></span><span class="shop-tab-arrow">›</span></button>';
+      return '<button type="button" class="shop-tab '+(shopTab===tab[0]?"active":"")+'" data-action="shop-tab" data-tab="'+tab[0]+'"><span class="shop-tab-icon">'+renderMenuIcon(tab[2],tab[3])+'</span>'+
+      '<span class="shop-tab-number">0'+(index+1)+'</span><span class="shop-tab-copy"><strong>'+tab[1]+'</strong><small>'+count+' opções</small></span><span class="shop-tab-arrow">›</span></button>';
     }).join("");
-    const ids=shopItems[shopTab]||[];
     const cards=ids.map(function(id){return renderShopCard(id,shopTab);}).join("");
     const descriptions={
       attacks:"Escolha novos estilos de combate para levar à arena. Ataques ainda não adquiridos permanecem em segredo.",
@@ -1388,84 +1416,88 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       upgrades:"Melhore permanentemente os atributos iniciais de Letilça. Cada nível aumenta o custo da próxima melhoria."
     };
     const labels={attacks:"ARSENAL",specials:"TÉCNICAS",monsters:"BESTIÁRIO",upgrades:"APRIMORAMENTOS"};
-    mainView.innerHTML=
-      '<section class="page shop-page">'+
-        '<header class="section-head"><div><div class="eyebrow">Mercado da praia</div><h2>Loja da aventura</h2><p>Use as moedas conquistadas nas partidas para ampliar seu arsenal.</p></div><div class="shop-header-actions"><button class="back-link" data-action="go-vouchers">VALES</button><button class="back-link" data-action="go-home">← MENU</button></div></header>'+
-        '<div class="shop-layout">'+
-          '<aside class="shop-sidebar"><div class="shop-sidebar-heading"><small>COMÉRCIO</small><strong>Categorias</strong></div>'+tabHtml+
-            '<div class="shop-sidebar-footer"><span class="shop-coin-stamp">✦</span><small>SALDO DISPONÍVEL</small><strong>'+(save.infiniteCoins?"∞":save.coins)+'</strong><em>moedas</em></div>'+
-          '</aside>'+
-          '<section class="shop-main">'+
-            '<header class="shop-main-heading"><div><small>'+labels[shopTab]+' / CATÁLOGO</small><h3>'+tabs.filter(function(t){return t[0]===shopTab;})[0][1]+'</h3><p>'+descriptions[shopTab]+'</p></div><span class="shop-stock-count">'+ids.length+' ITENS</span></header>'+
-            '<div class="shop-grid">'+(cards||'<div class="empty-state">Não há itens nesta categoria.</div>')+'</div>'+
-            '<div class="shop-footnote"><span>✦</span> Compras e desbloqueios são salvos neste dispositivo.</div>'+
-          '</section>'+
-        '</div>'+
-      '</section>';
+    const activeTab=tabs.find(function(tab){return tab[0]===shopTab;})||tabs[0];
+    const sidebarHtml='<div class="shop-sidebar-heading"><small>COMÉRCIO</small><strong>Categorias</strong></div>'+tabHtml+
+      '<div class="shop-sidebar-footer"><span class="shop-coin-stamp">✦</span><small>SALDO DISPONÍVEL</small><strong>'+(save.infiniteCoins?"∞":save.coins)+'</strong><em>moedas</em></div>';
+    const layout=buildShopLayoutHtml({categoriesHtml:sidebarHtml,cardsHtml:cards||'<div class="empty-state">Não há itens nesta categoria.</div>',detailHtml:renderShopDetail(shopSelectionId,shopTab)});
+    mainView.innerHTML='<section class="page shop-page">'+
+      '<header class="section-head"><div><div class="eyebrow">Mercado da praia</div><h2>Loja da aventura</h2><p>Use as moedas conquistadas nas partidas para ampliar seu arsenal.</p></div><div class="shop-header-actions"><button class="back-link" data-action="go-vouchers">VALES</button><button class="back-link" data-action="go-home">← MENU</button></div></header>'+
+      '<header class="shop-main-heading"><div><small>'+labels[shopTab]+' / CATÁLOGO</small><h3>'+activeTab[1]+'</h3><p>'+descriptions[shopTab]+'</p></div><span class="shop-stock-count">'+ids.length+' ITENS</span></header>'+
+      layout+'<div class="shop-footnote"><span>✦</span> Compras e desbloqueios são salvos neste dispositivo.</div></section>';
   }
+
   function renderCollection() {
-    function catalogCard(icon,name,description,tag,unknown,artwork){
+    const collectionEntries=[];
+    function catalogCard(group,id,icon,name,description,tag,unknown,artwork,rarity){
       const art=artwork||('<div class="catalog-art">'+icon+'</div>');
-      return '<article class="catalog-card '+(unknown?"is-unknown":"")+'">'+
+      const entry={group:group,id:id,name:name,description:description,tag:tag,unknown:unknown,artwork:art,rarity:rarity||"Comum"};
+      collectionEntries.push(entry);
+      const selected=collectionSelectionId===id;
+      return '<article class="catalog-card collection-card '+(unknown?"is-unknown":"")+' rarity-'+wearableRarityClass(entry.rarity)+(selected?" is-selected":"")+'">'+
         '<div class="catalog-card-meta"><span>REGISTRO DE CAMPO</span><b>'+(unknown?"SEGREDO":escapeHtml(tag||"DESCOBERTO"))+'</b></div>'+
-        '<div class="catalog-card-artwork">'+art+'</div>'+
-        '<div class="catalog-copy"><strong>'+escapeHtml(name)+'</strong>'+
-        (description?'<p>'+escapeHtml(description)+'</p>':"")+'</div></article>';
+        '<div class="catalog-card-artwork">'+art+'</div><div class="catalog-copy"><strong>'+escapeHtml(name)+'</strong>'+(description?'<p>'+escapeHtml(description)+'</p>':"")+'</div>'+
+        '<button type="button" class="collection-card-detail" data-action="select-collection-item" data-id="'+id+'">VER DETALHES</button></article>';
     }
     const wearables=wearableDefs.map(function(item){
       const found=save.allWearablesMode||(save.discoveredWearables||[]).includes(item.id);
-      return found?catalogCard("",item.name,item.description,item.rarity.toUpperCase(),false,renderItemIcon(item.id,true)):catalogCard("?", "???","", "NÃO DESCOBERTO",true);
+      return found?catalogCard("wearables","wearable-"+item.id,"",item.name,item.description,item.rarity.toUpperCase(),false,renderItemIcon(item.id,true),item.rarity):
+        catalogCard("wearables","unknown-wearable-"+item.id,"?","???","Encontre este item durante uma partida.","NÃO DESCOBERTO",true,null,"Comum");
     }).join("");
     const attacks=Object.keys(attackDefs).map(function(id){
       const item=attackDefs[id],owned=save.unlockedAttacks.includes(id);
-      return owned?catalogCard("",item.name,item.desc,"DESBLOQUEADO",false,renderItemIcon(id,true)):catalogCard("?","???","","NÃO DESCOBERTO",true);
+      return owned?catalogCard("attacks","attack-"+id,"",item.name,item.desc,"DESBLOQUEADO",false,renderItemIcon(id,true),item.rarity||"Comum"):
+        catalogCard("attacks","unknown-attack-"+id,"?","???","Desbloqueie este ataque na loja.","NÃO DESCOBERTO",true,null,"Comum");
     }).join("");
     const specials=Object.keys(specialDefs).map(function(id){
       const item=specialDefs[id],owned=save.unlockedSpecials.includes(id);
-      return owned?catalogCard("",item.name,item.desc,"DESBLOQUEADO",false,renderItemIcon(id,true)):catalogCard("?","???","","NÃO DESCOBERTO",true);
+      return owned?catalogCard("specials","special-"+id,"",item.name,item.desc,"DESBLOQUEADO",false,renderItemIcon(id,true),item.rarity||"Comum"):
+        catalogCard("specials","unknown-special-"+id,"?","???","Desbloqueie este poder na loja.","NÃO DESCOBERTO",true,null,"Comum");
     }).join("");
     const skills=Object.keys(skillDefs).map(function(id){
       const item=skillDefs[id],seen=save.discoveries.includes(id);
-      return seen?catalogCard("",item.name,item.desc,item.rarity.toUpperCase(),false,skillArtwork(id)):catalogCard("?","???","","NÃO DESCOBERTO",true);
+      return seen?catalogCard("skills","skill-"+id,"",item.name,item.desc,item.rarity.toUpperCase(),false,skillArtwork(id),item.rarity):
+        catalogCard("skills","unknown-skill-"+id,"?","???","Descubra esta carta durante uma partida.","NÃO DESCOBERTO",true,null,"Comum");
     }).join("");
     const known=["hand","onion","pickle","crowd"].concat(save.unlockedMonsters);
     const monsters=known.map(function(id){
       const item=enemyDefs[id];if(!item)return "";
       const descriptions={hand:"Persegue e tenta agarrar Letilça.",onion:"Avança pela areia e espalha espinhos.",pickle:"Corre e salta na direção da protagonista.",crowd:"Tenta cercar Letilça com várias criaturas."};
-      const icon=renderItemIcon(id,true);
       const description=descriptions[id]||(monsterShopDefs[id]&&monsterShopDefs[id].desc)||"Uma criatura da praia.";
-      return catalogCard("",item.name,description,"DESCOBERTO",false,icon);
+      const rarity=(monsterShopDefs[id]&&monsterShopDefs[id].rarity)||item.rarity||"Comum";
+      return catalogCard("monsters","monster-"+id,"",item.name,description,"DESCOBERTO",false,renderItemIcon(id,true),rarity);
     }).join("");
-    const unknownMonsters=Object.keys(monsterShopDefs).filter(function(id){return !save.unlockedMonsters.includes(id);}).map(function(){return catalogCard("?","???","","NÃO DESCOBERTO",true);}).join("");
+    const unknownMonsters=Object.keys(monsterShopDefs).filter(function(id){return !save.unlockedMonsters.includes(id);}).map(function(id){
+      return catalogCard("monsters","unknown-monster-"+id,"?","???","Encontre ou desbloqueie esta criatura.","NÃO DESCOBERTO",true,null,"Comum");
+    }).join("");
     const groups={
-      wearables:{label:"Itens vestíveis",description:"Peças e acessórios encontrados nas partidas.",cards:wearables,count:wearableDefs.filter(function(item){return save.allWearablesMode||(save.discoveredWearables||[]).includes(item.id);}).length,total:wearableDefs.length},
-      attacks:{label:"Ataques básicos",description:"Técnicas de combate que podem ser equipadas antes da partida.",cards:attacks,count:save.unlockedAttacks.length,total:Object.keys(attackDefs).length},
-      specials:{label:"Poderes especiais",description:"Habilidades ativáveis disponíveis no arsenal.",cards:specials,count:save.unlockedSpecials.length,total:Object.keys(specialDefs).length},
-      skills:{label:"Cartas de habilidade",description:"Cartas descobertas durante as partidas. Cada ilustração representa o efeito que você pode evoluir.",cards:skills,count:Object.keys(skillDefs).filter(function(id){return save.discoveries.includes(id);}).length,total:Object.keys(skillDefs).length},
-      monsters:{label:"Monstros",description:"Criaturas já encontradas na Praia do Sossego.",cards:monsters+unknownMonsters,count:4+save.unlockedMonsters.length,total:4+Object.keys(monsterShopDefs).length}
+      wearables:{label:"Itens vestíveis",description:"Peças e acessórios encontrados nas partidas.",cards:wearables,count:wearableDefs.filter(function(item){return save.allWearablesMode||(save.discoveredWearables||[]).includes(item.id);}).length,total:wearableDefs.length,icon:"stat-wearable"},
+      attacks:{label:"Ataques básicos",description:"Técnicas de combate que podem ser equipadas antes da partida.",cards:attacks,count:save.unlockedAttacks.length,total:Object.keys(attackDefs).length,icon:"stat-attack"},
+      specials:{label:"Poderes especiais",description:"Habilidades ativáveis disponíveis no arsenal.",cards:specials,count:save.unlockedSpecials.length,total:Object.keys(specialDefs).length,icon:"stat-special"},
+      skills:{label:"Cartas de habilidade",description:"Cartas descobertas durante as partidas. Cada ilustração representa o efeito que você pode evoluir.",cards:skills,count:Object.keys(skillDefs).filter(function(id){return save.discoveries.includes(id);}).length,total:Object.keys(skillDefs).length,icon:"stat-skill"},
+      monsters:{label:"Monstros",description:"Criaturas já encontradas na Praia do Sossego.",cards:monsters+unknownMonsters,count:4+save.unlockedMonsters.length,total:4+Object.keys(monsterShopDefs).length,icon:"stat-monster"}
     };
-    const tabs=[
-      ["wearables","Vestíveis","stat-wearable"],
-      ["attacks","Ataques","stat-attack"],
-      ["specials","Poderes","stat-special"],
-      ["skills","Cartas","stat-skill"],
-      ["monsters","Monstros","stat-monster"]
-    ];
-    const nav=tabs.map(function(tab,index){
+    const tabs=[["wearables","Vestíveis","✿"],["attacks","Ataques","⚔"],["specials","Poderes","✦"],["skills","Cartas","✧"],["monsters","Monstros","☠"]];
+    const nav=tabs.map(function(tab){
       const group=groups[tab[0]];
       return '<button type="button" class="collection-tab '+(collectionTab===tab[0]?"active":"")+'" data-action="collection-tab" data-tab="'+tab[0]+'">'+
-        '<span class="collection-tab-symbol">'+renderItemIcon(tab[2])+'</span><span class="collection-tab-name">'+tab[1]+'</span>'+
-        '<span class="collection-tab-count">'+group.count+'/'+group.total+'</span></button>';
+        '<span class="collection-tab-symbol">'+renderMenuIcon(group.icon,tab[2])+'</span><span class="collection-tab-name">'+tab[1]+'</span><span class="collection-tab-count">'+group.count+'/'+group.total+'</span></button>';
     }).join("");
     const selected=groups[collectionTab]||groups.wearables;
+    const entries=collectionEntries.filter(function(entry){return entry.group===collectionTab;});
+    if(!entries.some(function(entry){return entry.id===collectionSelectionId;}))collectionSelectionId=entries.length?entries[0].id:null;
+    const currentEntry=entries.find(function(entry){return entry.id===collectionSelectionId;})||null;
     const categoryIndex=tabs.findIndex(function(tab){return tab[0]===collectionTab;})+1;
-    mainView.innerHTML=
-      '<section class="page collection-page">'+
-        '<header class="section-head"><div><div class="eyebrow">Arquivo de descobertas</div><h2>Coleção</h2><p>Consulte o que já foi encontrado e acompanhe o que ainda falta descobrir.</p></div><button class="back-link" data-action="go-home">← MENU</button></header>'+
-        '<div class="collection-frame"><nav class="collection-sidebar" aria-label="Categorias da coleção"><div class="collection-sidebar-title"><small>COMPÊNDIO</small><strong>Índice</strong></div>'+nav+'</nav>'+
-          '<section class="collection-main"><header class="collection-main-heading"><div><small>REGISTRO 0'+categoryIndex+'</small><h3>'+selected.label+'</h3><p>'+selected.description+'</p></div><div class="collection-count"><strong>'+selected.count+'</strong><span>de '+selected.total+' descobertos</span></div></header>'+
-          '<div class="catalog-grid">'+selected.cards+'</div></section></div>'+
-      '</section>';
+    const sidebarHtml='<div class="collection-sidebar-title"><small>COMPÊNDIO</small><strong>Índice</strong></div>'+nav;
+    const detailHtml=currentEntry?'<section class="collection-detail menu-panel '+(currentEntry.unknown?"is-unknown":"")+' rarity-'+wearableRarityClass(currentEntry.rarity)+'">'+
+      '<div class="collection-detail-art">'+(currentEntry.artwork||'<div class="catalog-art">?</div>')+'</div>'+
+      '<div class="collection-detail-copy"><small>'+escapeHtml(currentEntry.unknown?"REGISTRO BLOQUEADO":currentEntry.tag)+'</small><h3>'+escapeHtml(currentEntry.name)+'</h3><p>'+escapeHtml(currentEntry.unknown?"Este registro permanece oculto até ser descoberto.":currentEntry.description)+'</p></div></section>':
+      '<section class="collection-detail menu-panel"><h3>Sem registros</h3><p>Nenhum item disponível nesta categoria.</p></section>';
+    const layout=buildShopLayoutHtml({categoriesHtml:sidebarHtml,cardsHtml:selected.cards||'<div class="empty-state">Nenhum registro nesta categoria.</div>',detailHtml:detailHtml})
+      .replace("shop-layout","collection-layout").replace("shop-sidebar","collection-sidebar").replace("shop-main","collection-main")
+      .replace("shop-grid","collection-grid").replace("shop-detail","collection-detail-shell");
+    mainView.innerHTML='<section class="page collection-page">'+
+      '<header class="section-head"><div><div class="eyebrow">Arquivo de descobertas</div><h2>Coleção</h2><p>Consulte o que já foi encontrado e acompanhe o que ainda falta descobrir.</p></div><button class="back-link" data-action="go-home">← MENU</button></header>'+
+      '<header class="collection-main-heading"><div><small>REGISTRO 0'+categoryIndex+'</small><h3>'+selected.label+'</h3><p>'+selected.description+'</p></div><div class="collection-count"><strong>'+selected.count+'</strong><span>de '+selected.total+' descobertos</span></div></header>'+layout+'</section>';
   }
   function renderStats() {
     const progress=[
@@ -1475,9 +1507,10 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       {label:"Itens vestíveis",count:(save.discoveredWearables||[]).filter(function(id){return wearableDefs.some(function(item){return item.id===id;});}).length,total:wearableDefs.length,icon:"stat-wearable"},
       {label:"Habilidades",count:Object.keys(skillDefs).filter(function(id){return save.discoveries.includes(id);}).length,total:Object.keys(skillDefs).length,icon:"stat-skill"}
     ];
-    const rows=progress.map(function(item){
+    const normalizedProgress=normalizeStatsIcons(progress);
+    const rows=normalizedProgress.map(function(item){
       const pct=item.total?Math.min(100,item.count/item.total*100):0;
-      return '<div class="stats-progress-row"><div class="stats-progress-label"><span>'+renderItemIcon(item.icon)+'</span><strong>'+item.label+'</strong><b>'+item.count+' <i>/ '+item.total+'</i></b></div><div class="stats-progress-track"><span style="width:'+pct.toFixed(1)+'%"></span></div></div>';
+      return '<div class="stats-progress-row"><div class="stats-progress-label"><span>'+renderMenuIcon(item.icon,"✦")+'</span><strong>'+item.label+'</strong><b>'+item.count+' <i>/ '+item.total+'</i></b></div><div class="stats-progress-track"><span style="width:'+pct.toFixed(1)+'%"></span></div></div>';
     }).join("");
     mainView.innerHTML=
       '<section class="page stats-page">'+
@@ -1534,7 +1567,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     const special=specialDefs[save.selectedSpecial]||specialDefs.bench;
     document.body.classList.add("game-active");
     mainView.innerHTML=
-      '<section class="arena-shell" aria-label="Arena da Aventura de Letilça">'+
+      '<section class="arena-shell in-game" aria-label="Arena da Aventura de Letilça">'+
         '<header class="arena-top">'+
           '<div class="arena-title"><span class="arena-title-mark">L</span><div><strong>'+escapeHtml(getMapDef(save.selectedMapId).name.toUpperCase())+'</strong><small>'+attack.name+' · '+special.name+'</small></div></div>'+
           '<div class="arena-hud" aria-label="Indicadores da partida">'+
@@ -1566,6 +1599,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
           '<button class="special-button special-button-overlay" id="specialButton" data-action="use-special" type="button">'+renderItemIcon(special.id)+'<span class="special-button-copy">'+special.name+'<small id="specialStatus">DISPONÍVEL · RECARGA '+special.cooldown+'S</small></span></button>'+
         '</div>'+
       '</section>';
+    mainView.querySelectorAll(".arena-shell button").forEach(function(button){button.classList.add("in-game-btn");});
     startGame();
     updateFullscreenButton();
   }
@@ -1781,6 +1815,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
 
   function showModal(html) {
     modalRoot.innerHTML = '<div class="modal-backdrop">' + html + '</div>';
+    modalRoot.querySelectorAll("button").forEach(function(button){button.classList.add("in-game-btn");});
     modalRoot.querySelectorAll("[data-modal-action]").forEach(function (button) {
       button.addEventListener("click", function () {
         const action = button.dataset.modalAction;
@@ -1834,7 +1869,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     return options;
   }
 
-  function showNextChoice(){if(!game||!game.running||game.paused||pendingChoices<=0)return;game.paused=true;const options=getChoiceOptions();if(!options.length){pendingChoices=0;game.paused=false;return;}const cards=options.map(function(option,index){const isSkill=option.type==="skill",isInstant=option.type==="instant",level=isSkill?(game.skills[option.id]||0)+1:null;return '<button class="level-choice-card" data-choice="'+index+'"><div class="level-card-top"><span class="level-rarity '+(option.rarity==="Lendária"?"legendary":option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common")+'">'+option.rarity+'</span><span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+choiceArtwork(option)+'<div class="level-card-copy"><strong>'+option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+(isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+'</span><b>ESCOLHER</b></div></button>';}).join("");showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2><p>Selecione uma melhoria para continuar a partida.</p></div><div class="level-medallion"><span>✦</span><small>UP</small></div></div><div class="level-choice-grid">'+cards+'</div></div>');const choiceBackdrop=modalRoot.querySelector(".modal-backdrop");if(choiceBackdrop)choiceBackdrop.classList.add("level-choice-backdrop");modalRoot.querySelectorAll("[data-choice]").forEach(function(button){button.addEventListener("click",function(){const chosen=options[Number(button.dataset.choice)];applyChoice(chosen);pendingChoices=Math.max(0,pendingChoices-1);modalRoot.innerHTML="";game.paused=false;if(chosen.id!=="fortune")toast(chosen.name+" adquirido!");if(pendingChoices>0)setTimeout(showNextChoice,180);});});}
+  function showNextChoice(){if(!game||!game.running||game.paused||pendingChoices<=0)return;game.paused=true;const options=getChoiceOptions();if(!options.length){pendingChoices=0;game.paused=false;return;}const cards=options.map(function(option,index){const isSkill=option.type==="skill",isInstant=option.type==="instant",level=isSkill?(game.skills[option.id]||0)+1:null;return '<button class="level-choice-card in-game-btn" data-choice="'+index+'"><div class="level-card-top"><span class="level-rarity '+(option.rarity==="Lendária"?"legendary":option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common")+'">'+option.rarity+'</span><span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+choiceArtwork(option)+'<div class="level-card-copy"><strong>'+option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+(isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+'</span><b>ESCOLHER</b></div></button>';}).join("");showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2><p>Selecione uma melhoria para continuar a partida.</p></div><div class="level-medallion"><span>✦</span><small>UP</small></div></div><div class="level-choice-grid">'+cards+'</div></div>');const choiceBackdrop=modalRoot.querySelector(".modal-backdrop");if(choiceBackdrop)choiceBackdrop.classList.add("level-choice-backdrop");modalRoot.querySelectorAll("[data-choice]").forEach(function(button){button.addEventListener("click",function(){const chosen=options[Number(button.dataset.choice)];applyChoice(chosen);pendingChoices=Math.max(0,pendingChoices-1);modalRoot.innerHTML="";game.paused=false;if(chosen.id!=="fortune")toast(chosen.name+" adquirido!");if(pendingChoices>0)setTimeout(showNextChoice,180);});});}
 
     function applyChoice(option) {
     if (option.type === "instant") {
@@ -5143,8 +5178,10 @@ function updateSkills(dt) {
     if(action==="toggle-all-maps"){save.allMapsMode=!save.allMapsMode;if(!save.allMapsMode&&!save.unlockedMaps.includes(save.selectedMapId)){const fallback=mapDefs.slice().reverse().find(function(item){return save.unlockedMaps.includes(item.id);})||mapDefs[0];save.selectedMapId=fallback.id;}persist();renderPrep();toast(save.allMapsMode?"Todos os mapas liberados para teste.":"Modo de teste desativado. A progressão normal foi restaurada.");}
     if(action==="select-map"){const id=button.dataset.id;if(mapDefs.some(function(item){return item.id===id;})&&(save.allMapsMode||save.unlockedMaps.includes(id))){save.selectedMapId=id;persist();renderPrep();}}
     if (action === "start-game") { screen = "game"; render(); }
-    if (action === "shop-tab") { shopTab = button.dataset.tab; renderShop(); }
-    if (action === "collection-tab") { collectionTab = button.dataset.tab; renderCollection(); }
+    if (action === "shop-tab") { shopTab = button.dataset.tab; shopSelectionId = null; renderShop(); }
+    if (action === "select-shop-detail") { shopSelectionId = button.dataset.id; renderShop(); }
+    if (action === "collection-tab") { collectionTab = button.dataset.tab; collectionSelectionId = null; renderCollection(); }
+    if (action === "select-collection-item") { collectionSelectionId = button.dataset.id; renderCollection(); }
     if (action === "buy-item") buyItem(button.dataset.id);
     if (action === "buy-upgrade") buyUpgrade(button.dataset.id);
     if (action === "buy-monster") buyMonster(button.dataset.id);

@@ -1,0 +1,16 @@
+(function(){
+"use strict";
+const MENU_UI_ICONS={
+"stat-attack":`<svg class="menu-icon-svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="11" width="3" height="3" fill="#d49686"/><rect x="4" y="9" width="3" height="3" fill="#f6d5c3"/><rect x="6" y="7" width="6" height="2" fill="#ff7eb6"/><rect x="11" y="5" width="3" height="3" fill="#fff3c4"/><rect x="11" y="2" width="3" height="2" fill="#d9387a"/></svg>`,
+"stat-monster":`<svg class="menu-icon-svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="2" height="2" fill="#f4c16d"/><rect x="11" y="2" width="2" height="2" fill="#f4c16d"/><rect x="3" y="4" width="10" height="8" fill="#d9387a"/><rect x="5" y="6" width="2" height="2" fill="#fff2f7"/><rect x="9" y="6" width="2" height="2" fill="#fff2f7"/><rect x="6" y="10" width="4" height="1" fill="#240b1b"/><rect x="4" y="12" width="8" height="2" fill="#9c1f54"/></svg>`,
+"stat-special":`<svg class="menu-icon-svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 1 10 6 15 8 10 10 8 15 6 10 1 8 6 6Z" fill="#f4c16d"/><rect x="7" y="6" width="2" height="4" fill="#fff3c4"/></svg>`,
+"stat-wearable":`<svg class="menu-icon-svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="2" width="8" height="12" fill="#d9387a"/><rect x="6" y="1" width="4" height="2" fill="#f6d5c3"/><rect x="6" y="5" width="4" height="6" fill="#fff3c4"/><rect x="7" y="6" width="2" height="4" fill="#d49686"/></svg>`,
+"stat-skill":`<svg class="menu-icon-svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 1 14 4 13 12 8 15 3 12 2 4Z" fill="#d187ff"/><path d="M8 4 10 7 13 8 10 10 8 13 6 10 3 8 6 7Z" fill="#fff3c4"/></svg>`,
+"shop-chest":`<svg class="menu-icon-svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="4" width="12" height="9" fill="#5d1f42"/><rect x="2" y="4" width="12" height="3" fill="#d9387a"/><rect x="7" y="6" width="2" height="4" fill="#fff3c4"/><rect x="2" y="3" width="12" height="1" fill="#f6d5c3"/></svg>`
+};
+function renderMenuIcon(key,fallbackEmoji="♥"){return MENU_UI_ICONS[key]||`<span class="menu-emoji">${fallbackEmoji}</span>`;}
+function normalizeStatsIcons(rows){return(rows||[]).map(row=>{if(row.label==="Ataques básicos"&&!row.icon)return{...row,icon:"stat-attack"};if(row.label==="Monstros"&&!row.icon)return{...row,icon:"stat-monster"};return row;});}
+const PREP_UPGRADE_COPY={damage:"Dano (+3% por nível)",magnet:"Atração (+10 por nível)"};
+function buildShopLayoutHtml({categoriesHtml="",cardsHtml="",detailHtml=""}={}){return`<div class="shop-layout"><aside class="shop-sidebar" aria-label="Categorias">${categoriesHtml}</aside><div class="shop-main"><div class="shop-grid">${cardsHtml}</div>${detailHtml?`<div class="shop-detail menu-panel">${detailHtml}</div>`:""}</div></div>`;}
+window.MenuUiPatch=Object.freeze({MENU_UI_ICONS,renderMenuIcon,normalizeStatsIcons,PREP_UPGRADE_COPY,buildShopLayoutHtml});
+})();
