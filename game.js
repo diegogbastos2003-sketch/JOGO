@@ -246,7 +246,14 @@
   ];
   function getMapDef(id){return mapDefs.find(function(item){return item.id===id;})||mapDefs[0];}
   function getMapIndex(id){const index=mapDefs.findIndex(function(item){return item.id===id;});return Math.max(0,index);}
-  function mapStrengthMultiplier(id){return 1+getMapIndex(id)*.10;}
+  function mapEnemyHpMultiplier(id){
+    const values={beach:1,snow:1,farm:1.10,restaurant:1.20,zoo:1.30,gym:1.40};
+    return values[id]||1;
+  }
+  function mapEnemyDamageMultiplier(id){
+    const values={beach:1,snow:1.10,farm:1.10,restaurant:1.20,zoo:1.20,gym:1.30};
+    return values[id]||1;
+  }
   function mapCoinRewardMultiplier(id){return 1+getMapIndex(id)*.20;}
   function mapXpRewardMultiplier(id){return 1+getMapIndex(id)*.10;}
   function makeMapWaterZones(id){
@@ -1473,7 +1480,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     const isBonusRun = save.runs + 1 >= save.nextBonusRunAt;
     game = {
       isBonusRun: isBonusRun,
-      mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapStrength:mapStrengthMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
+      mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapEnemyHp:mapEnemyHpMultiplier(save.selectedMapId||"beach"),mapEnemyDamage:mapEnemyDamageMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
       lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, nextProfessorAt: 480, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
@@ -2488,10 +2495,10 @@ function updateSkills(dt) {
     for(let i=0;i<group;i++){
       const a=angle+i*2.399,spread=i===0?0:24+Math.random()*42,size=def.boss?1:(type==="crowd"?.78+Math.random()*.52:type==="mosquito"?.72+Math.random()*.2:.82+Math.random()*.58);
       const basicGrowth=["hand","onion","pickle","crowd"].includes(type)?1+Math.min(.20,Math.floor(t/60)*.025):1;
-      const mapStrength=game.mapStrength||1;
-      const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapStrength*basicGrowth;
+      const mapHpStrength=game.mapEnemyHp||1,mapDamageStrength=game.mapEnemyDamage||1;
+      const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapHpStrength*basicGrowth;
       game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size,sizeScale:size,hp:hp,maxHp:hp,
-        speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*mapStrength*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
+        speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*mapDamageStrength*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
         coins:def.coins,coinChance:def.coinChance,coinMin:def.coinMin,coinMax:def.coinMax,xp:def.xp,boss:!!def.boss,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():2.2+Math.random()*1.5,
         spitWindup:0,mouthOpenUntil:0,slowUntil:0,stunUntil:0,rootedUntil:0,dead:false,phase:Math.random()*Math.PI*2,variant:Math.floor(Math.random()*5),
         despawnAt:type==="fart"?t+8+Math.random()*4:undefined,dodgeAt:t+.3+Math.random()*.8,
@@ -4219,7 +4226,7 @@ function updateSkills(dt) {
     if(!game||game.boss&&!game.boss.dead)return;
     const bosses=["handBoss","tsukiBoss","snakeQueenBoss","bananinhaBoss","claustrophobiaBoss","ignoradorBoss"];if(!Array.isArray(game.bossQueue)||!game.bossQueue.length){game.bossQueue=bosses.slice();for(let i=game.bossQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[game.bossQueue[i],game.bossQueue[j]]=[game.bossQueue[j],game.bossQueue[i]];}if(game.bossQueue.length>1&&game.bossQueue[0]===game.lastBossType)[game.bossQueue[0],game.bossQueue[1]]=[game.bossQueue[1],game.bossQueue[0]];}const selected=game.bossQueue.shift()||bosses[0];
     oldSpawnEnemy(selected);game.boss=game.enemies[game.enemies.length-1];const def=enemyDefs[selected],scale=1+Math.floor((game.bossCount||0)/3)*.28;
-    game.boss.hp=def.hp*(1+game.elapsed/2000)*scale*(game.mapStrength||1);game.boss.maxHp=game.boss.hp;game.bossCount=(game.bossCount||0)+1;game.lastBossType=selected;if(selected==="claustrophobiaBoss"){
+    game.boss.hp=def.hp*(1+game.elapsed/2000)*scale*(game.mapEnemyHp||1);game.boss.maxHp=game.boss.hp;game.bossCount=(game.bossCount||0)+1;game.lastBossType=selected;if(selected==="claustrophobiaBoss"){
       game.boss.claustroStart=game.elapsed;game.claustroWalls=[];game.claustroWallCount=0;
       game.claustroBounds={left:-BEACH.rx*.9,right:BEACH.rx*.9,top:-BEACH.ry*.9,bottom:BEACH.ry*.9};game.claustroNextWallAt=game.elapsed+CLAUSTRO_WALL_INTERVAL;
     }else{game.claustroWalls=[];game.claustroBounds=null;game.claustroNextWallAt=0;}
