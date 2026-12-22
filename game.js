@@ -996,11 +996,11 @@
       const isRedeemed=save.redeemedVouchers.includes(voucher.id);
       return '<article class="voucher-card '+(isUnlocked?"is-unlocked":"is-locked")+(isRedeemed?" is-redeemed":"")+'">'+
         '<div class="voucher-card-top"><span>AVENTURA DE LETILÇA · VALE ESPECIAL</span><b>'+(isUnlocked?"LIBERADO":"🔒 BLOQUEADO")+'</b></div>'+
-        '<div class="voucher-card-main"><div class="voucher-card-icon">🎁</div><div class="voucher-card-copy"><small>RECOMPENSA SURPRESA</small><h3>Vale Misterioso #'+String(index+1).padStart(2,"0")+'</h3></div></div>'+
+        '<div class="voucher-card-main"><div class="voucher-card-icon">'+(isRedeemed?escapeHtml(voucher.icon||"🎁"):"🎁")+'</div><div class="voucher-card-copy"><small>'+(isRedeemed?"RECOMPENSA RECEBIDA":"RECOMPENSA SURPRESA")+'</small><h3>'+(isRedeemed?escapeHtml(voucher.name):'Vale Misterioso #'+String(index+1).padStart(2,"0"))+'</h3></div></div>'+
         '<div class="voucher-perforation"><span></span><i></i><span></span></div>'+
-        '<div class="voucher-mission"><small>'+(isUnlocked?"MISSÃO CONCLUÍDA":"MISSÃO PARA DESBLOQUEAR")+'</small><p>'+escapeHtml(voucher.mission)+'</p><b>PROGRESSO · '+escapeHtml(voucherProgressText(voucher.id))+'</b></div>'+
-        (isUnlocked?'<button class="voucher-redeem-button" type="button" data-action="redeem-voucher" data-id="'+voucher.id+'" '+(isRedeemed?"disabled":"")+'>'+(isRedeemed?"Já usei":"Resgatar")+'</button>':'<div class="voucher-locked-note">🔒 Complete a missão para liberar este cupom</div>')+
-        (isRedeemed?'<div class="voucher-redeemed-stamp" aria-label="Resgatado">RESGATADO</div>':"")+
+        (isRedeemed?'<div class="voucher-mission voucher-prize-reveal"><small>VOCÊ GANHOU</small><p>'+escapeHtml(voucher.description)+'</p></div>':'<div class="voucher-mission"><small>'+(isUnlocked?"MISSÃO CONCLUÍDA":"MISSÃO PARA DESBLOQUEAR")+'</small><p>'+escapeHtml(voucher.mission)+'</p><b>PROGRESSO · '+escapeHtml(voucherProgressText(voucher.id))+'</b></div>')+
+        (isUnlocked?'<button class="voucher-redeem-button" type="button" data-action="redeem-voucher" data-id="'+voucher.id+'" '+(isRedeemed?"disabled":"")+'>'+(isRedeemed?"Já usado":"Usar vale")+'</button>':'<div class="voucher-locked-note">🔒 Complete a missão para liberar este cupom</div>')+
+        (isRedeemed?'<div class="voucher-redeemed-stamp" aria-label="Recompensa recebida">RECOMPENSA RECEBIDA</div>':"")+
       '</article>';
     }).join("");
     mainView.innerHTML='<section class="voucher-screen"><header class="voucher-screen-header"><div><small>RECOMPENSAS FORA DO JOGO</small><h1>Vales da Letilça</h1><p>Conquiste missões durante as partidas e troque os prêmios por momentos especiais na vida real.</p></div><button class="voucher-back-button" type="button" data-action="go-home">← MENU PRINCIPAL</button></header><div class="voucher-summary"><span>🎁 <b>'+unlocked+'</b> / '+voucherDefinitions.length+' vales liberados</span><span>✦ <b>'+redeemed+'</b> resgatados</span></div><div class="voucher-grid">'+cards+'</div></section>';
@@ -1011,7 +1011,7 @@
     save.redeemedVouchers.push(id);
     persist();
     renderVouchers();
-    toast("Vale misterioso resgatado. A recompensa continua em segredo!",3200);
+    toast("Você ganhou: "+voucher.name+". "+voucher.description,5200);
   }
 
   function setScreen(next) {
