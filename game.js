@@ -2517,8 +2517,8 @@ function updateSkills(dt) {
     const angle=Math.random()*Math.PI*2,radius=Math.max(game.width,game.height)*(game.elapsed<300?.54+Math.random()*.17:.86+Math.random()*.24);
     const t=game.elapsed,pool=["hand","onion","pickle","crowd"];
     const snakePoolChance=game.mapId==="farm"?1:.46;
-    if(t>=80&&save.unlockedMonsters.includes("snake")&&Math.random()<snakePoolChance)pool.push("snake");
-    if(t>=110&&save.unlockedMonsters.includes("soap"))pool.push("soap");
+    if(t>=50&&save.unlockedMonsters.includes("snake")&&Math.random()<snakePoolChance)pool.push("snake");
+    if(t>=50&&save.unlockedMonsters.includes("soap"))pool.push("soap");
     if(t>=140&&save.unlockedMonsters.includes("fart")&&Math.random()<.8)pool.push("fart");
     if(t>=170&&save.unlockedMonsters.includes("migraine"))pool.push("migraine");
     if(t>=200&&save.unlockedMonsters.includes("milk"))pool.push("milk");
