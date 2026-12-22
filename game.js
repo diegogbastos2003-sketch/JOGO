@@ -1170,15 +1170,6 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     pointer.classList.add("is-ready");
 
     const centers=[.435,.528,.623,.715,.808,.900];
-    // Retira a posição fixa do coração usando uma amostra limpa da mesma faixa.
-    const eraseX=Math.round(width*.047),eraseY=Math.round(height*.405);
-    const eraseW=Math.round(width*.034),eraseH=Math.round(height*.061);
-    ctx.drawImage(
-      image,
-      Math.round(width*.218),eraseY,eraseW,eraseH,
-      eraseX,eraseY,eraseW,eraseH
-    );
-
     const x0=Math.round(width*.080),x1=Math.round(width*.294);
     const left0=Math.round(width*.061),left1=Math.round(width*.077);
     const right0=Math.round(width*.297),right1=Math.round(width*.316);
@@ -1231,6 +1222,15 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
         menuCenterX-glyph.width,Math.round(height*patch.center-glyph.height),glyph.width*2,glyph.height*2
       );
     });
+    // Remove o coração fixo da imagem depois de redesenhar os rótulos.
+    // O mesmo coração, recortado acima, passa a ser o cursor móvel.
+    const eraseX=Math.round(width*.047),eraseY=Math.round(height*.405);
+    const eraseW=Math.round(width*.034),eraseH=Math.round(height*.061);
+    ctx.drawImage(
+      image,
+      Math.round(width*.218),eraseY,eraseW,eraseH,
+      eraseX,eraseY,eraseW,eraseH
+    );
     canvas.classList.add("is-ready");
   }
 
