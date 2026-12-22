@@ -1302,12 +1302,22 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
 
 
   function renderMapPrep(){
+    const mapArtwork={
+      snow:"Gemini_Generated_Image_9bbb03d885d82b97%20%281%29.jpeg",
+      farm:"Gemini_Generated_Image_9bbb03d885d82b97%20%282%29.jpeg",
+      restaurant:"Gemini_Generated_Image_9bbb03d885d82b97%20%283%29.jpeg",
+      zoo:"Gemini_Generated_Image_9bbb03d885d82b97%20%284%29.jpeg"
+    };
     const cards=mapDefs.map(function(map,index){
       const unlocked=save.allMapsMode||save.unlockedMaps.includes(map.id),selected=save.selectedMapId===map.id;
       const requirement=index===0?"DISPONÍVEL":("SOBREVIVA 10 MIN EM "+mapDefs[index-1].short.toUpperCase());
       const progress=index===0?600:Math.min(600,Number(save.mapBestTimes&&save.mapBestTimes[mapDefs[index-1].id])||0);
       const progressPct=Math.min(100,progress/600*100);
-      const body='<span class="map-card-art map-art-'+map.id+'"><i></i><b></b></span><span class="map-card-copy"><small>'+map.tag+'</small><strong>'+map.name+'</strong><span>'+escapeHtml(map.description)+'</span><em>'+Math.round(map.difficulty*100-100)+'% DE FORÇA DOS MONSTROS</em><em>+'+(index*20)+'% MOEDAS · +'+(index*10)+'% XP</em></span>';
+      const image=mapArtwork[map.id];
+      const art=image
+        ?'<img class="map-card-image" src="./'+image+'" alt="Cenário '+escapeHtml(map.name)+'" loading="lazy" decoding="async">'
+        :'<span class="map-card-image map-card-placeholder" aria-hidden="true"></span>';
+      const body=art+'<span class="map-card-copy"><small>'+map.tag+'</small><strong>'+map.name+'</strong><span>'+escapeHtml(map.description)+'</span><em>'+Math.round(map.difficulty*100-100)+'% DE FORÇA DOS MONSTROS</em><em>+'+(index*20)+'% MOEDAS · +'+(index*10)+'% XP</em></span>';
       if(!unlocked)return '<article class="map-choice is-locked">'+body+'<span class="map-lock-copy"><strong>BLOQUEADO</strong><small>'+requirement+'</small><span class="map-progress"><i style="width:'+progressPct+'%"></i></span><small>'+formatTime(progress)+' / 10:00</small></span></article>';
       return '<button type="button" class="map-choice '+(selected?'is-selected':'')+'" data-action="select-map" data-id="'+map.id+'">'+body+'<span class="map-select-state">'+(selected?'SELECIONADO':'ESCOLHER MAPA')+'</span></button>';
     }).join("");
