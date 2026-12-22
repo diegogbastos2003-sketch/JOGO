@@ -81,25 +81,25 @@
 
   const attackDefs = {
     taylor: { name: "Poder da Taylor", icon: "♫", desc: "Notas musicais em linha reta. Mira manual, disparo rápido e dano baixo.", price: 0, mode: "manual" },
-    pingpong: { name: "Pingue-Pongue", icon:"", desc: "Uma bolinha veloz causa pouco dano, mas ricocheteia entre muitos monstros.", price: 6000, mode: "manual" },
-    zoltraak: { name: "Zoltraak", icon: "✧", desc: "Magia arcana de longo alcance: cada toque dispara um selo rúnico pesado, com impacto explosivo.", price: 15600, mode: "manual" },
-    water: { name: "Respiração da Água", icon:"", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 13200, mode: "area" },
-    clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 10800, mode: "auto" },
-    hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon:"", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 20400, mode: "manual" },
-    turtleShell: { name: "Conchinha de defesa", icon:"", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 8400, mode: "manual" },
-    cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Dispara raios fofos quase contínuos pelos olhos, em linha reta e a uma distância maior.", price: 3600, mode: "auto" },
-    paintOrbit: { name: "Órbitas de Tinta", icon:"", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 18000, mode: "area" }
+    pingpong: { name: "Pingue-Pongue", icon:"", desc: "Uma bolinha veloz causa pouco dano, mas ricocheteia entre muitos monstros.", price: 1200, mode: "manual" },
+    zoltraak: { name: "Zoltraak", icon: "✧", desc: "Magia arcana de longo alcance: cada toque dispara um selo rúnico pesado, com impacto explosivo.", price: 2600, mode: "manual" },
+    water: { name: "Respiração da Água", icon:"", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 2100, mode: "area" },
+    clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 1700, mode: "auto" },
+    hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon:"", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 3000, mode: "manual" },
+    turtleShell: { name: "Conchinha de defesa", icon:"", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 1300, mode: "manual" },
+    cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Dispara raios fofos quase contínuos pelos olhos, em linha reta e a uma distância maior.", price: 900, mode: "auto" },
+    paintOrbit: { name: "Órbitas de Tinta", icon:"", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 2800, mode: "area" }
   };
 
   const specialDefs = {
     bench: { name: "Banquinho da Superioridade", icon:"", desc: "Letilça fica imóvel por alguns segundos e libera ondas de impacto ao redor.", price: 0, cooldown: 30 },
-    badu: { name: "Badu — Preguiça Contagiante", icon:"", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 20400, cooldown: 58 },
-    letisla: { name: "Fúria da Letilsa", icon:"", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 15600, cooldown: 40 },
-    pasta: { name: "Macarronada da Família", icon:"", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 25200, cooldown: 42 },
-    barbie: { name: "Desfile da Barbie", icon:"", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 6000, cooldown: 42 },
-    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon:"", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 10800, cooldown: 42 },
-    invisibility: { name: "Capa da Invisibilidade", icon:"", desc: "Fica invisível e atravessa monstros por 6 segundos. Recarga de 50 segundos.", price: 36000, cooldown: 50 },
-    ciciSkates: { name: "Patins da Cici", icon:"", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 30000, cooldown: 48 }
+    badu: { name: "Badu — Preguiça Contagiante", icon:"", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 2400, cooldown: 58 },
+    letisla: { name: "Fúria da Letilsa", icon:"", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 2000, cooldown: 40 },
+    pasta: { name: "Macarronada da Família", icon:"", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 3000, cooldown: 42 },
+    barbie: { name: "Desfile da Barbie", icon:"", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 1100, cooldown: 42 },
+    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon:"", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 1750, cooldown: 42 },
+    invisibility: { name: "Capa da Invisibilidade", icon:"", desc: "Fica invisível e atravessa monstros por 6 segundos. Recarga de 50 segundos.", price: 4200, cooldown: 50 },
+    ciciSkates: { name: "Patins da Cici", icon:"", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 3600, cooldown: 48 }
   };
 
   const skillDefs = {
@@ -136,30 +136,30 @@
   };
 
   const enemyDefs = {
-    hand: { name: "Mão da Cosquinha", hp: 28, speed: 46, damage: 8, coins: 2, xp: 8, r: 19 },
-    onion: { name: "Cebola Mutante", hp: 35, speed: 39, damage: 10, coins: 3, xp: 10, r: 19 },
-    pickle: { name: "Picles Mutante", hp: 22, speed: 65, damage: 7, coins: 2, xp: 7, r: 15 },
-    crowd: { name: "Multidão Invasora", hp: 33.6, speed: 43, damage: 7, coins: 4, xp: 13, r: 22 },
-    snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 8, xp: 19, r: 20, zooAnimal:true },
-    soap: { name: "Sabonete Escorregadio", hp: 94.875, speed: 75.9, damage: 9, coins: 7, xp: 15, r: 19 },
-    migraine: { name: "Enxaqueca", hp: 96, speed: 43, damage: 13, coins: 9, xp: 21, r: 24 },
-    milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 7, xp: 17, r: 20 },
-    fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5.6, coins: 2, xp: 8, r: 15 },
-    mosquito: { name: "Pernilongo", hp: 25, speed: 106, damage: 7, coins: 5, xp: 12, r: 9 },
-    mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 20, xp: 35, r: 25 },
-    bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 30.6, coins: 180, xp: 280, r: 54, boss: true },
-    handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 90, xp: 150, r: 57, boss: true },
-    tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 120, xp: 190, r: 46, boss: true, zooAnimal:true },
-    snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30, coins: 150, xp: 230, r: 58, boss: true, zooAnimal:true },
-    claustrophobiaBoss: { name: "Claustrofobia", hp: 5075, speed: 23.5, damage: 25, coins: 160, xp: 250, r: 58, boss: true },
-    ignoradorBoss: { name: "O Ignorador", hp: 2350, speed: 52, damage: 14.5, coins: 170, xp: 270, r: 60, boss: true },
-    uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 8, xp: 18, r: 34 },
-    astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 10, xp: 24, r: 25 },
-    professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 16, xp: 32, r: 28 },
-    zooLion: { name:"Leão",hp:115,speed:55,damage:17,coins:13,xp:26,r:27,zooAnimal:true },
-    zooMonkey: { name:"Macaco",hp:52,speed:103,damage:11,coins:8,xp:16,r:18,zooAnimal:true },
-    zooElephant: { name:"Elefante",hp:225,speed:34,damage:24,coins:18,xp:38,r:34,zooAnimal:true },
-    bodybuilder: { name:"Bodybuilder",hp:175,speed:51,damage:25,coins:17,xp:34,r:29 }
+    hand: { name: "Mão da Cosquinha", hp: 28, speed: 46, damage: 8, coins: 1, coinChance: .10, coinMin: 1, coinMax: 2, xp: 8, r: 19 },
+    onion: { name: "Cebola Mutante", hp: 35, speed: 39, damage: 10, coins: 1, coinChance: .10, coinMin: 1, coinMax: 2, xp: 10, r: 19 },
+    pickle: { name: "Picles Mutante", hp: 22, speed: 65, damage: 7, coins: 1, coinChance: .10, coinMin: 1, coinMax: 2, xp: 7, r: 15 },
+    crowd: { name: "Multidão Invasora", hp: 33.6, speed: 43, damage: 7, coins: 1, coinChance: .10, coinMin: 1, coinMax: 2, xp: 13, r: 22 },
+    snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 6, coinChance: .28, coinMin: 4, coinMax: 8, xp: 19, r: 20, zooAnimal:true },
+    soap: { name: "Sabonete Escorregadio", hp: 94.875, speed: 75.9, damage: 9, coins: 8, coinChance: .35, coinMin: 6, coinMax: 10, xp: 15, r: 19 },
+    migraine: { name: "Enxaqueca", hp: 96, speed: 43, damage: 13, coins: 14, coinChance: .45, coinMin: 10, coinMax: 18, xp: 21, r: 24 },
+    milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 6, coinChance: .28, coinMin: 4, coinMax: 8, xp: 17, r: 20 },
+    fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5.6, coins: 0, coinChance: 0, coinMin: 0, coinMax: 0, xp: 8, r: 15 },
+    mosquito: { name: "Pernilongo", hp: 25, speed: 106, damage: 7, coins: 3, coinChance: .18, coinMin: 2, coinMax: 4, xp: 12, r: 9 },
+    mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 52, coinChance: .80, coinMin: 40, coinMax: 65, xp: 35, r: 25 },
+    bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 30.6, coins: 650, coinChance: 1, coinMin: 550, coinMax: 750, xp: 280, r: 54, boss: true },
+    handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 475, coinChance: 1, coinMin: 400, coinMax: 550, xp: 150, r: 57, boss: true },
+    tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 575, coinChance: 1, coinMin: 500, coinMax: 650, xp: 190, r: 46, boss: true, zooAnimal:true },
+    snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30.6, coins: 700, coinChance: 1, coinMin: 600, coinMax: 800, xp: 230, r: 58, boss: true, zooAnimal:true },
+    claustrophobiaBoss: { name: "Claustrofobia", hp: 5075, speed: 23.5, damage: 25, coins: 825, coinChance: 1, coinMin: 700, coinMax: 950, xp: 250, r: 58, boss: true },
+    ignoradorBoss: { name: "O Ignorador", hp: 2350, speed: 52, damage: 14.5, coins: 750, coinChance: 1, coinMin: 650, coinMax: 850, xp: 270, r: 60, boss: true },
+    uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 11, coinChance: .35, coinMin: 8, coinMax: 14, xp: 18, r: 34 },
+    astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 20, coinChance: .55, coinMin: 15, coinMax: 25, xp: 24, r: 25 },
+    professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 82, coinChance: .80, coinMin: 65, coinMax: 100, xp: 32, r: 28 },
+    zooLion: { name:"Leão",hp:115,speed:55,damage:17,coins:11,coinChance:.40,coinMin:8,coinMax:14,xp:26,r:27,zooAnimal:true },
+    zooMonkey: { name:"Macaco",hp:52,speed:103,damage:11,coins:4,coinChance:.22,coinMin:3,coinMax:6,xp:16,r:18,zooAnimal:true },
+    zooElephant: { name:"Elefante",hp:225,speed:34,damage:24,coins:29,coinChance:.65,coinMin:22,coinMax:35,xp:38,r:34,zooAnimal:true },
+    bodybuilder: { name:"Bodybuilder",hp:175,speed:51,damage:25,coins:23,coinChance:.55,coinMin:18,coinMax:28,xp:34,r:29 }
   };
 
 
@@ -197,16 +197,16 @@
   wearableDefs.forEach(function(item){wearableById[item.id]=item;});
 
   const monsterShopDefs = {
-    snake:{price:3600,icon:"",desc:"Cobra veloz que cospe veneno. Pode aparecer a partir de 1 minuto e 20 segundos."},
-    soap:{price:6000,icon:"",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
-    migraine:{price:20400,icon:"",desc:"Ataca de longe com ondas que provocam distorção visual e lentidão."},
-    milk:{price:8400,icon:"",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
-    fart:{price:13200,icon:"",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
-    mosquito:{price:15600,icon:"",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
-    mathematician:{price:10800,icon:"",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
-    uber:{price:18000,icon:"",desc:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem."},
-    astigmatismo:{price:22800,icon:"",desc:"Uma criatura visualmente distorcida e difícil de distinguir."},
-    professor:{price:26400,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
+    snake:{price:1000,icon:"",desc:"Cobra veloz que cospe veneno. Pode aparecer a partir de 1 minuto e 20 segundos."},
+    soap:{price:1500,icon:"",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
+    migraine:{price:2600,icon:"",desc:"Ataca de longe com ondas que provocam distorção visual e lentidão."},
+    milk:{price:1450,icon:"",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
+    fart:{price:1100,icon:"",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
+    mosquito:{price:1750,icon:"",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
+    mathematician:{price:3600,icon:"",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
+    uber:{price:1800,icon:"",desc:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem."},
+    astigmatismo:{price:3000,icon:"",desc:"Uma criatura visualmente distorcida e difícil de distinguir."},
+    professor:{price:4300,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
   };
 
   const mapDefs=[
@@ -990,7 +990,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     };
     const info = defs[id];
     const previousPrice = Math.round(info.base * Math.pow(1.55, level));
-    return Object.assign({}, info, { level: level, price: Math.round(previousPrice * 12) });
+    return Object.assign({}, info, { level: level, price: Math.round(previousPrice * 3) });
   }
 
   function renderShopCard(id, category) {
@@ -2305,7 +2305,7 @@ function updateSkills(dt) {
       const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapStrength*basicGrowth;
       game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size,sizeScale:size,hp:hp,maxHp:hp,
         speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*mapStrength*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
-        coins:def.coins,xp:def.xp,boss:!!def.boss,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():2.2+Math.random()*1.5,
+        coins:def.coins,coinChance:def.coinChance,coinMin:def.coinMin,coinMax:def.coinMax,xp:def.xp,boss:!!def.boss,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():2.2+Math.random()*1.5,
         spitWindup:0,mouthOpenUntil:0,slowUntil:0,stunUntil:0,rootedUntil:0,dead:false,phase:Math.random()*Math.PI*2,variant:Math.floor(Math.random()*5),
         despawnAt:type==="fart"?t+8+Math.random()*4:undefined,dodgeAt:t+.3+Math.random()*.8,
         wanderAngle:Math.random()*Math.PI*2,wanderUntil:t+1+Math.random()*2});
@@ -2689,7 +2689,10 @@ function updateSkills(dt) {
       if(enemy.type==="soap")game.enemies.forEach(function(other){if(!other.dead&&other!==enemy&&Math.hypot(other.x-enemy.x,other.y-enemy.y)<130)other.slowUntil=Math.max(other.slowUntil||0,game.elapsed+1.4);});
       game.kills += 1;
       checkVoucherUnlocks();
-      const reward=Math.max(0,Math.round(Number(enemy.coins)||0));
+      const coinChance=Math.max(0,Math.min(1,Number.isFinite(enemy.coinChance)?enemy.coinChance:1));
+      const coinMin=Math.max(0,Math.round(Number.isFinite(enemy.coinMin)?enemy.coinMin:(Number(enemy.coins)||0)));
+      const coinMax=Math.max(coinMin,Math.round(Number.isFinite(enemy.coinMax)?enemy.coinMax:coinMin));
+      const reward=Math.random()<coinChance?coinMin+Math.floor(Math.random()*(coinMax-coinMin+1)):0;
       if(reward>0)game.pickups.push({type:"coin",x:enemy.x,y:enemy.y,value:reward,r:10,life:18,maxLife:18});
       game.pickups.push({type:"xp",x:enemy.x+7,y:enemy.y-7,value:enemy.xp,r:7,life:16,maxLife:16});
       if(!enemy.boss&&game.player.hp<game.player.maxHp&&game.elapsed>=(game.nextHealDropAt||65)&&Math.random()<.16){
