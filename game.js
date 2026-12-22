@@ -1135,7 +1135,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
           '<section class="stats-record"><div class="stats-record-medal"><span>✦</span><small>RECORDE</small></div><div class="stats-record-copy"><small>MELHOR TEMPO DE SOBREVIVÊNCIA</small><strong>'+formatTime(save.bestTime)+'</strong><span>Seu maior tempo em uma única partida</span></div><div class="stats-record-rule"></div></section>'+
           '<section class="stats-scoreboard" aria-label="Estatísticas gerais">'+
             '<div class="stats-score"><span class="stats-score-icon">'+renderItemIcon("stat-monster")+'</span><div><small>MONSTROS ABATIDOS</small><strong>'+save.totalKills.toLocaleString("pt-BR")+'</strong></div></div>'+
-            '<div class="stats-score"><span class="stats-score-icon">⚑</span><div><small>PARTIDAS INICIADAS</small><strong>'+save.runs.toLocaleString("pt-BR")+'</strong></div></div>'+
+            '<div class="stats-score"><span class="stats-score-icon">⚑</span><div><small>PARTIDAS INICIADAS</small><strong>'+save.matchesPlayed.toLocaleString("pt-BR")+'</strong></div></div>'+
             '<div class="stats-score"><span class="stats-score-icon">✦</span><div><small>MOEDAS CONQUISTADAS</small><strong>'+save.totalCoins.toLocaleString("pt-BR")+'</strong></div></div>'+
           '</section>'+
           '<section class="stats-progress"><header><div><small>PROGRESSO DO ARQUIVO</small><h3>Descobertas e desbloqueios</h3></div><span>PROGRESSÃO</span></header><div class="stats-progress-list">'+rows+'</div></section>'+
