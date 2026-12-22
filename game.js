@@ -81,25 +81,25 @@
 
   const attackDefs = {
     taylor: { name: "Poder da Taylor", icon: "♫", desc: "Notas musicais em linha reta. Mira manual, disparo rápido e dano baixo.", price: 0, mode: "manual" },
-    pingpong: { name: "Pingue-Pongue", icon:"", desc: "Uma bolinha veloz causa pouco dano, mas ricocheteia entre muitos monstros.", price: 1200, mode: "manual" },
-    zoltraak: { name: "Zoltraak", icon: "✧", desc: "Magia arcana de longo alcance: cada toque dispara um selo rúnico pesado, com impacto explosivo.", price: 2600, mode: "manual" },
-    water: { name: "Respiração da Água", icon:"", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 2100, mode: "area" },
-    clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 1700, mode: "auto" },
-    hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon:"", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 3000, mode: "manual" },
-    turtleShell: { name: "Conchinha de defesa", icon:"", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 1300, mode: "manual" },
-    cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Dispara raios fofos quase contínuos pelos olhos, em linha reta e a uma distância maior.", price: 900, mode: "auto" },
-    paintOrbit: { name: "Órbitas de Tinta", icon:"", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 2800, mode: "area" }
+    pingpong: { name: "Pingue-Pongue", icon:"", desc: "Uma bolinha veloz causa pouco dano, mas ricocheteia entre muitos monstros.", price: 1500, mode: "manual" },
+    zoltraak: { name: "Zoltraak", icon: "✧", desc: "Magia arcana de longo alcance: cada toque dispara um selo rúnico pesado, com impacto explosivo.", price: 5200, mode: "manual" },
+    water: { name: "Respiração da Água", icon:"", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 3800, mode: "area" },
+    clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 2600, mode: "auto" },
+    hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon:"", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 8500, mode: "manual" },
+    turtleShell: { name: "Conchinha de defesa", icon:"", desc: "Agacha, cobre o rosto e golpeia o chão, repelindo monstros ao redor.", price: 2100, mode: "manual" },
+    cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Dispara raios fofos quase contínuos pelos olhos, em linha reta e a uma distância maior.", price: 800, mode: "auto" },
+    paintOrbit: { name: "Órbitas de Tinta", icon:"", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 6800, mode: "area" }
   };
 
   const specialDefs = {
     bench: { name: "Banquinho da Superioridade", icon:"", desc: "Letilça fica imóvel por alguns segundos e libera ondas de impacto ao redor.", price: 0, cooldown: 30 },
-    badu: { name: "Badu — Preguiça Contagiante", icon:"", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 2400, cooldown: 58 },
-    letisla: { name: "Fúria da Letilsa", icon:"", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 2000, cooldown: 40 },
-    pasta: { name: "Macarronada da Família", icon:"", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 3000, cooldown: 42 },
-    barbie: { name: "Desfile da Barbie", icon:"", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 1100, cooldown: 42 },
-    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon:"", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 1750, cooldown: 42 },
-    invisibility: { name: "Capa da Invisibilidade", icon:"", desc: "Fica invisível e atravessa monstros por 6 segundos. Recarga de 50 segundos.", price: 4200, cooldown: 50 },
-    ciciSkates: { name: "Patins da Cici", icon:"", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 3600, cooldown: 48 }
+    badu: { name: "Badu — Preguiça Contagiante", icon:"", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 5200, cooldown: 58 },
+    letisla: { name: "Fúria da Letilsa", icon:"", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 3600, cooldown: 40 },
+    pasta: { name: "Macarronada da Família", icon:"", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 7800, cooldown: 42 },
+    barbie: { name: "Desfile da Barbie", icon:"", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 1200, cooldown: 42 },
+    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon:"", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 2400, cooldown: 42 },
+    invisibility: { name: "Capa da Invisibilidade", icon:"", desc: "Fica invisível e atravessa monstros por 6 segundos. Recarga de 50 segundos.", price: 12000, cooldown: 50 },
+    ciciSkates: { name: "Patins da Cici", icon:"", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 9800, cooldown: 48 }
   };
 
   const skillDefs = {
@@ -147,12 +147,12 @@
     fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5.6, coins: 0, coinChance: 0, coinMin: 0, coinMax: 0, xp: 8, r: 15 },
     mosquito: { name: "Pernilongo", hp: 25, speed: 106, damage: 7, coins: 3, coinChance: .18, coinMin: 2, coinMax: 4, xp: 12, r: 9 },
     mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 52, coinChance: .80, coinMin: 40, coinMax: 65, xp: 35, r: 25 },
-    bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 30.6, coins: 650, coinChance: 1, coinMin: 550, coinMax: 750, xp: 280, r: 54, boss: true },
-    handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 475, coinChance: 1, coinMin: 400, coinMax: 550, xp: 150, r: 57, boss: true },
-    tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 575, coinChance: 1, coinMin: 500, coinMax: 650, xp: 190, r: 46, boss: true, zooAnimal:true },
-    snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30.6, coins: 700, coinChance: 1, coinMin: 600, coinMax: 800, xp: 230, r: 58, boss: true, zooAnimal:true },
-    claustrophobiaBoss: { name: "Claustrofobia", hp: 5075, speed: 23.5, damage: 25, coins: 825, coinChance: 1, coinMin: 700, coinMax: 950, xp: 250, r: 58, boss: true },
-    ignoradorBoss: { name: "O Ignorador", hp: 2350, speed: 52, damage: 14.5, coins: 750, coinChance: 1, coinMin: 650, coinMax: 850, xp: 270, r: 60, boss: true },
+    bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 30.6, coins: 325, coinChance: 1, coinMin: 275, coinMax: 375, xp: 280, r: 54, boss: true },
+    handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 238, coinChance: 1, coinMin: 200, coinMax: 275, xp: 150, r: 57, boss: true },
+    tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 78, damage: 27, coins: 288, coinChance: 1, coinMin: 250, coinMax: 325, xp: 190, r: 46, boss: true, zooAnimal:true },
+    snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30.6, coins: 350, coinChance: 1, coinMin: 300, coinMax: 400, xp: 230, r: 58, boss: true, zooAnimal:true },
+    claustrophobiaBoss: { name: "Claustrofobia", hp: 5075, speed: 23.5, damage: 25, coins: 413, coinChance: 1, coinMin: 350, coinMax: 475, xp: 250, r: 58, boss: true },
+    ignoradorBoss: { name: "O Ignorador", hp: 2350, speed: 52, damage: 14.5, coins: 375, coinChance: 1, coinMin: 325, coinMax: 425, xp: 270, r: 60, boss: true },
     uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 11, coinChance: .35, coinMin: 8, coinMax: 14, xp: 18, r: 34 },
     astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 20, coinChance: .55, coinMin: 15, coinMax: 25, xp: 24, r: 25 },
     professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 82, coinChance: .80, coinMin: 65, coinMax: 100, xp: 32, r: 28 },
@@ -197,16 +197,16 @@
   wearableDefs.forEach(function(item){wearableById[item.id]=item;});
 
   const monsterShopDefs = {
-    snake:{price:1000,icon:"",desc:"Cobra veloz que cospe veneno. Pode aparecer a partir de 1 minuto e 20 segundos."},
-    soap:{price:1500,icon:"",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
-    migraine:{price:2600,icon:"",desc:"Ataca de longe com ondas que provocam distorção visual e lentidão."},
-    milk:{price:1450,icon:"",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
-    fart:{price:1100,icon:"",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
-    mosquito:{price:1750,icon:"",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
-    mathematician:{price:3600,icon:"",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
-    uber:{price:1800,icon:"",desc:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem."},
-    astigmatismo:{price:3000,icon:"",desc:"Uma criatura visualmente distorcida e difícil de distinguir."},
-    professor:{price:4300,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
+    snake:{price:900,icon:"",desc:"Cobra veloz que cospe veneno. Pode aparecer a partir de 1 minuto e 20 segundos."},
+    soap:{price:1800,icon:"",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
+    migraine:{price:3900,icon:"",desc:"Ataca de longe com ondas que provocam distorção visual e lentidão."},
+    milk:{price:1300,icon:"",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
+    fart:{price:650,icon:"",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
+    mosquito:{price:2400,icon:"",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
+    mathematician:{price:6000,icon:"",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
+    uber:{price:3100,icon:"",desc:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem."},
+    astigmatismo:{price:4800,icon:"",desc:"Uma criatura visualmente distorcida e difícil de distinguir."},
+    professor:{price:7200,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
   };
 
   const mapDefs=[
@@ -362,12 +362,64 @@
   const BEACH = { rx: BEACH_BASE.rx * BEACH_SCALE, ry: BEACH_BASE.ry * BEACH_SCALE };
   function coastFactor(a){return 1+.095*Math.sin(a*3+.42)+.058*Math.cos(a*5-.88)+.028*Math.sin(a*8+1.3);}
   function traceIsland(ctx,cx,cy,scale){for(let i=0;i<=220;i++){const a=i/220*Math.PI*2,f=coastFactor(a)*(scale||1),x=cx+Math.cos(a)*BEACH.rx*f,y=cy+Math.sin(a)*BEACH.ry*f;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();}
-  let audioContext=null,audioEnabled=true,enemyDeathSoundNextAt=0;
-  function ensureAudio(){if(!audioEnabled)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(!audioContext)audioContext=new C();if(audioContext.state==="suspended")audioContext.resume().catch(function(){});}catch(_){}}
-  function playTone(f,d,w,v,delay){if(!audioEnabled)return;ensureAudio();if(!audioContext)return;const now=audioContext.currentTime+(delay||0),osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=w||"sine";osc.frequency.setValueAtTime(f,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,v||.04),now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+d);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+d+.025);}
+  let audioContext=null,effectsEnabled=true,musicEnabled=true,enemyDeathSoundNextAt=0,musicTimer=null,musicGain=null,musicBarIndex=0;
+  function ensureAudio(){
+    if(!effectsEnabled&&!musicEnabled)return;
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    try{
+      if(!audioContext)audioContext=new C();
+      if(audioContext.state==="suspended")audioContext.resume().catch(function(){});
+      if(musicEnabled&&game&&game.running)startBackgroundMusic();
+    }catch(_){}
+  }
+  function playTone(f,d,w,v,delay){
+    if(!effectsEnabled)return;ensureAudio();if(!audioContext)return;
+    const now=audioContext.currentTime+(delay||0),osc=audioContext.createOscillator(),gain=audioContext.createGain();
+    osc.type=w||"sine";osc.frequency.setValueAtTime(f,now);gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.0002,v||.04),now+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+d);osc.connect(gain);gain.connect(audioContext.destination);
+    osc.start(now);osc.stop(now+d+.025);
+  }
+  function scheduleMusicTone(frequency,when,duration,volume,wave){
+    if(!audioContext||!musicGain)return;
+    const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+    osc.type=wave||"triangle";osc.frequency.setValueAtTime(frequency,when);
+    gain.gain.setValueAtTime(.0001,when);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),when+.018);
+    gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+    osc.connect(gain);gain.connect(musicGain);osc.start(when);osc.stop(when+duration+.025);
+  }
+  const backgroundMusicBars=[
+    {root:130.81,chord:[261.63,329.63,392],melody:[523.25,659.25,783.99,659.25,587.33,659.25,783.99,880,783.99,659.25,587.33,523.25,587.33,659.25,523.25,null]},
+    {root:110,chord:[220,261.63,329.63],melody:[440,523.25,659.25,523.25,493.88,523.25,659.25,783.99,659.25,587.33,523.25,440,493.88,523.25,440,null]},
+    {root:87.31,chord:[174.61,220,261.63],melody:[392,523.25,587.33,523.25,440,523.25,659.25,587.33,523.25,440,392,349.23,392,440,392,null]},
+    {root:98,chord:[196,246.94,293.66],melody:[493.88,587.33,659.25,587.33,523.25,587.33,783.99,659.25,587.33,523.25,493.88,440,493.88,523.25,493.88,null]}
+  ];
+  function scheduleBackgroundMusicBar(){
+    if(!musicEnabled||!game||!game.running||!audioContext||!musicGain){stopBackgroundMusic();return;}
+    const pattern=backgroundMusicBars[musicBarIndex%backgroundMusicBars.length],start=audioContext.currentTime+.08,step=.24;
+    [0,8].forEach(function(index){pattern.chord.forEach(function(freq,i){scheduleMusicTone(freq,start+index*step,1.45,.018+(i===0?.006:0),"sine");});});
+    [0,4,8,12].forEach(function(index,i){scheduleMusicTone(pattern.root*(i%2?1.5:2),start+index*step,.42,.075,"sine");});
+    pattern.melody.forEach(function(freq,index){if(!freq)return;const when=start+index*step;scheduleMusicTone(freq,when,.19,.09,"triangle");scheduleMusicTone(freq*2,when+.012,.12,.018,"sine");});
+    musicBarIndex=(musicBarIndex+1)%backgroundMusicBars.length;
+    musicTimer=window.setTimeout(scheduleBackgroundMusicBar,step*16*1000-40);
+  }
+  function startBackgroundMusic(){
+    if(!musicEnabled||!game||!game.running||!audioContext||musicTimer!==null)return;
+    musicGain=audioContext.createGain();musicGain.gain.setValueAtTime(.0001,audioContext.currentTime);
+    musicGain.gain.linearRampToValueAtTime(.28,audioContext.currentTime+.8);
+    musicGain.connect(audioContext.destination);scheduleBackgroundMusicBar();
+  }
+  function stopBackgroundMusic(){
+    if(musicTimer!==null){window.clearTimeout(musicTimer);musicTimer=null;}
+    if(musicGain&&audioContext){
+      const oldGain=musicGain;musicGain=null;const now=audioContext.currentTime;
+      try{oldGain.gain.cancelScheduledValues(now);oldGain.gain.setValueAtTime(Math.max(.0001,oldGain.gain.value),now);oldGain.gain.linearRampToValueAtTime(.0001,now+.12);window.setTimeout(function(){try{oldGain.disconnect();}catch(_){}},220);}catch(_){}
+    }
+  }
   let taylorPhraseStep=0;
   function playTaylorSongHit(){
-    if(!audioEnabled)return;ensureAudio();if(!audioContext)return;
+    if(!effectsEnabled)return;ensureAudio();if(!audioContext)return;
     const melody=[392,440,523,587,659,587,523,440,392,349,392,440,494,523,494,440],vowels=[[730,1250],[520,2050],[610,980],[850,1450]],step=taylorPhraseStep++%melody.length;
     const f=melody[step],formant=vowels[step%vowels.length],now=audioContext.currentTime,duration=.31;
     const v=audioContext.createOscillator(),vib=audioContext.createOscillator(),depth=audioContext.createGain(),low=audioContext.createBiquadFilter(),high=audioContext.createBiquadFilter(),gain=audioContext.createGain();
@@ -396,6 +448,15 @@
     const seq=cues[id]||[440,554,659];
     seq.forEach(function(f,i){playTone(f,.12,i===0?"triangle":"sine",.018,i*.065);});
   }
+  function playPingPongRacketSound(){playTone(245,.035,"triangle",.045,0);playTone(610,.045,"triangle",.038,.014);playTone(1220,.055,"sine",.015,.026);}
+  function playWaterSlashSound(){playTone(180,.15,"sine",.026,0);playTone(290,.12,"triangle",.022,.035);playTone(470,.16,"sine",.014,.075);}
+  function playHairShotSound(){playTone(190,.06,"sawtooth",.025,0);playTone(390,.07,"triangle",.03,.035);playTone(720,.045,"sine",.012,.075);}
+  function playShellChargeSound(){playTone(105,.22,"triangle",.025,0);playTone(155,.18,"sine",.018,.09);}
+  function playShellImpactSound(){playTone(78,.2,"sawtooth",.045,0);playTone(156,.17,"triangle",.04,.045);playTone(312,.14,"sine",.018,.10);}
+  function playCuteGazeSound(){playTone(1320,.075,"sine",.018,0);playTone(1760,.055,"sine",.012,.025);}
+  function playPaintBrushSound(){playTone(330,.07,"triangle",.018,0);playTone(494,.08,"sine",.022,.04);playTone(740,.06,"sine",.012,.09);}
+  function playTennisRacketSound(){playTone(170,.04,"triangle",.055,0);playTone(520,.05,"triangle",.042,.012);playTone(1180,.055,"sine",.017,.03);}
+  function playTennisBounceSound(){playTone(380,.045,"triangle",.028,0);playTone(760,.055,"sine",.014,.018);}
   function playSpecialCue(id){
     const cues={bench:[130,190,260],tsuki:[660,880,1046],badu:[180,220,165],letisla:[180,260,390],pasta:[300,380,460],barbie:[740,988,1318],xoxo:[520,660,880],fiat500:[220,330,440],batman:[110,220,440],invisibility:[880,1175,1568]};
     (cues[id]||[330,440,550]).forEach(function(f,i){playTone(f,.14,i===0?"triangle":"sine",.022,i*.075);});
@@ -403,7 +464,7 @@
   function playCoinSound(){playTone(1175,.1,"sine",.05,0);playTone(1568,.14,"sine",.04,.055);playTone(2093,.1,"triangle",.018,.11);}
   function playXpSound(){playTone(740,.09,"triangle",.028,0);playTone(988,.1,"sine",.02,.045);}
   function playEnemyDeathSound(boss){
-    if(!audioEnabled)return;
+    if(!effectsEnabled)return;
     ensureAudio();
     if(!audioContext)return;
     const now=audioContext.currentTime;
@@ -418,8 +479,13 @@
     enemyDeathSoundNextAt=now+.3;
     playTone(330,.075,"sine",.008,0);
   }
-  function updateAudioButton(){const b=document.getElementById("audioToggle");if(b)b.textContent=audioEnabled?"Efeitos sonoros: ligados":"Efeitos sonoros: desligados";}
-  function toggleAudio(){audioEnabled=!audioEnabled;if(audioEnabled)ensureAudio();updateAudioButton();}
+  function updateAudioButton(){
+    const b=document.getElementById("audioToggle"),m=document.getElementById("musicToggle");
+    if(b){b.textContent=effectsEnabled?"EFEITOS: ON":"EFEITOS: OFF";b.title=effectsEnabled?"Desligar efeitos sonoros":"Ligar efeitos sonoros";b.setAttribute("aria-pressed",effectsEnabled?"true":"false");}
+    if(m){m.textContent=musicEnabled?"MÚSICA: ON":"MÚSICA: OFF";m.title=musicEnabled?"Desligar música de fundo":"Ligar música de fundo";m.setAttribute("aria-pressed",musicEnabled?"true":"false");}
+  }
+  function toggleAudio(){effectsEnabled=!effectsEnabled;if(effectsEnabled)ensureAudio();updateAudioButton();}
+  function toggleMusic(){musicEnabled=!musicEnabled;if(musicEnabled)ensureAudio();else stopBackgroundMusic();updateAudioButton();}
   function makeBeachProps(){
     const props=[
       {type:"chair",x:-245,y:-125,rot:-.28,blockR:24,color:"#bd8071"},{type:"towel",x:-92,y:-258,rot:.16,color:"#c2a09d"},
@@ -858,7 +924,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
   }
 
   function showOptionsModal(){
-    modalRoot.innerHTML='<div class="home-dialog-backdrop"><section class="home-dialog" role="dialog" aria-modal="true" aria-labelledby="optionsDialogTitle"><div class="home-dialog-kicker">PERSONALIZAÇÃO</div><h2 id="optionsDialogTitle">Opções</h2><p>Configure os efeitos sonoros do jogo.</p><div class="home-option-row"><span>Efeitos sonoros</span><strong>'+(audioEnabled?'Ligados':'Desligados')+'</strong></div><div class="home-dialog-actions"><button class="home-dialog-secondary" data-action="close-home-dialog">FECHAR</button><button class="home-dialog-primary" data-action="options-toggle-audio">'+(audioEnabled?'DESLIGAR':'LIGAR')+' SOM</button></div></section></div>';
+    modalRoot.innerHTML='<div class="home-dialog-backdrop"><section class="home-dialog" role="dialog" aria-modal="true" aria-labelledby="optionsDialogTitle"><div class="home-dialog-kicker">PERSONALIZAÇÃO</div><h2 id="optionsDialogTitle">Opções</h2><p>Controle a música de fundo e os efeitos de forma independente.</p><div class="home-option-row"><span>Efeitos sonoros</span><strong>'+(effectsEnabled?'Ligados':'Desligados')+'</strong></div><div class="home-option-row"><span>Música de fundo</span><strong>'+(musicEnabled?'Ligada':'Desligada')+'</strong></div><div class="home-dialog-actions"><button class="home-dialog-secondary" data-action="close-home-dialog">FECHAR</button><button class="home-dialog-primary" data-action="options-toggle-audio">'+(effectsEnabled?'DESLIGAR':'LIGAR')+' EFEITOS</button><button class="home-dialog-primary" data-action="options-toggle-music">'+(musicEnabled?'DESLIGAR':'LIGAR')+' MÚSICA</button></div></section></div>';
   }
 
   function showExitModal(){
@@ -983,10 +1049,10 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
   function upgradeInfo(id) {
     const level = save.upgrades[id] || 0;
     const defs = {
-      hp: { name: "Guaraná Zero", icon:"", desc: "Um gole de Guaraná Zero aumenta a vida máxima inicial em 12 pontos.", base: 100, stat: "Vida" },
-      speed: { name: "Passos ligeiros", icon:"", desc: "Aumenta um pouco a velocidade de movimentação.", base: 120, stat: "Movimento" },
-      damage: { name: "Ataques fortes", icon:"", desc: "Aumenta o dano de todos os ataques.", base: 150, stat: "Dano" },
-      magnet: { name: "Encomenda da Shopee", icon:"", desc: "A encomenda chega até Letilça: aumenta o alcance para atrair moedas e XP.", base: 90, stat: "Coleta" }
+      hp: { name: "Guaraná Zero", icon:"", desc: "Um gole de Guaraná Zero aumenta a vida máxima inicial em 12 pontos.", base: 90, stat: "Vida" },
+      speed: { name: "Passos ligeiros", icon:"", desc: "Aumenta um pouco a velocidade de movimentação.", base: 150, stat: "Movimento" },
+      damage: { name: "Ataques fortes", icon:"", desc: "Aumenta o dano de todos os ataques.", base: 250, stat: "Dano" },
+      magnet: { name: "Encomenda da Shopee", icon:"", desc: "A encomenda chega até Letilça: aumenta o alcance para atrair moedas e XP.", base: 120, stat: "Coleta" }
     };
     const info = defs[id];
     const previousPrice = Math.round(info.base * Math.pow(1.55, level));
@@ -1199,7 +1265,8 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
             '</div>'+
           '</div>'+
           '<div class="arena-tools">'+
-            '<button class="arena-tool-button audio-button" id="audioToggle" data-action="toggle-audio" type="button">SOM: LIGADO</button>'+
+            '<button class="arena-tool-button audio-button" id="audioToggle" data-action="toggle-audio" type="button">EFEITOS: ON</button>'+
+            '<button class="arena-tool-button audio-button music-button" id="musicToggle" data-action="toggle-music" type="button">MÚSICA: ON</button>'+
             '<button class="arena-tool-button wearable-inventory-button" id="wearableInventoryButton" data-action="open-wearable-inventory" type="button">ITENS</button>'+
             '<button class="arena-tool-button fullscreen-button" id="fullscreenButton" data-action="toggle-fullscreen" type="button" aria-pressed="false" aria-label="Entrar em tela cheia">⛶</button>'+
           '</div>'+
@@ -1272,6 +1339,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       const exitFullscreen=document.exitFullscreen||document.webkitExitFullscreen;
       if(exitFullscreen){try{const result=exitFullscreen.call(document);if(result&&typeof result.catch==="function")result.catch(function(){});}catch(_){}}
     }
+    stopBackgroundMusic();
     game = null;
     modalRoot.innerHTML = "";
     pendingChoices = 0;
@@ -1423,6 +1491,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
   function pauseGame() {
     if (!game || game.paused) return;
     game.paused = true;
+    stopBackgroundMusic();
     showModal('<div class="modal"><div class="eyebrow">Pausa</div><h2>Respira um pouco.</h2><p>Letilça está segura por enquanto. A partida continua de onde parou.</p><div class="modal-actions"><button class="btn btn-secondary" data-modal-action="quit">Sair da partida</button><button class="btn btn-primary" data-modal-action="resume">Continuar</button></div></div>');
   }
 
@@ -1431,7 +1500,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     modalRoot.querySelectorAll("[data-modal-action]").forEach(function (button) {
       button.addEventListener("click", function () {
         const action = button.dataset.modalAction;
-        if (action === "resume") { modalRoot.innerHTML = ""; if (game) game.paused = false; }
+        if (action === "resume") { modalRoot.innerHTML = ""; if (game) game.paused = false; ensureAudio(); }
         if (action === "quit") { stopGame(); setScreen("home"); }
       });
     });
@@ -1583,6 +1652,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     if (!game || !game.running) return;
     game.running = false;
     game.paused = true;
+    stopBackgroundMusic();
     const earned = Math.max(0, game.runCoins);
     save.totalKills += game.kills;
     save.bestRunKills = Math.max(Number(save.bestRunKills)||0,game.kills);
@@ -1740,6 +1810,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       }
       game.effects.push({ type: "pingpongServe", x: p.x, y: p.y, angle: angle, radius: 30*(game.stats.area||1)*(game.stats.basicAttackArea||1), life: 0.25, max: 0.25 });
       triggerPlayerAction("singShot", 0.2, angle);
+      playPingPongRacketSound();
       if (game.skills.pepper) createPepperTrail(angle);
       game.shotTimer = 0.5 / game.stats.attackSpeed;
     }
@@ -2024,7 +2095,7 @@ function updateSkills(dt) {
           radius:8*game.stats.area,color:"#c9dc55",type:"tennis",life:3.8*(game.stats.range||1),
           bounces:2+tennisLevel,hitEnemies:[],hopPhase:0,level:tennisLevel,areaScale:game.stats.area
         });});
-        triggerPlayerAction("tennisServe",.42,angle);playSkillCue("tennis");
+        triggerPlayerAction("tennisServe",.42,angle);playTennisRacketSound();
       }
       game.nextTennis=game.elapsed+Math.max(.95,2.55-(tennisLevel-1)*.27);
     }
@@ -2614,7 +2685,7 @@ function updateSkills(dt) {
           });
           game.effects.push({type:"tennisSplash",x:hitEnemy.x,y:hitEnemy.y,radius:splashRadius,life:.42,max:.42});
           burst(hitEnemy.x,hitEnemy.y,"#d7e86d",8);
-          playSkillCue("tennis");
+          playTennisBounceSound();
           shot.bounces-=1;
           if(shot.bounces>=0&&shot.life>0){
             const candidates=game.enemies.filter(function(other){return !other.dead&&!(shot.hitEnemies||[]).includes(other);});
@@ -3803,19 +3874,19 @@ function updateSkills(dt) {
         }
         triggerPlayerAction("waterSlashSwing",.48,angle);
         game.autoTimer=1.35/game.stats.attackSpeed;
-        playSkillCue("water");
+        playWaterSlashSound();
       }
       return;
     }
     if(id==="hairShotgun"){
       const manual=game.mouseDown||game.keyboardFire||game.touchFire;
-      if(manual&&game.shotTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x),pellets=11,spread=.58;for(let i=0;i<pellets;i++){const angle=a-spread/2+spread*i/(pellets-1);fireProjectile("hairPellet",340,31,5,"#d9b7a5",0,0,angle);}if(game.skills.pepper)createPepperTrail(a);game.shotTimer=.86/game.stats.attackSpeed;triggerPlayerAction("singShot",.22,a);}return;
+      if(manual&&game.shotTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x),pellets=11,spread=.58;playHairShotSound();for(let i=0;i<pellets;i++){const angle=a-spread/2+spread*i/(pellets-1);fireProjectile("hairPellet",340,31,5,"#d9b7a5",0,0,angle);}if(game.skills.pepper)createPepperTrail(a);game.shotTimer=.86/game.stats.attackSpeed;triggerPlayerAction("singShot",.22,a);}return;
     }
     if(id==="turtleShell"){
       const manual=game.mouseDown||game.keyboardFire||game.touchFire;
-      if(manual&&game.shotTimer<=0&&!p.crouching){p.crouching=true;p.shellUntil=game.elapsed+1.12;p.shellImpactAt=p.shellUntil;p.shellImpacted=false;game.shotTimer=5.8/game.stats.attackSpeed;triggerPlayerAction("shellCrouch",1.12,Math.atan2(game.aim.y,game.aim.x));extEffect("shellCharge",p.x,p.y,70,1.12,{});}
+      if(manual&&game.shotTimer<=0&&!p.crouching){playShellChargeSound();p.crouching=true;p.shellUntil=game.elapsed+1.12;p.shellImpactAt=p.shellUntil;p.shellImpacted=false;game.shotTimer=5.8/game.stats.attackSpeed;triggerPlayerAction("shellCrouch",1.12,Math.atan2(game.aim.y,game.aim.x));extEffect("shellCharge",p.x,p.y,70,1.12,{});}
       p.crouching=game.elapsed<(p.shellUntil||0);
-      if(p.shellImpactAt&&game.elapsed>=p.shellImpactAt&&!p.shellImpacted){p.shellImpacted=true;p.crouching=false;const radius=225*game.stats.area*(game.stats.basicAttackArea||1);game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<radius+e.r){damageEnemy(e,48*game.stats.damage*stillWaterDamageMultiplier(),240,true);const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*58;e.y+=Math.sin(a)*58;e.stunUntil=Math.max(e.stunUntil||0,game.elapsed+.5);}});extEffect("shellWave",p.x,p.y,radius,.62,{});if(game.skills.pepper)createPepperRing(p.x,p.y,radius);burst(p.x,p.y,"#e7d4aa",20);p.shellImpactAt=0;}return;
+      if(p.shellImpactAt&&game.elapsed>=p.shellImpactAt&&!p.shellImpacted){playShellImpactSound();p.shellImpacted=true;p.crouching=false;const radius=225*game.stats.area*(game.stats.basicAttackArea||1);game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<radius+e.r){damageEnemy(e,48*game.stats.damage*stillWaterDamageMultiplier(),240,true);const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*58;e.y+=Math.sin(a)*58;e.stunUntil=Math.max(e.stunUntil||0,game.elapsed+.5);}});extEffect("shellWave",p.x,p.y,radius,.62,{});if(game.skills.pepper)createPepperRing(p.x,p.y,radius);burst(p.x,p.y,"#e7d4aa",20);p.shellImpactAt=0;}return;
     }
     if(id==="cuteGaze"){
       const level=game.skills.cuteGaze||0;
@@ -3826,6 +3897,7 @@ function updateSkills(dt) {
         const eyeY=p.y-39+Math.sin(angle)*8;
         extDamageArc(angle,range,.12,2.8+level*1.2,0);
         extEffect("cuteGaze",eyeX,eyeY,range,.22,{angle:angle,length:range,attackAreaScale:game.stats.basicAttackArea||1});
+        if(game.elapsed>=(game.gazeSoundNextAt||0)){playCuteGazeSound();game.gazeSoundNextAt=game.elapsed+.24;}
         if(game.skills.pepper)createPepperTrail(angle);
         const mirrorLevel=game.skills.mirrorMakeup||0;
         const mirrorChance=Math.min(.80,.25+(mirrorLevel-1)*.1375);
@@ -3855,6 +3927,7 @@ function updateSkills(dt) {
           const last=game.paintHitTimers.get(e)||0;
           if(game.elapsed-last>.34/game.stats.attackSpeed){
             game.paintHitTimers.set(e,game.elapsed);
+            if(game.elapsed>=(game.paintSoundNextAt||0)){playPaintBrushSound();game.paintSoundNextAt=game.elapsed+.22;}
             const hitDamage=(40+level*5)*game.stats.damage*stillWaterDamageMultiplier();
             damageEnemy(e,hitDamage,24,true);
             applyImpactWave(e,{vx:-Math.sin(a),vy:Math.cos(a),damage:hitDamage});
@@ -4407,6 +4480,7 @@ function updateSkills(dt) {
     if (action === "go-adventure") showAdventureModal();
     if (action === "open-options") showOptionsModal();
     if (action === "options-toggle-audio") { toggleAudio(); showOptionsModal(); }
+    if (action === "options-toggle-music") { toggleMusic(); showOptionsModal(); }
     if (action === "exit-app") showExitModal();
     if (action === "close-home-dialog") modalRoot.innerHTML = "";
     if (action === "select-attack") {
@@ -4452,6 +4526,7 @@ function updateSkills(dt) {
     if (action === "buy-upgrade") buyUpgrade(button.dataset.id);
     if (action === "buy-monster") buyMonster(button.dataset.id);
     if (action === "toggle-audio") toggleAudio();
+    if (action === "toggle-music") toggleMusic();
     if (action === "toggle-fullscreen") toggleGameFullscreen();
     if (action === "open-wearable-inventory") showWearableInventoryModal();
     if (action === "quit-game") { stopGame(); setScreen("home"); }
