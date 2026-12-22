@@ -164,7 +164,7 @@
     astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 83, coinChance: 0.8, coinMin: 65, coinMax: 100, xp: 24, r: 25 },
     professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 245, coinChance: 1, coinMin: 190, coinMax: 300, xp: 32, r: 28 },
     zooLion: { name:"Leão",hp:115,speed:55,damage:17,coins:41,coinChance:0.65,coinMin:32,coinMax:50,xp:26,r:27,zooAnimal:true },
-    zooMonkey: { name:"Macaco",hp:52,speed:103,damage:11,coins:11,coinChance:0.47,coinMin:8,coinMax:13,xp:16,r:18,zooAnimal:true },
+    zooMonkey: { name:"Macaco",hp:67.6,speed:103,damage:11,coins:11,coinChance:0.47,coinMin:8,coinMax:13,xp:16,r:18,zooAnimal:true },
     zooElephant: { name:"Elefante",hp:450,speed:34,damage:24,coins:113,coinChance:0.9,coinMin:85,coinMax:140,xp:38,r:42,zooAnimal:true },
     bodybuilder: { name:"Bodybuilder",hp:192.5,speed:51,damage:25,coins:65,coinChance:0.8,coinMin:50,coinMax:80,xp:34,r:29 }
   };
@@ -258,15 +258,18 @@
   function mapCoinRewardMultiplier(id){return 1+getMapIndex(id)*.20;}
   function mapXpRewardMultiplier(id){return 1+getMapIndex(id)*.10;}
   const FARM_RIVER_POINTS=[[-2050,-520],[-1760,-470],[-1510,-250],[-1230,-70],[-950,-110],[-700,-310],[-420,-270],[-160,-30],[120,190],[410,330],[700,270],[980,65],[1240,90],[1510,340],[1780,500],[2040,480]];
-  function isNearFarmRiver(x,y){
-    if(!game||game.mapId!=="farm")return false;
+  function getFarmRiverFlow(x,y){
+    if(!game||game.mapId!=="farm")return null;
+    let closestDistance=Infinity,flow=null;
     for(let i=0;i<FARM_RIVER_POINTS.length-1;i++){
-      const a=FARM_RIVER_POINTS[i],b=FARM_RIVER_POINTS[i+1],dx=b[0]-a[0],dy=b[1]-a[1];
-      const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));
-      if(Math.hypot(x-(a[0]+dx*t),y-(a[1]+dy*t))<=78)return true;
+      const a=FARM_RIVER_POINTS[i],b=FARM_RIVER_POINTS[i+1],dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+      const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(length*length)));
+      const distance=Math.hypot(x-(a[0]+dx*t),y-(a[1]+dy*t));
+      if(distance<closestDistance){closestDistance=distance;flow={x:dx/length,y:dy/length};}
     }
-    return false;
+    return closestDistance<=78?flow:null;
   }
+  function isNearFarmRiver(x,y){return !!getFarmRiverFlow(x,y);}
   function makeMapWaterZones(id){
     if(id==="farm")return [
       {x:-1450,y:-980,r:166,angle:-.24},{x:-390,y:-1080,r:158,angle:.16},
@@ -1884,6 +1887,9 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     if (moving && !immobilized) {
       const len = Math.hypot(mx, my) || 1;
       const oldX = player.x, oldY = player.y;
+       const riverFlow=game.mapId==="farm"?getFarmRiverFlow(player.x,player.y):null;
+       const riverAlignment=riverFlow?(mx/len)*riverFlow.x+(my/len)*riverFlow.y:0;
+       const riverCurrentMultiplier=riverFlow?(riverAlignment>.45?1.3:riverAlignment<-.45?.7:1):1;
       const coffeeSpeed = game.elapsed < (game.espressoBoostUntil || 0) ? (game.espressoBoostMultiplier || 1) : 1;
       const skateLevel=game.skills.skateboard||0;
       const skateSpeed=skateLevel?1+skateLevel*.055:1;
@@ -1891,8 +1897,8 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       const espressoPassive=1+(game.skills.espresso||0)*.10;
       const statusSlow=(game.elapsed<(player.soapSlowUntil||0)?.68:1)*(game.elapsed<(player.nauseaUntil||0)?.72:1)*(game.elapsed<(player.bottleSlowUntil||0)?.62:1);
       const ciciSpeed=game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until?1.82:1;
-      const heatPenalty=game.environment.hot&&!hasWearable("bune-cap")?.85:1;const zoneHeatPenalty=isPlayerInClimateZone("hot")?.85:1;const coldBonus=game.environment.cold&&hasWearable("snow-globe")?1.15:1;const waterBonus=isPlayerInWaterZone()&&hasWearable("wakeboard")?1.3:1;const waterSlow=game.mapId==="farm"&&isPlayerInWaterZone()?.68:1;
-       const moveSpeed = game.stats.move * coffeeSpeed * espressoPassive * skateSpeed * skateDash * statusSlow * ciciSpeed * heatPenalty * zoneHeatPenalty * coldBonus * waterBonus * waterSlow;
+      const heatPenalty=game.environment.hot&&!hasWearable("bune-cap")?.85:1;const zoneHeatPenalty=isPlayerInClimateZone("hot")?.85:1;const coldBonus=game.environment.cold&&hasWearable("snow-globe")?1.15:1;const waterBonus=isPlayerInWaterZone()&&hasWearable("wakeboard")?1.3:1;const inFarmSpring=game.mapId==="farm"&&game.waterZones.some(function(zone){return Math.hypot(player.x-zone.x,player.y-zone.y)<=zone.r;});const waterSlow=inFarmSpring&&!riverFlow?.68:1;
+       const moveSpeed = game.stats.move * coffeeSpeed * espressoPassive * skateSpeed * skateDash * statusSlow * ciciSpeed * heatPenalty * zoneHeatPenalty * coldBonus * waterBonus * waterSlow * riverCurrentMultiplier;
       const moveX=mx/len*moveSpeed*dt,moveY=my/len*moveSpeed*dt;
       const resolved=resolveBeachPlayerPosition(oldX+moveX,oldY+moveY,oldX,oldY,player.r);
       player.x=resolved.x;player.y=resolved.y;
