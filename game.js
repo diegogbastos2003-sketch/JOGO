@@ -1294,7 +1294,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
       lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 3, nextProfessorAt: 480, bossCount: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
-      equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:5,
+      equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:2.4,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
       shotTimer: 0, autoTimer: 0, specialReadyAt: 0, specialActive: null,
       skills: {}, level: 1, xp: 0, xpNext: 32, runCoins: 0, kills: 0, damageDealt: 0, damageReceived: {}, environmentalDamage: 0, pending: 0,
@@ -1866,7 +1866,21 @@ function updateSkills(dt) {
     if(game.skills.batmanCape){if(!game.batmanCapeNextAt)game.batmanCapeNextAt=game.elapsed+45;if(game.elapsed>=game.batmanCapeNextAt){triggerBatmanCapeTeleport();game.batmanCapeNextAt=game.elapsed+45;}}
 
     if(hasWearable("dirty-foot")){if(p.walking&&game.elapsed>=game.nextDirtyFootTrail){game.effects.push({type:"dirtyFootTrail",x:p.x,y:p.y,radius:31,life:2.6,max:2.6,nextTick:game.elapsed+.1});game.nextDirtyFootTrail=game.elapsed+.34;}game.effects.forEach(function(trail){if(trail.type!=="dirtyFootTrail"||game.elapsed<(trail.nextTick||0))return;game.enemies.forEach(function(enemy){if(!enemy.dead&&Math.hypot(enemy.x-trail.x,enemy.y-trail.y)<trail.radius+enemy.r)damageEnemy(enemy,12*game.stats.damage,2);});trail.nextTick=game.elapsed+.48;});}
-    if(hasWearable("autism-lanyard")&&game.elapsed>=game.nextWearableDinoAt){const target=nearestEnemy();if(target){const x=target.x,y=target.y;game.effects.push({type:"wearableDinosaur",x:x,y:y,radius:78,life:.72,max:.72});game.enemies.forEach(function(enemy){if(!enemy.dead&&Math.hypot(enemy.x-x,enemy.y-y)<86+enemy.r)damageEnemy(enemy,34*game.stats.damage,18);});burst(x,y,"#a9c77c",10);}game.nextWearableDinoAt=game.elapsed+7.5;}
+    if(hasWearable("autism-lanyard")){
+      if(!Number.isFinite(game.nextWearableDinoAt))game.nextWearableDinoAt=2.4;
+      if(game.elapsed>=game.nextWearableDinoAt){
+        const target=nearestEnemy();
+        const facing=Math.atan2(p.facingY||0,p.facingX||1);
+        const x=target?target.x:p.x+Math.cos(facing)*86;
+        const y=target?target.y:p.y+Math.sin(facing)*86;
+        game.effects.push({type:"wearableDinosaur",x:x,y:y,radius:104,life:1.45,max:1.45,phase:Math.random()*Math.PI*2});
+        game.enemies.forEach(function(enemy){
+          if(!enemy.dead&&Math.hypot(enemy.x-x,enemy.y-y)<94+enemy.r)damageEnemy(enemy,34*game.stats.damage,18);
+        });
+        burst(x,y,"#a9c77c",16);
+        game.nextWearableDinoAt=game.elapsed+7.5;
+      }
+    }
     const perfumeLevel=game.skills.perfume||0;
     if(perfumeLevel){
       if(p.walking){
@@ -2968,9 +2982,10 @@ function updateSkills(dt) {
       ctx.globalAlpha=.28;ctx.strokeStyle="#e2f0df";ctx.lineWidth=1;ctx.beginPath();ctx.arc(w/2,h/2,auraRadius*.96,0,Math.PI*2);ctx.stroke();ctx.restore();
     }
     game.pickups.forEach(function (item) { drawPickup(ctx, item, camX, camY); });
-    game.effects.forEach(function (effect) { drawEffect(ctx, effect, camX, camY); });
+    game.effects.forEach(function (effect) { if(effect.type!=="wearableDinosaur")drawEffect(ctx, effect, camX, camY); });
     game.projectiles.forEach(function (shot) { drawProjectile(ctx, shot, camX, camY); });
     game.enemies.forEach(function (enemy) { if (!enemy.dead) drawEnemy(ctx, enemy, camX, camY); });
+    game.effects.forEach(function (effect) { if(effect.type==="wearableDinosaur")drawEffect(ctx, effect, camX, camY); });
     if(game.carPass)drawFiat500(ctx,game.carPass,camX,camY);
     game.clones.forEach(function(clone){ctx.save();ctx.globalAlpha=clone.alpha;drawPlayer(ctx,clone.x-camX,clone.y-camY,true);ctx.restore();});
     if(p.onStool&&game.specialActive&&game.specialActive.id==="bench"){
@@ -3620,7 +3635,27 @@ function updateSkills(dt) {
     else if(effect.type==="tsukiScratch"){ctx.globalAlpha=1-progress;ctx.rotate(effect.angle);ctx.strokeStyle="#e2d9ee";ctx.shadowColor="#c7aedf";ctx.shadowBlur=18;ctx.lineCap="round";for(let i=0;i<3;i++){ctx.lineWidth=4-i*.5;ctx.beginPath();ctx.moveTo(-effect.radius/2,-15+i*15);ctx.quadraticCurveTo(-effect.radius*.12,20+i*15,effect.radius/2,-18+i*15);ctx.stroke();}}
     else if(effect.type==="saltCrit"){ctx.globalAlpha=1-progress;ctx.strokeStyle="#fff0c2";ctx.shadowColor="#fff3c9";ctx.shadowBlur=18;ctx.lineWidth=3;for(let i=0;i<8;i++){const a=i*Math.PI/4,r=effect.radius*(.35+progress*.7);ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.3,Math.sin(a)*r*.3);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke();}ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff6d8";ctx.fillText("CRÍTICO!",0,-effect.radius*progress);}
     else if(effect.type==="dirtyFootTrail"){ctx.globalAlpha=.22+Math.min(1,effect.life/1.2)*.28;const mud=ctx.createRadialGradient(0,0,2,0,0,effect.radius);mud.addColorStop(0,"rgba(69,48,39,.78)");mud.addColorStop(.68,"rgba(91,66,48,.48)");mud.addColorStop(1,"rgba(91,66,48,0)");ctx.fillStyle=mud;ctx.beginPath();ctx.ellipse(0,0,effect.radius*1.3,effect.radius*.62,Math.sin(game.elapsed*2)*.12,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.55;ctx.fillStyle="#4b362e";for(let i=0;i<3;i++){const a=i*2.1+game.elapsed*.12;ctx.beginPath();ctx.ellipse(Math.cos(a)*effect.radius*.42,Math.sin(a)*effect.radius*.24,4,7,a,0,Math.PI*2);ctx.fill();}}
-    else if(effect.type==="wearableDinosaur"){ctx.globalAlpha=1-progress;ctx.shadowColor="#b9e18e";ctx.shadowBlur=22;ctx.strokeStyle="#a8c982";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,effect.radius*(.45+progress*.5),0,Math.PI*2);ctx.stroke();ctx.fillStyle="#82aa6c";ctx.strokeStyle="#3e624b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-22,13);ctx.lineTo(-25,-2);ctx.lineTo(-15,-15);ctx.lineTo(-3,-12);ctx.lineTo(4,-23);ctx.lineTo(14,-19);ctx.lineTo(17,-8);ctx.lineTo(25,-4);ctx.lineTo(23,5);ctx.lineTo(14,7);ctx.lineTo(11,20);ctx.lineTo(4,20);ctx.lineTo(2,9);ctx.lineTo(-8,10);ctx.lineTo(-12,21);ctx.lineTo(-19,21);ctx.lineTo(-16,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#f4e6c4";ctx.fillRect(11,-14,4,4);ctx.fillStyle="#3c4939";ctx.fillRect(13,-13,2,3);}
+    else if(effect.type==="wearableDinosaur"){
+      const pulse=1+Math.sin((effect.phase||0)+game.elapsed*8)*.045;
+      ctx.globalAlpha=.9-progress*.25;
+      ctx.strokeStyle="#e2f2bb";ctx.lineWidth=6;ctx.shadowColor="#b9e18e";ctx.shadowBlur=24;
+      ctx.beginPath();ctx.arc(0,0,effect.radius*(.48+progress*.52)*pulse,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=.36*(1-progress*.35);ctx.fillStyle="#a8c982";
+      ctx.beginPath();ctx.arc(0,0,effect.radius*.7,0,Math.PI*2);ctx.fill();
+      ctx.save();ctx.translate(0,-12+Math.sin((effect.phase||0)+game.elapsed*10)*5);ctx.scale(1.35,1.35);
+      ctx.lineJoin="round";ctx.lineCap="round";ctx.shadowColor="#8ebc76";ctx.shadowBlur=18;
+      ctx.strokeStyle="#34563e";ctx.lineWidth=4;ctx.fillStyle="#78a95f";
+      ctx.beginPath();ctx.moveTo(-17,5);ctx.quadraticCurveTo(-34,-4,-42,-17);ctx.lineTo(-28,-12);ctx.quadraticCurveTo(-18,-2,-10,-5);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.ellipse(-1,4,22,15,-.08,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(5,-5);ctx.lineTo(11,-20);ctx.lineTo(26,-25);ctx.lineTo(35,-18);ctx.lineTo(31,-7);ctx.lineTo(19,-4);ctx.lineTo(14,1);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(25,-23);ctx.lineTo(30,-34);ctx.lineTo(35,-24);ctx.lineTo(41,-32);ctx.lineTo(43,-19);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-9,13);ctx.lineTo(-12,25);ctx.lineTo(-5,25);ctx.lineTo(0,12);ctx.moveTo(9,13);ctx.lineTo(10,25);ctx.lineTo(18,25);ctx.lineTo(17,8);ctx.stroke();
+      ctx.fillStyle="#fff0bd";ctx.fillRect(31,-20,5,5);ctx.fillStyle="#293c2d";ctx.fillRect(33,-19,2,3);
+      ctx.strokeStyle="#f4e6bd";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(35,-10);ctx.lineTo(43,-9);ctx.stroke();
+      ctx.strokeStyle="#416c49";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-7,-10);ctx.lineTo(-4,-18);ctx.lineTo(1,-10);ctx.lineTo(6,-19);ctx.lineTo(11,-10);ctx.stroke();
+      ctx.restore();
+      ctx.shadowBlur=0;ctx.globalAlpha=.95-progress*.2;ctx.textAlign="center";ctx.font="900 10px monospace";ctx.fillStyle="#f3f5d8";ctx.strokeStyle="#385b3f";ctx.lineWidth=3;ctx.strokeText("DINOSSAURO",0,-effect.radius*.83);ctx.fillText("DINOSSAURO",0,-effect.radius*.83);
+    }
     else if(effect.type==="wearableAbsorb"){ctx.globalAlpha=1-progress;ctx.strokeStyle="#c9dcf7";ctx.shadowColor="#b7d5ff";ctx.shadowBlur=20;ctx.lineWidth=4;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,effect.radius*(.35+progress*.65),i*2.1+progress,i*2.1+progress+1.45);ctx.stroke();}}
     else if(effect.type==="perfumeTrail"){
       const fade=Math.min(1,effect.life/1.1),pulse=.92+Math.sin((effect.phase||0)*2)*.08,r=effect.radius*pulse;
