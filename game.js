@@ -149,7 +149,7 @@
     crowd: { name: "Multidão Invasora", hp: 33.6, speed: 43, damage: 7, coins: 1, coinChance: 0.35, coinMin: 1, coinMax: 2, xp: 13, r: 22 },
     snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 16, coinChance: 0.53, coinMin: 12, coinMax: 20, xp: 19, r: 20, zooAnimal:true },
     soap: { name: "Sabonete Escorregadio", hp: 94.875, speed: 75.9, damage: 9, coins: 26, coinChance: 0.6, coinMin: 20, coinMax: 32, xp: 15, r: 19 },
-    migraine: { name: "Enxaqueca", hp: 96, speed: 43, damage: 13, coins: 52, coinChance: 0.7, coinMin: 40, coinMax: 64, xp: 21, r: 24 },
+    migraine: { name: "Enxaqueca", hp: 96, speed: 64.5, damage: 7.8, coins: 52, coinChance: 0.7, coinMin: 40, coinMax: 64, xp: 21, r: 24 },
     milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 20, coinChance: 0.53, coinMin: 15, coinMax: 24, xp: 17, r: 20 },
     fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5.6, coins: 0, coinChance: 0, coinMin: 0, coinMax: 0, xp: 8, r: 15 },
     mosquito: { name: "Pernilongo", hp: 25, speed: 106, damage: 7, coins: 7, coinChance: 0.43, coinMin: 5, coinMax: 8, xp: 12, r: 9 },
@@ -206,7 +206,7 @@
   const monsterShopDefs = {
     snake:{price:900,icon:"",desc:"Cobra veloz que cospe veneno. Pode aparecer a partir de 1 minuto e 20 segundos."},
     soap:{price:1800,icon:"",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
-    migraine:{price:3900,icon:"",desc:"Ataca de longe com ondas que provocam distorção visual e lentidão."},
+    migraine:{price:3900,icon:"",desc:"Persegue Letilça em zigue-zague. Ao encostar, causa dano e provoca distorção visual e enjoo."},
     milk:{price:1300,icon:"",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
     fart:{price:650,icon:"",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
     mosquito:{price:2400,icon:"",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
@@ -257,7 +257,7 @@
   function mapEnemySpawnMultiplier(id){return 1+getMapIndex(id)*.05;}
   function mapCoinRewardMultiplier(id){return 1+getMapIndex(id)*.20;}
   function mapXpRewardMultiplier(id){return 1+getMapIndex(id)*.10;}
-  const FARM_RIVER_POINTS=[[-2050,-470],[-1750,-410],[-1430,-270],[-1100,-170],[-760,-215],[-430,-85],[-90,25],[250,150],[590,130],[930,300],[1270,410],[1610,440],[1970,570]];
+  const FARM_RIVER_POINTS=[[-2050,-520],[-1760,-470],[-1510,-250],[-1230,-70],[-950,-110],[-700,-310],[-420,-270],[-160,-30],[120,190],[410,330],[700,270],[980,65],[1240,90],[1510,340],[1780,500],[2040,480]];
   function isNearFarmRiver(x,y){
     if(!game||game.mapId!=="farm")return false;
     for(let i=0;i<FARM_RIVER_POINTS.length-1;i++){
@@ -269,11 +269,9 @@
   }
   function makeMapWaterZones(id){
     if(id==="farm")return [
-      {x:-1510,y:-300,r:178,angle:.18},{x:-1110,y:-150,r:172,angle:-.16},
-      {x:-710,y:-190,r:160,angle:.22},{x:-270,y:-35,r:185,angle:-.12},
-      {x:170,y:115,r:180,angle:.18},{x:610,y:170,r:168,angle:-.2},
-      {x:1030,y:330,r:188,angle:.12},{x:1510,y:450,r:172,angle:-.18},
-      {x:-970,y:760,r:150,angle:.28},{x:850,y:-700,r:155,angle:-.24}
+      {x:-1450,y:-980,r:166,angle:-.24},{x:-390,y:-1080,r:158,angle:.16},
+      {x:1360,y:-1010,r:172,angle:-.2},{x:-1530,y:820,r:162,angle:.28},
+      {x:330,y:1080,r:174,angle:-.18},{x:1510,y:900,r:164,angle:.22}
     ];
     if(id==="beach")return [{x:-720,y:620,r:96,angle:-.18},{x:850,y:-520,r:112,angle:.24}];
     return [];
@@ -2505,7 +2503,7 @@ function updateSkills(dt) {
   function spawnEnemy(typeOverride) {
     const angle=Math.random()*Math.PI*2,radius=Math.max(game.width,game.height)*(game.elapsed<300?.54+Math.random()*.17:.86+Math.random()*.24);
     const t=game.elapsed,pool=["hand","onion","pickle","crowd"];
-    const snakePoolChance=game.mapId==="farm"?.82:.46;
+    const snakePoolChance=game.mapId==="farm"?1:.46;
     if(t>=80&&save.unlockedMonsters.includes("snake")&&Math.random()<snakePoolChance)pool.push("snake");
     if(t>=110&&save.unlockedMonsters.includes("soap"))pool.push("soap");
     if(t>=140&&save.unlockedMonsters.includes("fart")&&Math.random()<.8)pool.push("fart");
@@ -2518,7 +2516,7 @@ function updateSkills(dt) {
     if(t>=(game.nextProfessorAt||500)&&save.unlockedMonsters.includes("professor")&&Math.random()<.008)pool.push("professor");
     if(game.mapId==="zoo")pool.push("zooLion","zooMonkey","zooElephant");
     if(game.mapId==="gym")pool.push("bodybuilder");
-    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?.78:.42),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.18,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
+    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.18,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
     let type=typeOverride;
     if(!type){
       let roll=Math.random()*pool.reduce((sum,id)=>sum+(weights[id]||1),0);
@@ -3333,6 +3331,7 @@ function updateSkills(dt) {
       else {ctx.fillStyle=id==="zoo"?"rgba(40,81,46,.2)":"rgba(31,84,47,.2)";ctx.beginPath();ctx.ellipse(x+n*tile,y+(1-n)*tile,10+n*12,3,0,0,Math.PI*2);ctx.fill();}
     }
     function mapPath(points,edge,center,width){function stroke(color,lineWidth){ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();points.forEach(function(point,index){const x=point[0]-camX,y=point[1]-camY;if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}stroke(edge,width+12);stroke(center,width);}
+    function smoothMapPath(points,color,width){if(!points||points.length<2)return;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(points[0][0]-camX,points[0][1]-camY);for(let i=1;i<points.length-1;i++){const current=points[i],next=points[i+1];ctx.quadraticCurveTo(current[0]-camX,current[1]-camY,(current[0]+next[0])/2-camX,(current[1]+next[1])/2-camY);}const last=points[points.length-1];ctx.lineTo(last[0]-camX,last[1]-camY);ctx.stroke();ctx.restore();}
     function patch(x,y,rx,ry,fill,strokeColor){ctx.fillStyle=fill;ctx.strokeStyle=strokeColor||"rgba(48,56,43,.18)";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x-camX,y-camY,rx,ry,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
     if(id==="snow"){
       mapPath([[-1900,-130],[-1450,-260],[-980,-190],[-550,-280],[-100,-170],[350,-235],[820,-100],[1300,-180],[1790,10]],"#b7aeb0","#d6d7d1",78);
@@ -3345,12 +3344,10 @@ function updateSkills(dt) {
       mapPath([[-260,-1450],[-180,-1050],[-80,-690],[40,-330],[-80,30],[40,430],[240,830],[320,1350]],"#9b7749","#c7a36c",54);
       const plots=[[-1120,-830],[-620,-880],[650,-920],[1120,-520],[-1190,660],[1160,850],[-480,1060],[720,1190]];
       plots.forEach(function(plot,index){const x=plot[0]-camX,y=plot[1]-camY;ctx.fillStyle=index%2?"rgba(68,102,51,.34)":"rgba(94,121,59,.3)";ctx.strokeStyle="rgba(64,78,43,.34)";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x-112,y-70,224,140,12);ctx.fill();ctx.stroke();ctx.save();ctx.beginPath();ctx.roundRect(x-104,y-62,208,124,8);ctx.clip();for(let row=-4;row<=4;row++){ctx.strokeStyle=row%2?"rgba(193,163,102,.62)":"rgba(54,96,51,.72)";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-100,y+row*14);ctx.lineTo(x+100,y+row*14);ctx.stroke();for(let col=-4;col<=4;col++){ctx.fillStyle="#77995b";ctx.beginPath();ctx.ellipse(x+col*23,y+row*14,5,3,.4,0,Math.PI*2);ctx.fill();}}ctx.restore();});
-      // Rio sinuoso atravessando a Chácara de uma margem à outra.
-      mapPath(FARM_RIVER_POINTS,"#927a50","#927a50",178);
-      mapPath(FARM_RIVER_POINTS,"#356f82","#5da9ba",146);
-      mapPath(FARM_RIVER_POINTS,"#a7d9d9","#a7d9d9",5);
-      mapPath([[-520,-1450],[-490,-1120],[-420,-810],[-390,-460],[-430,-80]],"#356f82","#68b8c4",58);
-      mapPath([[910,-1370],[850,-1050],[825,-700],[880,-400],[930,300]],"#356f82","#68b8c4",50);
+      // Um único rio contínuo, com curvas suaves e margens próprias.
+      smoothMapPath(FARM_RIVER_POINTS,"#927a50",184);
+      smoothMapPath(FARM_RIVER_POINTS,"#397f91",148);
+      smoothMapPath(FARM_RIVER_POINTS,"rgba(190,232,229,.78)",5);
     }else if(id==="restaurant"){
       ctx.fillStyle="rgba(76,39,31,.16)";ctx.beginPath();ctx.roundRect(-200-camX,-1370-camY,400,273,22);ctx.fill();
       ctx.fillStyle="rgba(177,130,83,.22)";ctx.strokeStyle="rgba(83,55,42,.28)";ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(-174-camX,-1342-camY,348,220,14);ctx.fill();ctx.stroke();
