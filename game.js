@@ -190,7 +190,7 @@
     {id:"inter-shirt",slot:"clothing",name:"Camisa do Internacional",icon:"",rarity:"Raro",description:"Item troll: deixa o personagem 25% mais lento.",modifiers:{move:.75}},
     {id:"batman-cape",slot:"clothing",name:"Capa do Batman",icon:"",rarity:"Épico",description:"Concede 20% de probabilidade de absorver projéteis inimigos.",effectId:"projectileAbsorb"},
     {id:"diego-coat",slot:"clothing",name:"Casaco do Diego",icon:"",rarity:"Épico",description:"O personagem não toma dano causado pelo frio.",effectId:"coldImmunity"},
-    {id:"pajamas",slot:"clothing",name:"Pijaminha",icon:"",rarity:"Épico",description:"Aumenta o dano em 25% durante a noite.",effectId:"nightDamage"},
+    {id:"pajamas",slot:"clothing",name:"Pijaminha",icon:"",rarity:"Comum",description:"Aumenta o dano em 25% durante a noite.",effectId:"nightDamage"},
     {id:"flamengo-shirt",slot:"clothing",name:"Camisa do Flamengo",icon:"",rarity:"Lendário",description:"Aumenta o dano em 35% e a velocidade de ataque em 35%.",modifiers:{damage:1.35,attackSpeed:1.35}},
     {id:"autism-lanyard",slot:"clothing",name:"Cordão de autismo",icon:"",rarity:"Lendário",description:"Invoca dinossauros que aparecem periodicamente e causam dano nos monstros.",effectId:"dinosaurSummon"},
     {id:"fringe-cut",slot:"head",name:"Corte franjinha",icon:"",rarity:"Comum",description:"Aumenta a velocidade de movimento em 7%.",modifiers:{move:1.07}},
