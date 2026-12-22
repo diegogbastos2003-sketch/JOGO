@@ -1129,7 +1129,7 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
   }
 
 
-  function drawHomeMenuArtwork(canvas,image){
+  function drawHomeMenuArtwork(canvas,image,pointer){
     const width=image.naturalWidth,height=image.naturalHeight;
     canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext("2d",{willReadFrequently:true});
@@ -1138,16 +1138,57 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
     ctx.drawImage(image,0,0,width,height);
     const frame=ctx.getImageData(0,0,width,height);
     const data=frame.data;
+
+    // Recorta o coração dourado original para usá-lo como cursor móvel.
+    const heart={
+      x:Math.round(width*.047),y:Math.round(height*.405),
+      w:Math.round(width*.034),h:Math.round(height*.061)
+    };
+    pointer.width=heart.w;
+    pointer.height=heart.h;
+    const pctx=pointer.getContext("2d",{willReadFrequently:true});
+    pctx.imageSmoothingEnabled=false;
+    pctx.drawImage(image,heart.x,heart.y,heart.w,heart.h,0,0,heart.w,heart.h);
+    const heartPixels=pctx.getImageData(0,0,heart.w,heart.h);
+    const hp=heartPixels.data;
+    for(let y=0;y<heart.h;y++){
+      let br=0,bg=0,bb=0,n=0;
+      const sourceY=heart.y+y;
+      for(let x=Math.round(width*.078);x<=Math.round(width*.081);x++){
+        const i=(sourceY*width+x)*4;
+        br+=data[i];bg+=data[i+1];bb+=data[i+2];n++;
+      }
+      br/=n;bg/=n;bb/=n;
+      for(let x=0;x<heart.w;x++){
+        const i=(y*heart.w+x)*4;
+        const dr=hp[i]-br,dg=hp[i+1]-bg,db=hp[i+2]-bb;
+        const distance=Math.sqrt(dr*dr+dg*dg+db*db);
+        hp[i+3]=distance>37?255:0;
+      }
+    }
+    pctx.putImageData(heartPixels,0,0);
+    pointer.classList.add("is-ready");
+
+    const centers=[.435,.528,.623,.715,.808,.900];
+    // Retira a posição fixa do coração usando uma amostra limpa da mesma faixa.
+    const eraseX=Math.round(width*.047),eraseY=Math.round(height*.405);
+    const eraseW=Math.round(width*.034),eraseH=Math.round(height*.061);
+    ctx.drawImage(
+      image,
+      Math.round(width*.218),eraseY,eraseW,eraseH,
+      eraseX,eraseY,eraseW,eraseH
+    );
+
     const x0=Math.round(width*.080),x1=Math.round(width*.294);
     const left0=Math.round(width*.061),left1=Math.round(width*.077);
     const right0=Math.round(width*.297),right1=Math.round(width*.316);
     const patches=[
-      {center:.435,label:"Começar"},
-      {center:.528,label:"Loja"},
-      {center:.623,label:"Coleção"},
-      {center:.715,label:"Opções"},
-      {center:.808,label:"Estatísticas"},
-      {center:.900,label:"Sair"}
+      {center:centers[0],label:"Começar"},
+      {center:centers[1],label:"Loja"},
+      {center:centers[2],label:"Coleção"},
+      {center:centers[3],label:"Opções"},
+      {center:centers[4],label:"Estatísticas"},
+      {center:centers[5],label:"Sair"}
     ];
     function average(y,a,b){
       let r=0,g=0,bl=0,n=0;
@@ -1213,10 +1254,31 @@ function renderItemIcon(id,large){if(skillDefs[id])return skillArtwork(id);const
       canvas.className="home-menu-canvas";
       canvas.setAttribute("aria-hidden","true");
       scene.insertBefore(canvas,scene.firstChild);
+      const pointer=document.createElement("canvas");
+      pointer.className="home-menu-pointer";
+      pointer.setAttribute("aria-hidden","true");
+      scene.appendChild(pointer);
+      const menuButtons=Array.from(scene.querySelectorAll(".home-menu-button"));
+      const menuCenters=[.435,.528,.623,.715,.808,.900];
+      function moveMenuPointer(index){
+        const safeIndex=Math.max(0,Math.min(menuCenters.length-1,index));
+        pointer.style.top=((menuCenters[safeIndex]-.0305)*100).toFixed(2)+"%";
+        menuButtons.forEach(function(button,i){
+          if(i===safeIndex)button.setAttribute("data-pointer-active","true");
+          else button.removeAttribute("data-pointer-active");
+        });
+      }
+      menuButtons.forEach(function(button,index){
+        button.addEventListener("pointerenter",function(){moveMenuPointer(index);});
+        button.addEventListener("focus",function(){moveMenuPointer(index);});
+        button.addEventListener("click",function(){moveMenuPointer(index);});
+      });
+      scene.addEventListener("pointerleave",function(){moveMenuPointer(0);});
+      moveMenuPointer(0);
       const image=new Image();
       image.onload=function(){
         if(!scene.isConnected)return;
-        try{drawHomeMenuArtwork(canvas,image);}
+        try{drawHomeMenuArtwork(canvas,image,pointer);}
         catch(error){console.error("Não foi possível atualizar os rótulos do menu.",error);}
       };
       image.onerror=function(){console.error("Não foi possível carregar a arte original da tela inicial.");};
