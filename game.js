@@ -3679,7 +3679,7 @@ function updateSkills(dt) {
     if(t>=380&&save.unlockedMonsters.includes("professor"))pool.push("professor");
     if(game.mapId==="zoo")pool.push("zooLion","zooMonkey","zooElephant");
     if(game.mapId==="gym")pool.push("bodybuilder");
-    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.65,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
+    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.66,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.65,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
     let type=typeOverride;
     if(!type){
       let roll=Math.random()*pool.reduce((sum,id)=>sum+(weights[id]||1),0);
@@ -3695,11 +3695,11 @@ function updateSkills(dt) {
     }
     const group=type==="crowd"?7+Math.min(7,Math.floor(t/55))+Math.floor(Math.random()*3):1;
     for(let i=0;i<group;i++){
-      const a=angle+i*2.399,spread=i===0?0:24+Math.random()*42,size=def.boss?1:(type==="crowd"?.78+Math.random()*.52:type==="mosquito"?.72+Math.random()*.2:.82+Math.random()*.58);
+      const a=angle+i*2.399,spread=i===0?0:24+Math.random()*42,size=def.boss?1:(type==="crowd"?.78+Math.random()*.52:type==="mosquito"?.72+Math.random()*.2:.82+Math.random()*.58),typeScale=type==="soap"?1.2:1;
       const basicGrowth=["hand","onion","pickle","crowd"].includes(type)?1+Math.min(.20,Math.floor(t/60)*.025):1;
       const mapHpStrength=game.mapEnemyHp||1,mapDamageStrength=game.mapEnemyDamage||1;
       const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapHpStrength*basicGrowth;
-      game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size,sizeScale:size,hp:hp,maxHp:hp,
+      game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size*typeScale,sizeScale:size*typeScale,hp:hp,maxHp:hp,
         speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*mapDamageStrength*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
         coins:def.coins,coinChance:def.coinChance,coinMin:def.coinMin,coinMax:def.coinMax,xp:def.xp,boss:!!def.boss,nextSpeechAt:def.boss&&monsterSpeechLine(type)?t+12:0,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():type==="zooMonkey"?2.5+Math.random()*1.2:2.2+Math.random()*1.5,poopWindup:0,poopTarget:null,
         spitWindup:0,mouthOpenUntil:0,slowUntil:0,stunUntil:0,rootedUntil:0,dead:false,phase:Math.random()*Math.PI*2,variant:Math.floor(Math.random()*5),
