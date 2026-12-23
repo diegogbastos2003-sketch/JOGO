@@ -3260,5 +3260,5 @@ body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork>.s
 }
 
 
-/* Canvas de batalha em resolução neo-16-bit, ampliado sem interpolação. */
-.game-canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
+/* A arena usa o canvas nativo em alta definição; o pixel art fica nos sprites e efeitos. */
+.game-canvas{image-rendering:auto;}

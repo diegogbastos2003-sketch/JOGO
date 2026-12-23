@@ -8,6 +8,7 @@
   const DARK_ROSE = "#8c4c66";
   const GOLD = "#d6ae70";
   const spriteCache = Object.create(null);
+  const spriteImages = Object.create(null);
 
   function rect(ctx, x, y, w, h, color) {
     ctx.fillStyle = color;
@@ -346,61 +347,172 @@
     return canvas;
   }
 
+  function setSpriteAssets(sources) {
+    if (!sources) return;
+    Object.keys(sources).forEach(function (type) {
+      const src = sources[type];
+      if (!src) return;
+      const current = spriteImages[type];
+      if (current && current._battleSpriteSource === src) return;
+      const image = new Image();
+      image.decoding = "async";
+      image._battleSpriteSource = src;
+      image.onload = function () { spriteImages[type] = image; };
+      image.onerror = function () {
+        if (spriteImages[type] === image) delete spriteImages[type];
+      };
+      spriteImages[type] = image;
+      image.src = src;
+    });
+  }
+
+  function bossColor(type) {
+    const colors = {
+      bananinhaBoss: "#e8b865", handBoss: "#e59b89", tsukiBoss: "#e88caf",
+      snakeQueenBoss: "#a9ce79", claustrophobiaBoss: "#b7a1de",
+      ignoradorBoss: "#d88db4"
+    };
+    return colors[type] || GOLD;
+  }
+
+  function drawBossAura(ctx, side, time, color) {
+    ctx.save();
+    ctx.rotate(time * .42);
+    ctx.globalAlpha = .38;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([Math.max(7, side * .11), Math.max(4, side * .055)]);
+    ctx.lineDashOffset = -time * 24;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, side * .66, side * .48, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = .7;
+    for (let i = 0; i < 6; i++) {
+      const angle = i * Math.PI / 3;
+      const x = Math.cos(angle) * side * .65;
+      const y = Math.sin(angle) * side * .48;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle + Math.PI / 4);
+      ctx.fillStyle = i % 2 ? CREAM : color;
+      ctx.fillRect(-3, -3, 6, 6);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   function drawEnemy(ctx, enemy, camX, camY, game) {
+    if (!enemy || enemy.dead) return;
     const type = enemy.type || "crowd";
-    const variant = type === "crowd" ? (enemy.variant || 0) : 0;
-    const sprite = buildSprite(type, variant);
-    let scale = enemy.boss ? 2.25 : Math.max(.52, (enemy.r || 20) / 20);
-    if (enemy.sizeScale) scale *= enemy.sizeScale;
-    if (type === "mosquito") scale *= .84;
-    const width = sprite.width * 2 * scale;
-    const height = sprite.height * 2 * scale;
+    const time = game ? game.elapsed : 0;
+    const phase = enemy.phase || 0;
+    const image = spriteImages[type];
+    const hasArt = !!(image && image.complete && image.naturalWidth > 0);
+    const sprite = hasArt ? image : buildSprite(type, type === "crowd" ? (enemy.variant || 0) : 0);
+    const size = enemy.boss
+      ? Math.max(108, Math.min(148, (enemy.r || 34) * 3.45))
+      : Math.max(46, Math.min(70, (enemy.r || 18) * 2.65));
+    const width = hasArt ? size : size * .84;
+    const height = hasArt ? size : size * 1.0;
     const x = enemy.x - camX;
-    const bob = Math.round(Math.sin((enemy.phase || 0) + (game ? game.elapsed * 2.4 : 0)) * (enemy.boss ? 1.5 : 1));
+    const bob = Math.sin(phase + time * (type === "mosquito" ? 5 : 2.6)) * (enemy.boss ? 2.8 : 1.8);
+    const breathe = 1 + Math.sin(time * 3.1 + phase) * (enemy.boss ? .026 : .018);
+    const sideSway = type === "snake" ? Math.sin(time * 3.8 + phase) * .045 :
+      type === "mosquito" ? Math.sin(time * 13 + phase) * .10 : 0;
     const y = enemy.y - camY + bob;
-    let angle = 0;
-    if (type === "hand" || type === "crowd") angle = Math.atan2(game.player.y - enemy.y, game.player.x - enemy.x) + Math.PI / 2;
-    else if (type === "snake") angle = Math.atan2(game.player.y - enemy.y, game.player.x - enemy.x);
+    const angle = type === "hand" || type === "crowd"
+      ? Math.atan2(game.player.y - enemy.y, game.player.x - enemy.x) + Math.PI / 2
+      : type === "snake" ? Math.atan2(game.player.y - enemy.y, game.player.x - enemy.x)
+      : sideSway;
 
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
     ctx.translate(Math.round(x), Math.round(y));
-    if (angle) ctx.rotate(angle);
-    if (enemy.boss) {
-      rect(ctx, -Math.round(width * .39), Math.round(height * .38), Math.round(width * .78), 4, "rgba(42,31,39,.28)");
+    if (enemy.boss) drawBossAura(ctx, size, time + phase, bossColor(type));
+    ctx.fillStyle = "rgba(42,31,39,.24)";
+    ctx.beginPath();
+    ctx.ellipse(0, size * .40, size * (enemy.boss ? .39 : .34), enemy.boss ? 7 : 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.rotate(angle);
+    ctx.scale(breathe, 1 / breathe);
+    if (type === "mosquito") ctx.scale(1 + Math.sin(time * 18 + phase) * .035, 1 - Math.sin(time * 18 + phase) * .035);
+
+    const halfW = width / 2, halfH = height / 2;
+    ctx.fillStyle = enemy.boss ? "#392b35" : "#392d32";
+    ctx.beginPath();
+    ctx.roundRect(-halfW - 3, -halfH - 3, width + 6, height + 6, enemy.boss ? 15 : 11);
+    ctx.fill();
+
+    ctx.fillStyle = enemy.boss ? "#f2d5a7" : "#e9d4bd";
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -halfH, width, height, enemy.boss ? 12 : 9);
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(-halfW + 2, -halfH + 2, width - 4, height - 4, enemy.boss ? 10 : 7);
+    ctx.clip();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    if (hasArt) {
+      ctx.drawImage(sprite, -halfW + 2, -halfH + 2, width - 4, height - 4);
     } else {
-      rect(ctx, -Math.round(width * .32), Math.round(height * .34), Math.round(width * .64), 3, "rgba(42,31,39,.22)");
+      const contain = Math.min((width - 12) / sprite.width, (height - 12) / sprite.height);
+      const sw = sprite.width * contain, sh = sprite.height * contain;
+      ctx.drawImage(sprite, -sw / 2, -sh / 2, sw, sh);
     }
-    ctx.drawImage(sprite, -width / 2, -height / 2, width, height);
     ctx.restore();
 
+    ctx.lineWidth = enemy.boss ? 3 : 2;
+    ctx.strokeStyle = enemy.boss ? bossColor(type) : "#4a3439";
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -halfH, width, height, enemy.boss ? 12 : 9);
+    ctx.stroke();
+    ctx.fillStyle = "#fff0d9";
+    ctx.globalAlpha = .82;
+    ctx.fillRect(-halfW + 7, -halfH + 5, Math.max(5, width * .13), 2);
+    ctx.globalAlpha = 1;
+
     if (enemy.boss) {
-      const pulse = Math.floor((game ? game.elapsed : 0) * 3) % 2;
-      const points = [[-width * .52, -height * .3],[width * .52, -height * .3],[0, -height * .62],[-width * .52, height * .26],[width * .52, height * .26]];
-      ctx.save();
-      ctx.globalAlpha = .78;
-      points.forEach(function (point, index) {
-        rect(ctx, Math.round(x + point[0]), Math.round(y + point[1] + (pulse && index === 2 ? -2 : 0)), index === 2 ? 4 : 3, index === 2 ? 4 : 3, index % 2 ? GOLD : CREAM);
-      });
-      ctx.restore();
+      const glint = Math.sin(time * 6 + phase);
+      ctx.fillStyle = CREAM;
+      ctx.globalAlpha = .85;
+      ctx.fillRect(halfW - 12, -halfH + 7 + glint * 2, 4, 4);
+      ctx.fillStyle = bossColor(type);
+      ctx.fillRect(-halfW + 8, halfH - 10, 5, 5);
+      ctx.globalAlpha = 1;
     }
 
-    if (enemy.markedUntil > game.elapsed) {
-      ctx.save(); ctx.globalAlpha = .8; ctx.fillStyle = ROSE;
-      for (let i = 0; i < 12; i++) {
-        const a = i * Math.PI / 6, px = x + Math.cos(a) * ((enemy.r || 18) + 9), py = y + Math.sin(a) * ((enemy.r || 18) + 9);
-        rect(ctx, Math.round(px / 4) * 4, Math.round(py / 4) * 4, 3, 3, ROSE);
-      }
+    if (enemy.markedUntil > time) {
+      ctx.save();
+      ctx.rotate(-time * 1.8);
+      ctx.strokeStyle = ROSE;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.roundRect(-halfW - 7, -halfH - 7, width + 14, height + 14, 14);
+      ctx.stroke();
       ctx.restore();
     }
-    if (enemy.rhinitisUntil > game.elapsed || enemy.bleedUntil > game.elapsed) {
-      ctx.save(); ctx.globalAlpha = .9;
-      const color = enemy.rhinitisUntil > game.elapsed ? "#b9d98d" : "#d66f79";
-      rect(ctx, Math.round(x - 2), Math.round(y - (enemy.r || 18) - 7), 4, 3, color);
-      rect(ctx, Math.round(x + 5), Math.round(y - (enemy.r || 18) - 5), 3, 3, color);
-      rect(ctx, Math.round(x - 8), Math.round(y - (enemy.r || 18) - 4), 3, 3, color);
-      ctx.restore();
+    if (enemy.rhinitisUntil > time || enemy.bleedUntil > time) {
+      const statusColor = enemy.rhinitisUntil > time ? "#a9cc78" : "#dc7183";
+      ctx.fillStyle = "#3b2b33";
+      ctx.beginPath();
+      ctx.arc(halfW - 2, -halfH + 3, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = statusColor;
+      ctx.beginPath();
+      ctx.arc(halfW - 2, -halfH + 3, 4, 0, Math.PI * 2);
+      ctx.fill();
     }
+    if (enemy.hitFlashUntil > time) {
+      ctx.globalCompositeOperation = "screen";
+      ctx.globalAlpha = .48;
+      ctx.fillStyle = "#fff1df";
+      ctx.beginPath();
+      ctx.roundRect(-halfW + 2, -halfH + 2, width - 4, height - 4, 8);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   function drawGroundTexture(ctx, width, height, camX, camY, mapId) {
@@ -438,69 +550,249 @@
 
   function drawProjectileAccent(ctx, shot, camX, camY) {
     if (!shot) return;
-    const colors = {
-      note: ["#f4d8df","#fff0d5"], tennis: ["#d6dc7b","#f5edbf"],
-      venom: ["#a7ca7d","#e2e9a8"], kunai: ["#d5d8e1","#fff0db"],
-      zoltraak: ["#c5b4eb","#f3d9fa"], hairPellet: ["#e9c9ad","#fff0d5"]
-    };
-    const palette = colors[shot.type] || ["#e4a1b2","#fff0d8"];
     const x = shot.x - camX, y = shot.y - camY;
-    ctx.save(); ctx.globalAlpha = .8;
+    const angle = Math.atan2(shot.vy || 0, shot.vx || 1);
+    const time = shot.phase || 0;
+    const palettes = {
+      note: ["#f5d5df", "#fff1d7", "#b96b91"],
+      tennis: ["#dce57d", "#fff0bd", "#8eae55"],
+      venom: ["#a6ce79", "#e8f1ad", "#5d8748"],
+      kunai: ["#d7dce4", "#fff3dc", "#8c8797"],
+      zoltraak: ["#c7b8ef", "#fff2fa", "#8374be"],
+      hairPellet: ["#e6c8ad", "#fff0d9", "#9d7466"]
+    };
+    const p = palettes[shot.type] || ["#e6a1b5", "#fff0d8", "#8c5b75"];
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
     if (typeof shot.prevX === "number" && typeof shot.prevY === "number") {
       const dx = shot.prevX - shot.x, dy = shot.prevY - shot.y;
-      for (let i = 1; i <= 3; i++) {
-        const t = i / 4, px = Math.round((x + dx * t) / 4) * 4, py = Math.round((y + dy * t) / 4) * 4;
-        rect(ctx, px, py, i === 1 ? 3 : 4, i === 1 ? 3 : 4, palette[i % palette.length]);
+      const distance = Math.min(42, Math.hypot(dx, dy));
+      for (let i = 1; i <= 5; i++) {
+        const t = i / 6;
+        const px = Math.round((-distance * t) / 3) * 3;
+        const py = Math.round((dy / Math.max(1, Math.abs(dx) + Math.abs(dy))) * distance * t / 3) * 3;
+        rect(ctx, px, py, i < 3 ? 4 : 3, i < 3 ? 4 : 3, p[i % p.length]);
       }
+    }
+
+    if (shot.type === "note") {
+      rect(ctx, -6, -7, 3, 9, p[2]);
+      rect(ctx, -3, -7, 8, 3, p[0]);
+      rect(ctx, 3, -7, 3, 8, p[0]);
+      rect(ctx, -7, 1, 6, 4, p[0]);
+      rect(ctx, 2, 0, 6, 4, p[1]);
+      rect(ctx, -1, -12, 3, 3, p[1]);
+    } else if (shot.type === "tennis" || shot.type === "pingpong") {
+      ctx.strokeStyle = p[1]; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 11 + Math.sin(time * 8) * 2, -.95, .95); ctx.stroke();
+      rect(ctx, -15, -3, 4, 3, p[0]); rect(ctx, -22, 2, 3, 3, p[1]);
+    } else if (shot.type === "venom") {
+      rect(ctx, -13, -4, 5, 5, p[0]); rect(ctx, -19, 2, 3, 3, p[1]);
+      rect(ctx, 5, -8, 3, 3, p[1]); rect(ctx, 8, 5, 4, 3, p[2]);
+      ctx.strokeStyle = p[0]; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-20, -5); ctx.lineTo(-27, -2); ctx.stroke();
+    } else if (shot.type === "kunai") {
+      ctx.strokeStyle = p[1]; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-15, 0); ctx.lineTo(-25, 0); ctx.moveTo(-9, -7); ctx.lineTo(-14, -12); ctx.moveTo(-9, 7); ctx.lineTo(-14, 12); ctx.stroke();
+      rect(ctx, 5, -2, 5, 2, p[0]);
+    } else if (shot.type === "zoltraak") {
+      ctx.strokeStyle = p[0]; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 18 + Math.sin(time * 10) * 2, -.65, .65); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 25, 2.1, 2.8); ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + time * .8;
+        rect(ctx, Math.cos(a) * 24 - 2, Math.sin(a) * 24 - 2, 4, 4, p[1]);
+      }
+    } else if (shot.type === "hairPellet") {
+      ctx.strokeStyle = p[0]; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-22, -4); ctx.quadraticCurveTo(-10, -10, 0, -1); ctx.quadraticCurveTo(9, 7, 20, 1); ctx.stroke();
+      ctx.strokeStyle = p[1]; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-18, 4); ctx.quadraticCurveTo(-5, -2, 7, 6); ctx.stroke();
     } else {
-      rect(ctx, Math.round(x / 4) * 4 - 2, Math.round(y / 4) * 4 - 2, 3, 3, palette[1]);
+      rect(ctx, -10, -3, 4, 4, p[0]); rect(ctx, 6, 4, 3, 3, p[1]);
     }
     ctx.restore();
   }
 
   function drawEffectAccent(ctx, effect, camX, camY, game) {
     if (!effect || !effect.type) return;
-    const types = ["impactWave","waterSlash","shellWave","barbieStomp","tennisSplash","bottleImpact","saltCrit","tsukiScratch","rose","rageScream","special_barbie","special_letisla","special_xoxo","avocadoHit","monkeyPoopHit","medkit","wearableDinosaur"];
-    if (types.indexOf(effect.type) < 0) return;
+    const supported = [
+      "impactWave","waterSlash","waterRing","lily","shellWave","barbieStomp","tennisSplash",
+      "bottleImpact","saltCrit","tsukiScratch","rose","rageScream","special_barbie",
+      "special_letisla","special_xoxo","avocadoHit","monkeyPoopHit","medkit","wearableDinosaur"
+    ];
+    if (supported.indexOf(effect.type) < 0) return;
     const progress = Math.max(0, Math.min(1, 1 - effect.life / Math.max(.001, effect.max || 1)));
-    const alpha = Math.max(.18, 1 - progress) * .86;
+    const fade = Math.max(0, 1 - progress * .88);
+    const pulse = 1 + Math.sin((game ? game.elapsed : 0) * 11) * .05;
+    const radius = Math.max(16, Math.min(160, effect.radius || 36)) * (.42 + progress * .58);
     const x = effect.x - camX, y = effect.y - camY;
-    const radius = Math.max(14, Math.min(145, effect.radius || 34)) * (.48 + progress * .42);
-    const color = effect.type === "waterSlash" || effect.type === "shellWave" ? "#d8e8de" :
-      effect.type === "saltCrit" || effect.type === "medkit" ? "#fff0d4" :
-      effect.type === "avocadoHit" ? "#bad68b" : "#e6a1b5";
-    ctx.save(); ctx.globalAlpha = alpha;
-    for (let i = 0; i < 12; i++) {
-      const a = i * Math.PI / 6 + (effect.angle || 0) * .08;
-      const distance = radius * (i % 2 ? .88 : 1);
-      const px = Math.round((x + Math.cos(a) * distance) / 4) * 4;
-      const py = Math.round((y + Math.sin(a) * distance) / 4) * 4;
-      rect(ctx, px, py, i % 3 === 0 ? 4 : 3, i % 3 === 0 ? 4 : 3, color);
-      if (i % 4 === 0) rect(ctx, px + 4, py - 2, 2, 2, CREAM);
+    const palettes = {
+      impactWave: ["#eaa5b7","#fff0d8","#9e526f"],
+      waterSlash: ["#8ed9dc","#e8fff0","#397d9b"],
+      waterRing: ["#8ed9dc","#e8fff0","#397d9b"],
+      lily: ["#b3eadc","#f3fff0","#6daaa2"],
+      shellWave: ["#dfc8a0","#fff2da","#8d6e65"],
+      barbieStomp: ["#ee8fbd","#fff0dc","#a64c7e"],
+      special_barbie: ["#ed90bd","#fff2db","#a34b7d"],
+      tennisSplash: ["#dbe58d","#fff3c2","#7b9b55"],
+      bottleImpact: ["#de9b82","#fff0d4","#8e5148"],
+      saltCrit: ["#f0cc81","#fff6da","#ab7e43"],
+      tsukiScratch: ["#d78da3","#fff0e0","#59414c"],
+      rose: ["#df83a7","#ffe1e8","#963e67"],
+      rageScream: ["#eaa2bc","#fff0d8","#8e476a"],
+      special_letisla: ["#ee7eaa","#fff0dc","#8c315f"],
+      special_xoxo: ["#ef9fc8","#fff0e5","#a84d83"],
+      avocadoHit: ["#afd17b","#eff5c4","#5e8748"],
+      monkeyPoopHit: ["#a9835b","#efcf9e","#5c3d2e"],
+      medkit: ["#e8b9a6","#fff3dc","#a34d59"],
+      wearableDinosaur: ["#a9c77d","#f0edc8","#597e50"]
+    };
+    const p = palettes[effect.type] || palettes.impactWave;
+    const chip = function(px, py, size, color) { rect(ctx, Math.round(px), Math.round(py), size, size, color); };
+    const spark = function(px, py, size, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(px, py - size);
+      ctx.lineTo(px + size * .32, py - size * .32);
+      ctx.lineTo(px + size, py);
+      ctx.lineTo(px + size * .32, py + size * .32);
+      ctx.lineTo(px, py + size);
+      ctx.lineTo(px - size * .32, py + size * .32);
+      ctx.lineTo(px - size, py);
+      ctx.lineTo(px - size * .32, py - size * .32);
+      ctx.closePath();
+      ctx.fill();
+    };
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = fade;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (effect.type === "impactWave" || effect.type === "shellWave") {
+      ctx.strokeStyle = p[0]; ctx.lineWidth = effect.type === "shellWave" ? 5 : 4;
+      ctx.beginPath(); ctx.ellipse(0, 0, radius * pulse, radius * .58 * pulse, 0, .08, Math.PI * 1.9); ctx.stroke();
+      ctx.strokeStyle = p[1]; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 0, radius * .78, radius * .4, 0, Math.PI, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 10; i++) {
+        const a = i * Math.PI * 2 / 10 + progress * .35;
+        const d = radius * (i % 2 ? .9 : 1.12);
+        chip(Math.cos(a) * d, Math.sin(a) * d * .58, i % 3 ? 4 : 6, i % 2 ? p[0] : p[2]);
+      }
+    } else if (effect.type === "waterSlash" || effect.type === "waterRing" || effect.type === "lily") {
+      ctx.strokeStyle = p[0]; ctx.lineWidth = 4;
+      for (let i = 0; i < 3; i++) {
+        const angle = i * Math.PI * 2 / 3 + progress * 1.8;
+        ctx.save(); ctx.rotate(angle);
+        ctx.beginPath(); ctx.ellipse(radius * .28, 0, radius * .78, radius * .25, -.18, -.8, 1.0); ctx.stroke();
+        ctx.restore();
+      }
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4 - progress;
+        chip(Math.cos(a) * radius * .94, Math.sin(a) * radius * .58, i % 2 ? 4 : 6, p[i % 3]);
+      }
+    } else if (effect.type === "barbieStomp" || effect.type === "special_barbie") {
+      ctx.strokeStyle = p[0]; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(0, 0, radius * .9, radius * .54, 0, .12, Math.PI * 1.8); ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4 + progress * .6;
+        const px = Math.cos(a) * radius, py = Math.sin(a) * radius * .58;
+        spark(px, py, i % 2 ? 6 : 9, i % 2 ? p[1] : p[0]);
+      }
+      chip(-radius * .17, -radius * .72, 5, p[2]);
+      chip(radius * .25, -radius * .76, 5, p[2]);
+    } else if (effect.type === "tennisSplash") {
+      ctx.strokeStyle = p[0]; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, radius * .76, -.3, Math.PI * 1.3); ctx.stroke();
+      ctx.strokeStyle = p[1]; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, radius * .48, Math.PI * .1, Math.PI * 1.5); ctx.stroke();
+      for (let i = 0; i < 7; i++) {
+        const a = i * Math.PI * 2 / 7 + progress;
+        chip(Math.cos(a) * radius, Math.sin(a) * radius, 4, i % 2 ? p[0] : p[1]);
+      }
+    } else if (effect.type === "bottleImpact") {
+      for (let i = 0; i < 9; i++) {
+        const a = i * Math.PI * 2 / 9 + progress * .8;
+        const d = radius * (.6 + (i % 3) * .14);
+        ctx.save(); ctx.translate(Math.cos(a) * d, Math.sin(a) * d); ctx.rotate(a);
+        ctx.fillStyle = i % 2 ? p[0] : p[1];
+        ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(4, 1); ctx.lineTo(1, 7); ctx.lineTo(-3, 2); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    } else if (effect.type === "saltCrit" || effect.type === "medkit") {
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6 + progress * .5;
+        const d = radius * (.65 + (i % 2) * .25);
+        spark(Math.cos(a) * d, Math.sin(a) * d * .65, i % 3 ? 5 : 8, i % 2 ? p[0] : p[1]);
+      }
+      if (effect.type === "medkit") {
+        ctx.fillStyle = p[2]; ctx.fillRect(-5, -13, 10, 26); ctx.fillRect(-13, -5, 26, 10);
+      }
+    } else if (effect.type === "tsukiScratch") {
+      ctx.rotate(effect.angle || 0);
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = i === 1 ? p[1] : p[0];
+        ctx.lineWidth = i === 1 ? 5 : 3;
+        ctx.beginPath(); ctx.moveTo(-radius * .48, -radius * .4 + i * radius * .3);
+        ctx.quadraticCurveTo(-radius * .06, -radius * .08 + i * radius * .3, radius * .48, -radius * .32 + i * radius * .3);
+        ctx.stroke();
+      }
+    } else if (effect.type === "rose" || effect.type === "special_xoxo") {
+      for (let i = 0; i < 9; i++) {
+        const a = i * Math.PI * 2 / 9 + progress * (effect.type === "rose" ? 2 : -1.5);
+        const px = Math.cos(a) * radius * (.55 + (i % 2) * .3);
+        const py = Math.sin(a) * radius * .48;
+        if (effect.type === "rose") {
+          ctx.save(); ctx.translate(px, py); ctx.rotate(a);
+          ctx.fillStyle = p[0]; ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = p[1]; ctx.fillRect(-2, -1, 4, 2); ctx.restore();
+        } else {
+          ctx.save(); ctx.translate(px, py); ctx.scale(.5, .5);
+          ctx.fillStyle = p[0]; ctx.beginPath(); ctx.moveTo(0, 8); ctx.bezierCurveTo(-18, -4, -11, -18, 0, -8); ctx.bezierCurveTo(11, -18, 18, -4, 0, 8); ctx.fill();
+          ctx.restore();
+        }
+      }
+    } else if (effect.type === "rageScream" || effect.type === "special_letisla") {
+      const direction = effect.angle || 0;
+      ctx.rotate(direction);
+      ctx.strokeStyle = p[0]; ctx.lineWidth = 5;
+      for (let i = 0; i < 4; i++) {
+        const start = radius * (.2 + i * .11);
+        ctx.beginPath(); ctx.moveTo(start, -radius * (.38 + i * .05)); ctx.lineTo(start + radius * .55, 0); ctx.lineTo(start, radius * (.38 + i * .05)); ctx.stroke();
+      }
+      for (let i = 0; i < 8; i++) chip(Math.cos(i * Math.PI / 4) * radius, Math.sin(i * Math.PI / 4) * radius * .6, 4, p[1]);
+    } else if (effect.type === "avocadoHit" || effect.type === "monkeyPoopHit" || effect.type === "wearableDinosaur") {
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6 + progress;
+        const d = radius * (.68 + (i % 2) * .3);
+        chip(Math.cos(a) * d, Math.sin(a) * d * .62, i % 3 ? 5 : 7, i % 2 ? p[0] : p[1]);
+      }
+      if (effect.type === "avocadoHit") {
+        ctx.fillStyle = p[2]; ctx.beginPath(); ctx.ellipse(0, 0, 10, 7, -.3, 0, Math.PI * 2); ctx.fill();
+      } else if (effect.type === "wearableDinosaur") {
+        ctx.strokeStyle = p[2]; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(0, 0, radius * .66, radius * .42, 0, 0, Math.PI * 2); ctx.stroke();
+      }
     }
     ctx.restore();
   }
 
   root.BattlePixelArt = {
+    setSpriteAssets: setSpriteAssets,
     drawEnemy: drawEnemy,
     drawGroundTexture: drawGroundTexture,
     drawProjectileAccent: drawProjectileAccent,
     drawEffectAccent: drawEffectAccent,
     getBuffer: function (game, width, height) {
-      const scale = .5;
-      const pixelWidth = Math.max(1, Math.round(width * scale));
-      const pixelHeight = Math.max(1, Math.round(height * scale));
-      let buffer = game.pixelArtBuffer;
-      if (!buffer || buffer.canvas.width !== pixelWidth || buffer.canvas.height !== pixelHeight) {
-        const canvas = document.createElement("canvas");
-        canvas.width = pixelWidth; canvas.height = pixelHeight;
-        const ctx = canvas.getContext("2d", { alpha: false });
-        if (!ctx) throw new Error("Não foi possível criar o canvas de arte neo-16-bit.");
-        buffer = game.pixelArtBuffer = { canvas: canvas, ctx: ctx };
-      }
-      buffer.scaleX = pixelWidth / width;
-      buffer.scaleY = pixelHeight / height;
-      return buffer;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width));
+      canvas.height = Math.max(1, Math.round(height));
+      const ctx = canvas.getContext("2d", { alpha: false });
+      return { canvas: canvas, ctx: ctx, scaleX: 1, scaleY: 1 };
     }
   };
 })(window);

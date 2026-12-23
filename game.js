@@ -67,7 +67,7 @@
       ".shop-coin-stamp",".shop-tab-number",".shop-tab-arrow",".prep-step",
       ".option-icon",".card-emoji",".shop-card-icon"
     ].join(",")).forEach(pixelateGlyph);
-    root.querySelectorAll(".skill-art svg").forEach(pixelateSkillSvg);
+    // SVGs de habilidades permanecem vetoriais para conservar os detalhes em alta definição.
     root.querySelectorAll(".skill-art-stat>span").forEach(pixelateGlyph);
   }
   if(window.MutationObserver){
@@ -532,6 +532,7 @@
       try {
         cropMonsterIconSheet(image);
         fillMonsterIconNodes();
+        if(window.BattlePixelArt)window.BattlePixelArt.setSpriteAssets(monsterIconSprites);
       } catch (error) {
         console.warn("Não foi possível fatiar a grade 7×2 dos monstros.", error);
       }
@@ -562,6 +563,7 @@
         if (!dataUrl.startsWith("data:image/webp")) dataUrl = tileCanvas.toDataURL("image/png");
         monsterIconSprites.zooLion = dataUrl;
         fillMonsterIconNodes();
+        if(window.BattlePixelArt)window.BattlePixelArt.setSpriteAssets(monsterIconSprites);
       } catch (error) {
         console.warn("Não foi possível preparar a arte do leão:", error);
       }
@@ -645,6 +647,7 @@
       try {
         cropEliteEnemyIconSheet(image);
         fillEliteEnemyIconNodes();
+        if(window.BattlePixelArt)window.BattlePixelArt.setSpriteAssets(eliteEnemyIconSprites);
       } catch (error) {
         console.warn("Não foi possível fatiar a grade 3×3 dos inimigos especiais.", error);
       }
@@ -4395,14 +4398,13 @@ function updateSkills(dt) {
 
   function drawGame() {
     if (!game) return;
-    const screenCtx = game.ctx, w = game.width, h = game.height, p = game.player;
-    const pixelBuffer = window.BattlePixelArt.getBuffer(game,w,h);
-    const ctx = pixelBuffer.ctx;
+    const ctx = game.ctx, w = game.width, h = game.height, p = game.player;
+    const dpr = game.dpr || 1;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    ctx.imageSmoothingEnabled=true;
+    ctx.imageSmoothingQuality="high";
     const zoom=GAME_RENDER_ZOOM,camX=p.x-w/(2*zoom),camY=p.y-h/(2*zoom);
-    ctx.setTransform(1,0,0,1,0,0);
-    ctx.clearRect(0,0,pixelBuffer.canvas.width,pixelBuffer.canvas.height);
-    ctx.imageSmoothingEnabled=false;
-    ctx.setTransform(pixelBuffer.scaleX,0,0,pixelBuffer.scaleY,0,0);
     ctx.save();ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-w/2,-h/2);
     drawBeach(ctx, w, h, camX, camY);
     drawMapClimateZones(ctx,camX,camY);
@@ -4462,11 +4464,7 @@ function updateSkills(dt) {
       ctx.fillRect(0,0,w,h);
       ctx.restore();
     }
-    screenCtx.save();
-    screenCtx.imageSmoothingEnabled=false;
-    screenCtx.clearRect(0,0,w,h);
-    screenCtx.drawImage(pixelBuffer.canvas,0,0,w,h);
-    screenCtx.restore();
+
   }
 
   function drawMapGround(ctx,w,h,camX,camY){
