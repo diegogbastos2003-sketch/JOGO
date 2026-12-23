@@ -2294,7 +2294,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     const defs = {
       hp: { name: "Guaraná Zero", icon:"", desc: "Um gole de Guaraná Zero aumenta a vida máxima inicial em 12 pontos.", base: 90, stat: "Vida" },
       speed: { name: "Passos ligeiros", icon:"", desc: "Aumenta um pouco a velocidade de movimentação.", base: 150, stat: "Movimento" },
-      damage: { name: "Ataques fortes", icon:"", desc: "Aumenta o dano de todos os ataques em 3% por nível.", base: 250, stat: "Dano" },
+      damage: { name: "Ataques fortes", icon:"", desc: "Aumenta o dano de todos os ataques em 4% por nível.", base: 250, stat: "Dano" },
       magnet: { name: "Encomenda da Shein", icon:"", desc: "A encomenda chega até Letilça: aumenta o alcance para atrair moedas e XP em 10 unidades por nível.", base: 120, stat: "Coleta" }
     };
     const info = defs[id];
@@ -2666,7 +2666,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       aim: { x: 1, y: 0 }, mouseDown: false, keyboardFire: false, zoltraakQueued: false, cloneCast: null, singingUntil: 0, joystick: null, touchFire: false, pointerIds: {},
       keys: {}, discovered: [], uiTimer: 0, boss: null, bossWindup: 0,
       stats: {
-        damage: 1 + (save.activeUpgrades.damage ? save.upgrades.damage : 0) * 0.03,
+        damage: 1 + (save.activeUpgrades.damage ? save.upgrades.damage : 0) * 0.04,
         move: (225 + (save.activeUpgrades.speed ? save.upgrades.speed : 0) * 11) * 0.616,
         magnet: 92 + (save.activeUpgrades.magnet ? save.upgrades.magnet : 0) * 10,
         area: 1, basicAttackArea: 1, attackSpeed: 1, baseAttackSpeed: 1, resistance: 1
