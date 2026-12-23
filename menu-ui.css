@@ -856,3 +856,166 @@ body.adventure-themed-screen .collection-page .collection-detail-art{
     max-height:112px!important;padding:6px!important;
   }
 }
+
+
+/* Desafio do relógio: controles no acabamento pixel-art da interface. */
+body.adventure-themed-screen .level-modal .reroll-offer{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  margin:18px 0 0!important;
+  padding:12px 14px!important;
+  border:3px solid var(--ui-rose-gold)!important;
+  border-radius:0!important;
+  outline:1px solid rgba(255,243,196,.34)!important;
+  outline-offset:-7px!important;
+  background:linear-gradient(145deg,#5c2042 0%,#32142e 100%)!important;
+  color:var(--ui-cream)!important;
+  box-shadow:inset 0 2px 0 rgba(255,243,196,.12),4px 5px 0 rgba(22,5,16,.72)!important;
+  font:600 11px/1.45 Georgia,serif!important;
+}
+body.adventure-themed-screen .level-modal .reroll-offer>span{
+  min-width:0!important;
+  color:var(--ui-cream)!important;
+  text-shadow:1px 2px #32142e!important;
+}
+body.adventure-themed-screen .level-modal .reroll-offer .btn,
+body.adventure-themed-screen .level-modal #rerollClockStart,
+body.adventure-themed-screen .level-modal #rerollWearableFree{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:42px!important;
+  padding:9px 13px!important;
+  border:3px solid var(--ui-rose-light)!important;
+  border-radius:0!important;
+  background:linear-gradient(180deg,var(--ui-pink) 0%,var(--ui-magenta) 100%)!important;
+  color:#fff5e8!important;
+  box-shadow:inset 0 -3px 0 var(--ui-magenta-dark),0 0 0 2px var(--ui-bg-wine),0 3px 0 var(--ui-bg-wine)!important;
+  font:800 10px/1.25 Georgia,serif!important;
+  letter-spacing:.045em!important;
+  text-align:center!important;
+  text-transform:uppercase!important;
+  cursor:pointer!important;
+}
+body.adventure-themed-screen .level-modal .reroll-offer .btn:hover,
+body.adventure-themed-screen .level-modal #rerollClockStart:hover,
+body.adventure-themed-screen .level-modal #rerollWearableFree:hover{
+  filter:brightness(1.12)!important;
+  transform:translateY(-1px)!important;
+}
+body.adventure-themed-screen .level-modal .reroll-offer .btn:active{
+  transform:translateY(1px)!important;
+  box-shadow:inset 0 2px 0 var(--ui-magenta-dark),0 0 0 2px var(--ui-bg-wine)!important;
+}
+body.adventure-themed-screen .reroll-clock-overlay{
+  padding:14px!important;
+  background:rgba(20,6,18,.88)!important;
+  backdrop-filter:blur(3px)!important;
+}
+body.adventure-themed-screen .reroll-clock-card{
+  width:min(460px,94vw)!important;
+  padding:24px 22px 20px!important;
+  border:4px solid var(--ui-rose-gold)!important;
+  border-radius:0!important;
+  outline:2px solid var(--ui-gold-light)!important;
+  outline-offset:-9px!important;
+  background:linear-gradient(145deg,#76364f 0%,#46203d 58%,#2d142d 100%)!important;
+  color:var(--ui-cream)!important;
+  box-shadow:0 0 0 3px var(--ui-bg-wine),7px 8px 0 rgba(12,4,13,.82),inset 0 2px 0 rgba(255,243,196,.18)!important;
+}
+body.adventure-themed-screen .reroll-clock-card .eyebrow{
+  display:inline-block!important;
+  margin:0 auto 7px!important;
+  padding:5px 9px!important;
+  border:1px solid rgba(244,193,109,.72)!important;
+  background:rgba(36,11,27,.72)!important;
+  color:var(--ui-gold-light)!important;
+  font:800 9px/1.2 Georgia,serif!important;
+  letter-spacing:.14em!important;
+}
+body.adventure-themed-screen .reroll-clock-card h3{
+  margin:5px 0 16px!important;
+  color:var(--ui-cream)!important;
+  font:700 clamp(19px,3vw,24px)/1.2 Georgia,serif!important;
+  text-shadow:2px 2px #32142c!important;
+}
+body.adventure-themed-screen .reroll-clock-card .clock-face{
+  width:176px!important;
+  height:176px!important;
+  margin:0 auto 13px!important;
+  border:6px solid var(--ui-gold)!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle at 38% 28%,#fffaf0 0%,#f0dfc2 72%,#dfc49b 100%)!important;
+  box-shadow:inset 0 0 0 3px #9a6a48,inset 0 0 0 7px rgba(255,255,255,.42),0 5px 0 #54243d,0 8px 18px rgba(0,0,0,.3)!important;
+}
+body.adventure-themed-screen .reroll-clock-card .clock-tick{background:#987451!important}
+body.adventure-themed-screen .reroll-clock-card .clock-tick.major{background:#593b3b!important}
+body.adventure-themed-screen .reroll-clock-card .clock-number{
+  color:#43283a!important;
+  font:800 12px Georgia,serif!important;
+  text-shadow:0 1px rgba(255,255,255,.55)!important;
+}
+body.adventure-themed-screen .reroll-clock-card .clock-hour{background:#563348!important}
+body.adventure-themed-screen .reroll-clock-card .clock-minute{background:#b34b72!important}
+body.adventure-themed-screen .reroll-clock-card .clock-face b{
+  background:var(--ui-magenta)!important;
+  border:2px solid #fff0d7!important;
+}
+body.adventure-themed-screen .reroll-clock-card .clock-time-left{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  margin:1px auto 14px!important;
+  padding:7px 12px!important;
+  border:2px solid rgba(244,193,109,.72)!important;
+  background:rgba(36,11,27,.8)!important;
+  color:var(--ui-cream-muted)!important;
+  font:700 11px/1.2 Georgia,serif!important;
+  letter-spacing:.04em!important;
+}
+body.adventure-themed-screen .reroll-clock-card .clock-time-left strong{
+  color:var(--ui-gold-light)!important;
+  font:800 18px/1 Georgia,serif!important;
+  font-variant-numeric:tabular-nums!important;
+}
+body.adventure-themed-screen .reroll-clock-card .clock-answer-list{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:9px!important;
+}
+body.adventure-themed-screen .reroll-clock-card .clock-answer-list button[data-clock-answer]{
+  min-height:46px!important;
+  padding:9px 8px!important;
+  border:3px solid var(--ui-rose-light)!important;
+  border-radius:0!important;
+  background:linear-gradient(180deg,#71304f 0%,#4a1a3a 100%)!important;
+  color:var(--ui-cream)!important;
+  box-shadow:inset 0 2px 0 rgba(255,243,196,.14),0 3px 0 #210e22!important;
+  font:800 15px/1 Georgia,serif!important;
+  cursor:pointer!important;
+}
+body.adventure-themed-screen .reroll-clock-card .clock-answer-list button[data-clock-answer]:hover{
+  border-color:var(--ui-gold-light)!important;
+  background:linear-gradient(180deg,#a52c68 0%,#702044 100%)!important;
+  color:#fff7e6!important;
+  transform:translateY(-1px)!important;
+}
+body.adventure-themed-screen .reroll-clock-card .muted{
+  margin:14px 0 0!important;
+  color:var(--ui-cream-muted)!important;
+  font:500 10px/1.5 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+@media(max-width:560px){
+  body.adventure-themed-screen .level-modal .reroll-offer{
+    align-items:stretch!important;
+    flex-direction:column!important;
+  }
+  body.adventure-themed-screen .level-modal .reroll-offer .btn{
+    width:100%!important;
+  }
+  body.adventure-themed-screen .reroll-clock-card{padding:20px 16px 16px!important}
+  body.adventure-themed-screen .reroll-clock-card .clock-face{width:164px!important;height:164px!important}
+}
