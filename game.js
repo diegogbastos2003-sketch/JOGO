@@ -2198,7 +2198,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     mainView.innerHTML=`
       <section class="game-menu illustrated-menu" aria-label="Menu principal da Aventura de Letilça">
         <div class="home-scene-glow" aria-hidden="true"></div>
-        <img class="home-menu-controls-art" src="./home-menu-controls.svg?v=20261222-redrawn-menu-v2" alt="" aria-hidden="true">
+        <img class="home-menu-controls-art" src="./home-menu-controls.svg?v=20261223-loja-label-cache-refresh-v1" alt="" aria-hidden="true">
         <nav class="home-menu-buttons" aria-label="Menu principal">
           <button class="home-menu-button" type="button" data-action="go-prep" aria-label="Começar"></button>
           <button class="home-menu-button" type="button" data-action="go-shop" aria-label="Loja"></button>
