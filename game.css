@@ -3146,3 +3146,28 @@ body.adventure-themed-screen .wardrobe-entry-button:hover{filter:brightness(1.13
   .pause-boss-preview-icon{width:42px;height:42px}
   .pause-boss-preview-health{font-size:9px}
 }
+
+
+/* Retratos fotográficos dos 26 itens vestíveis, recortados da grade 7×4. */
+.wearable-icon-crop{
+  position:relative;display:inline-grid;place-items:center;flex:0 0 auto;
+  overflow:hidden;isolation:isolate;vertical-align:middle;line-height:0;
+  background:linear-gradient(145deg,#39263a,#211a2b);
+}
+.wearable-icon-crop-small{width:100%;height:100%;min-width:0;min-height:0;border-radius:inherit}
+.wearable-icon-crop-large{width:64px;height:64px;min-width:0;min-height:0}
+.wearable-icon-crop img{
+  display:block;width:100%;height:100%;max-width:none;max-height:none;
+  object-fit:cover!important;object-position:50% 50%!important;
+  image-rendering:auto!important;filter:none!important;transform:none!important;animation:none!important
+}
+.wearable-icon-placeholder{
+  display:block;width:100%;height:100%;
+  background:linear-gradient(145deg,#49304b,#211b2f)
+}
+.wearable-item-icon>.wearable-icon-crop-small,
+.wearable-drop-icon>.wearable-icon-crop-small{width:100%;height:100%;border-radius:inherit}
+.wearable-drop-notice-art>.wearable-icon-crop-small{width:30px;height:30px;border-radius:2px}
+.wardrobe-callout-icon>.wearable-icon-crop-small{width:27px;height:27px;border-radius:0}
+.wardrobe-detail-art>.wearable-icon-crop-small{width:54px;height:54px;border-radius:0}
+.wearable-hud-slot>span.wearable-icon-crop-small{width:18px;height:18px;border-radius:3px}
