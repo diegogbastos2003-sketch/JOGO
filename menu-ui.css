@@ -360,3 +360,21 @@ body.adventure-themed-screen .collection-detail-art>.catalog-art.monster-icon-cr
   object-fit:contain!important;
   object-position:center center!important;
 }
+
+
+/* A coleção usa os mesmos cartões e molduras dos outros catálogos, com foto preenchendo o quadrado. */
+body.adventure-themed-screen .catalog-card-artwork>.catalog-art.wearable-icon-crop-large{
+  display:grid!important;place-items:center!important;width:64px!important;height:64px!important;
+  max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;
+  margin:0 auto!important;padding:0!important;overflow:hidden!important
+}
+body.adventure-themed-screen .catalog-card-artwork>.wearable-icon-crop-large img,
+body.adventure-themed-screen .collection-detail-art>.wearable-icon-crop-large img{
+  display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  margin:0!important;object-fit:cover!important;object-position:center center!important
+}
+body.adventure-themed-screen .collection-detail-art>.wearable-icon-crop-large{
+  display:grid!important;place-items:center!important;width:64px!important;height:64px!important;
+  max-width:100%!important;max-height:120px!important;min-width:0!important;min-height:0!important;
+  margin:0 auto!important;padding:0!important;overflow:hidden!important
+}
