@@ -487,7 +487,7 @@
     const imageMarkup = source
       ? '<img src="' + source + '" alt="" aria-hidden="true" decoding="async" draggable="false">'
       : '<span class="monster-icon-placeholder" aria-hidden="true"></span>';
-    return '<' + tag + ' class="pixel-item-art monster-icon-crop ' + sizeClass + '" data-monster-icon="' + id + '">' + imageMarkup + '</' + tag + '>';
+    return '<' + tag + ' class="' + (large ? 'catalog-art ' : '') + 'pixel-item-art monster-icon-crop ' + sizeClass + '" data-monster-icon="' + id + '">' + imageMarkup + '</' + tag + '>';
   }
 
   function preloadMonsterIconSheet() {
