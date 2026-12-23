@@ -3203,3 +3203,58 @@ body.adventure-themed-screen .prep-control-icon>.permanent-upgrade-icon img{
   max-width:none!important;max-height:none!important;
   margin:0!important;object-fit:cover!important;object-position:50% 50%!important;
 }
+
+
+/* Cartas de habilidade: artes horizontais individuais, sem as divisórias do atlas. */
+.skill-art.skill-art-sprite{
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:2.25 / 1!important;
+  overflow:hidden!important;
+}
+.skill-art-sprite>.skill-card-sprite-image{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  image-rendering:auto!important;
+  filter:none!important;
+  pointer-events:none!important;
+  user-select:none!important;
+}
+.modal-backdrop.level-choice-backdrop .level-choice-card .skill-art.skill-art-sprite{
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:2.25 / 1!important;
+}
+body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork{
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:2.25 / 1!important;
+}
+body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork>.skill-art.skill-art-sprite{
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  aspect-ratio:auto!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork>.skill-art.skill-art-sprite:before,
+body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork>.skill-art.skill-art-sprite:after{
+  display:none!important;
+}
