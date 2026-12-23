@@ -731,3 +731,12 @@ body.adventure-themed-screen .shop-detail-art>.permanent-upgrade-icon img{
   object-position:center center!important;
   transform:none!important;
 }
+
+/* Em telas menores, reduz o quadrado sem alterar sua proporção. */
+@media(max-width:680px){
+  body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.attack-icon-crop-large,
+  body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.special-icon-crop-large,
+  body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.catalog-art.monster-icon-crop-large{
+    width:96px!important;height:96px!important;flex:0 1 96px!important;
+  }
+}
