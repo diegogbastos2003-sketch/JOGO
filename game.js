@@ -115,7 +115,7 @@
   ];
   const monsterIconSprites = Object.create(null);
 
-  const ELITE_ENEMY_ICON_SHEET = "./Gemini_Generated_Image_260530c2dd5f2458.jpeg?v=20261223-monster-rect-art-v1";
+  const ELITE_ENEMY_ICON_SHEET = "./Gemini_Generated_Image_260530c2dd5f2458.jpeg";
   const ELITE_ENEMY_ICON_ORDER = [
     "zooMonkey","zooElephant","bodybuilder",
     "bananinhaBoss","handBoss","tsukiBoss",
@@ -680,7 +680,7 @@
     image.onerror = function() {
       console.warn("Não foi possível carregar a grade de ícones dos inimigos especiais:", ELITE_ENEMY_ICON_SHEET);
     };
-    image.src = ELITE_ENEMY_ICON_SHEET + "?v=20261223-elite-icons-v2";
+    image.src = ELITE_ENEMY_ICON_SHEET + "?v=20261223-monster-rect-art-v1";
   }
 
   preloadEliteEnemyIconSheet();
