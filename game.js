@@ -108,6 +108,7 @@
   const specialIconSprites = Object.create(null);
 
   const MONSTER_ICON_SHEET = "./Gemini_Generated_Image_2bdf95fa764ae45b.jpeg";
+  const ZOO_LION_ICON = "./Gemini_Generated_Image_404b5f66a2bcfa36.jpeg?v=20261223-zoo-lion-icon-v1";
   const MONSTER_ICON_ORDER = [
     "hand","onion","pickle","crowd","snake","soap","migraine",
     "milk","fart","mosquito","mathematician","uber","astigmatismo","professor"
@@ -532,6 +533,36 @@
   }
 
   preloadMonsterIconSheet();
+
+  function preloadZooLionIcon() {
+    const image = new Image();
+    image.decoding = "async";
+    image.fetchPriority = "high";
+    image.onload = function() {
+      try {
+        const tileCanvas = document.createElement("canvas");
+        tileCanvas.width = 512;
+        tileCanvas.height = 512;
+        const tileContext = tileCanvas.getContext("2d");
+        if (!tileContext) throw new Error("Não foi possível preparar o retrato do leão.");
+        tileContext.imageSmoothingEnabled = true;
+        tileContext.imageSmoothingQuality = "high";
+        tileContext.drawImage(image, 0, 0, 512, 512);
+        let dataUrl = tileCanvas.toDataURL("image/webp", 0.95);
+        if (!dataUrl.startsWith("data:image/webp")) dataUrl = tileCanvas.toDataURL("image/png");
+        monsterIconSprites.zooLion = dataUrl;
+        fillMonsterIconNodes();
+      } catch (error) {
+        console.warn("Não foi possível preparar a arte do leão:", error);
+      }
+    };
+    image.onerror = function() {
+      console.warn("Não foi possível carregar a arte do leão:", ZOO_LION_ICON);
+    };
+    image.src = ZOO_LION_ICON;
+  }
+
+  preloadZooLionIcon();
 
   function cropEliteEnemyIconSheet(image) {
     const width = image.naturalWidth || image.width;
@@ -2116,6 +2147,7 @@ function renderItemIcon(id,large){if(wearableById[id])return renderWearableSprit
 
   function renderMonsterCollectionArt(id){
     if(ELITE_ENEMY_ICON_ORDER.includes(id))return renderEliteEnemySprite(id,true);
+    if(id==="zooLion")return renderMonsterSprite(id,true);
     const art={
       zooLion:'<svg viewBox="0 0 64 64"><circle cx="32" cy="33" r="27" fill="#b9773c" stroke="#63412f" stroke-width="3"/><circle cx="32" cy="33" r="19" fill="#e4bd79" stroke="#815336" stroke-width="2"/><circle cx="14" cy="15" r="8" fill="#d79a52" stroke="#63412f" stroke-width="3"/><circle cx="50" cy="15" r="8" fill="#d79a52" stroke="#63412f" stroke-width="3"/><path d="M22 29h5m10 0h5M26 40q6 6 12 0" fill="none" stroke="#49352f" stroke-width="3" stroke-linecap="round"/><path d="M29 35l3 3 3-3" fill="#9b5a4b"/></svg>'
     };
