@@ -122,7 +122,6 @@
     "snakeQueenBoss","claustrophobiaBoss","ignoradorBoss"
   ];
   const eliteEnemyIconSprites = Object.create(null);
-  const eliteEnemyCollectionSprites = Object.create(null);
   const WEARABLE_ICON_SHEET = "./Gemini_Generated_Image_06da2439a23fe473.jpeg";
   const PERMANENT_UPGRADE_ICON_SHEET = "./Gemini_Generated_Image_acc252242796831d.jpeg";
   const PERMANENT_UPGRADE_ICON_ORDER = ["hp", "speed", "damage", "magnet"];
@@ -579,50 +578,34 @@
   function cropEliteEnemyIconSheet(image) {
     const width = image.naturalWidth || image.width;
     const height = image.naturalHeight || image.height;
-    if (!width || !height) throw new Error("A grade retangular dos inimigos especiais não possui dimensões válidas.");
+    if (!width || !height) throw new Error("A grade dos inimigos especiais não possui dimensões válidas.");
 
-    // A nova arte contém nove quadros horizontais em uma grade 3×3.
-    // O recorte retangular preserva o enquadramento para a Coleção.
+    // Cada célula da grade 3×3 é retangular; o ícone final usa um recorte quadrado central,
+    // sem esticar pixels, duplicar bordas ou criar preenchimentos artificiais.
     const cellWidth = width / 3;
     const cellHeight = height / 3;
     const insetX = Math.max(5, Math.round(cellWidth * 0.012));
     const insetY = Math.max(5, Math.round(cellHeight * 0.018));
     const tileWidth = Math.floor(cellWidth - insetX * 2);
     const tileHeight = Math.floor(cellHeight - insetY * 2);
-    if (!Number.isFinite(tileWidth) || !Number.isFinite(tileHeight) || tileWidth < 160 || tileHeight < 80) {
-      throw new Error("Os quadros retangulares da grade 3×3 ficaram menores que o esperado.");
+    const squareSize = Math.floor(Math.min(tileWidth, tileHeight));
+    if (!Number.isFinite(squareSize) || squareSize < 80) {
+      throw new Error("Os recortes quadrados da grade 3×3 ficaram menores que o esperado.");
     }
 
     ELITE_ENEMY_ICON_ORDER.forEach(function(id, index) {
       const column = index % 3;
       const row = Math.floor(index / 3);
-      const sourceX = Math.round(column * cellWidth + insetX);
-      const sourceY = Math.round(row * cellHeight + insetY);
-
-      const rectangleCanvas = document.createElement("canvas");
-      rectangleCanvas.width = tileWidth;
-      rectangleCanvas.height = tileHeight;
-      const rectangleContext = rectangleCanvas.getContext("2d");
-      if (!rectangleContext) throw new Error("Não foi possível preparar a arte retangular do inimigo especial.");
-      rectangleContext.imageSmoothingEnabled = true;
-      rectangleContext.imageSmoothingQuality = "high";
-      rectangleContext.drawImage(image, sourceX, sourceY, tileWidth, tileHeight, 0, 0, tileWidth, tileHeight);
-      let collectionDataUrl = rectangleCanvas.toDataURL("image/webp", 0.95);
-      if (!collectionDataUrl.startsWith("data:image/webp")) collectionDataUrl = rectangleCanvas.toDataURL("image/png");
-      eliteEnemyCollectionSprites[id] = collectionDataUrl;
-
-      // Mantém uma versão quadrada central para HUDs e ícones pequenos.
-      const squareSize = Math.min(tileWidth, tileHeight);
-      const squareX = sourceX + Math.round((tileWidth - squareSize) / 2);
-      const squareY = sourceY + Math.round((tileHeight - squareSize) / 2);
+      const sourceX = Math.round(column * cellWidth + insetX + (tileWidth - squareSize) / 2);
+      const sourceY = Math.round(row * cellHeight + insetY + (tileHeight - squareSize) / 2);
       const iconCanvas = document.createElement("canvas");
       iconCanvas.width = 512;
       iconCanvas.height = 512;
       const iconContext = iconCanvas.getContext("2d");
-      if (!iconContext) throw new Error("Não foi possível preparar o ícone compacto do inimigo especial.");
+      if (!iconContext) throw new Error("Não foi possível preparar o ícone quadrado do inimigo especial.");
       iconContext.imageSmoothingEnabled = true;
       iconContext.imageSmoothingQuality = "high";
-      iconContext.drawImage(image, squareX, squareY, squareSize, squareSize, 0, 0, 512, 512);
+      iconContext.drawImage(image, sourceX, sourceY, squareSize, squareSize, 0, 0, 512, 512);
       let iconDataUrl = iconCanvas.toDataURL("image/webp", 0.95);
       if (!iconDataUrl.startsWith("data:image/webp")) iconDataUrl = iconCanvas.toDataURL("image/png");
       eliteEnemyIconSprites[id] = iconDataUrl;
@@ -630,21 +613,17 @@
   }
 
   function fillEliteEnemyIconNodes() {
-    function fill(selector, sourceMap, attribute) {
-      document.querySelectorAll(selector).forEach(function(node) {
-        const source = sourceMap[node.getAttribute(attribute)];
-        if (!source) return;
-        const iconImage = document.createElement("img");
-        iconImage.src = source;
-        iconImage.alt = "";
-        iconImage.setAttribute("aria-hidden", "true");
-        iconImage.decoding = "async";
-        iconImage.draggable = false;
-        node.replaceChildren(iconImage);
-      });
-    }
-    fill("[data-elite-enemy-icon]", eliteEnemyIconSprites, "data-elite-enemy-icon");
-    fill("[data-elite-enemy-collection-icon]", eliteEnemyCollectionSprites, "data-elite-enemy-collection-icon");
+    document.querySelectorAll("[data-elite-enemy-icon]").forEach(function(node) {
+      const source = eliteEnemyIconSprites[node.getAttribute("data-elite-enemy-icon")];
+      if (!source) return;
+      const iconImage = document.createElement("img");
+      iconImage.src = source;
+      iconImage.alt = "";
+      iconImage.setAttribute("aria-hidden", "true");
+      iconImage.decoding = "async";
+      iconImage.draggable = false;
+      node.replaceChildren(iconImage);
+    });
   }
 
   function renderEliteEnemySprite(id, large) {
@@ -655,14 +634,6 @@
       ? '<img src="' + source + '" alt="" aria-hidden="true" decoding="async" draggable="false">'
       : '<span class="monster-icon-placeholder" aria-hidden="true"></span>';
     return '<' + tag + ' class="' + (large ? 'catalog-art ' : '') + 'pixel-item-art monster-icon-crop ' + sizeClass + '" data-elite-enemy-icon="' + id + '">' + imageMarkup + '</' + tag + '>';
-  }
-
-  function renderEliteEnemyCollectionSprite(id) {
-    const source = eliteEnemyCollectionSprites[id];
-    const imageMarkup = source
-      ? '<img src="' + source + '" alt="" aria-hidden="true" decoding="async" draggable="false">'
-      : '<span class="monster-icon-placeholder" aria-hidden="true"></span>';
-    return '<div class="catalog-art pixel-item-art monster-icon-crop monster-icon-crop-large monster-icon-collection-rect" data-elite-enemy-collection-icon="' + id + '">' + imageMarkup + '</div>';
   }
 
   function preloadEliteEnemyIconSheet() {
@@ -680,7 +651,7 @@
     image.onerror = function() {
       console.warn("Não foi possível carregar a grade de ícones dos inimigos especiais:", ELITE_ENEMY_ICON_SHEET);
     };
-    image.src = ELITE_ENEMY_ICON_SHEET + "?v=20261223-monster-rect-art-v1";
+    image.src = ELITE_ENEMY_ICON_SHEET + "?v=20261223-square-collection-v1";
   }
 
   preloadEliteEnemyIconSheet();
@@ -2397,70 +2368,13 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   }
 
   function renderMonsterCollectionArt(id){
-    if(ELITE_ENEMY_ICON_ORDER.includes(id))return renderEliteEnemyCollectionSprite(id);
+    if(ELITE_ENEMY_ICON_ORDER.includes(id))return renderEliteEnemySprite(id,true);
     if(id==="zooLion")return renderMonsterSprite(id,true);
     const art={
       zooLion:'<svg viewBox="0 0 64 64"><circle cx="32" cy="33" r="27" fill="#b9773c" stroke="#63412f" stroke-width="3"/><circle cx="32" cy="33" r="19" fill="#e4bd79" stroke="#815336" stroke-width="2"/><circle cx="14" cy="15" r="8" fill="#d79a52" stroke="#63412f" stroke-width="3"/><circle cx="50" cy="15" r="8" fill="#d79a52" stroke="#63412f" stroke-width="3"/><path d="M22 29h5m10 0h5M26 40q6 6 12 0" fill="none" stroke="#49352f" stroke-width="3" stroke-linecap="round"/><path d="M29 35l3 3 3-3" fill="#9b5a4b"/></svg>'
     };
     if(!art[id])return renderItemIcon(id,true);
     return '<div class="catalog-art pixel-item-art pixel-item-art-'+id+'">'+art[id]+'</div>';
-  }
-
-  // Gera uma versão horizontal dos sprites quadrados somente na Coleção.
-  // O quadrado original é desenhado no centro em escala 1:1; as laterais
-  // são preenchidas pela extensão dos pixels das bordas, sem tocar na arte.
-  function expandCollectionArtworkImage(img) {
-    if (!img || img.dataset.collectionExpanded === "true") return;
-    const expand = function() {
-      if (!img.isConnected || !img.closest(".collection-page") || img.dataset.collectionExpanded === "true") return;
-      const width = img.naturalWidth || 0;
-      const height = img.naturalHeight || 0;
-      if (!width || !height || Math.abs(width - height) > Math.max(width, height) * 0.015) return;
-
-      const expandedWidth = Math.round(height * 2.25);
-      const leftPadding = Math.floor((expandedWidth - width) / 2);
-      const rightPadding = expandedWidth - width - leftPadding;
-      const canvas = document.createElement("canvas");
-      canvas.width = expandedWidth;
-      canvas.height = height;
-      const context = canvas.getContext("2d");
-      if (!context) return;
-      context.imageSmoothingEnabled = false;
-
-      if (leftPadding > 0) context.drawImage(img, 0, 0, 1, height, 0, 0, leftPadding, height);
-      context.drawImage(img, 0, 0, width, height, leftPadding, 0, width, height);
-      if (rightPadding > 0) context.drawImage(img, width - 1, 0, 1, height, leftPadding + width, 0, rightPadding, height);
-
-      let expandedSource;
-      try {
-        expandedSource = canvas.toDataURL("image/png");
-      } catch (error) {
-        console.warn("Não foi possível expandir a moldura da arte na Coleção.", error);
-        return;
-      }
-      img.dataset.collectionExpanded = "true";
-      img.src = expandedSource;
-    };
-    if (img.complete && img.naturalWidth) expand();
-    else img.addEventListener("load", expand, { once: true });
-  }
-
-  let collectionArtworkObserver = null;
-  function enableCollectionArtworkExpansion() {
-    const selector = ".catalog-card-artwork img, .collection-detail-art img";
-    if (!collectionArtworkObserver && typeof MutationObserver !== "undefined") {
-      collectionArtworkObserver = new MutationObserver(function(records) {
-        records.forEach(function(record) {
-          record.addedNodes.forEach(function(node) {
-            if (!node || node.nodeType !== 1) return;
-            if (node.matches && node.matches(selector)) expandCollectionArtworkImage(node);
-            if (node.querySelectorAll) node.querySelectorAll(selector).forEach(expandCollectionArtworkImage);
-          });
-        });
-      });
-      collectionArtworkObserver.observe(mainView, { childList: true, subtree: true });
-    }
-    mainView.querySelectorAll(".collection-page " + selector).forEach(expandCollectionArtworkImage);
   }
 
   function renderCollection() {
@@ -2559,7 +2473,6 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     mainView.innerHTML='<section class="page collection-page">'+
       '<header class="section-head"><div><div class="eyebrow">Arquivo de descobertas</div><h2>Coleção</h2><p>Consulte o que já foi encontrado e acompanhe o que ainda falta descobrir.</p></div><button class="back-link" data-action="go-home">← MENU</button></header>'+
       '<header class="collection-main-heading"><div><small>REGISTRO 0'+categoryIndex+'</small><h3>'+selected.label+'</h3><p>'+selected.description+'</p></div><div class="collection-count"><strong>'+selected.count+'</strong><span>de '+selected.total+' descobertos</span></div></header>'+layout+'</section>';
-    enableCollectionArtworkExpansion();
   }
   function renderStats() {
     const progress=[
