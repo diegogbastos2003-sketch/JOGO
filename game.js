@@ -2843,7 +2843,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       {id:"chilique",type:"instant",name:"Chilique",icon:"",desc:"Um grito elimina todos os monstros presentes no mapa. Uso único.",rarity:"Épica",color:"#e99aa6"},
       {id:"fortune",type:"instant",name:"Sorte ou Azar",icon:"",desc:"50% de chance de ganhar +30% de dano ou ficar 15% mais lento pelo resto da partida.",rarity:"Épica",color:"#a8c98b"}
     ];
-    if(game.player.hp<game.player.maxHp)instant.push({id:"medkit",type:"instant",name:"Kit Médico",icon:"",desc:"Recupera até 70 pontos de vida imediatamente. Não deixa efeito permanente.",rarity:"Comum",color:"#ef9c9c"});
+    if(game.player.hp<game.player.maxHp)instant.push({id:"medkit",type:"instant",name:"Kit Médico",icon:"",desc:"Recupera até 85 pontos de vida imediatamente. Não deixa efeito permanente.",rarity:"Comum",color:"#ef9c9c"});
     const copy=skills.concat(stats,instant);
     const weight=function(option){let value=option.rarity==="Lendária"?.20:option.rarity==="Comum"?8:option.rarity==="Rara"?3.8:.85;if(hasWearable("olivia-pillow")&&(option.rarity==="Épica"||option.rarity==="Lendária"))value*=1.7;return value;};
     while(options.length<3&&copy.length){
@@ -2873,7 +2873,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
         burst(game.player.x, game.player.y, "#f5c3dc", 40);
         toast("CHILIQUE! Todos os monstros foram eliminados.");
       } else if (option.id === "medkit") {
-        const healed = Math.min(70, game.player.maxHp - game.player.hp);
+        const healed = Math.min(85, game.player.maxHp - game.player.hp);
         game.player.hp += healed;
         game.effects.push({ type: "medkit", x: game.player.x, y: game.player.y, radius: 58, life: 0.65, max: 0.65 });
         burst(game.player.x, game.player.y, "#f09b9e", 16);
