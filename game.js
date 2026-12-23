@@ -2662,7 +2662,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:2.4,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
       shotTimer: 0, autoTimer: 0, specialReadyAt: 0, specialActive: null,
-      skills: {}, level: 1, xp: 0, xpNext: Math.round(Math.round(32*1.2)*.85),xpNextBase:32, runCoins: 0, kills: 0, damageDealt: 0, damageReceived: {}, environmentalDamage: 0, pending: 0,
+      skills: {}, level: 1, xp: 0, xpNext: Math.round(Math.round(32*1.2)*.7225),xpNextBase:32, runCoins: 0, kills: 0, damageDealt: 0, damageReceived: {}, environmentalDamage: 0, pending: 0,
       aim: { x: 1, y: 0 }, mouseDown: false, keyboardFire: false, zoltraakQueued: false, cloneCast: null, singingUntil: 0, joystick: null, touchFire: false, pointerIds: {},
       keys: {}, discovered: [], uiTimer: 0, boss: null, bossWindup: 0,
       stats: {
@@ -4269,7 +4269,7 @@ function updateSkills(dt) {
           if(healed>0){burst(item.x,item.y,item.type==="food"?"#a8c77b":"#ef8798",item.type==="food"?6:12);if(item.type==="heal")toast("Vida +"+healed);}
         }else{
           game.xp+=Math.round(item.value*mapXpRewardMultiplier(game.mapId));playXpSound();
-          while(game.xp>=game.xpNext){game.xp-=game.xpNext;game.level+=1;game.xpNextBase=Math.round((game.xpNextBase||32)*1.28+8);game.xpNext=Math.round(Math.round(game.xpNextBase*1.2)*.85);queueChoice();}
+          while(game.xp>=game.xpNext){game.xp-=game.xpNext;game.level+=1;game.xpNextBase=Math.round((game.xpNextBase||32)*1.28+8);game.xpNext=Math.round(Math.round(game.xpNextBase*1.2)*.7225);queueChoice();}
         }
         item.dead = true;
       }
