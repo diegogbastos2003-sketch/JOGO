@@ -3301,3 +3301,32 @@ body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork>.s
   .modal-backdrop.run-result-backdrop .modal-actions{display:grid;grid-template-columns:1fr}
   .modal-backdrop.run-result-backdrop .modal-actions .btn{width:100%}
 }
+
+
+/* Capas dos seis mapas: recortes diretos da nova grade 3×2 enviada ao repositório. */
+body.adventure-themed-screen .map-card-image.map-card-cover{
+  flex:0 0 132px;
+  width:132px;
+  height:74px;
+  border:2px solid rgba(255,230,187,.55);
+  box-shadow:inset 0 0 0 2px rgba(39,24,36,.25);
+  background-color:#302337;
+  background-image:url("./Gemini_Generated_Image_fb366e7d05038aa8.jpeg?v=20261223-map-covers-v1");
+  background-repeat:no-repeat;
+  background-size:300% auto;
+  image-rendering:auto;
+}
+body.adventure-themed-screen .map-card-cover.map-cover-beach{background-position:0% 7%}
+body.adventure-themed-screen .map-card-cover.map-cover-snow{background-position:50% 7%}
+body.adventure-themed-screen .map-card-cover.map-cover-farm{background-position:100% 7%}
+body.adventure-themed-screen .map-card-cover.map-cover-restaurant{background-position:0% 93%}
+body.adventure-themed-screen .map-card-cover.map-cover-zoo{background-position:50% 93%}
+body.adventure-themed-screen .map-card-cover.map-cover-gym{background-position:100% 93%}
+@media(max-width:390px){
+  body.adventure-themed-screen .map-card-image.map-card-cover{
+    flex-basis:100%;
+    width:100%;
+    height:auto;
+    aspect-ratio:16 / 9;
+  }
+}
