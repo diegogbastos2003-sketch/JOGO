@@ -3679,7 +3679,8 @@ function updateSkills(dt) {
     if(t>=380&&save.unlockedMonsters.includes("professor"))pool.push("professor");
     if(game.mapId==="zoo")pool.push("zooLion","zooMonkey","zooElephant");
     if(game.mapId==="gym")pool.push("bodybuilder");
-    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.66,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.65,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
+    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:.52,astigmatismo:.4,professor:.65,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
+    if(pool.includes("soap")){const otherSpawnWeight=pool.reduce(function(total,id){return total+(id==="soap"?0:(weights[id]||1));},0);weights.soap=(.66*otherSpawnWeight)/(otherSpawnWeight-.11);}
     let type=typeOverride;
     if(!type){
       let roll=Math.random()*pool.reduce((sum,id)=>sum+(weights[id]||1),0);
