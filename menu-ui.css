@@ -439,3 +439,55 @@ body.adventure-themed-screen .shop-detail-art>.permanent-upgrade-icon img{
   max-width:none!important;max-height:none!important;margin:0!important;
   object-fit:cover!important;object-position:50% 50%!important;
 }
+
+
+/* Enquadramento dos monstros e melhorias permanentes dentro das molduras da loja. */
+body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art{
+  display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;
+  align-items:center!important;justify-items:center!important;gap:2px!important;padding:3px 0 2px!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>.monster-icon-crop-small{
+  display:block!important;position:relative!important;width:42px!important;height:42px!important;
+  min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;
+  margin:0 auto!important;flex:0 0 42px!important;align-self:center!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>.monster-icon-crop-small img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>small{
+  display:block!important;margin:0!important;align-self:end!important;text-align:center!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art>.permanent-upgrade-icon{
+  position:absolute!important;inset:5px!important;display:block!important;
+  width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+  margin:0!important;object-fit:contain!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art>.permanent-upgrade-icon img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center center!important;
+}
+body.adventure-themed-screen .shop-card-art.has-attack-sprite>.attack-icon-crop-large.attack-icon-crop-cute-gaze{
+  position:absolute!important;inset:11px 4px!important;display:grid!important;place-items:center!important;
+  width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+  aspect-ratio:1.45 / 1!important;overflow:hidden!important;border:0!important;border-radius:4px!important;background:transparent!important;
+}
+body.adventure-themed-screen .shop-card-art.has-attack-sprite>.attack-icon-crop-large.attack-icon-crop-cute-gaze img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important;
+}
+
+/* Um único controle de modo de teste fica ao lado do botão de iniciar partida. */
+body.adventure-themed-screen .prep-test-mode-toggle{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;
+  min-width:190px;max-width:270px;padding:9px 12px;
+  border:1px solid rgba(233,192,142,.55);border-radius:8px;
+  background:linear-gradient(145deg,#34233b,#211a2a);color:#f7e4c9;
+  text-align:left;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,245,220,.08);
+}
+body.adventure-themed-screen .prep-test-mode-toggle strong{font:700 10px Georgia,serif;letter-spacing:.1em}
+body.adventure-themed-screen .prep-test-mode-toggle small{color:#cdb8c6;font-size:8px;line-height:1.35}
+body.adventure-themed-screen .prep-test-mode-toggle.is-on{
+  border-color:#f2c879;background:linear-gradient(145deg,#65402f,#3c2836);
+  box-shadow:0 0 0 1px rgba(242,200,121,.16),inset 0 1px 0 rgba(255,245,220,.12);
+}
+@media(max-width:640px){body.adventure-themed-screen .prep-test-mode-toggle{min-width:0;max-width:none;width:100%}}
