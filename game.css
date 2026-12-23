@@ -3096,3 +3096,53 @@ body.adventure-themed-screen .wardrobe-entry-button:hover{filter:brightness(1.13
   width:31px;height:31px;flex:0 0 31px;border:1px solid rgba(255,218,173,.24);
   border-radius:2px;box-shadow:0 1px 0 rgba(30,14,28,.3);
 }
+
+
+/* Retrato do chefe, alerta e barra de vida durante a partida. */
+.boss-status{
+  display:none;align-items:center;gap:11px;margin:0 0 10px;padding:8px 11px;
+  border:1px solid rgba(215,174,135,.42);border-radius:9px;
+  background:linear-gradient(100deg,rgba(54,34,43,.96),rgba(30,31,35,.94));
+  box-shadow:inset 0 1px 0 rgba(255,238,204,.08),0 4px 14px rgba(0,0,0,.18)
+}
+.boss-status.visible{display:flex}
+.boss-status-icon,.pause-boss-preview-icon,.toast-boss-icon{
+  display:grid;place-items:center;flex:0 0 auto;overflow:hidden;
+  border:1px solid rgba(235,194,145,.58);border-radius:4px;background:#211b27
+}
+.boss-status-icon{width:44px;height:44px}
+.boss-status-icon .monster-icon-crop,
+.pause-boss-preview-icon .monster-icon-crop,
+.toast-boss-icon .monster-icon-crop{width:100%;height:100%;border:0;border-radius:0}
+.boss-status-copy{min-width:0;flex:1}
+.boss-status-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.boss-status-heading small,.pause-boss-preview-copy small{
+  color:#e6ba8d;font-size:9px;font-weight:900;letter-spacing:.13em;text-transform:uppercase
+}
+.boss-status-heading strong{overflow:hidden;color:#fff0d7;font:700 13px Georgia,serif;text-overflow:ellipsis;white-space:nowrap}
+.boss-health-track{height:8px;overflow:hidden;border:1px solid rgba(255,226,203,.17);border-radius:99px;background:#30242d}
+.boss-health-track>span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#a83f58,#ed7581,#f2b18e);transition:width .12s linear}
+.toast.toast-boss{
+  display:flex;align-items:center;gap:10px;max-width:min(460px,calc(100vw - 28px));
+  padding:8px 16px 8px 9px;border:1px solid rgba(104,54,57,.42);
+  border-radius:12px;background:linear-gradient(135deg,#f1c29b,#e58ea4);color:#45283a
+}
+.toast-boss-icon{width:40px;height:40px;border-color:rgba(92,54,55,.45);background:#342333}
+.toast-boss-copy{min-width:0;font-size:12px;font-weight:900;line-height:1.25}
+.pause-boss-preview{
+  display:flex;align-items:center;gap:11px;margin:15px 0 4px;padding:10px 12px;
+  border:1px solid rgba(215,174,135,.35);border-radius:10px;
+  background:linear-gradient(110deg,rgba(91,52,62,.42),rgba(36,39,43,.64))
+}
+.pause-boss-preview-icon{width:48px;height:48px}
+.pause-boss-preview-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.pause-boss-preview-copy strong{color:#fff0d7;font:700 13px Georgia,serif}
+.pause-boss-preview-health{flex:0 0 auto;color:#efc995;font-size:10px;white-space:nowrap}
+@media(max-width:600px){
+  .boss-status{gap:8px;padding:7px 8px}
+  .boss-status-icon{width:39px;height:39px}
+  .boss-status-heading strong{font-size:11px}
+  .pause-boss-preview{gap:8px;padding:8px}
+  .pause-boss-preview-icon{width:42px;height:42px}
+  .pause-boss-preview-health{font-size:9px}
+}
