@@ -3258,3 +3258,7 @@ body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork>.s
 body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork>.skill-art.skill-art-sprite:after{
   display:none!important;
 }
+
+
+/* Canvas de batalha em resolução neo-16-bit, ampliado sem interpolação. */
+.game-canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
