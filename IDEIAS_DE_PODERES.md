@@ -24,16 +24,8 @@ Cada poder deve ter uma função de jogo fácil de reconhecer, uma animação pr
 - **Progressão:** mais ricochetes, retorno mais rápido ou chance de lançar uma segunda fatia.
 - **Papel no jogo:** alternativa de ataque que recompensa agrupamentos sem se tornar uma chuva automática de tiros.
 
-## 3. Escudo de Concha
 
-- **Função:** defesa e contra-ataque.
-- **Mecânica:** uma concha mágica envolve Letilça por alguns segundos e bloqueia o próximo dano recebido. Ao quebrar, lança fragmentos que atingem e afastam inimigos próximos.
-- **Visual:** uma concha translúcida se fecha ao redor da personagem; no bloqueio, aparecem rachaduras luminosas e os fragmentos se espalham em arco.
-- **Som:** brilho cristalino ao ativar, impacto abafado ao bloquear e estalo delicado na quebra.
-- **Progressão:** duração maior, fragmentos adicionais ou pequena redução do tempo de recarga.
-- **Papel no jogo:** cria uma escolha defensiva real, especialmente útil em fases com muitos inimigos.
-
-## 4. Holofote Pop
+## 3. Holofote Pop
 
 - **Função:** dano em área com ritmo marcado.
 - **Mecânica:** três focos de luz acompanham o ritmo e atingem uma área ao redor de Letilça em pulsos. O último pulso é mais forte e atordoa por um instante.
@@ -42,7 +34,7 @@ Cada poder deve ter uma função de jogo fácil de reconhecer, uma animação pr
 - **Progressão:** aumenta o raio, a força do último pulso e a quantidade de focos.
 - **Papel no jogo:** habilidade de grande impacto visual, com áudio controlado mesmo quando muitos inimigos são atingidos juntos.
 
-## 5. Lanche de Emergência
+## 4. Lanche de Emergência
 
 - **Função:** recuperação e sobrevivência.
 - **Mecânica:** ocasionalmente, inimigos derrotados deixam cair um lanche. Ao recolher, Letilça recupera uma pequena quantidade de vida; se estiver com a vida cheia, recebe um escudo temporário menor.
@@ -54,9 +46,8 @@ Cada poder deve ter uma função de jogo fácil de reconhecer, uma animação pr
 ## Ordem sugerida de implementação
 
 1. **Pizza Voadora:** testa uma nova lógica de projétil e dá variedade ao combate.
-2. **Escudo de Concha:** introduz uma mecânica defensiva diferente das habilidades atuais.
-3. **Brisa de Verão:** melhora o controle de grupos e a leitura das lutas.
-4. **Holofote Pop:** acrescenta uma habilidade de área com identidade audiovisual própria.
-5. **Lanche de Emergência:** amplia o sistema de itens e recuperação.
+2. **Brisa de Verão:** melhora o controle de grupos e a leitura das lutas.
+3. **Holofote Pop:** acrescenta uma habilidade de área com identidade audiovisual própria.
+4. **Lanche de Emergência:** amplia o sistema de itens e recuperação.
 
 Antes de adicionar cada poder à loja, definir custo, raridade, recarga, dano e valores por nível em conjunto com os poderes existentes.
