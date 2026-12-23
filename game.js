@@ -779,7 +779,7 @@
     fart: { name: "Pum", hp: 1, speed: 82.8, damage: 5.6, coins: 0, coinChance: 0, coinMin: 0, coinMax: 0, xp: 8, r: 15 },
     mosquito: { name: "Pernilongo", hp: 16.25, speed: 106, damage: 7, coins: 7, coinChance: 0.43, coinMin: 5, coinMax: 8, xp: 12, r: 9 },
     mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 163, coinChance: 1, coinMin: 125, coinMax: 200, xp: 70, r: 25 },
-    bananinhaBoss: { name: "Cachaça Bananinha", hp: 4200, speed: 46, damage: 30.6, coins: 325, coinChance: 1, coinMin: 275, coinMax: 375, xp: 280, r: 54, boss: true },
+    bananinhaBoss: { name: "Cachaça Bananinha", hp: 2730, speed: 46, damage: 30.6, coins: 325, coinChance: 1, coinMin: 275, coinMax: 375, xp: 280, r: 54, boss: true },
     handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 238, coinChance: 1, coinMin: 200, coinMax: 275, xp: 150, r: 57, boss: true },
     tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 58, damage: 27, coins: 288, coinChance: 1, coinMin: 250, coinMax: 325, xp: 190, r: 46, boss: true, zooAnimal:true },
     snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30.6, coins: 350, coinChance: 1, coinMin: 300, coinMax: 400, xp: 230, r: 58, boss: true, zooAnimal:true },
@@ -3042,7 +3042,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       const skateSpeed=skateLevel?1+skateLevel*.055:1;
       const skateDash=game.elapsed<(game.skateBoostUntil||0)?(game.skateBoostMultiplier||1):1;
       const espressoPassive=1+(game.skills.espresso||0)*.10;
-      const soapBubbleSlow=game.effects.some(function(effect){return effect.type==="soapBubbleTrail"&&effect.life>0&&Math.hypot(player.x-effect.x,player.y-effect.y)<=(effect.radius||42)+player.r;})?.72:1;
+      const soapBubbleSlow=game.effects.some(function(effect){return effect.type==="soapBubbleTrail"&&effect.life>0&&Math.hypot(player.x-effect.x,player.y-effect.y)<=(effect.radius||42)+player.r;})?.55:1;
       const statusSlow=(game.elapsed<(player.soapSlowUntil||0)?.68:1)*(game.elapsed<(player.nauseaUntil||0)?.72:1)*(game.elapsed<(player.bottleSlowUntil||0)?.62:1)*soapBubbleSlow;
       const ciciSpeed=game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until?1.82:1;
       const heatPenalty=game.environment.hot&&!hasWearable("bune-cap")?.85:1;const zoneHeatPenalty=isPlayerInClimateZone("hot")?.85:1;const coldBonus=game.environment.cold&&hasWearable("snow-globe")?1.15:1;const waterBonus=isPlayerInWaterZone()&&hasWearable("wakeboard")?1.3:1;const inFarmSpring=game.mapId==="farm"&&game.waterZones.some(function(zone){return Math.hypot(player.x-zone.x,player.y-zone.y)<=zone.r;});const waterSlow=inFarmSpring&&!riverFlow?.68:1;
@@ -4030,7 +4030,7 @@ function updateSkills(dt) {
       if (shot.life <= 0) shot.dead = true;
       if(shot.type==="bananinhaBottle"){
         const reached=shot.life<=0||Math.hypot(shot.targetX-shot.x,shot.targetY-shot.y)<24;
-        if(reached){shot.dead=true;game.effects.push({type:"bottleImpact",x:shot.targetX,y:shot.targetY,radius:shot.impactRadius,life:.48,max:.48});const p=game.player;if(Math.hypot(p.x-shot.targetX,p.y-shot.targetY)<shot.impactRadius+p.r){const incoming=takeBossHit("bananinhaBoss","bottle",shot.damage,2.35);if(incoming!==null){if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:42,life:.45,max:.45});burst(p.x,p.y,"#b8c8e8",9);}else{recordIncomingDamage(shot.sourceEnemyType||"bananinhaBoss",incoming*game.stats.resistance);p.hp-=incoming*game.stats.resistance;p.bottleSlowUntil=game.elapsed+2.6;p.blurUntil=game.elapsed+2.8;p.stunnedUntil=Math.max(p.stunnedUntil||0,game.elapsed+3);triggerPlayerAction("hurt",.42,Math.atan2(p.y-shot.targetY,p.x-shot.targetX));burst(p.x,p.y,"#d59b71",15);playSnakeHitSound();}}}}
+        if(reached){shot.dead=true;game.effects.push({type:"bottleImpact",x:shot.targetX,y:shot.targetY,radius:shot.impactRadius,life:.48,max:.48});const p=game.player;if(Math.hypot(p.x-shot.targetX,p.y-shot.targetY)<shot.impactRadius+p.r){const incoming=takeBossHit("bananinhaBoss","bottle",shot.damage,2.35);if(incoming!==null){if(hasWearable("batman-cape")&&Math.random()<.2){game.effects.push({type:"wearableAbsorb",x:p.x,y:p.y,radius:42,life:.45,max:.45});burst(p.x,p.y,"#b8c8e8",9);}else{recordIncomingDamage(shot.sourceEnemyType||"bananinhaBoss",incoming*game.stats.resistance);p.hp-=incoming*game.stats.resistance;p.bottleSlowUntil=game.elapsed+2.6;p.blurUntil=game.elapsed+2.8;if(game.elapsed>=(p.bananinhaStunReadyAt||0)){p.stunnedUntil=Math.max(p.stunnedUntil||0,game.elapsed+.65);p.bananinhaStunReadyAt=game.elapsed+5;}triggerPlayerAction("hurt",.42,Math.atan2(p.y-shot.targetY,p.x-shot.targetX));burst(p.x,p.y,"#d59b71",15);playSnakeHitSound();}}}}
         return;
       }
       if (shot.fromEnemy) {
@@ -4158,8 +4158,8 @@ function updateSkills(dt) {
       const coinMax=Math.max(coinMin,Math.round(Number.isFinite(enemy.coinMax)?enemy.coinMax:coinMin));
       const rolledReward=Math.random()<coinChance?coinMin+Math.floor(Math.random()*(coinMax-coinMin+1)):0;
       const reward=rolledReward>0?Math.ceil(rolledReward*1.10):0;
-      if(reward>0)game.pickups.push({type:"coin",x:enemy.x,y:enemy.y,value:reward,r:10,life:18,maxLife:18});
-      game.pickups.push({type:"xp",x:enemy.x+7,y:enemy.y-7,value:enemy.xp,r:7,life:16,maxLife:16});
+      if(reward>0)game.pickups.push({type:"coin",x:enemy.x,y:enemy.y,value:reward,r:10,life:22.5,maxLife:22.5});
+      game.pickups.push({type:"xp",x:enemy.x+7,y:enemy.y-7,value:enemy.xp,r:7,life:20,maxLife:20});
       if(!enemy.boss&&game.player.hp<game.player.maxHp&&game.elapsed>=(game.nextHealDropAt||65)&&Math.random()<.16){
         game.pickups.push({type:"heal",x:enemy.x-8,y:enemy.y+12,value:10,r:11,life:22,maxLife:22});
         game.nextHealDropAt=game.elapsed+60+Math.random()*30;
