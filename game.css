@@ -3171,3 +3171,21 @@ body.adventure-themed-screen .wardrobe-entry-button:hover{filter:brightness(1.13
 .wardrobe-callout-icon>.wearable-icon-crop-small{width:27px;height:27px;border-radius:0}
 .wardrobe-detail-art>.wearable-icon-crop-small{width:54px;height:54px;border-radius:0}
 .wearable-hud-slot>span.wearable-icon-crop-small{width:18px;height:18px;border-radius:3px}
+
+
+/* Ícones recortados das quatro melhorias permanentes. */
+.permanent-upgrade-icon{
+  border-radius:6px;
+  overflow:hidden;
+  isolation:isolate;
+}
+.permanent-upgrade-icon img{
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  object-fit:cover!important;
+  object-position:50% 50%!important;
+  image-rendering:auto!important;
+}
