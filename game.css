@@ -3330,3 +3330,121 @@ body.adventure-themed-screen .map-card-cover.map-cover-gym{background-position:1
     aspect-ratio:16 / 9;
   }
 }
+
+
+/* Menu principal: preservar a proporção da arte e alinhar as áreas clicáveis aos seis botões. */
+@media(min-width:701px){
+  body.home-screen .game-menu.illustrated-menu{
+    width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    aspect-ratio:1640 / 920!important;
+    padding:0!important;
+  }
+}
+body.home-screen .game-menu.illustrated-menu .home-menu-controls-art{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:fill!important;
+  image-rendering:pixelated!important;
+  pointer-events:none!important;
+}
+body.home-screen .game-menu.illustrated-menu .home-menu-button{
+  left:3.2927%!important;
+  width:30.7317%!important;
+  height:8.3696%!important;
+}
+body.home-screen .game-menu.illustrated-menu .home-menu-button:nth-child(1){top:39.2391%!important}
+body.home-screen .game-menu.illustrated-menu .home-menu-button:nth-child(2){top:48.5870%!important}
+body.home-screen .game-menu.illustrated-menu .home-menu-button:nth-child(3){top:57.9348%!important}
+body.home-screen .game-menu.illustrated-menu .home-menu-button:nth-child(4){top:67.2826%!important}
+body.home-screen .game-menu.illustrated-menu .home-menu-button:nth-child(5){top:76.6304%!important}
+body.home-screen .game-menu.illustrated-menu .home-menu-button:nth-child(6){top:85.9783%!important}
+@media(max-width:700px){
+  body.home-screen .game-menu.illustrated-menu{
+    min-height:calc(100vh - 130px)!important;
+    height:auto!important;
+    aspect-ratio:auto!important;
+    padding:0!important;
+  }
+}
+
+/* Guarda-roupa: cada sprite ocupa uma área interna uniforme e permanece centralizado. */
+body.adventure-themed-screen .wardrobe-screen .wardrobe-item-icon,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-callout-icon,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-detail-art{
+  display:grid!important;
+  place-items:center!important;
+  flex-shrink:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+body.adventure-themed-screen .wardrobe-screen .wardrobe-item-icon>.wearable-icon-crop-small{
+  display:grid!important;
+  place-items:center!important;
+  width:35px!important;
+  height:35px!important;
+  min-width:35px!important;
+  min-height:35px!important;
+  max-width:35px!important;
+  max-height:35px!important;
+  margin:0 auto!important;
+  flex:0 0 35px!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .wardrobe-screen .wardrobe-callout-icon>.wearable-icon-crop-small{
+  display:grid!important;
+  place-items:center!important;
+  width:29px!important;
+  height:29px!important;
+  min-width:29px!important;
+  min-height:29px!important;
+  max-width:29px!important;
+  max-height:29px!important;
+  margin:0 auto!important;
+  flex:0 0 29px!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .wardrobe-screen .wardrobe-detail-art>.wearable-icon-crop-small{
+  display:grid!important;
+  place-items:center!important;
+  width:54px!important;
+  height:54px!important;
+  min-width:54px!important;
+  min-height:54px!important;
+  max-width:54px!important;
+  max-height:54px!important;
+  margin:0 auto!important;
+  flex:0 0 54px!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .wardrobe-screen .wardrobe-item-icon>.wearable-icon-crop-small img,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-callout-icon>.wearable-icon-crop-small img,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-detail-art>.wearable-icon-crop-small img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform:none!important;
+}
+
+/* Remover o espaçamento reservado aos símbolos das categorias agora que só há texto. */
+body.adventure-themed-screen .shop-tab{
+  justify-content:flex-start!important;
+  gap:5px!important;
+}
+body.adventure-themed-screen .shop-tab-copy{
+  display:grid!important;
+  width:100%!important;
+  min-width:0!important;
+}
+body.adventure-themed-screen .collection-tab{
+  grid-template-columns:minmax(0,1fr) auto!important;
+  gap:8px!important;
+}
