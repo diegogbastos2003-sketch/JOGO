@@ -493,78 +493,94 @@ body.adventure-themed-screen .prep-test-mode-toggle.is-on{
 @media(max-width:640px){body.adventure-themed-screen .prep-test-mode-toggle{min-width:0;max-width:none;width:100%}}
 
 
-/* Coleção: versões horizontais dos sprites, com o centro original preservado. */
+/* Coleção: ícones quadrados; somente as cartas de habilidade permanecem horizontais. */
 body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork){
-  width:100%!important;
-  height:auto!important;
-  min-height:82px!important;
-  aspect-ratio:2.25 / 1!important;
   display:grid!important;
   place-items:center!important;
   overflow:hidden!important;
 }
-body.adventure-themed-screen .collection-page .catalog-card-artwork>.attack-icon-crop-large,
-body.adventure-themed-screen .collection-page .catalog-card-artwork>.special-icon-crop-large,
-body.adventure-themed-screen .collection-page .catalog-card-artwork>.catalog-art.monster-icon-crop-large,
-body.adventure-themed-screen .collection-page .catalog-card-artwork>.catalog-art.wearable-icon-crop-large{
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.attack-icon-crop-large,
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.special-icon-crop-large,
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.catalog-art.monster-icon-crop-large{
   position:relative!important;
   inset:auto!important;
   display:grid!important;
   place-items:center!important;
-  width:100%!important;
-  height:100%!important;
+  width:112px!important;
+  height:112px!important;
   min-width:0!important;
   min-height:0!important;
-  max-width:none!important;
-  max-height:none!important;
-  aspect-ratio:2.25 / 1!important;
-  margin:0!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  aspect-ratio:1 / 1!important;
+  margin:0 auto!important;
   padding:0!important;
   border:0!important;
   border-radius:0!important;
   background:transparent!important;
   box-shadow:none!important;
   overflow:hidden!important;
+  flex:0 1 112px!important;
 }
-body.adventure-themed-screen .collection-page .catalog-card-artwork>.attack-icon-crop-large img,
-body.adventure-themed-screen .collection-page .catalog-card-artwork>.special-icon-crop-large img,
-body.adventure-themed-screen .collection-page .catalog-card-artwork>.catalog-art.monster-icon-crop-large img,
-body.adventure-themed-screen .collection-page .catalog-card-artwork>.catalog-art.wearable-icon-crop-large img{
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.attack-icon-crop-large img,
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.special-icon-crop-large img,
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.catalog-art.monster-icon-crop-large img{
   display:block!important;
   width:100%!important;
   height:100%!important;
-  min-width:0!important;
-  min-height:0!important;
   max-width:none!important;
   max-height:none!important;
   margin:0!important;
-  object-fit:cover!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform:none!important;
+}
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.catalog-art.wearable-icon-crop-large{
+  display:grid!important;
+  place-items:center!important;
+  width:64px!important;
+  height:64px!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  aspect-ratio:1 / 1!important;
+  margin:0 auto!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.wearable-icon-crop-large img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:contain!important;
   object-position:center center!important;
 }
+
+/* Painel de detalhes da coleção: mantém o mesmo recorte quadrado dos cartões. */
 body.adventure-themed-screen .collection-page .collection-detail-art{
   display:grid!important;
   place-items:center!important;
-  width:100%!important;
-  height:auto!important;
-  min-height:0!important;
-  aspect-ratio:2.25 / 1!important;
-  padding:0!important;
+  min-height:128px!important;
+  padding:8px!important;
   overflow:hidden!important;
 }
 body.adventure-themed-screen .collection-page .collection-detail-art>.attack-icon-crop-large,
 body.adventure-themed-screen .collection-page .collection-detail-art>.special-icon-crop-large,
-body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.monster-icon-crop-large,
-body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.wearable-icon-crop-large{
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.monster-icon-crop-large{
   display:grid!important;
   place-items:center!important;
-  width:100%!important;
-  height:100%!important;
+  width:112px!important;
+  height:112px!important;
   min-width:0!important;
   min-height:0!important;
-  max-width:none!important;
-  max-height:none!important;
-  aspect-ratio:2.25 / 1!important;
-  margin:0!important;
+  max-width:100%!important;
+  max-height:112px!important;
+  aspect-ratio:1 / 1!important;
+  margin:0 auto!important;
   padding:0!important;
   border:0!important;
   border-radius:0!important;
@@ -574,55 +590,7 @@ body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-ar
 }
 body.adventure-themed-screen .collection-page .collection-detail-art>.attack-icon-crop-large img,
 body.adventure-themed-screen .collection-page .collection-detail-art>.special-icon-crop-large img,
-body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.monster-icon-crop-large img,
-body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.wearable-icon-crop-large img{
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  min-width:0!important;
-  min-height:0!important;
-  max-width:none!important;
-  max-height:none!important;
-  margin:0!important;
-  object-fit:cover!important;
-  object-position:center center!important;
-}
-
-
-/* Loja: sprites dos monstros centralizados e sem legenda redundante. */
-body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art{
-  position:relative!important;
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:minmax(0,1fr)!important;
-  place-items:center!important;
-  align-content:center!important;
-  justify-content:center!important;
-  gap:0!important;
-  padding:2px!important;
-  box-sizing:border-box!important;
-  overflow:hidden!important;
-}
-body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>.monster-icon-crop-small{
-  position:relative!important;
-  inset:auto!important;
-  display:grid!important;
-  place-items:center!important;
-  width:100%!important;
-  height:100%!important;
-  min-width:0!important;
-  min-height:0!important;
-  max-width:100%!important;
-  max-height:100%!important;
-  margin:0!important;
-  flex:none!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  overflow:hidden!important;
-}
-body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>.monster-icon-crop-small img{
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.monster-icon-crop-large img{
   display:block!important;
   width:100%!important;
   height:100%!important;
@@ -630,42 +598,76 @@ body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>.monst
   max-height:none!important;
   margin:0!important;
   object-fit:contain!important;
-  object-position:50% 50%!important;
+  object-position:center center!important;
+  transform:none!important;
 }
-body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>small{
-  display:none!important;
-}
-
-/* Loja: amplia as melhorias permanentes sem deslocar o sprite na moldura. */
-body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art{
-  position:relative!important;
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.wearable-icon-crop-large{
   display:grid!important;
   place-items:center!important;
-  padding:1px!important;
-  gap:0!important;
-  overflow:hidden!important;
-  box-sizing:border-box!important;
-}
-body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art>.permanent-upgrade-icon{
-  position:absolute!important;
-  inset:1px!important;
-  display:block!important;
-  width:auto!important;
-  height:auto!important;
+  width:64px!important;
+  height:64px!important;
   min-width:0!important;
   min-height:0!important;
+  max-width:100%!important;
+  max-height:64px!important;
+  aspect-ratio:1 / 1!important;
+  margin:0 auto!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .collection-detail-art>.wearable-icon-crop-large img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
   max-width:none!important;
   max-height:none!important;
   margin:0!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+}
+
+/* Loja: moldura quadrada e arte centralizada, sem esticar os sprites. */
+body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art,
+body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art{
+  display:grid!important;
+  place-items:center!important;
+  width:60px!important;
+  height:60px!important;
+  min-width:60px!important;
+  min-height:60px!important;
+  max-width:60px!important;
+  max-height:60px!important;
+  padding:2px!important;
+  gap:0!important;
+  flex:0 0 60px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  line-height:0!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>.monster-icon-crop-small,
+body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art>.permanent-upgrade-icon{
+  position:relative!important;
+  inset:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  width:calc(100% - 8px)!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:50px!important;
+  max-height:50px!important;
+  aspect-ratio:1 / 1!important;
+  margin:0 auto!important;
   padding:0!important;
-  flex:none!important;
   border:0!important;
   border-radius:0!important;
   background:transparent!important;
   box-shadow:none!important;
   box-sizing:border-box!important;
   overflow:hidden!important;
+  flex:none!important;
 }
+body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>.monster-icon-crop-small img,
 body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art>.permanent-upgrade-icon img{
   display:block!important;
   width:100%!important;
@@ -673,41 +675,43 @@ body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art>.perma
   max-width:none!important;
   max-height:none!important;
   margin:0!important;
-  object-fit:cover!important;
-  object-position:50% 50%!important;
-  transform:scale(1.12)!important;
-  transform-origin:center center!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform:none!important;
 }
+body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>small,
 body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art>small{
   display:none!important;
 }
+@media(max-width:760px){
+  body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art,
+  body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art{
+    width:49px!important;height:49px!important;min-width:49px!important;min-height:49px!important;
+    max-width:49px!important;max-height:49px!important;flex:0 0 49px!important;
+  }
+}
+@media(max-width:390px){
+  body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art,
+  body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art{
+    width:41px!important;height:41px!important;min-width:41px!important;min-height:41px!important;
+    max-width:41px!important;max-height:41px!important;flex:0 0 41px!important;
+  }
+}
 
-/* O painel de detalhes mantém o mesmo alinhamento e usa uma arte maior. */
+/* Loja: a imagem no painel de detalhes também permanece quadrada e inteira. */
+body.adventure-themed-screen .shop-detail-art>.monster-icon-crop-large,
 body.adventure-themed-screen .shop-detail-art>.permanent-upgrade-icon{
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
   width:84px!important;
   height:84px!important;
   min-width:84px!important;
   min-height:84px!important;
+  max-width:100%!important;
+  max-height:84px!important;
+  aspect-ratio:1 / 1!important;
   margin:0 auto!important;
-}
-body.adventure-themed-screen .shop-detail-art>.permanent-upgrade-icon img{
-  transform:scale(1.08)!important;
-  transform-origin:center center!important;
-}
-
-
-/* Coleção: usa o novo retrato retangular dos nove monstros especiais sem esticar as laterais. */
-body.adventure-themed-screen .collection-page .catalog-art.monster-icon-collection-rect{
-  position:relative!important;
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  min-width:0!important;
-  min-height:0!important;
-  max-width:none!important;
-  max-height:none!important;
-  aspect-ratio:2.25 / 1!important;
-  margin:0!important;
   padding:0!important;
   border:0!important;
   border-radius:0!important;
@@ -715,21 +719,15 @@ body.adventure-themed-screen .collection-page .catalog-art.monster-icon-collecti
   box-shadow:none!important;
   overflow:hidden!important;
 }
-body.adventure-themed-screen .collection-page .catalog-art.monster-icon-collection-rect img{
+body.adventure-themed-screen .shop-detail-art>.monster-icon-crop-large img,
+body.adventure-themed-screen .shop-detail-art>.permanent-upgrade-icon img{
   display:block!important;
   width:100%!important;
   height:100%!important;
-  min-width:0!important;
-  min-height:0!important;
   max-width:none!important;
   max-height:none!important;
   margin:0!important;
   object-fit:contain!important;
   object-position:center center!important;
-}
-body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.monster-icon-collection-rect{
-  width:100%!important;
-  height:100%!important;
-  max-width:none!important;
-  max-height:none!important;
+  transform:none!important;
 }
