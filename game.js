@@ -833,7 +833,7 @@
     ignoradorBoss: { name: "O Ignorador", hp: 1645, speed: 52, damage: 10.15, coins: 375, coinChance: 1, coinMin: 325, coinMax: 425, xp: 270, r: 60, boss: true },
     uber: { name: "Uber", hp: 100, speed: 0, damage: 24, coins: 33, coinChance: 0.6, coinMin: 26, coinMax: 40, xp: 28, r: 34 },
     astigmatismo: { name: "Astigmatismo", hp: 118, speed: 47, damage: 16, coins: 83, coinChance: 0.8, coinMin: 65, coinMax: 100, xp: 36, r: 25 },
-    professor: { name: "Professor — Aspectos Biológicos", hp: 145, speed: 28, damage: 22, coins: 245, coinChance: 1, coinMin: 190, coinMax: 300, xp: 48, r: 28 },
+    professor: { name: "Professor — Aspectos Biológicos", hp: 87, speed: 28, damage: 22, coins: 245, coinChance: 1, coinMin: 190, coinMax: 300, xp: 48, r: 28 },
     zooLion: { name:"Leão",hp:115,speed:55,damage:17,coins:41,coinChance:0.65,coinMin:32,coinMax:50,xp:38,r:27,zooAnimal:true },
     zooMonkey: { name:"Macaco",hp:67.6,speed:66.95,damage:11,coins:11,coinChance:0.47,coinMin:8,coinMax:13,xp:23,r:18,zooAnimal:true },
     zooElephant: { name:"Elefante",hp:450,speed:34,damage:24,coins:113,coinChance:0.9,coinMin:85,coinMax:140,xp:68,r:42,zooAnimal:true },
