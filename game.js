@@ -1741,6 +1741,23 @@ function renderItemIcon(id,large){if(attackDefs[id])return renderAttackSprite(id
       layout+'<div class="shop-footnote"><span>✦</span> Compras e desbloqueios são salvos neste dispositivo.</div></section>';
   }
 
+  function renderMonsterCollectionArt(id){
+    const art={
+      zooLion:'<svg viewBox="0 0 64 64"><circle cx="32" cy="33" r="27" fill="#b9773c" stroke="#63412f" stroke-width="3"/><circle cx="32" cy="33" r="19" fill="#e4bd79" stroke="#815336" stroke-width="2"/><circle cx="14" cy="15" r="8" fill="#d79a52" stroke="#63412f" stroke-width="3"/><circle cx="50" cy="15" r="8" fill="#d79a52" stroke="#63412f" stroke-width="3"/><path d="M22 29h5m10 0h5M26 40q6 6 12 0" fill="none" stroke="#49352f" stroke-width="3" stroke-linecap="round"/><path d="M29 35l3 3 3-3" fill="#9b5a4b"/></svg>',
+      zooMonkey:'<svg viewBox="0 0 64 64"><circle cx="32" cy="31" r="22" fill="#916044" stroke="#503b36" stroke-width="3"/><circle cx="12" cy="29" r="9" fill="#b47a55" stroke="#503b36" stroke-width="3"/><circle cx="52" cy="29" r="9" fill="#b47a55" stroke="#503b36" stroke-width="3"/><ellipse cx="32" cy="38" rx="15" ry="11" fill="#e0b58b" stroke="#684b3d" stroke-width="2"/><circle cx="24" cy="28" r="3" fill="#28252b"/><circle cx="40" cy="28" r="3" fill="#28252b"/><path d="M27 42q5 4 10 0" fill="none" stroke="#6a4540" stroke-width="2.5"/></svg>',
+      zooElephant:'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="35" rx="22" ry="18" fill="#9aa6aa" stroke="#52636a" stroke-width="3"/><ellipse cx="12" cy="29" rx="10" ry="15" fill="#b4bfc1" stroke="#52636a" stroke-width="3"/><ellipse cx="52" cy="29" rx="10" ry="15" fill="#b4bfc1" stroke="#52636a" stroke-width="3"/><path d="M36 34q10 5 5 17-2 5-7 2" fill="none" stroke="#65787d" stroke-width="7" stroke-linecap="round"/><circle cx="24" cy="30" r="2.5" fill="#30383d"/></svg>',
+      bodybuilder:'<svg viewBox="0 0 64 64"><circle cx="32" cy="12" r="8" fill="#d9a783" stroke="#5d423c" stroke-width="2.5"/><path d="M22 23q10-6 20 0l5 23H17z" fill="#9f6d59" stroke="#4d3936" stroke-width="3"/><path d="M20 27Q7 17 7 30q0 8 12 10m25-13q13-10 13 3 0 8-12 10" fill="#c98e72" stroke="#4d3936" stroke-width="3"/><path d="M22 46l-4 12m24-12 4 12" stroke="#4d3936" stroke-width="5" stroke-linecap="round"/><path d="M25 30l7 5 7-5" fill="none" stroke="#f0c9a3" stroke-width="2"/></svg>',
+      bananinhaBoss:'<svg viewBox="0 0 64 64"><path d="M12 20q20-17 40 0l-4 29q-16 12-32 0z" fill="#a45a35" stroke="#57352f" stroke-width="3"/><path d="M21 18l-4-8 10 4 5-9 6 9 10-4-4 9" fill="#e7c17b" stroke="#765338" stroke-width="2.5"/><path d="M21 34h7m8 0h7m-14 9q5 5 10 0" stroke="#f7e8ca" stroke-width="3" stroke-linecap="round"/><path d="M23 52h18" stroke="#e9bd78" stroke-width="3"/></svg>',
+      handBoss:'<svg viewBox="0 0 64 64"><path d="M12 56q-6-9-7-22-1-8 6-9 6 0 8 10V12q0-7 6-7t6 7v20-25q0-7 6-7t6 7v26-19q0-7 6-7t6 7v24q6-11 11-6 4 4-1 13L54 60H24q-8 0-12-4z" fill="#c9907d" stroke="#553e42" stroke-width="3"/><path d="M17 43l8 7m9-17v11m10-10v11m9-4v10" stroke="#f3d0b9" stroke-width="2.5"/></svg>',
+      tsukiBoss:'<svg viewBox="0 0 64 64"><path d="M9 24L8 7l15 10q9-6 18 0L56 7l-2 19q5 27-22 31Q5 51 9 24z" fill="#85818d" stroke="#46434d" stroke-width="3"/><path d="M18 30l10 4m18-4-10 4" stroke="#f2d6b7" stroke-width="4" stroke-linecap="round"/><path d="M24 44l8-5 8 5" fill="none" stroke="#543e49" stroke-width="3"/><path d="M20 23l8 2m16-2-8 2" stroke="#d96c7e" stroke-width="3"/></svg>',
+      snakeQueenBoss:'<svg viewBox="0 0 64 64"><path d="M10 46q-6-23 12-30 17-7 29 6 10 12-1 27-13 15-31 3z" fill="#78965b" stroke="#3e5d46" stroke-width="3"/><path d="M18 18l-3-10 12 7 7-11 7 11 12-7-3 14" fill="#d6b76f" stroke="#5f4b3c" stroke-width="2.5"/><path d="M21 33l9 3m13-3-9 3" stroke="#f5e7bc" stroke-width="3"/><path d="M31 39q2 8 7 0" fill="none" stroke="#b94f63" stroke-width="3"/><circle cx="25" cy="32" r="2" fill="#292e2d"/><circle cx="41" cy="32" r="2" fill="#292e2d"/></svg>',
+      claustrophobiaBoss:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="18" fill="#766b98" stroke="#4c4167" stroke-width="3"/><circle cx="32" cy="32" r="26" fill="none" stroke="#c8b4e2" stroke-width="4" stroke-dasharray="12 5"/><path d="M22 30h20M22 38h20" stroke="#f0e4fa" stroke-width="3"/><path d="M32 3v9m0 40v9M3 32h9m40 0h9" stroke="#d9c5ed" stroke-width="3"/></svg>',
+      ignoradorBoss:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#37394c" stroke="#aaa7c0" stroke-width="4"/><path d="M17 18l30 0m-30 28h30" stroke="#686a7e" stroke-width="3"/><circle cx="23" cy="32" r="2.8" fill="#f0e8ff"/><circle cx="32" cy="32" r="2.8" fill="#f0e8ff"/><circle cx="41" cy="32" r="2.8" fill="#f0e8ff"/></svg>'
+    };
+    if(!art[id])return renderItemIcon(id,true);
+    return '<div class="catalog-art pixel-item-art pixel-item-art-'+id+'">'+art[id]+'</div>';
+  }
+
   function renderCollection() {
     const collectionEntries=[];
     function catalogCard(group,id,icon,name,description,tag,unknown,artwork,rarity){
@@ -1773,23 +1790,47 @@ function renderItemIcon(id,large){if(attackDefs[id])return renderAttackSprite(id
       return seen?catalogCard("skills","skill-"+id,"",item.name,item.desc,item.rarity.toUpperCase(),false,skillArtwork(id),item.rarity):
         catalogCard("skills","unknown-skill-"+id,"?","???","Descubra esta carta durante uma partida.","NÃO DESCOBERTO",true,null,"Comum");
     }).join("");
-    const known=["hand","onion","pickle","crowd"].concat(save.unlockedMonsters);
-    const monsters=known.map(function(id){
+    const monsterIds=["hand","onion","pickle","crowd","snake","soap","migraine","milk","fart","mosquito","mathematician","uber","astigmatismo","professor","zooLion","zooMonkey","zooElephant","bodybuilder","bananinhaBoss","handBoss","tsukiBoss","snakeQueenBoss","claustrophobiaBoss","ignoradorBoss"];
+    const monsterDescriptions={
+      hand:"Persegue e tenta agarrar Letilça.",
+      onion:"Avança pela areia e espalha espinhos.",
+      pickle:"Corre e salta na direção da protagonista.",
+      crowd:"Tenta cercar Letilça com várias criaturas.",
+      snake:"Cobra veloz que persegue Letilça e cospe veneno.",
+      soap:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento.",
+      migraine:"Persegue Letilça em zigue-zague. Ao encostar, causa dano e provoca distorção visual e enjoo.",
+      milk:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça.",
+      fart:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos.",
+      mosquito:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais.",
+      mathematician:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão.",
+      uber:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem.",
+      astigmatismo:"Uma criatura visualmente distorcida e difícil de distinguir.",
+      professor:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA.",
+      zooLion:"Leão do zoológico que persegue Letilça.",
+      zooMonkey:"Macaco do zoológico que persegue e ataca durante a partida.",
+      zooElephant:"Elefante do zoológico, grande e resistente.",
+      bodybuilder:"Adversário da academia, com força e resistência elevadas.",
+      bananinhaBoss:"Chefe Cachaça Bananinha, uma criatura enorme que avança contra Letilça.",
+      handBoss:"Chefe de grande porte que tenta agarrar Letilça.",
+      tsukiBoss:"Tsuki em sua forma furiosa, enfrentada como chefe.",
+      snakeQueenBoss:"A Rainha das Cobras, chefe do zoológico e ameaça de grande porte.",
+      claustrophobiaBoss:"Chefe que fecha progressivamente a arena, reduzindo o espaço seguro.",
+      ignoradorBoss:"Chefe conhecido como O Ignorador."
+    };
+    const monsters=monsterIds.map(function(id){
       const item=enemyDefs[id];if(!item)return "";
-      const descriptions={hand:"Persegue e tenta agarrar Letilça.",onion:"Avança pela areia e espalha espinhos.",pickle:"Corre e salta na direção da protagonista.",crowd:"Tenta cercar Letilça com várias criaturas."};
-      const description=descriptions[id]||(monsterShopDefs[id]&&monsterShopDefs[id].desc)||"Uma criatura da praia.";
+      const discovered=save.encounteredMonsters.includes(id);
+      if(!discovered)return catalogCard("monsters","unknown-monster-"+id,"?","???","Encontre este monstro visualmente em uma partida para revelar seu registro.","NÃO DESCOBERTO",true,null,"Comum");
+      const description=monsterDescriptions[id]||(monsterShopDefs[id]&&monsterShopDefs[id].desc)||"Criatura encontrada durante uma partida.";
       const rarity=(monsterShopDefs[id]&&monsterShopDefs[id].rarity)||item.rarity||"Comum";
-      return catalogCard("monsters","monster-"+id,"",item.name,description,"DESCOBERTO",false,renderItemIcon(id,true),rarity);
-    }).join("");
-    const unknownMonsters=Object.keys(monsterShopDefs).filter(function(id){return !save.unlockedMonsters.includes(id);}).map(function(id){
-      return catalogCard("monsters","unknown-monster-"+id,"?","???","Encontre ou desbloqueie esta criatura.","NÃO DESCOBERTO",true,null,"Comum");
+      return catalogCard("monsters","monster-"+id,"",item.name,description,"DESCOBERTO",false,renderMonsterCollectionArt(id),rarity);
     }).join("");
     const groups={
       wearables:{label:"Itens vestíveis",description:"Peças e acessórios encontrados nas partidas.",cards:wearables,count:wearableDefs.filter(function(item){return save.allWearablesMode||(save.discoveredWearables||[]).includes(item.id);}).length,total:wearableDefs.length,icon:"stat-wearable"},
       attacks:{label:"Ataques básicos",description:"Técnicas de combate que podem ser equipadas antes da partida.",cards:attacks,count:save.unlockedAttacks.length,total:Object.keys(attackDefs).length,icon:"stat-attack"},
       specials:{label:"Poderes especiais",description:"Habilidades ativáveis disponíveis no arsenal.",cards:specials,count:save.unlockedSpecials.length,total:Object.keys(specialDefs).length,icon:"stat-special"},
       skills:{label:"Cartas de habilidade",description:"Cartas descobertas durante as partidas. Cada ilustração representa o efeito que você pode evoluir.",cards:skills,count:Object.keys(skillDefs).filter(function(id){return save.discoveries.includes(id);}).length,total:Object.keys(skillDefs).length,icon:"stat-skill"},
-      monsters:{label:"Monstros",description:"Criaturas já encontradas na Praia do Sossego.",cards:monsters+unknownMonsters,count:4+save.unlockedMonsters.length,total:4+Object.keys(monsterShopDefs).length,icon:"stat-monster"}
+      monsters:{label:"Monstros",description:"Inimigos, criaturas de mapa e chefes encontrados nas partidas.",cards:monsters,count:save.encounteredMonsters.filter(function(id){return !!enemyDefs[id];}).length,total:Object.keys(enemyDefs).length,icon:"stat-monster"}
     };
     const tabs=[["wearables","Vestíveis","✿"],["attacks","Ataques","⚔"],["specials","Poderes","✦"],["skills","Cartas","✧"],["monsters","Monstros","☠"]];
     const nav=tabs.map(function(tab){
@@ -1818,7 +1859,7 @@ function renderItemIcon(id,large){if(attackDefs[id])return renderAttackSprite(id
     const progress=[
       {label:"Ataques básicos",count:save.unlockedAttacks.length,total:Object.keys(attackDefs).length,icon:""},
       {label:"Poderes especiais",count:save.unlockedSpecials.length,total:Object.keys(specialDefs).length,icon:"stat-special"},
-      {label:"Monstros",count:4+save.unlockedMonsters.length,total:4+Object.keys(monsterShopDefs).length,icon:""},
+      {label:"Monstros",count:save.encounteredMonsters.filter(function(id){return !!enemyDefs[id];}).length,total:Object.keys(enemyDefs).length,icon:""},
       {label:"Itens vestíveis",count:(save.discoveredWearables||[]).filter(function(id){return wearableDefs.some(function(item){return item.id===id;});}).length,total:wearableDefs.length,icon:"stat-wearable"},
       {label:"Habilidades",count:Object.keys(skillDefs).filter(function(id){return save.discoveries.includes(id);}).length,total:Object.keys(skillDefs).length,icon:"stat-skill"}
     ];
@@ -3011,7 +3052,6 @@ function updateSkills(dt) {
       for(const id of pool){roll-=weights[id]||1;if(roll<=0){type=id;break;}}
     }
     const def=enemyDefs[type];if(!def)return;
-    if(!save.encounteredMonsters.includes(type)){save.encounteredMonsters.push(type);persist();checkVoucherUnlocks();}
     const late=Math.max(0,t-1200),difficulty=(1+Math.max(0,t-35)/180)*Math.pow(1.045,late/60);
     let sx=game.player.x+Math.cos(angle)*radius,sy=game.player.y+Math.sin(angle)*radius;
     const edge=Math.hypot(sx/(BEACH.rx-90),sy/(BEACH.ry-90));if(edge>.9){sx*=.9/edge;sy*=.9/edge;}
@@ -5121,6 +5161,13 @@ function updateSkills(dt) {
   const drawEnemyWithoutTags=drawEnemy;
   drawEnemy=function(ctx,e,cx,cy){
     if(e&&e.type==="migraine")drawBrainEnemy(ctx,e,cx,cy);else drawEnemyWithoutTags(ctx,e,cx,cy);
+    if(e&&!e.dead&&game&&enemyDefs[e.type]){
+      const screenX=e.x-cx,screenY=e.y-cy,visibleRadius=(e.r||18)+10;
+      const onScreen=screenX+visibleRadius>=0&&screenX-visibleRadius<=game.width&&screenY+visibleRadius>=0&&screenY-visibleRadius<=game.height;
+      if(onScreen&&!save.encounteredMonsters.includes(e.type)){
+        save.encounteredMonsters.push(e.type);persist();checkVoucherUnlocks();
+      }
+    }
     if(e&&!e.dead&&game&&game.elapsed<(e.hitFlashUntil||0)){
       const x=e.x-cx,y=e.y-cy,remaining=(e.hitFlashUntil-game.elapsed)/.2;
       ctx.save();
