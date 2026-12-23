@@ -3975,7 +3975,7 @@ function updateSkills(dt) {
           incomingDamage=takeBossHit(enemy.type,attackType,rawDamage,cooldown);
         }else if(game.elapsed>p.hurtUntil)incomingDamage=enemy.damage;
         if(incomingDamage!==null){
-          if(enemy.type==="soap")p.soapSlowUntil=game.elapsed+1.6;
+          if(enemy.type==="soap")p.soapSlowUntil=game.elapsed+2.0;
           if(enemy.type==="milk")p.nauseaUntil=game.elapsed+2.4;
           if(enemy.type==="migraine"){p.blurUntil=game.elapsed+1.15;p.nauseaUntil=game.elapsed+.9;}
           recordIncomingDamage(enemy.type,incomingDamage*game.stats.resistance);
@@ -5728,7 +5728,7 @@ function updateSkills(dt) {
     game.enemies.forEach(function(e){
       if(e.dead||e.type!=="soap")return;
       if(game.elapsed>=(e.nextSoapBubbleAt||0)){
-        game.effects.push({type:"soapBubbleTrail",x:e.x,y:e.y,radius:42,life:4.05,max:4.05,phase:game.elapsed});
+        game.effects.push({type:"soapBubbleTrail",x:e.x,y:e.y,radius:48.3,life:4.66,max:4.66,phase:game.elapsed});
         e.nextSoapBubbleAt=game.elapsed+.38;
       }
     });
@@ -5865,7 +5865,7 @@ function updateSkills(dt) {
     oldDrawEffect(ctx,e,cx,cy);const x=e.x-cx,y=e.y-cy,progress=1-e.life/e.max;ctx.save();ctx.translate(x,y);
     if(e.type==="soapBubbleTrail"){
       const fade=Math.max(0,e.life/Math.max(.01,e.max||1)),time=game?game.elapsed:0;
-      const bubbles=[[-18,5,8],[0,-7,11],[20,8,6],[-4,17,5],[16,-16,5]];
+      const bubbles=[[-20.7,5.75,9.2],[0,-8.05,12.65],[23,9.2,6.9],[-4.6,19.55,5.75],[18.4,-18.4,5.75]];
       ctx.globalAlpha=.78*fade;
       bubbles.forEach(function(b,index){
         const drift=Math.sin(time*2.6+(e.phase||0)+index)*2;
