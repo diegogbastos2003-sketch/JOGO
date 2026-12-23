@@ -5669,7 +5669,7 @@ function updateSkills(dt) {
     game.enemies.forEach(function(e){
       if(e.dead||e.type!=="soap")return;
       if(game.elapsed>=(e.nextSoapBubbleAt||0)){
-        game.effects.push({type:"soapBubbleTrail",x:e.x,y:e.y,radius:42,life:1.35,max:1.35,phase:game.elapsed});
+        game.effects.push({type:"soapBubbleTrail",x:e.x,y:e.y,radius:42,life:4.05,max:4.05,phase:game.elapsed});
         e.nextSoapBubbleAt=game.elapsed+.38;
       }
     });
