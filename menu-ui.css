@@ -102,3 +102,19 @@ body.adventure-themed-screen .shop-card-art.has-attack-sprite .attack-icon-crop-
   display:block;width:100%;height:100%;object-fit:cover;object-position:center center;
 }
 body.adventure-themed-screen .shop-card-art.has-attack-sprite>small{display:none!important}
+
+/* Ajuste estrutural final: sprite grande ocupa integralmente a moldura do ataque na loja. */
+body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art{
+  position:relative!important;display:block!important;width:60px!important;height:62px!important;
+  min-width:60px!important;min-height:62px!important;padding:0!important;overflow:hidden!important;line-height:0!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art.has-attack-sprite>.attack-icon-crop-large{
+  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art.has-attack-sprite>.attack-icon-crop-large img{
+  display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  object-fit:cover!important;object-position:center!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art>small{display:none!important}
