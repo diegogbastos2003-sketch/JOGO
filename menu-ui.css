@@ -238,3 +238,34 @@ body.adventure-themed-screen .shop-card.shop-card-specials .shop-card-art:not(.h
   background:linear-gradient(145deg,#49304b,#211b2f)!important;
   color:#f4d9bd!important;font:700 36px/1 Georgia,serif!important;
 }
+
+
+/* Retratos dos 14 monstros básicos: recortes da grade 7×2, usados somente na interface. */
+body.adventure-themed-screen .monster-icon-crop{
+  position:relative;display:block;flex:0 0 auto;overflow:hidden;isolation:isolate;
+  background:linear-gradient(145deg,#2a1a31,#171321);
+}
+body.adventure-themed-screen .monster-icon-crop img{
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:cover;object-position:50% 50%;
+  image-rendering:auto!important;filter:none!important;
+  transform:none!important;animation:none!important;
+}
+body.adventure-themed-screen .monster-icon-placeholder{
+  display:block;width:100%;height:100%;
+  background:linear-gradient(145deg,#49304b,#211b2f);
+}
+body.adventure-themed-screen .catalog-card-artwork>.catalog-art.monster-icon-crop-large{
+  display:grid!important;place-items:center;width:100%;height:100%;margin:0;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;
+}
+body.adventure-themed-screen .catalog-card-artwork>.catalog-art.monster-icon-crop-large img{
+  display:block;width:100%;height:100%;max-width:112px;max-height:112px;
+  object-fit:cover!important;object-position:center!important;
+}
+body.adventure-themed-screen .shop-detail-art>.monster-icon-crop-large{
+  width:112px;height:112px;max-width:100%;margin:0 auto;
+  border:1px solid rgba(244,193,109,.35);border-radius:4px;
+  box-shadow:0 3px 0 rgba(28,14,30,.4);
+}
