@@ -2299,7 +2299,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     };
     const info = defs[id];
     const previousPrice = Math.round(info.base * Math.pow(1.55, level));
-    return Object.assign({}, info, { level: level, price: Math.round(previousPrice * 3) });
+    return Object.assign({}, info, { level: level, price: Math.round(previousPrice * 3 * 0.70) });
   }
 
   function renderShopCard(id, category) {
