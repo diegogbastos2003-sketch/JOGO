@@ -3258,7 +3258,3 @@ body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork>.s
 body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork>.skill-art.skill-art-sprite:after{
   display:none!important;
 }
-
-
-/* A arena usa o canvas nativo em alta definição; o pixel art fica nos sprites e efeitos. */
-.game-canvas{image-rendering:auto;}

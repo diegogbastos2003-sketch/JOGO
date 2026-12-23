@@ -67,7 +67,7 @@
       ".shop-coin-stamp",".shop-tab-number",".shop-tab-arrow",".prep-step",
       ".option-icon",".card-emoji",".shop-card-icon"
     ].join(",")).forEach(pixelateGlyph);
-    // SVGs de habilidades permanecem vetoriais para conservar os detalhes em alta definição.
+    root.querySelectorAll(".skill-art svg").forEach(pixelateSkillSvg);
     root.querySelectorAll(".skill-art-stat>span").forEach(pixelateGlyph);
   }
   if(window.MutationObserver){
@@ -532,7 +532,6 @@
       try {
         cropMonsterIconSheet(image);
         fillMonsterIconNodes();
-        if(window.BattlePixelArt)window.BattlePixelArt.setSpriteAssets(monsterIconSprites);
       } catch (error) {
         console.warn("Não foi possível fatiar a grade 7×2 dos monstros.", error);
       }
@@ -563,7 +562,6 @@
         if (!dataUrl.startsWith("data:image/webp")) dataUrl = tileCanvas.toDataURL("image/png");
         monsterIconSprites.zooLion = dataUrl;
         fillMonsterIconNodes();
-        if(window.BattlePixelArt)window.BattlePixelArt.setSpriteAssets(monsterIconSprites);
       } catch (error) {
         console.warn("Não foi possível preparar a arte do leão:", error);
       }
@@ -647,7 +645,6 @@
       try {
         cropEliteEnemyIconSheet(image);
         fillEliteEnemyIconNodes();
-        if(window.BattlePixelArt)window.BattlePixelArt.setSpriteAssets(eliteEnemyIconSprites);
       } catch (error) {
         console.warn("Não foi possível fatiar a grade 3×3 dos inimigos especiais.", error);
       }
@@ -4399,16 +4396,11 @@ function updateSkills(dt) {
   function drawGame() {
     if (!game) return;
     const ctx = game.ctx, w = game.width, h = game.height, p = game.player;
-    const dpr = game.dpr || 1;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,w,h);
-    ctx.imageSmoothingEnabled=true;
-    ctx.imageSmoothingQuality="high";
     const zoom=GAME_RENDER_ZOOM,camX=p.x-w/(2*zoom),camY=p.y-h/(2*zoom);
+    ctx.clearRect(0,0,w,h);
     ctx.save();ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-w/2,-h/2);
     drawBeach(ctx, w, h, camX, camY);
     drawMapClimateZones(ctx,camX,camY);
-    window.BattlePixelArt.drawGroundTexture(ctx,w,h,camX,camY,game.mapId);
     drawBeachProps(ctx, camX, camY, false);drawWearableWaterZones(ctx,camX,camY);
      if(game.claustroWalls&&game.claustroWalls.length)drawClaustrophobiaWall(ctx,camX,camY);
     const calmAuraLevel=game.skills.calmPatience||0;
@@ -4435,10 +4427,7 @@ function updateSkills(dt) {
     game.particles.forEach(function (particle) {
       ctx.globalAlpha = Math.max(0, particle.life / particle.max);
       ctx.fillStyle = particle.color;
-      const sx=Math.round((particle.x-camX)/4)*4,sy=Math.round((particle.y-camY)/4)*4;
-      const block=Math.max(2,Math.min(6,Math.round((particle.r||2)*1.8)));
-      ctx.fillRect(sx,sy,block,block);
-      if(block>=4){ctx.fillStyle="#fff0d8";ctx.fillRect(sx+2,sy-2,2,2);}
+      ctx.beginPath(); ctx.arc(particle.x - camX, particle.y - camY, particle.r, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
     });
     if (game.paused && !modalRoot.innerHTML) {
@@ -4464,7 +4453,6 @@ function updateSkills(dt) {
       ctx.fillRect(0,0,w,h);
       ctx.restore();
     }
-
   }
 
   function drawMapGround(ctx,w,h,camX,camY){
@@ -5757,28 +5745,28 @@ function updateSkills(dt) {
   }
   const drawEnemyWithoutTags=drawEnemy;
   drawEnemy=function(ctx,e,cx,cy){
-    if(!e||e.dead)return;
-    window.BattlePixelArt.drawEnemy(ctx,e,cx,cy,game);
-    drawMonsterSpeechBubble(ctx,e,cx,cy);
-    if(game&&enemyDefs[e.type]){
-      const screenX=e.x-cx,screenY=e.y-cy,visibleRadius=(e.r||18)+12;
+    if(e&&e.type==="migraine")drawBrainEnemy(ctx,e,cx,cy);else drawEnemyWithoutTags(ctx,e,cx,cy);
+    if(e&&!e.dead&&game&&enemyDefs[e.type]){
+      const screenX=e.x-cx,screenY=e.y-cy,visibleRadius=(e.r||18)+10;
       const onScreen=screenX+visibleRadius>=0&&screenX-visibleRadius<=game.width&&screenY+visibleRadius>=0&&screenY-visibleRadius<=game.height;
       if(onScreen&&!save.encounteredMonsters.includes(e.type)){
         save.encounteredMonsters.push(e.type);persist();checkVoucherUnlocks();
       }
     }
-    if(game&&game.elapsed<(e.hitFlashUntil||0)){
-      const x=Math.round((e.x-cx)/4)*4,y=Math.round((e.y-cy)/4)*4,remaining=(e.hitFlashUntil-game.elapsed)/.2;
-      ctx.save();ctx.globalAlpha=.55+Math.min(1,remaining)*.35;
-      ctx.fillStyle="#f17d91";
-      ctx.fillRect(x-(e.r||18)-3,y-2,4,4);ctx.fillRect(x+(e.r||18)-1,y-2,4,4);
-      ctx.fillRect(x-2,y-(e.r||18)-3,4,4);ctx.fillRect(x-2,y+(e.r||18)-1,4,4);
+    if(e&&!e.dead&&game&&game.elapsed<(e.hitFlashUntil||0)){
+      const x=e.x-cx,y=e.y-cy,remaining=(e.hitFlashUntil-game.elapsed)/.2;
+      ctx.save();
+      ctx.globalAlpha=.12+Math.min(1,remaining)*.13;
+      ctx.fillStyle="#e1324e";ctx.shadowColor="#ff405c";ctx.shadowBlur=15;
+      ctx.beginPath();ctx.arc(x,y,e.r+2,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=.48+Math.min(1,remaining)*.4;
+      ctx.strokeStyle="#ff5369";ctx.lineWidth=2.6;ctx.shadowBlur=12;
+      ctx.beginPath();ctx.arc(x,y,e.r+4,0,Math.PI*2);ctx.stroke();
       ctx.restore();
     }
   };
   drawProjectile=function(ctx,shot,cx,cy){
     oldDrawProjectile(ctx,shot,cx,cy);
-    window.BattlePixelArt.drawProjectileAccent(ctx,shot,cx,cy);
     if(shot.type==="monkeyPoop"){
       const x=shot.x-cx,y=shot.y-cy;
       ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));
@@ -5801,9 +5789,7 @@ function updateSkills(dt) {
     }
     if(shot.type==="professorFail"){const x=shot.x-cx,y=shot.y-cy;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.fillStyle="#fff8f6";ctx.strokeStyle="#9b4e68";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-37,-12,74,24,5);ctx.fill();ctx.stroke();ctx.fillStyle="#a12d4d";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("REPROVADA",0,1);ctx.restore();}else if(shot.type==="hairPellet"){const x=shot.x-cx,y=shot.y-cy;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.lineCap="round";ctx.shadowColor="#b98b78";ctx.shadowBlur=9;for(let i=0;i<3;i++){ctx.strokeStyle=i===1?"#f0d7c5":"#b88e7c";ctx.lineWidth=i===1?2.8:3.6;ctx.beginPath();ctx.moveTo(-11,i*2-2);ctx.quadraticCurveTo(-3,-7+i*3,4,1-i*2);ctx.quadraticCurveTo(9,5-i*2,14,i*2-2);ctx.stroke();}ctx.restore();}else if(shot.type==="guacamoleAvocado"){ctx.save();ctx.shadowColor="#8fbd59";ctx.shadowBlur=18;ctx.fillStyle="#386d3d";ctx.strokeStyle="#1d492c";ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(0,0,16,11,-.32,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#9fc96a";ctx.beginPath();ctx.ellipse(0,0,11.8,7.6,-.32,0,Math.PI*2);ctx.fill();ctx.fillStyle="#79502f";ctx.beginPath();ctx.ellipse(2,0,4.2,5.2,-.32,0,Math.PI*2);ctx.fill();ctx.fillStyle="rgba(255,255,230,.8)";ctx.beginPath();ctx.ellipse(-6,-3,3.2,1.7,-.4,0,Math.PI*2);ctx.fill();ctx.restore();}};
   drawEffect=function(ctx,e,cx,cy){
-    oldDrawEffect(ctx,e,cx,cy);
-    window.BattlePixelArt.drawEffectAccent(ctx,e,cx,cy,game);
-    const x=e.x-cx,y=e.y-cy,progress=1-e.life/e.max;ctx.save();ctx.translate(x,y);
+    oldDrawEffect(ctx,e,cx,cy);const x=e.x-cx,y=e.y-cy,progress=1-e.life/e.max;ctx.save();ctx.translate(x,y);
     if(e.type==="monkeyPoopWarning"){
       const pulse=.9+.14*Math.sin(game.elapsed*18);
       ctx.globalAlpha=.8*(e.life/e.max);ctx.strokeStyle="#f1d38c";ctx.lineWidth=2.5;
