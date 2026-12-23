@@ -3189,3 +3189,17 @@ body.adventure-themed-screen .wardrobe-entry-button:hover{filter:brightness(1.13
   object-position:50% 50%!important;
   image-rendering:auto!important;
 }
+
+
+/* Alinhamento interno: preserva a moldura dourada da preparação. */
+body.adventure-themed-screen .prep-control-icon>.permanent-upgrade-icon{
+  width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;
+  margin:0!important;padding:0!important;flex:none!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+body.adventure-themed-screen .prep-control-icon>.permanent-upgrade-icon img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;
+  margin:0!important;object-fit:cover!important;object-position:50% 50%!important;
+}
