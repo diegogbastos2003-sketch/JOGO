@@ -740,3 +740,40 @@ body.adventure-themed-screen .shop-detail-art>.permanent-upgrade-icon img{
     width:96px!important;height:96px!important;flex:0 1 96px!important;
   }
 }
+
+
+/* Detalhes das cartas: o quadro selecionado é quadrado, mesmo que o cartão da coleção seja horizontal. */
+body.adventure-themed-screen .collection-page .collection-detail-art>.skill-art.skill-art-sprite{
+  display:block!important;
+  position:relative!important;
+  width:112px!important;
+  height:112px!important;
+  min-width:112px!important;
+  min-height:112px!important;
+  max-width:100%!important;
+  max-height:112px!important;
+  aspect-ratio:1 / 1!important;
+  margin:0 auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .collection-detail-art>.skill-art.skill-art-sprite .skill-card-sprite-image{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+  transform:none!important;
+}
+@media(max-width:680px){
+  body.adventure-themed-screen .collection-page .collection-detail-art>.skill-art.skill-art-sprite{
+    width:96px!important;height:96px!important;min-width:96px!important;min-height:96px!important;max-height:96px!important;
+  }
+}
