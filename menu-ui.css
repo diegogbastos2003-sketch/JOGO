@@ -221,3 +221,20 @@ body.adventure-themed-screen .shop-card.shop-card-specials .shop-card-art.has-sp
   object-fit:cover!important;object-position:50% 50%!important;
 }
 body.adventure-themed-screen .shop-card.shop-card-specials .shop-card-art>small{display:none!important}
+
+
+/* Poder especial bloqueado: incógnita com o mesmo preenchimento dos ataques básicos. */
+body.adventure-themed-screen .shop-card.shop-card-specials .shop-card-art:not(.has-special-sprite){
+  position:relative!important;display:grid!important;place-items:center!important;
+  width:60px!important;height:62px!important;min-width:60px!important;min-height:62px!important;
+  padding:0!important;gap:0!important;overflow:hidden!important;line-height:0!important;
+  flex:0 0 60px!important;box-sizing:border-box!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-specials .shop-card-art:not(.has-special-sprite)>.pixel-mystery-icon{
+  display:grid!important;place-items:center!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;box-sizing:border-box!important;
+  border:0!important;border-radius:0!important;
+  background:linear-gradient(145deg,#49304b,#211b2f)!important;
+  color:#f4d9bd!important;font:700 36px/1 Georgia,serif!important;
+}
