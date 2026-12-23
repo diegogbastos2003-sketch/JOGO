@@ -118,3 +118,22 @@ body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art.has-att
   object-fit:cover!important;object-position:center!important;
 }
 body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art>small{display:none!important}
+
+/* Loja: arte dos nove ataques sempre visível, centralizada e sem legenda interna. */
+body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art.has-attack-sprite{
+  position:relative!important;display:grid!important;place-items:center!important;
+  width:60px!important;height:62px!important;min-width:60px!important;min-height:62px!important;
+  padding:0!important;gap:0!important;overflow:hidden!important;flex:0 0 60px!important;
+  box-sizing:border-box!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art.has-attack-sprite>.attack-icon-crop-large{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art.has-attack-sprite>.attack-icon-crop-large img{
+  display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  margin:0!important;object-fit:cover!important;object-position:50% 50%!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art.has-attack-sprite>small{display:none!important}
