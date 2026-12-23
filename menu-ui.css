@@ -44,3 +44,47 @@
 .menu-ui:not(.home-screen) #mainView img,.menu-ui:not(.home-screen) #modalRoot img{image-rendering:pixelated;image-rendering:crisp-edges;}
 @media(max-width:1000px){.menu-ui:not(.home-screen) .shop-main,.menu-ui:not(.home-screen) .collection-main{grid-template-columns:minmax(0,1fr);}.menu-ui:not(.home-screen) .shop-detail,.menu-ui:not(.home-screen) .collection-detail{position:static;}}
 @media(max-width:820px){.menu-ui:not(.home-screen) .shop-layout,.menu-ui:not(.home-screen) .collection-layout{grid-template-columns:minmax(0,1fr);}.menu-ui:not(.home-screen) .shop-sidebar,.menu-ui:not(.home-screen) .collection-sidebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}.menu-ui:not(.home-screen) .shop-sidebar-heading,.menu-ui:not(.home-screen) .collection-sidebar-title{grid-column:1/-1;}.menu-ui:not(.home-screen) .wearable-slots{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+
+/* Grade de ataques básicos: os nove recortes são gerados do arquivo original no carregamento. */
+body.adventure-themed-screen .attack-icon-crop{
+  position:relative;display:block;flex:0 0 auto;overflow:hidden;isolation:isolate;
+  background:linear-gradient(145deg,#2a1a31,#171321);
+}
+body.adventure-themed-screen .attack-icon-crop img{
+  display:block;width:100%;height:100%;object-fit:cover;
+  image-rendering:auto!important;image-rendering:smooth!important;
+  filter:none!important;transform:none!important;animation:none!important;
+}
+body.adventure-themed-screen .attack-icon-placeholder{
+  display:block;width:100%;height:100%;
+  background:linear-gradient(145deg,#49304b,#211b2f);
+}
+body.adventure-themed-screen .loadout-art{
+  width:70px;height:70px;aspect-ratio:1/1;
+}
+body.adventure-themed-screen .loadout-art .attack-icon-crop-small{
+  position:absolute;inset:3px;width:auto;height:auto;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body.adventure-themed-screen .loadout-art .attack-icon-crop-small+i{display:none!important}
+body.adventure-themed-screen .shop-card-art .attack-icon-crop-small{
+  width:42px;height:42px;border:1px solid rgba(255,218,173,.2);
+  border-radius:3px;box-shadow:none;
+}
+body.adventure-themed-screen .catalog-card-artwork>.attack-icon-crop-large{
+  width:112px;height:112px;max-width:100%;margin:0 auto;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;
+}
+body.adventure-themed-screen .shop-detail-art>.attack-icon-crop-large{
+  width:112px;height:112px;max-width:100%;margin:0 auto;
+  border:1px solid rgba(244,193,109,.35);border-radius:4px;
+  box-shadow:0 3px 0 rgba(28,14,30,.4);
+}
+body.adventure-themed-screen .attack-icon-crop-large img,
+body.adventure-themed-screen .attack-icon-crop-small img{object-fit:cover}
+@media(max-width:900px){
+  body.adventure-themed-screen .loadout-art{width:58px;height:58px}
+  body.adventure-themed-screen .loadout-art .attack-icon-crop-small{inset:2px}
+}
