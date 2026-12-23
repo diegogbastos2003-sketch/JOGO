@@ -523,71 +523,26 @@
     const height = image.naturalHeight || image.height;
     if (!width || !height) throw new Error("A grade dos inimigos especiais não possui dimensões válidas.");
 
-    const scanCanvas = document.createElement("canvas");
-    scanCanvas.width = width;
-    scanCanvas.height = height;
-    const scanContext = scanCanvas.getContext("2d", { willReadFrequently: true });
-    if (!scanContext) throw new Error("Não foi possível analisar a grade dos inimigos especiais.");
-    scanContext.drawImage(image, 0, 0, width, height);
-    const pixels = scanContext.getImageData(0, 0, width, height).data;
-
-    const edgeRadiusX = Math.max(24, Math.round(width * 0.025));
-    const edgeRadiusY = Math.max(24, Math.round(height * 0.025));
-    const dividerRadiusX = Math.round(width * 0.035);
-    const dividerRadiusY = Math.round(height * 0.035);
-
-    const leftBand = findAttackGridBand(pixels, width, height, "x", Math.round(width * 0.012), edgeRadiusX);
-    const rightBand = findAttackGridBand(pixels, width, height, "x", Math.round(width * 0.988), edgeRadiusX);
-    const topBand = findAttackGridBand(pixels, width, height, "y", Math.round(height * 0.012), edgeRadiusY);
-    const bottomBand = findAttackGridBand(pixels, width, height, "y", Math.round(height * 0.988), edgeRadiusY);
-    const verticalDividers = [1, 2].map(function(column) {
-      return findAttackGridBand(pixels, width, height, "x", Math.round(width * column / 3), dividerRadiusX);
-    });
-    const horizontalDividers = [1, 2].map(function(row) {
-      return findAttackGridBand(pixels, width, height, "y", Math.round(height * row / 3), dividerRadiusY);
-    });
-
-    const requiredBands = [leftBand, rightBand, topBand, bottomBand]
-      .concat(verticalDividers, horizontalDividers);
-    if (requiredBands.some(function(band) { return !band; })) {
-      throw new Error("Não foi possível localizar a borda externa e as quatro divisórias da grade 3×3.");
-    }
-
-    const safetyInset = Math.max(5, Math.round(Math.min(width, height) / 512));
-    const verticalBands = [leftBand].concat(verticalDividers, [rightBand]);
-    const horizontalBands = [topBand].concat(horizontalDividers, [bottomBand]);
-    const columns = [];
-    const rows = [];
-
-    for (let column = 0; column < 3; column++) {
-      columns.push([
-        verticalBands[column].end + 1 + safetyInset,
-        verticalBands[column + 1].start - safetyInset
-      ]);
-    }
-    for (let row = 0; row < 3; row++) {
-      rows.push([
-        horizontalBands[row].end + 1 + safetyInset,
-        horizontalBands[row + 1].start - safetyInset
-      ]);
-    }
-
-    const cellSizes = [];
-    rows.forEach(function(row) {
-      columns.forEach(function(column) {
-        cellSizes.push(Math.min(column[1] - column[0], row[1] - row[0]));
-      });
-    });
-    const cropSize = Math.floor(Math.min.apply(null, cellSizes));
+    // A arte é uma grade 3×3 de quadrados iguais. O recorte usa a dimensão nativa
+    // do arquivo, afastando-se das quatro divisórias e da moldura externa.
+    const cellWidth = width / 3;
+    const cellHeight = height / 3;
+    const insetX = Math.max(4, Math.round(cellWidth * 0.022));
+    const insetY = Math.max(4, Math.round(cellHeight * 0.022));
+    const usableWidth = cellWidth - insetX * 2;
+    const usableHeight = cellHeight - insetY * 2;
+    const cropSize = Math.floor(Math.min(usableWidth, usableHeight));
     if (!Number.isFinite(cropSize) || cropSize < 100) {
-      throw new Error("Os recortes da grade 3×3 ficaram menores que o esperado.");
+      throw new Error("As células quadradas da grade 3×3 ficaram menores que o esperado.");
     }
 
     ELITE_ENEMY_ICON_ORDER.forEach(function(id, index) {
-      const column = columns[index % 3];
-      const row = rows[Math.floor(index / 3)];
-      const sourceX = Math.round(column[0] + ((column[1] - column[0]) - cropSize) / 2);
-      const sourceY = Math.round(row[0] + ((row[1] - row[0]) - cropSize) / 2);
+      const column = index % 3;
+      const row = Math.floor(index / 3);
+      const cellLeft = column * cellWidth;
+      const cellTop = row * cellHeight;
+      const sourceX = Math.round(cellLeft + (cellWidth - cropSize) / 2);
+      const sourceY = Math.round(cellTop + (cellHeight - cropSize) / 2);
       const tileCanvas = document.createElement("canvas");
       tileCanvas.width = 512;
       tileCanvas.height = 512;
@@ -641,7 +596,7 @@
     image.onerror = function() {
       console.warn("Não foi possível carregar a grade de ícones dos inimigos especiais:", ELITE_ENEMY_ICON_SHEET);
     };
-    image.src = ELITE_ENEMY_ICON_SHEET;
+    image.src = ELITE_ENEMY_ICON_SHEET + "?v=20261223-elite-icons-v2";
   }
 
   preloadEliteEnemyIconSheet();
