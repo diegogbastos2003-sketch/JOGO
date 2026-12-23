@@ -1081,7 +1081,7 @@
   function getMapIndex(id){const index=mapDefs.findIndex(function(item){return item.id===id;});return Math.max(0,index);}
   function mapEnemyHpMultiplier(id){
     const values={beach:1,snow:1,farm:1.05,restaurant:1.10,zoo:1.15,gym:1.20};
-    return values[id]||1;
+    return (values[id]||1)*.9;
   }
   function mapEnemyDamageMultiplier(id){
     const values={beach:1,snow:1.05,farm:1.05,restaurant:1.10,zoo:1.10,gym:1.15};
@@ -2917,6 +2917,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       level: game.level
     };
     showModal('<div class="modal"><div class="eyebrow">Fim de partida</div><h2>Letilça foi vencida pelo caos.</h2><p>O importante é que ela voltou com mais experiência e algumas moedas para a próxima tentativa.</p><div class="run-summary"><div><small>Tempo sobrevivido</small><strong>' + result.time + '</strong></div><div><small>Monstros derrotados</small><strong>' + result.kills + '</strong></div><div><small>Moedas conquistadas</small><strong>' + result.coins + ' ✦</strong></div></div><p class="muted">Nível alcançado: ' + result.level + ' · Recorde: ' + formatTime(save.bestTime) + '</p>'+damageStatsMarkup()+'<div class="modal-actions"><button class="btn btn-secondary" data-modal-action="quit">Voltar ao início</button><button class="btn btn-primary" data-modal-action="retry">Jogar novamente</button></div></div>');
+     const resultBackdrop=modalRoot.querySelector(".modal-backdrop");
+     if(resultBackdrop)resultBackdrop.classList.add("run-result-backdrop");
     modalRoot.querySelectorAll("[data-modal-action]").forEach(function (button) {
       button.addEventListener("click", function () {
         if (button.dataset.modalAction === "quit") { stopGame(); setScreen("home"); }
@@ -3657,7 +3659,7 @@ function updateSkills(dt) {
     game.boss = game.enemies[game.enemies.length - 1];
     const def = enemyDefs[bossType];
     const roundScale = 1 + Math.floor((game.bossCount || 0) / 3) * 0.28;
-    game.boss.hp = def.hp * (1 + game.elapsed / 2000) * roundScale;
+    game.boss.hp = def.hp * (1 + game.elapsed / 2000) * roundScale * (game.mapEnemyHp||1);
     game.boss.maxHp = game.boss.hp;
     game.bossCount = (game.bossCount || 0) + 1;
     toast("CHEFE: " + def.name.toUpperCase() + "!");
