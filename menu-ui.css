@@ -1152,3 +1152,46 @@ body.adventure-themed-screen .collection-detail-art>.special-icon-crop-large img
   object-position:50% 50%!important;
   transform:none!important;
 }
+
+/* Detalhes das cartas de habilidade na coleção: preservar o formato horizontal 2,25:1. */
+body.adventure-themed-screen .collection-page .collection-detail-art:has(>.skill-art.skill-art-sprite){
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:none!important;
+  aspect-ratio:2.25 / 1!important;
+  padding:8px!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .collection-detail-art>.skill-art.skill-art-sprite{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:none!important;
+  aspect-ratio:2.25 / 1!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .collection-detail-art>.skill-art.skill-art-sprite .skill-card-sprite-image{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:fill!important;
+  object-position:center center!important;
+}
