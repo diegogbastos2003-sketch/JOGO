@@ -826,7 +826,7 @@
     mosquito: { name: "Pernilongo", hp: 16.25, speed: 106, damage: 7, coins: 7, coinChance: 0.43, coinMin: 5, coinMax: 8, xp: 12, r: 9 },
     mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 163, coinChance: 1, coinMin: 125, coinMax: 200, xp: 70, r: 25 },
     bananinhaBoss: { name: "Cachaça Bananinha", hp: 2730, speed: 46, damage: 30.6, coins: 325, coinChance: 1, coinMin: 275, coinMax: 375, xp: 280, r: 54, boss: true },
-    handBoss: { name: "Mão Gigante da Cosquinha", hp: 2800, speed: 58, damage: 24, coins: 238, coinChance: 1, coinMin: 200, coinMax: 275, xp: 150, r: 57, boss: true },
+    handBoss: { name: "Mão Gigante da Cosquinha", hp: 2100, speed: 58, damage: 24, coins: 238, coinChance: 1, coinMin: 200, coinMax: 275, xp: 150, r: 57, boss: true },
     tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 58, damage: 27, coins: 288, coinChance: 1, coinMin: 250, coinMax: 325, xp: 190, r: 46, boss: true, zooAnimal:true },
     snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30.6, coins: 350, coinChance: 1, coinMin: 300, coinMax: 400, xp: 230, r: 58, boss: true, zooAnimal:true },
     claustrophobiaBoss: { name: "Claustrofobia", hp: 5075, speed: 23.5, damage: 25, coins: 413, coinChance: 1, coinMin: 350, coinMax: 475, xp: 250, r: 58, boss: true },
