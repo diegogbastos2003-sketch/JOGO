@@ -3258,3 +3258,46 @@ body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork>.s
 body.adventure-themed-screen .catalog-card-artwork.catalog-card-skill-artwork>.skill-art.skill-art-sprite:after{
   display:none!important;
 }
+
+
+/* Resultado da partida: rolagem independente do documento em telas menores. */
+.modal-backdrop.run-result-backdrop{
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))!important;
+  box-sizing:border-box;
+}
+.modal-backdrop.run-result-backdrop>.modal{
+  flex:0 0 auto!important;
+  width:min(760px,100%)!important;
+  max-height:none!important;
+  height:auto!important;
+  margin:auto!important;
+}
+.modal-backdrop.run-result-backdrop .modal-actions{
+  position:sticky;
+  bottom:0;
+  z-index:3;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:9px;
+  margin-top:18px!important;
+  padding:12px 0 max(3px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(54,34,63,0),rgba(54,34,63,.98) 28%);
+}
+.modal-backdrop.run-result-backdrop .modal-actions .btn{min-height:44px}
+@media(max-width:600px){
+  .modal-backdrop.run-result-backdrop{
+    padding:max(8px,env(safe-area-inset-top)) 9px max(8px,env(safe-area-inset-bottom))!important;
+  }
+  .modal-backdrop.run-result-backdrop>.modal{padding:clamp(14px,4vw,18px)!important}
+  .modal-backdrop.run-result-backdrop .modal-actions{display:grid;grid-template-columns:1fr}
+  .modal-backdrop.run-result-backdrop .modal-actions .btn{width:100%}
+}
