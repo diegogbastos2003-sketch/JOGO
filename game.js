@@ -2325,6 +2325,63 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     return '<div class="catalog-art pixel-item-art pixel-item-art-'+id+'">'+art[id]+'</div>';
   }
 
+  // Gera uma versão horizontal dos sprites quadrados somente na Coleção.
+  // O quadrado original é desenhado no centro em escala 1:1; as laterais
+  // são preenchidas pela extensão dos pixels das bordas, sem tocar na arte.
+  function expandCollectionArtworkImage(img) {
+    if (!img || img.dataset.collectionExpanded === "true") return;
+    const expand = function() {
+      if (!img.isConnected || !img.closest(".collection-page") || img.dataset.collectionExpanded === "true") return;
+      const width = img.naturalWidth || 0;
+      const height = img.naturalHeight || 0;
+      if (!width || !height || Math.abs(width - height) > Math.max(width, height) * 0.015) return;
+
+      const expandedWidth = Math.round(height * 2.25);
+      const leftPadding = Math.floor((expandedWidth - width) / 2);
+      const rightPadding = expandedWidth - width - leftPadding;
+      const canvas = document.createElement("canvas");
+      canvas.width = expandedWidth;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.imageSmoothingEnabled = false;
+
+      if (leftPadding > 0) context.drawImage(img, 0, 0, 1, height, 0, 0, leftPadding, height);
+      context.drawImage(img, 0, 0, width, height, leftPadding, 0, width, height);
+      if (rightPadding > 0) context.drawImage(img, width - 1, 0, 1, height, leftPadding + width, 0, rightPadding, height);
+
+      let expandedSource;
+      try {
+        expandedSource = canvas.toDataURL("image/png");
+      } catch (error) {
+        console.warn("Não foi possível expandir a moldura da arte na Coleção.", error);
+        return;
+      }
+      img.dataset.collectionExpanded = "true";
+      img.src = expandedSource;
+    };
+    if (img.complete && img.naturalWidth) expand();
+    else img.addEventListener("load", expand, { once: true });
+  }
+
+  let collectionArtworkObserver = null;
+  function enableCollectionArtworkExpansion() {
+    const selector = ".catalog-card-artwork img, .collection-detail-art img";
+    if (!collectionArtworkObserver && typeof MutationObserver !== "undefined") {
+      collectionArtworkObserver = new MutationObserver(function(records) {
+        records.forEach(function(record) {
+          record.addedNodes.forEach(function(node) {
+            if (!node || node.nodeType !== 1) return;
+            if (node.matches && node.matches(selector)) expandCollectionArtworkImage(node);
+            if (node.querySelectorAll) node.querySelectorAll(selector).forEach(expandCollectionArtworkImage);
+          });
+        });
+      });
+      collectionArtworkObserver.observe(mainView, { childList: true, subtree: true });
+    }
+    mainView.querySelectorAll(".collection-page " + selector).forEach(expandCollectionArtworkImage);
+  }
+
   function renderCollection() {
     const collectionEntries=[];
     function catalogCard(group,id,icon,name,description,tag,unknown,artwork,rarity){
@@ -2421,6 +2478,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     mainView.innerHTML='<section class="page collection-page">'+
       '<header class="section-head"><div><div class="eyebrow">Arquivo de descobertas</div><h2>Coleção</h2><p>Consulte o que já foi encontrado e acompanhe o que ainda falta descobrir.</p></div><button class="back-link" data-action="go-home">← MENU</button></header>'+
       '<header class="collection-main-heading"><div><small>REGISTRO 0'+categoryIndex+'</small><h3>'+selected.label+'</h3><p>'+selected.description+'</p></div><div class="collection-count"><strong>'+selected.count+'</strong><span>de '+selected.total+' descobertos</span></div></header>'+layout+'</section>';
+    enableCollectionArtworkExpansion();
   }
   function renderStats() {
     const progress=[
