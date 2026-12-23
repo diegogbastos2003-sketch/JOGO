@@ -3076,3 +3076,23 @@ body.adventure-themed-screen .wardrobe-entry-button:hover{filter:brightness(1.13
   .wardrobe-character-halo{width:194px;height:300px}
   #wardrobeCharacterCanvas{width:216px;height:322px}
 }
+
+
+/* Sprites quadrados dos poderes especiais, recortados da grade 4×2 no carregamento. */
+.special-icon-crop{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;overflow:hidden;isolation:isolate;vertical-align:middle;
+  background:linear-gradient(145deg,#2a1a31,#171321);
+}
+.special-icon-crop img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
+  image-rendering:auto;filter:none!important;transform:none!important;animation:none!important;
+}
+.special-icon-placeholder{
+  display:block;width:100%;height:100%;
+  background:linear-gradient(145deg,#49304b,#211b2f);
+}
+.special-button>.special-icon-crop-small{
+  width:31px;height:31px;flex:0 0 31px;border:1px solid rgba(255,218,173,.24);
+  border-radius:2px;box-shadow:0 1px 0 rgba(30,14,28,.3);
+}
