@@ -137,3 +137,18 @@ body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art.has-att
   margin:0!important;object-fit:cover!important;object-position:50% 50%!important;
 }
 body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art.has-attack-sprite>small{display:none!important}
+
+
+/* Incógnita dos ataques bloqueados: preenche o interior da moldura dourada. */
+body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art:not(.has-attack-sprite){
+  display:grid!important;place-items:center!important;gap:0!important;padding:0!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art:not(.has-attack-sprite)>.pixel-mystery-icon{
+  display:grid!important;place-items:center!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;box-sizing:border-box!important;
+  border:0!important;border-radius:0!important;
+  background:linear-gradient(145deg,#49304b,#211b2f)!important;
+  color:#f4d9bd!important;font:700 36px/1 Georgia,serif!important;
+}
