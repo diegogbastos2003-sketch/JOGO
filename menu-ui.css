@@ -88,3 +88,17 @@ body.adventure-themed-screen .attack-icon-crop-small img{object-fit:cover}
   body.adventure-themed-screen .loadout-art{width:58px;height:58px}
   body.adventure-themed-screen .loadout-art .attack-icon-crop-small{inset:2px}
 }
+
+/* Na loja, os ícones dos ataques ocupam todo o quadro, seguindo a proporção da preparação. */
+body.adventure-themed-screen .shop-card-art.has-attack-sprite{
+  position:relative;display:grid;place-items:center;gap:0;padding:0;overflow:hidden;
+}
+body.adventure-themed-screen .shop-card-art.has-attack-sprite .attack-icon-crop-small{
+  position:absolute;inset:0;width:auto;height:auto;flex:1 1 auto;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;
+}
+body.adventure-themed-screen .shop-card-art.has-attack-sprite .attack-icon-crop-small img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center center;
+}
+body.adventure-themed-screen .shop-card-art.has-attack-sprite>small{display:none!important}
