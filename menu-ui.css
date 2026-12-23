@@ -694,3 +694,42 @@ body.adventure-themed-screen .shop-detail-art>.permanent-upgrade-icon img{
   transform:scale(1.08)!important;
   transform-origin:center center!important;
 }
+
+
+/* Coleção: usa o novo retrato retangular dos nove monstros especiais sem esticar as laterais. */
+body.adventure-themed-screen .collection-page .catalog-art.monster-icon-collection-rect{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:2.25 / 1!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .catalog-art.monster-icon-collection-rect img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+}
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.monster-icon-collection-rect{
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+}
