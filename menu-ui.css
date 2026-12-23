@@ -152,3 +152,51 @@ body.adventure-themed-screen .shop-card.shop-card-attacks .shop-card-art:not(.ha
   background:linear-gradient(145deg,#49304b,#211b2f)!important;
   color:#f4d9bd!important;font:700 36px/1 Georgia,serif!important;
 }
+
+
+/* Ícones dos poderes especiais: mesmo tratamento de recorte dos ataques básicos. */
+body.adventure-themed-screen .special-icon-crop{
+  position:relative;display:block;flex:0 0 auto;overflow:hidden;isolation:isolate;
+  background:linear-gradient(145deg,#2a1a31,#171321);
+}
+body.adventure-themed-screen .special-icon-crop img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
+  image-rendering:auto!important;image-rendering:smooth!important;
+  filter:none!important;transform:none!important;animation:none!important;
+}
+body.adventure-themed-screen .special-icon-placeholder{
+  display:block;width:100%;height:100%;
+  background:linear-gradient(145deg,#49304b,#211b2f);
+}
+body.adventure-themed-screen .loadout-art .special-icon-crop-small{
+  position:absolute;inset:3px;width:auto;height:auto;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body.adventure-themed-screen .loadout-art .special-icon-crop-small+i{display:none!important}
+body.adventure-themed-screen .shop-card-art .special-icon-crop-small{
+  width:42px;height:42px;border:1px solid rgba(255,218,173,.2);
+  border-radius:3px;box-shadow:none;
+}
+body.adventure-themed-screen .catalog-card-artwork>.special-icon-crop-large{
+  width:112px;height:112px;max-width:100%;margin:0 auto;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;
+}
+body.adventure-themed-screen .shop-detail-art>.special-icon-crop-large{
+  width:112px;height:112px;max-width:100%;margin:0 auto;
+  border:1px solid rgba(244,193,109,.35);border-radius:4px;
+  box-shadow:0 3px 0 rgba(28,14,30,.4);
+}
+body.adventure-themed-screen .special-icon-crop-large img,
+body.adventure-themed-screen .special-icon-crop-small img{object-fit:cover}
+@media(max-width:900px){
+  body.adventure-themed-screen .loadout-art .special-icon-crop-small{inset:2px}
+}
+body.game-active .special-button>.special-icon-crop-small{
+  width:31px;height:31px;flex:0 0 31px;
+}
+@media(max-width:700px){
+  body.game-active .special-button.special-button-overlay>.special-icon-crop-small{
+    width:20px;height:20px;flex-basis:20px;
+  }
+}
