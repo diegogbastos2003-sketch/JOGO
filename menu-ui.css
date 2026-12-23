@@ -1019,3 +1019,136 @@ body.adventure-themed-screen .reroll-clock-card .muted{
   body.adventure-themed-screen .reroll-clock-card{padding:20px 16px 16px!important}
   body.adventure-themed-screen .reroll-clock-card .clock-face{width:164px!important;height:164px!important}
 }
+
+/* Normalização final dos ícones da loja e da coleção:
+   todos os sprites ocupam a área útil da moldura e ficam alinhados pelo centro. */
+body.adventure-themed-screen .shop-card .shop-card-art{
+  position:relative!important;
+  display:grid!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  place-items:center!important;
+  gap:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>.monster-icon-crop-small,
+body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art>.permanent-upgrade-icon{
+  position:absolute!important;
+  inset:3px!important;
+  display:grid!important;
+  place-items:center!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:1/1!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  flex:none!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .shop-card.shop-card-monsters .shop-card-art>.monster-icon-crop-small img,
+body.adventure-themed-screen .shop-card.shop-card-upgrades .shop-card-art>.permanent-upgrade-icon img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:50% 50%!important;
+  transform:none!important;
+}
+body.adventure-themed-screen .shop-detail-art>.monster-icon-crop-large,
+body.adventure-themed-screen .shop-detail-art>.permanent-upgrade-icon{
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  width:112px!important;
+  height:112px!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  aspect-ratio:1/1!important;
+  margin:0 auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+body.adventure-themed-screen .shop-detail-art>.monster-icon-crop-large img,
+body.adventure-themed-screen .shop-detail-art>.permanent-upgrade-icon img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:50% 50%!important;
+  transform:none!important;
+}
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.catalog-art.wearable-icon-crop-large,
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.wearable-icon-crop-large{
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  width:112px!important;
+  height:112px!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  aspect-ratio:1/1!important;
+  margin:0 auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  flex:none!important;
+}
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.catalog-art.wearable-icon-crop-large img,
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.wearable-icon-crop-large img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:50% 50%!important;
+  transform:none!important;
+}
+body.adventure-themed-screen .shop-card-art>.attack-icon-crop-large img,
+body.adventure-themed-screen .shop-card-art>.special-icon-crop-large img,
+body.adventure-themed-screen .shop-detail-art>.attack-icon-crop-large img,
+body.adventure-themed-screen .shop-detail-art>.special-icon-crop-large img,
+body.adventure-themed-screen .catalog-card-artwork:not(.catalog-card-skill-artwork)>.attack-icon-crop-large img,
+body.adventure-themed-screen .catalog-card-artwork:not(.catalog-card-skill-artwork)>.special-icon-crop-large img,
+body.adventure-themed-screen .collection-detail-art>.attack-icon-crop-large img,
+body.adventure-themed-screen .collection-detail-art>.special-icon-crop-large img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:50% 50%!important;
+  transform:none!important;
+}
