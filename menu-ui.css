@@ -491,3 +491,99 @@ body.adventure-themed-screen .prep-test-mode-toggle.is-on{
   box-shadow:0 0 0 1px rgba(242,200,121,.16),inset 0 1px 0 rgba(255,245,220,.12);
 }
 @media(max-width:640px){body.adventure-themed-screen .prep-test-mode-toggle{min-width:0;max-width:none;width:100%}}
+
+
+/* Coleção: versões horizontais dos sprites, com o centro original preservado. */
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork){
+  width:100%!important;
+  height:auto!important;
+  min-height:82px!important;
+  aspect-ratio:2.25 / 1!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .catalog-card-artwork>.attack-icon-crop-large,
+body.adventure-themed-screen .collection-page .catalog-card-artwork>.special-icon-crop-large,
+body.adventure-themed-screen .collection-page .catalog-card-artwork>.catalog-art.monster-icon-crop-large,
+body.adventure-themed-screen .collection-page .catalog-card-artwork>.catalog-art.wearable-icon-crop-large{
+  position:relative!important;
+  inset:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:2.25 / 1!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .catalog-card-artwork>.attack-icon-crop-large img,
+body.adventure-themed-screen .collection-page .catalog-card-artwork>.special-icon-crop-large img,
+body.adventure-themed-screen .collection-page .catalog-card-artwork>.catalog-art.monster-icon-crop-large img,
+body.adventure-themed-screen .collection-page .catalog-card-artwork>.catalog-art.wearable-icon-crop-large img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+}
+body.adventure-themed-screen .collection-page .collection-detail-art{
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:2.25 / 1!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .collection-detail-art>.attack-icon-crop-large,
+body.adventure-themed-screen .collection-page .collection-detail-art>.special-icon-crop-large,
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.monster-icon-crop-large,
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.wearable-icon-crop-large{
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:2.25 / 1!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .collection-detail-art>.attack-icon-crop-large img,
+body.adventure-themed-screen .collection-page .collection-detail-art>.special-icon-crop-large img,
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.monster-icon-crop-large img,
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.wearable-icon-crop-large img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+}
