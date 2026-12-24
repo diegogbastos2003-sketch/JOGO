@@ -4162,7 +4162,7 @@ function updateSkills(dt) {
       const rolledReward=Math.random()<coinChance?coinMin+Math.floor(Math.random()*(coinMax-coinMin+1)):0;
       const reward=rolledReward>0?Math.ceil(rolledReward*1.10):0;
       if(reward>0)game.pickups.push({type:"coin",x:enemy.x,y:enemy.y,value:reward,r:10,life:22.5,maxLife:22.5});
-      game.pickups.push({type:"xp",x:enemy.x+7,y:enemy.y-7,value:enemy.xp*.5*(save.activeUpgrades.xp?1+(save.upgrades.xp||0)*.10:1),r:7,life:20,maxLife:20});
+      game.pickups.push({type:"xp",x:enemy.x+7,y:enemy.y-7,value:enemy.xp*.375*(save.activeUpgrades.xp?1+(save.upgrades.xp||0)*.10:1),r:7,life:20,maxLife:20});
       if(!enemy.boss&&game.player.hp<game.player.maxHp&&game.elapsed>=(game.nextHealDropAt||65)&&Math.random()<.16){
         game.pickups.push({type:"heal",x:enemy.x-8,y:enemy.y+12,value:10,r:11,life:22,maxLife:22});
         game.nextHealDropAt=game.elapsed+60+Math.random()*30;
