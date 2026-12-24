@@ -1557,3 +1557,77 @@ body.adventure-themed-screen .loadout-copy>p{
   -webkit-line-clamp:3;
   line-height:1.35;
 }
+
+
+/* Preparação: destaque rosa para seleção e cinza para opções inativas. */
+body.adventure-themed-screen button.map-choice:not(.is-selected):not(.is-locked){
+  border:2px solid #85838d!important;
+  background:linear-gradient(145deg,#55545e,#393943)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),3px 4px 0 #25232c!important;
+  color:#e2e0e6!important;
+}
+body.adventure-themed-screen button.map-choice:not(.is-selected):not(.is-locked) .map-card-copy small,
+body.adventure-themed-screen button.map-choice:not(.is-selected):not(.is-locked) .map-card-copy strong,
+body.adventure-themed-screen button.map-choice:not(.is-selected):not(.is-locked) .map-card-copy>span,
+body.adventure-themed-screen button.map-choice:not(.is-selected):not(.is-locked) .map-card-copy em,
+body.adventure-themed-screen button.map-choice:not(.is-selected):not(.is-locked) .map-select-state{
+  color:#e0dee5!important;
+}
+body.adventure-themed-screen button.map-choice:not(.is-selected):not(.is-locked) .map-select-state{
+  border-color:#92909a!important;
+  background:#45444e!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+body.adventure-themed-screen button.map-choice.is-selected{
+  border:4px solid #ff8fc5!important;
+  background:linear-gradient(145deg,#a83f78,#6c315f)!important;
+  box-shadow:inset 0 0 0 2px rgba(255,235,247,.22),0 0 0 2px #321a32,
+    0 0 20px rgba(255,105,180,.34),4px 5px 0 #21101f!important;
+}
+body.adventure-themed-screen button.map-choice.is-selected .map-select-state.is-selected{
+  border:2px solid #ffd3e8!important;
+  background:linear-gradient(180deg,#ffb4d8,#ed75b1)!important;
+  color:#542342!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 #48213f,
+    0 0 12px rgba(255,129,190,.28)!important;
+}
+body.adventure-themed-screen .loadout-choice:not(.is-selected){
+  border:2px solid #777680!important;
+  background:linear-gradient(145deg,#50505a,#34343e)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),3px 4px 0 #24232c!important;
+}
+body.adventure-themed-screen .loadout-choice:not(.is-selected) .loadout-art{
+  border-color:rgba(210,210,220,.34)!important;
+  background:linear-gradient(145deg,#696873,#3b3b45)!important;
+}
+body.adventure-themed-screen .loadout-choice:not(.is-selected) .loadout-copy small,
+body.adventure-themed-screen .loadout-choice:not(.is-selected) .loadout-copy strong,
+body.adventure-themed-screen .loadout-choice:not(.is-selected) .loadout-copy p{
+  color:#dedce4!important;
+}
+body.adventure-themed-screen .loadout-choice:not(.is-selected) .loadout-equip{
+  border:1px solid #92909a!important;
+  background:linear-gradient(145deg,#66656e,#44434d)!important;
+  color:#f0eef3!important;
+}
+body.adventure-themed-screen .loadout-choice.is-selected{
+  border:2px solid #ff8fc5!important;
+  background:linear-gradient(110deg,rgba(189,67,130,.88),rgba(105,43,91,.96))!important;
+  box-shadow:inset 0 0 0 2px rgba(255,231,245,.15),0 0 0 1px #ed75b1,
+    0 0 17px rgba(255,105,180,.2),3px 4px 0 #281426!important;
+}
+body.adventure-themed-screen .loadout-choice.is-selected .loadout-art{
+  border-color:#ffc1df!important;
+  background:linear-gradient(145deg,#b95b91,#71345f)!important;
+}
+body.adventure-themed-screen .loadout-choice.is-selected .loadout-equip{
+  border:1px solid #ffd2e8!important;
+  background:linear-gradient(145deg,#ffb4d8,#ed75b1)!important;
+  color:#542342!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important;
+}
+body.adventure-themed-screen button.map-choice:not(.is-selected):not(.is-locked):hover,
+body.adventure-themed-screen .loadout-choice:not(.is-selected):hover{
+  border-color:#aaa8b2!important;
+  background:linear-gradient(145deg,#60606a,#41414b)!important;
+}
