@@ -1437,7 +1437,7 @@
     try{localStorage.setItem(AUDIO_PREFERENCES_KEY,JSON.stringify({effects:effectsEnabled,music:musicEnabled}));}catch(_){}
   }
   const initialAudioPreferences=loadAudioPreferences();
-  let audioContext=null,effectsEnabled=initialAudioPreferences.effects,musicEnabled=initialAudioPreferences.music,enemyDeathSoundNextAt=0,musicTimer=null,musicGain=null,musicBarIndex=0;
+  let audioContext=null,effectsEnabled=initialAudioPreferences.effects,musicEnabled=initialAudioPreferences.music,enemyDeathSoundNextAt=0,musicTimer=null,musicGain=null,musicBarIndex=0,musicMode=null;
   function ensureAudio(){
     if(!effectsEnabled&&!musicEnabled)return;
     const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
@@ -1472,14 +1472,53 @@
     {root:87.31,chord:[174.61,220,261.63],melody:[392,523.25,587.33,523.25,440,523.25,659.25,587.33,523.25,440,392,349.23,392,440,392,null]},
     {root:98,chord:[196,246.94,293.66],melody:[493.88,587.33,659.25,587.33,523.25,587.33,783.99,659.25,587.33,523.25,493.88,440,493.88,523.25,493.88,null]}
   ];
+  // Tema original de batalha: harmonia menor, baixo pulsante e melodia em registro alto.
+  const bossMusicBars=[
+    {root:73.42,chord:[146.83,174.61,220,293.66],melody:[587.33,698.46,783.99,880,783.99,698.46,587.33,523.25,587.33,698.46,880,1046.5,880,783.99,698.46,null]},
+    {root:65.41,chord:[130.81,164.81,196,261.63],melody:[523.25,659.25,783.99,659.25,587.33,659.25,783.99,880,783.99,659.25,587.33,523.25,493.88,523.25,659.25,null]},
+    {root:87.31,chord:[174.61,220,261.63,349.23],melody:[698.46,783.99,880,1046.5,987.77,880,783.99,698.46,659.25,698.46,783.99,880,1046.5,987.77,880,null]},
+    {root:98,chord:[196,246.94,293.66,392],melody:[783.99,880,987.77,1174.66,1046.5,987.77,880,783.99,698.46,783.99,880,987.77,1174.66,1046.5,987.77,null]}
+  ];
   function scheduleBackgroundMusicBar(){
     if(!musicEnabled||!game||!game.running||!audioContext||!musicGain){stopBackgroundMusic();return;}
-    const pattern=backgroundMusicBars[musicBarIndex%backgroundMusicBars.length],start=audioContext.currentTime+.08,step=.24;
-    [0,8].forEach(function(index){pattern.chord.forEach(function(freq,i){scheduleMusicTone(freq,start+index*step,1.45,.018+(i===0?.006:0),"sine");});});
-    [0,4,8,12].forEach(function(index,i){scheduleMusicTone(pattern.root*(i%2?1.5:2),start+index*step,.42,.075,"sine");});
-    pattern.melody.forEach(function(freq,index){if(!freq)return;const when=start+index*step;scheduleMusicTone(freq,when,.19,.09,"triangle");scheduleMusicTone(freq*2,when+.012,.12,.018,"sine");});
-    musicBarIndex=(musicBarIndex+1)%backgroundMusicBars.length;
-    musicTimer=window.setTimeout(scheduleBackgroundMusicBar,step*16*1000-40);
+    const bossActive=!!(game.boss&&!game.boss.dead);
+    const nextMode=bossActive?"boss":"normal";
+    const patterns=bossActive?bossMusicBars:backgroundMusicBars;
+    if(musicMode!==nextMode){
+      musicMode=nextMode;
+      musicBarIndex=0;
+      const now=audioContext.currentTime;
+      musicGain.gain.cancelScheduledValues(now);
+      musicGain.gain.setTargetAtTime(bossActive?.33:.28,now,.35);
+    }
+    const pattern=patterns[musicBarIndex%patterns.length],start=audioContext.currentTime+.08;
+    if(bossActive){
+      const step=.18;
+      [0,4,8,12].forEach(function(index){
+        pattern.chord.forEach(function(freq,i){
+          scheduleMusicTone(freq,start+index*step,.88,.025+(i===0?.008:0),i===2?"sawtooth":"triangle");
+        });
+      });
+      [0,4,8,12].forEach(function(index,i){
+        scheduleMusicTone(pattern.root*(i%2?1:0.5),start+index*step,.52,.095,"sine");
+      });
+      for(let index=0;index<16;index++){
+        scheduleMusicTone(pattern.chord[index%pattern.chord.length],start+index*step,.16,.026,"triangle");
+      }
+      pattern.melody.forEach(function(freq,index){
+        if(!freq)return;
+        const when=start+index*step;
+        scheduleMusicTone(freq,when,.17,.095,"sawtooth");
+        scheduleMusicTone(freq*2,when+.012,.13,.022,"triangle");
+      });
+    }else{
+      const step=.24;
+      [0,8].forEach(function(index){pattern.chord.forEach(function(freq,i){scheduleMusicTone(freq,start+index*step,1.45,.018+(i===0?.006:0),"sine");});});
+      [0,4,8,12].forEach(function(index,i){scheduleMusicTone(pattern.root*(i%2?1.5:2),start+index*step,.42,.075,"sine");});
+      pattern.melody.forEach(function(freq,index){if(!freq)return;const when=start+index*step;scheduleMusicTone(freq,when,.19,.09,"triangle");scheduleMusicTone(freq*2,when+.012,.12,.018,"sine");});
+    }
+    musicBarIndex=(musicBarIndex+1)%patterns.length;
+    musicTimer=window.setTimeout(scheduleBackgroundMusicBar,(bossActive?.18:.24)*16*1000-40);
   }
   function startBackgroundMusic(){
     if(!musicEnabled||!game||!game.running||!audioContext||musicTimer!==null)return;
@@ -1489,6 +1528,7 @@
   }
   function stopBackgroundMusic(){
     if(musicTimer!==null){window.clearTimeout(musicTimer);musicTimer=null;}
+    musicMode=null;
     if(musicGain&&audioContext){
       const oldGain=musicGain;musicGain=null;const now=audioContext.currentTime;
       try{oldGain.gain.cancelScheduledValues(now);oldGain.gain.setValueAtTime(Math.max(.0001,oldGain.gain.value),now);oldGain.gain.linearRampToValueAtTime(.0001,now+.12);window.setTimeout(function(){try{oldGain.disconnect();}catch(_){}},220);}catch(_){}
