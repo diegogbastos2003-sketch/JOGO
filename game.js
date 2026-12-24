@@ -6278,7 +6278,7 @@ function updateSkills(dt) {
       save.infiniteCoins=active;
       save.allWearablesMode=active;
       save.allMapsMode=active;
-      save.activeUpgrades={hp:true,speed:true,damage:true,magnet:true};
+      save.activeUpgrades={hp:true,speed:true,damage:true,magnet:true,xp:true};
       if(!active){
         const selected=getStartingWearables();
         Object.keys(wearableSlotLabels).forEach(function(slot){
