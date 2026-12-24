@@ -2362,12 +2362,12 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     const categoryNames={attacks:"ATAQUE",specials:"PODER ESPECIAL",monsters:"CRIATURA",upgrades:"MELHORIA"};
     const buttonText=owned?"ADQUIRIDO":(category==="upgrades"?"MELHORAR":"DESBLOQUEAR");
     const selected=shopSelectionId===id;
-    return '<article class="shop-card shop-card-'+category+' rarity-'+rarityClass+(owned?' is-owned':'')+(selected?' is-selected':'')+'">'+
+    return '<article tabindex="0" aria-label="Abrir detalhes de '+escapeHtml(item.name)+'" data-action="select-shop-detail" data-id="'+id+'" style="cursor:pointer" class="shop-card shop-card-'+category+' rarity-'+rarityClass+(owned?' is-owned':'')+(selected?' is-selected':'')+'">'+
       '<div class="shop-card-art'+(category==="attacks"&&owned?' has-attack-sprite':(category==="specials"&&owned?' has-special-sprite':''))+'">'+(mysteryIcon?'<span class="pixel-mystery-icon">?</span>':(category==="attacks"?renderAttackSprite(id,true):(category==="specials"?renderSpecialSprite(id,true):renderItemIcon(id))))+(category==="attacks"||category==="specials"||category==="monsters"?"":'<small>'+categoryNames[category]+'</small>')+'</div>'+
       '<div class="shop-body"><div class="shop-card-title"><strong>'+escapeHtml(item.name)+'</strong>'+(owned?'<span class="shop-owned-mark">✓ ADQUIRIDO</span>':'')+'</div>'+
       (detail?'<p>'+escapeHtml(detail)+'</p>':"")+(mysteryAbility?'<small class="mystery-hint">Efeito revelado após a compra.</small>':"")+
       '<div class="shop-card-foot"><span class="cost">'+(owned?"NO INVENTÁRIO":(save.infiniteCoins?"∞":price)+" ✦")+'</span>'+
-      '<div class="shop-card-actions"><button class="shop-detail-trigger" type="button" data-action="select-shop-detail" data-id="'+id+'">DETALHES</button>'+
+      '<div class="shop-card-actions">'+
       '<button class="shop-buy" type="button" data-action="'+action+'" data-id="'+id+'"'+(owned?" disabled":"")+'>'+buttonText+'</button></div></div></div></article>';
   }
   function renderShopDetail(id,category){
@@ -2384,7 +2384,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     const desc=mystery?"O efeito permanece em segredo até o desbloqueio.":(item.desc||"Melhoria permanente de atributo.");
     return '<section class="shop-detail menu-panel rarity-'+wearableRarityClass(rarity)+'"><div class="shop-detail-art">'+(mysteryIcon?'<span class="pixel-mystery-icon">?</span>':renderItemIcon(id,true))+'</div>'+
       '<div class="shop-detail-copy"><small>DETALHES · '+escapeHtml(rarity.toUpperCase())+'</small><h3>'+escapeHtml(item.name)+'</h3><p>'+escapeHtml(desc)+'</p>'+
-      '<div class="shop-detail-meta"><span>'+(owned?"ADQUIRIDO":"DISPONÍVEL")+'</span><strong>'+(owned?"NO INVENTÁRIO":(save.infiniteCoins?"∞":price)+" ✦")+'</strong></div></div></section>';
+      '</div></section>';
   }
   function renderShop() {
     const tabs=[
@@ -2432,10 +2432,10 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       const entry={group:group,id:id,name:name,description:description,tag:tag,unknown:unknown,artwork:art,rarity:rarity||"Comum"};
       collectionEntries.push(entry);
       const selected=collectionSelectionId===id;
-      return '<article class="catalog-card collection-card '+(unknown?"is-unknown":"")+' rarity-'+wearableRarityClass(entry.rarity)+(selected?" is-selected":"")+'">'+
+      return '<article tabindex="0" aria-label="Abrir detalhes de '+escapeHtml(name)+'" data-action="select-collection-item" data-id="'+id+'" style="cursor:pointer" class="catalog-card collection-card '+(unknown?"is-unknown":"")+' rarity-'+wearableRarityClass(entry.rarity)+(selected?" is-selected":"")+'">'+
         '<div class="catalog-card-meta"><span>REGISTRO DE CAMPO</span><b>'+(unknown?"SEGREDO":escapeHtml(tag||"DESCOBERTO"))+'</b></div>'+
         '<div class="catalog-card-artwork '+(group==="skills"&&!!artwork?"catalog-card-skill-artwork":"")+'">'+art+'</div><div class="catalog-copy"><strong>'+escapeHtml(name)+'</strong>'+(description?'<p>'+escapeHtml(description)+'</p>':"")+'</div>'+
-        '<button type="button" class="collection-card-detail" data-action="select-collection-item" data-id="'+id+'">VER DETALHES</button></article>';
+        '</article>';
     }
     const wearables=wearableDefs.map(function(item){
       const found=save.allWearablesMode||(save.discoveredWearables||[]).includes(item.id);
@@ -6342,6 +6342,14 @@ function updateSkills(dt) {
     if (action === "toggle-fullscreen") toggleGameFullscreen();
     if (action === "open-wearable-inventory") showWearableInventoryModal();
     if (action === "quit-game") { stopGame(); setScreen("home"); }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const card = event.target.closest && event.target.closest('article[data-action="select-shop-detail"], article[data-action="select-collection-item"]');
+    if (!card || event.target !== card) return;
+    event.preventDefault();
+    card.click();
   });
 
   // A navegação usa o mesmo estado das telas para facilitar a versão responsiva.
