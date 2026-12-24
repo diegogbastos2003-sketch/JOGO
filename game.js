@@ -5484,6 +5484,8 @@ function updateSkills(dt) {
   const oldUpdateSpecial=updateSpecial,oldUseSpecial=useSpecial,oldSpawnEnemy=spawnEnemy,oldUpdateEnemies=updateEnemies;
   const oldUpdateProjectiles=updateProjectiles,oldShowNextChoice=showNextChoice,oldDrawEnemy=drawEnemy;
   const oldDrawProjectile=drawProjectile,oldDrawEffect=drawEffect,oldDrawSkills=drawSkills,oldDrawPlayer=drawPlayer;
+  let clockRerollUsedForPrompt=false;
+  let clockRerollReplacementPrompt=false;
   function stillWaterDamageMultiplier(){const level=game&&game.skills?game.skills.stillWater||0:0;return level&&game.player&&!game.player.walking?(2+(level-1)*.5)*skillDamageScale("stillWater",level):1;}
   function extAngleDelta(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
   function extNearest(x,y){let t=null,best=Infinity;game.enemies.forEach(e=>{if(e.dead)return;const d=Math.hypot(e.x-x,e.y-y);if(d<best){best=d;t=e;}});return t;}
@@ -5749,18 +5751,37 @@ function updateSkills(dt) {
   };
 
   showNextChoice=async function(){
+    const isReplacementPrompt=clockRerollReplacementPrompt;
+    clockRerollReplacementPrompt=false;
+    if(!isReplacementPrompt)clockRerollUsedForPrompt=false;
     await oldShowNextChoice();if(!game||!game.paused||!modalRoot.querySelector(".level-modal"))return;
-    const host=modalRoot.querySelector(".level-modal");if(hasWearable("xiaomi-watch")){host.insertAdjacentHTML("beforeend",'<div class="reroll-offer wearable-free-reroll"><span>Relógio Xiaomi: troque as três cartas sem acertar o relógio.</span><button type="button" class="btn btn-secondary" id="rerollWearableFree">Trocar cartas gratuitamente</button></div>');host.querySelector("#rerollWearableFree").addEventListener("click",function(){modalRoot.innerHTML="";game.paused=false;setTimeout(function(){if(game&&game.running&&!game.paused)showNextChoice();},120);});return;}host.insertAdjacentHTML("beforeend",'<div class="reroll-offer"><span>Troque as três cartas acertando o relógio.</span><button type="button" class="btn btn-secondary" id="rerollClockStart">Desafio do relógio · trocar opções</button></div>');
+    if(clockRerollUsedForPrompt)return;
+    const host=modalRoot.querySelector(".level-modal");
+    if(hasWearable("xiaomi-watch")){
+      host.insertAdjacentHTML("beforeend",'<div class="reroll-offer wearable-free-reroll"><span>Relógio Xiaomi: troque as três cartas sem acertar o relógio.</span><button type="button" class="btn btn-secondary" id="rerollWearableFree">Trocar cartas gratuitamente</button></div>');
+      host.querySelector("#rerollWearableFree").addEventListener("click",function(){
+        if(clockRerollUsedForPrompt)return;
+        clockRerollUsedForPrompt=true;
+        clockRerollReplacementPrompt=true;
+        modalRoot.innerHTML="";game.paused=false;
+        setTimeout(function(){if(game&&game.running&&!game.paused)showNextChoice();},120);
+      });
+      return;
+    }
+    host.insertAdjacentHTML("beforeend",'<div class="reroll-offer"><span>Troque as três cartas acertando o relógio.</span><button type="button" class="btn btn-secondary" id="rerollClockStart">Desafio do relógio · trocar opções</button></div>');
     host.querySelector("#rerollClockStart").addEventListener("click",function(){
+      if(clockRerollUsedForPrompt)return;
+      clockRerollUsedForPrompt=true;
+      const offer=host.querySelector(".reroll-offer");if(offer)offer.remove();
       const h=1+Math.floor(Math.random()*12),m=Math.floor(Math.random()*60),answer=h+":"+(m<10?"0":"")+m,choices=[answer];
       while(choices.length<4){const hh=1+Math.floor(Math.random()*12),mm=Math.floor(Math.random()*60),v=hh+":"+(mm<10?"0":"")+mm;if(!choices.includes(v))choices.push(v);}choices.sort(()=>Math.random()-.5);
       const overlay=document.createElement("div"),ha=(h%12)*30+m*.5,ma=m*6;
       const ticks=Array.from({length:60},function(_,i){return '<span class="clock-tick '+(i%5===0?"major":"")+'" style="--tick-angle:'+(i*6)+'deg"></span>';}).join("");
       const numbers=Array.from({length:12},function(_,i){const n=i+1,a=n*Math.PI/6,left=50+Math.sin(a)*36,top=50-Math.cos(a)*36;return '<span class="clock-number" style="left:'+left+'%;top:'+top+'%">'+n+'</span>';}).join("");
       overlay.className="reroll-clock-overlay";
-      overlay.innerHTML='<div class="reroll-clock-card"><div class="eyebrow">DESAFIO DE ATENÇÃO</div><h3>Que horas o relógio está marcando?</h3><div class="clock-face">'+ticks+numbers+'<i class="clock-hour" style="transform:rotate('+ha+'deg)"></i><i class="clock-minute" style="transform:rotate('+ma+'deg)"></i><b></b></div><div class="clock-time-left">Tempo: <strong id="rerollClockTimer">9,0</strong>s</div><div class="clock-answer-list">'+choices.map(v=>'<button type="button" class="btn btn-secondary" data-clock-answer="'+v+'">'+v+'</button>').join("")+'</div><p class="muted">Acerto troca as cartas. Erro ou tempo esgotado mantém as originais.</p></div>';
+      overlay.innerHTML='<div class="reroll-clock-card"><div class="eyebrow">DESAFIO DE ATENÇÃO</div><h3>Que horas o relógio está marcando?</h3><div class="clock-face">'+ticks+numbers+'<i class="clock-hour" style="transform:rotate('+ha+'deg)"></i><i class="clock-minute" style="transform:rotate('+ma+'deg)"></i><b></b></div><div class="clock-time-left">Tempo: <strong id="rerollClockTimer">9,0</strong>s</div><div class="clock-answer-list">'+choices.map(v=>'<button type="button" class="btn btn-secondary" data-clock-answer="'+v+'">'+v+'</button>').join("")+'</div><p class="muted">Você tem uma tentativa por conjunto de cartas. Acerto troca as cartas; erro ou tempo esgotado mantém as originais.</p></div>';
       host.appendChild(overlay);let left=9,done=false;const timer=window.setInterval(()=>{left=Math.max(0,left-.1);const node=overlay.querySelector("#rerollClockTimer");if(node)node.textContent=left.toFixed(1).replace(".",",");if(left<=0)finish(false);},100);
-      function finish(ok){if(done)return;done=true;window.clearInterval(timer);overlay.remove();if(ok){game.paused=false;toast("Relógio correto. Novas cartas sorteadas.");showNextChoice();}else toast("Relógio incorreto ou tempo esgotado. As cartas originais foram mantidas.");}
+      function finish(ok){if(done)return;done=true;window.clearInterval(timer);overlay.remove();if(ok){clockRerollReplacementPrompt=true;game.paused=false;toast("Relógio correto. Novas cartas sorteadas.");showNextChoice();}else toast("Relógio incorreto ou tempo esgotado. A única tentativa foi consumida; as cartas originais foram mantidas.");}
       overlay.querySelectorAll("[data-clock-answer]").forEach(btn=>btn.addEventListener("click",()=>finish(btn.dataset.clockAnswer===answer)));
     });
   };
