@@ -3698,7 +3698,7 @@ function updateSkills(dt) {
     const group=type==="crowd"?7+Math.min(7,Math.floor(t/55))+Math.floor(Math.random()*3):1;
     for(let i=0;i<group;i++){
       const a=angle+i*2.399,spread=i===0?0:24+Math.random()*42,size=def.boss?1:(type==="crowd"?.78+Math.random()*.52:type==="mosquito"?.72+Math.random()*.2:.82+Math.random()*.58),typeScale=type==="soap"?1.2:1;
-      const basicGrowth=["hand","onion","pickle","crowd"].includes(type)?1+Math.min(.20,Math.floor(t/60)*.025):1;
+      const basicGrowth=["hand","onion","pickle","crowd"].includes(type)?1+Math.min(.60,Math.floor(t/60)*.025):1;
       const mapHpStrength=game.mapEnemyHp||1,mapDamageStrength=game.mapEnemyDamage||1;
       const tripleHealth=!def.boss&&Math.random()<.05;
       const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapHpStrength*basicGrowth*(tripleHealth?3:1);
