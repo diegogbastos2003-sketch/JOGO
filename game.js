@@ -2365,7 +2365,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     return '<article tabindex="0" aria-label="Abrir detalhes de '+escapeHtml(item.name)+'" data-action="select-shop-detail" data-id="'+id+'" style="cursor:pointer" class="shop-card shop-card-'+category+' rarity-'+rarityClass+(owned?' is-owned':'')+(selected?' is-selected':'')+'">'+
       '<div class="shop-card-art'+(category==="attacks"&&owned?' has-attack-sprite':(category==="specials"&&owned?' has-special-sprite':''))+'">'+(mysteryIcon?'<span class="pixel-mystery-icon">?</span>':(category==="attacks"?renderAttackSprite(id,true):(category==="specials"?renderSpecialSprite(id,true):renderItemIcon(id))))+(category==="attacks"||category==="specials"||category==="monsters"?"":'<small>'+categoryNames[category]+'</small>')+'</div>'+
       '<div class="shop-body"><div class="shop-card-title"><strong>'+escapeHtml(item.name)+'</strong>'+(owned?'<span class="shop-owned-mark">✓ ADQUIRIDO</span>':'')+'</div>'+
-      (detail?'<p>'+escapeHtml(detail)+'</p>':"")+(mysteryAbility?'<small class="mystery-hint">Efeito revelado após a compra.</small>':"")+
+      (detail?'<p>'+escapeHtml(detail)+'</p>':"")+
       '<div class="shop-card-foot"><span class="cost">'+(owned?"NO INVENTÁRIO":(save.infiniteCoins?"∞":price)+" ✦")+'</span>'+
       '<div class="shop-card-actions">'+
       '<button class="shop-buy" type="button" data-action="'+action+'" data-id="'+id+'"'+(owned?" disabled":"")+'>'+buttonText+'</button></div></div></div></article>';
