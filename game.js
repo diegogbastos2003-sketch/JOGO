@@ -2314,6 +2314,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     if(!item)return "";
     const rarityClass=wearableRarityClass(item.rarity||"Comum");
     const mysteryAbility=(category==="attacks"||category==="specials")&&!owned;
+    const mysteryIcon=mysteryAbility||(category==="monsters"&&!owned);
     let detail=mysteryAbility?"":(item.desc||"");
     if(category==="upgrades")detail+=" Nível atual: "+item.level+".";
     const action=category==="upgrades"?"buy-upgrade":category==="monsters"?"buy-monster":"buy-item";
@@ -2321,7 +2322,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     const buttonText=owned?"ADQUIRIDO":(category==="upgrades"?"MELHORAR":"DESBLOQUEAR");
     const selected=shopSelectionId===id;
     return '<article class="shop-card shop-card-'+category+' rarity-'+rarityClass+(owned?' is-owned':'')+(selected?' is-selected':'')+'">'+
-      '<div class="shop-card-art'+(category==="attacks"&&owned?' has-attack-sprite':(category==="specials"&&owned?' has-special-sprite':''))+'">'+(category==="attacks"?(owned?renderAttackSprite(id,true):'<span class="pixel-mystery-icon">?</span>'):(category==="specials"?(owned?renderSpecialSprite(id,true):'<span class="pixel-mystery-icon">?</span>'):(mysteryAbility?'<span class="pixel-mystery-icon">?</span>':renderItemIcon(id))))+(category==="attacks"||category==="specials"||category==="monsters"?"":'<small>'+categoryNames[category]+'</small>')+'</div>'+
+      '<div class="shop-card-art'+(category==="attacks"&&owned?' has-attack-sprite':(category==="specials"&&owned?' has-special-sprite':''))+'">'+(mysteryIcon?'<span class="pixel-mystery-icon">?</span>':(category==="attacks"?renderAttackSprite(id,true):(category==="specials"?renderSpecialSprite(id,true):renderItemIcon(id))))+(category==="attacks"||category==="specials"||category==="monsters"?"":'<small>'+categoryNames[category]+'</small>')+'</div>'+
       '<div class="shop-body"><div class="shop-card-title"><strong>'+escapeHtml(item.name)+'</strong>'+(owned?'<span class="shop-owned-mark">✓ ADQUIRIDO</span>':'')+'</div>'+
       (detail?'<p>'+escapeHtml(detail)+'</p>':"")+(mysteryAbility?'<small class="mystery-hint">Efeito revelado após a compra.</small>':"")+
       '<div class="shop-card-foot"><span class="cost">'+(owned?"NO INVENTÁRIO":(save.infiniteCoins?"∞":price)+" ✦")+'</span>'+
@@ -2337,9 +2338,10 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     else{item=upgradeInfo(id);price=item&&item.price;}
     if(!item)return "";
     const mystery=(category==="attacks"||category==="specials")&&!owned;
+    const mysteryIcon=mystery||(category==="monsters"&&!owned);
     const rarity=item.rarity||"Comum";
     const desc=mystery?"O efeito permanece em segredo até o desbloqueio.":(item.desc||"Melhoria permanente de atributo.");
-    return '<section class="shop-detail menu-panel rarity-'+wearableRarityClass(rarity)+'"><div class="shop-detail-art">'+(mystery?'<span class="pixel-mystery-icon">?</span>':renderItemIcon(id,true))+'</div>'+
+    return '<section class="shop-detail menu-panel rarity-'+wearableRarityClass(rarity)+'"><div class="shop-detail-art">'+(mysteryIcon?'<span class="pixel-mystery-icon">?</span>':renderItemIcon(id,true))+'</div>'+
       '<div class="shop-detail-copy"><small>DETALHES · '+escapeHtml(rarity.toUpperCase())+'</small><h3>'+escapeHtml(item.name)+'</h3><p>'+escapeHtml(desc)+'</p>'+
       '<div class="shop-detail-meta"><span>'+(owned?"ADQUIRIDO":"DISPONÍVEL")+'</span><strong>'+(owned?"NO INVENTÁRIO":(save.infiniteCoins?"∞":price)+" ✦")+'</strong></div></div></section>';
   }
