@@ -3699,8 +3699,9 @@ function updateSkills(dt) {
       const a=angle+i*2.399,spread=i===0?0:24+Math.random()*42,size=def.boss?1:(type==="crowd"?.78+Math.random()*.52:type==="mosquito"?.72+Math.random()*.2:.82+Math.random()*.58),typeScale=type==="soap"?1.2:1;
       const basicGrowth=["hand","onion","pickle","crowd"].includes(type)?1+Math.min(.20,Math.floor(t/60)*.025):1;
       const mapHpStrength=game.mapEnemyHp||1,mapDamageStrength=game.mapEnemyDamage||1;
-      const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapHpStrength*basicGrowth;
-      game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size*typeScale,sizeScale:size*typeScale,hp:hp,maxHp:hp,
+      const tripleHealth=!def.boss&&Math.random()<.05;
+      const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapHpStrength*basicGrowth*(tripleHealth?3:1);
+      game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size*typeScale,sizeScale:size*typeScale,hp:hp,maxHp:hp,tripleHealth:tripleHealth,
         speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*mapDamageStrength*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
         coins:def.coins,coinChance:def.coinChance,coinMin:def.coinMin,coinMax:def.coinMax,xp:def.xp,boss:!!def.boss,nextSpeechAt:def.boss&&monsterSpeechLine(type)?t+12:0,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():type==="zooMonkey"?2.5+Math.random()*1.2:2.2+Math.random()*1.5,poopWindup:0,poopTarget:null,
         spitWindup:0,mouthOpenUntil:0,slowUntil:0,stunUntil:0,rootedUntil:0,dead:false,phase:Math.random()*Math.PI*2,variant:Math.floor(Math.random()*5),
@@ -5176,6 +5177,13 @@ function updateSkills(dt) {
       ctx.save();ctx.globalAlpha=.62+pulse*.2;ctx.strokeStyle="#a7cd82";ctx.lineWidth=2.5;
       ctx.shadowColor="#c9e7a5";ctx.shadowBlur=11;ctx.beginPath();ctx.arc(0,0,enemy.r+7+pulse*3,0,Math.PI*2);ctx.stroke();
       for(let i=0;i<3;i++){const a=game.elapsed*1.5+i*Math.PI*2/3;ctx.fillStyle="#c4df9d";ctx.beginPath();ctx.arc(Math.cos(a)*(enemy.r+10),Math.sin(a)*(enemy.r+10),2.5,0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+    }
+    if(enemy.tripleHealth){
+      const pulse=.5+.5*Math.sin(game.elapsed*5+(enemy.phase||0));
+      ctx.save();ctx.globalAlpha=.62+pulse*.24;ctx.strokeStyle="#e8c66a";ctx.lineWidth=2.4;
+      ctx.shadowColor="#f6d77e";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,0,enemy.r+8+pulse*3,0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<3;i++){const a=-Math.PI/2+i*Math.PI*2/3+game.elapsed*.45;const sx=Math.cos(a)*(enemy.r+12+pulse*3),sy=Math.sin(a)*(enemy.r+12+pulse*3);ctx.fillStyle="#ffe39a";ctx.beginPath();ctx.arc(sx,sy,2.4,0,Math.PI*2);ctx.fill();}
       ctx.restore();
     }
     if (enemy.boss) {
