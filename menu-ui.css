@@ -1195,3 +1195,322 @@ body.adventure-themed-screen .collection-page .collection-detail-art>.skill-art.
   object-fit:fill!important;
   object-position:center center!important;
 }
+
+/* Sistema único de encaixe: as artes usam toda a área interna da moldura,
+   sem margens extras diferentes entre ataques, poderes, monstros e equipamentos. */
+
+/* Cards da loja: todas as categorias passam a usar a mesma área interna. */
+body.adventure-themed-screen .shop-card .shop-card-art{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  place-items:stretch!important;
+  gap:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .shop-card .shop-card-art>.attack-icon-crop-large,
+body.adventure-themed-screen .shop-card .shop-card-art>.special-icon-crop-large,
+body.adventure-themed-screen .shop-card .shop-card-art>.monster-icon-crop-small,
+body.adventure-themed-screen .shop-card .shop-card-art>.permanent-upgrade-icon,
+body.adventure-themed-screen .shop-card .shop-card-art>.pixel-item-art{
+  position:absolute!important;
+  inset:0!important;
+  display:grid!important;
+  place-items:center!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  aspect-ratio:1 / 1!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  flex:none!important;
+}
+body.adventure-themed-screen .shop-card .shop-card-art>.pixel-mystery-icon{
+  position:absolute!important;
+  inset:0!important;
+  display:grid!important;
+  place-items:center!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-sizing:border-box!important;
+}
+
+/* Painéis de detalhes da loja: a arte preenche a área útil da moldura. */
+body.adventure-themed-screen .shop-detail-art{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  place-items:stretch!important;
+}
+body.adventure-themed-screen .shop-detail-art>.attack-icon-crop-large,
+body.adventure-themed-screen .shop-detail-art>.special-icon-crop-large,
+body.adventure-themed-screen .shop-detail-art>.monster-icon-crop-large,
+body.adventure-themed-screen .shop-detail-art>.permanent-upgrade-icon,
+body.adventure-themed-screen .shop-detail-art>.pixel-item-art,
+body.adventure-themed-screen .shop-detail-art>.catalog-art{
+  position:relative!important;
+  inset:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  aspect-ratio:1 / 1!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .shop-detail-art>.attack-icon-crop-large,
+body.adventure-themed-screen .shop-detail-art>.special-icon-crop-large,
+body.adventure-themed-screen .shop-detail-art>.monster-icon-crop-large,
+body.adventure-themed-screen .shop-detail-art>.permanent-upgrade-icon,
+body.adventure-themed-screen .shop-detail-art>.pixel-item-art{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+
+/* Coleção: moldura quadrada comum para todas as artes que não são cartas. */
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork){
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  place-items:stretch!important;
+}
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.attack-icon-crop-large,
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.special-icon-crop-large,
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.catalog-art{
+  position:relative!important;
+  inset:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  aspect-ratio:1 / 1!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.attack-icon-crop-large,
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.special-icon-crop-large,
+body.adventure-themed-screen .collection-page .catalog-card-artwork:not(.catalog-card-skill-artwork)>.catalog-art.pixel-item-art{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+
+/* Painel de detalhes da coleção: mesmo preenchimento das molduras dos cards. */
+body.adventure-themed-screen .collection-page .collection-detail-art{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  place-items:stretch!important;
+}
+body.adventure-themed-screen .collection-page .collection-detail-art>.attack-icon-crop-large,
+body.adventure-themed-screen .collection-page .collection-detail-art>.special-icon-crop-large,
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art{
+  position:relative!important;
+  inset:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  aspect-ratio:1 / 1!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+body.adventure-themed-screen .collection-page .collection-detail-art>.attack-icon-crop-large,
+body.adventure-themed-screen .collection-page .collection-detail-art>.special-icon-crop-large,
+body.adventure-themed-screen .collection-page .collection-detail-art>.catalog-art.pixel-item-art{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+
+/* A exceção retangular: as cartas de habilidade mantêm sua proporção horizontal. */
+body.adventure-themed-screen .collection-page .catalog-card-artwork.catalog-card-skill-artwork{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  place-items:stretch!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:2.25 / 1!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+body.adventure-themed-screen .collection-page .catalog-card-artwork.catalog-card-skill-artwork>.skill-art.skill-art-sprite,
+body.adventure-themed-screen .collection-page .collection-detail-art>.skill-art.skill-art-sprite{
+  position:relative!important;
+  inset:auto!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:2.25 / 1!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+body.adventure-themed-screen .collection-page .collection-detail-art:has(>.skill-art.skill-art-sprite){
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  place-items:stretch!important;
+  width:100%!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:2.25 / 1!important;
+  box-sizing:border-box!important;
+}
+
+/* Preparação: ataques e poderes usam a mesma margem interna da moldura. */
+body.adventure-themed-screen .loadout-art>.attack-icon-crop-small,
+body.adventure-themed-screen .loadout-art>.special-icon-crop-small{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+
+/* Armário: os três tamanhos de moldura usam sempre todo o espaço interno. */
+body.adventure-themed-screen .wardrobe-screen .wardrobe-item-icon>.wearable-icon-crop-small,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-callout-icon>.wearable-icon-crop-small,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-detail-art>.wearable-icon-crop-small,
+body.adventure-themed-screen .wearable-item-icon>.wearable-icon-crop-small{
+  position:relative!important;
+  inset:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+
+/* Regra final comum: nenhum sprite ou desenho recebe margem própria dentro do encaixe. */
+body.adventure-themed-screen .shop-card-art img,
+body.adventure-themed-screen .shop-detail-art img,
+body.adventure-themed-screen .catalog-card-artwork img,
+body.adventure-themed-screen .collection-detail-art img,
+body.adventure-themed-screen .loadout-art img,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-item-icon img,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-callout-icon img,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-detail-art img,
+body.adventure-themed-screen .wearable-item-icon img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:50% 50%!important;
+  transform:none!important;
+}
+body.adventure-themed-screen .shop-card-art svg,
+body.adventure-themed-screen .shop-detail-art svg,
+body.adventure-themed-screen .catalog-card-artwork:not(.catalog-card-skill-artwork) svg,
+body.adventure-themed-screen .collection-detail-art:not(:has(>.skill-art.skill-art-sprite)) svg,
+body.adventure-themed-screen .loadout-art svg,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-item-icon svg,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-callout-icon svg,
+body.adventure-themed-screen .wardrobe-screen .wardrobe-detail-art svg,
+body.adventure-themed-screen .wearable-item-icon svg{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform:none!important;
+}
+body.adventure-themed-screen .collection-page .catalog-card-artwork.catalog-card-skill-artwork .skill-card-sprite-image,
+body.adventure-themed-screen .collection-page .collection-detail-art>.skill-art.skill-art-sprite .skill-card-sprite-image{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:fill!important;
+  object-position:center center!important;
+  transform:none!important;
+}
+
