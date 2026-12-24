@@ -5180,13 +5180,6 @@ function updateSkills(dt) {
       for(let i=0;i<3;i++){const a=game.elapsed*1.5+i*Math.PI*2/3;ctx.fillStyle="#c4df9d";ctx.beginPath();ctx.arc(Math.cos(a)*(enemy.r+10),Math.sin(a)*(enemy.r+10),2.5,0,Math.PI*2);ctx.fill();}
       ctx.restore();
     }
-    if(enemy.tripleHealth){
-      const pulse=.5+.5*Math.sin(game.elapsed*5+(enemy.phase||0));
-      ctx.save();ctx.globalAlpha=.62+pulse*.24;ctx.strokeStyle="#e8c66a";ctx.lineWidth=2.4;
-      ctx.shadowColor="#f6d77e";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,0,enemy.r+8+pulse*3,0,Math.PI*2);ctx.stroke();
-      for(let i=0;i<3;i++){const a=-Math.PI/2+i*Math.PI*2/3+game.elapsed*.45;const sx=Math.cos(a)*(enemy.r+12+pulse*3),sy=Math.sin(a)*(enemy.r+12+pulse*3);ctx.fillStyle="#ffe39a";ctx.beginPath();ctx.arc(sx,sy,2.4,0,Math.PI*2);ctx.fill();}
-      ctx.restore();
-    }
     if (enemy.boss) {
       ctx.fillStyle = "rgba(104,86,69,.09)"; ctx.beginPath(); ctx.ellipse(0, 30, enemy.r*.92, 18, 0, 0, Math.PI * 2); ctx.fill();
       if(enemy.type==="tsukiBoss"){ctx.scale(1.72,1.72);drawTsukiFuriosaBoss(ctx,enemy.phase);}
@@ -5197,7 +5190,7 @@ function updateSkills(dt) {
       drawMonsterSpeechBubble(ctx,enemy,camX,camY);
       return;
     }
-    const scale = enemy.sizeScale || 1; ctx.scale(scale, scale);
+    const scale = (enemy.sizeScale || 1) * (enemy.tripleHealth ? 1.2 : 1); ctx.scale(scale, scale);
     if(enemy.type==="hand"){ctx.rotate(Math.atan2(game.player.y-enemy.y,game.player.x-enemy.x)+Math.PI/2);drawHandEnemy(ctx,enemy.phase);}
     else if(enemy.type==="onion")drawOnionEnemy(ctx,enemy.phase);
     else if(enemy.type==="pickle")drawPickleEnemy(ctx,enemy.phase);
