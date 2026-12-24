@@ -3433,7 +3433,7 @@ function updateSkills(dt) {
       game.peonyAngle = (game.peonyAngle || 0) + dt * (1.6 + peony * 0.18);
       game.enemies.forEach(function (enemy) {
         const dist = Math.hypot(enemy.x - p.x, enemy.y - p.y);
-        if (dist < (105 + peony * 14) * 1.2 * game.stats.area && dist > 24 && game.elapsed - (enemy.peonyHit || -99) > Math.max(.17,.72-peony*.065)) {
+        if (dist < (105 + peony * 14) * 1.2 * game.stats.area && dist > 24 && game.elapsed - (enemy.peonyHit || -99) > Math.max(.17,.72-peony*.065)*1.25) {
           enemy.peonyHit = game.elapsed;
           damageEnemy(enemy, (5 + peony * 2.8) * game.stats.damage * skillDamageScale("peony",peony) * .9, 28 + peony * 5);
           if(game.elapsed>(game.peonySoundAt||0)){playSkillCue("peony");game.peonySoundAt=game.elapsed+.34;}
