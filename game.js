@@ -1408,6 +1408,7 @@
       });
     } catch (_) { return clone(defaults); }
   }
+  let persistedWearableSelection = null;
   let save = loadSave();
   persistedWearableSelection = JSON.stringify(
     Object.assign({}, defaults.selectedStartingWearables, save.selectedStartingWearables || {})
@@ -1680,7 +1681,6 @@
   }
   function clampPlayerToBeach(p){const nx=p.x/BEACH.rx,ny=p.y/BEACH.ry,d=Math.hypot(nx,ny),a=Math.atan2(ny,nx),limit=Math.max(.1,coastFactor(a)-p.r/Math.min(BEACH.rx,BEACH.ry)-.012);if(d>limit){const scale=limit/d;p.x*=scale;p.y*=scale;}}
 
-  let persistedWearableSelection = null;
   function persist() {
     const currentSelection = Object.assign({}, defaults.selectedStartingWearables, save.selectedStartingWearables || {});
     const localSelectionChanged = persistedWearableSelection !== null &&
