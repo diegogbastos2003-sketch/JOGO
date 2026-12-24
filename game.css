@@ -3527,3 +3527,11 @@ button.map-choice.is-selected{
     min-height:36px!important;margin-top:4px!important;
   }
 }
+
+
+/* Título da carta da Peônia: redução visual de 20% sem alterar o layout das demais cartas. */
+.modal-backdrop.level-choice-backdrop .level-card-copy strong.peony-choice-name{
+  display:inline-block!important;
+  transform:scale(.8)!important;
+  transform-origin:left center!important;
+}
