@@ -1514,3 +1514,46 @@ body.adventure-themed-screen .collection-page .collection-detail-art>.skill-art.
   transform:none!important;
 }
 
+
+
+/* Preparação: ataques básicos e poderes especiais com áreas de texto idênticas. */
+body.adventure-themed-screen .loadout-choice{
+  box-sizing:border-box;
+  min-height:112px;
+}
+body.adventure-themed-screen .loadout-copy{
+  display:grid;
+  grid-template-rows:10px auto minmax(0,1fr);
+  align-content:start;
+  min-width:0;
+  height:88px;
+  min-height:88px;
+  overflow:hidden;
+}
+body.adventure-themed-screen .loadout-copy>small{
+  display:block;
+  height:10px;
+  min-height:10px;
+  margin:0 0 4px;
+  overflow:hidden;
+  font-size:7px;
+  line-height:10px;
+}
+body.adventure-themed-screen .loadout-copy>strong{
+  display:-webkit-box;
+  min-width:0;
+  max-height:2.4em;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  line-height:1.2;
+}
+body.adventure-themed-screen .loadout-copy>p{
+  display:-webkit-box;
+  min-width:0;
+  margin:3px 0 0;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  line-height:1.35;
+}
