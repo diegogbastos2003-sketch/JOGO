@@ -662,8 +662,8 @@
     badu: { name: "Badu — Preguiça Contagiante", icon:"", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 5200, cooldown: 58 },
     letisla: { name: "Fúria da Letilsa", icon:"", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 3600, cooldown: 40 },
     pasta: { name: "Macarronada da Família", icon:"", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 7800, cooldown: 42 },
-    barbie: { name: "Desfile da Barbie", icon:"", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 1200, cooldown: 42 },
-    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon:"", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 2400, cooldown: 42 },
+    barbie: { name: "Desfile da Barbie", icon:"", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 1020, cooldown: 42 },
+    fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon:"", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 2040, cooldown: 42 },
     invisibility: { name: "Capa da Invisibilidade", icon:"", desc: "Fica invisível e atravessa monstros por 6 segundos. Recarga de 50 segundos.", price: 12000, cooldown: 50 },
     ciciSkates: { name: "Patins da Cici", icon:"", desc: "Patins de alta velocidade com dois ioiôs orbitais que atingem monstros próximos.", price: 9800, cooldown: 48 }
   };
@@ -818,7 +818,7 @@
     onion: { name: "Cebola Mutante", hp: 35, speed: 39, damage: 10, coins: 1, coinChance: 0.2625, coinMin: 1, coinMax: 2, xp: 10, r: 19 },
     pickle: { name: "Picles Mutante", hp: 22, speed: 65, damage: 7, coins: 1, coinChance: 0.2625, coinMin: 1, coinMax: 2, xp: 7, r: 15 },
     crowd: { name: "Multidão Invasora", hp: 33.6, speed: 43, damage: 7, coins: 1, coinChance: 0.2625, coinMin: 1, coinMax: 2, xp: 13, r: 22 },
-    snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 16, coinChance: 0.53, coinMin: 12, coinMax: 20, xp: 25, r: 20, zooAnimal:true },
+    snake: { name: "Cobra do Pavor", hp: 62, speed: 75, damage: 15, coins: 20, coinChance: 0.53, coinMin: 15, coinMax: 25, xp: 25, r: 20, zooAnimal:true },
     soap: { name: "Sabonete Escorregadio", hp: 94.875, speed: 75.9, damage: 9, coins: 26, coinChance: 0.6, coinMin: 20, coinMax: 32, xp: 24, r: 19 },
     migraine: { name: "Enxaqueca", hp: 96, speed: 64.5, damage: 7.8, coins: 52, coinChance: 0.7, coinMin: 40, coinMax: 64, xp: 30, r: 24 },
     milk: { name: "Leite Azedo", hp: 72, speed: 53, damage: 13, coins: 20, coinChance: 0.53, coinMin: 15, coinMax: 24, xp: 23, r: 20 },
@@ -1089,10 +1089,10 @@
     milk:{price:1300,icon:"",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
     fart:{price:650,icon:"",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
     mosquito:{price:2400,icon:"",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
-    mathematician:{price:6000,icon:"",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
+    mathematician:{price:3600,icon:"",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
     uber:{price:3100,icon:"",desc:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem."},
     astigmatismo:{price:4800,icon:"",desc:"Uma criatura visualmente distorcida e difícil de distinguir."},
-    professor:{price:7200,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
+    professor:{price:4320,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
   };
 
   const mapDefs=[
