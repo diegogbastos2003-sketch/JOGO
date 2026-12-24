@@ -1365,8 +1365,12 @@
       }
       Object.keys(wearableSlotLabels).forEach(function(slot){
         const item = wearableById[selectedStartingWearables[slot]];
-        if (!item || item.slot !== slot || (!testMode && !discoveredWearables.includes(item.id))) {
+        if (!item || item.slot !== slot) {
           selectedStartingWearables[slot] = null;
+        } else if (!testMode && !discoveredWearables.includes(item.id)) {
+          // Um item já salvo como equipado é evidência suficiente de que foi desbloqueado.
+          // Recupera a descoberta ausente em vez de apagar uma seleção válida.
+          discoveredWearables.push(item.id);
         }
       });
       const unlockedAttacks = Array.isArray(data.unlockedAttacks)
@@ -1405,6 +1409,9 @@
     } catch (_) { return clone(defaults); }
   }
   let save = loadSave();
+  persistedWearableSelection = JSON.stringify(
+    Object.assign({}, defaults.selectedStartingWearables, save.selectedStartingWearables || {})
+  );
   if (!specialDefs[save.selectedSpecial]) save.selectedSpecial = "bench";
   if (!save.specialOrderV2) { save.unlockedSpecials = save.unlockedSpecials.filter(function(id){ return id !== "fiat500"; }); save.specialOrderV2 = true; } if (!save.unlockedSpecials.includes("bench")) save.unlockedSpecials.unshift("bench"); if (!save.unlockedSpecials.includes(save.selectedSpecial)) save.selectedSpecial = "bench"; persist();
   let screen = "home";
@@ -1673,8 +1680,41 @@
   }
   function clampPlayerToBeach(p){const nx=p.x/BEACH.rx,ny=p.y/BEACH.ry,d=Math.hypot(nx,ny),a=Math.atan2(ny,nx),limit=Math.max(.1,coastFactor(a)-p.r/Math.min(BEACH.rx,BEACH.ry)-.012);if(d>limit){const scale=limit/d;p.x*=scale;p.y*=scale;}}
 
+  let persistedWearableSelection = null;
   function persist() {
+    const currentSelection = Object.assign({}, defaults.selectedStartingWearables, save.selectedStartingWearables || {});
+    const localSelectionChanged = persistedWearableSelection !== null &&
+      JSON.stringify(currentSelection) !== persistedWearableSelection;
+    let latestSaved = null;
+    try { latestSaved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (_) {}
+
+    if (latestSaved && typeof latestSaved === "object") {
+      // Não deixa uma aba antiga sobrescrever uma seleção feita em outra aba.
+      if (!localSelectionChanged && latestSaved.selectedStartingWearables &&
+          typeof latestSaved.selectedStartingWearables === "object") {
+        Object.assign(currentSelection, latestSaved.selectedStartingWearables);
+      }
+      const discovered = new Set(
+        (Array.isArray(save.discoveredWearables) ? save.discoveredWearables : [])
+          .concat(Array.isArray(latestSaved.discoveredWearables) ? latestSaved.discoveredWearables : [])
+      );
+      save.discoveredWearables = Array.from(discovered).filter(function(id) { return !!wearableById[id]; });
+    }
+
+    Object.keys(wearableSlotLabels).forEach(function(slot) {
+      const item = wearableById[currentSelection[slot]];
+      if (!item || item.slot !== slot) {
+        currentSelection[slot] = null;
+      } else if (!save.testMode && !save.discoveredWearables.includes(item.id)) {
+        // Equipamento salvo sempre permanece reconhecido como item desbloqueado.
+        save.discoveredWearables.push(item.id);
+      }
+    });
+
+    save.selectedStartingWearables = currentSelection;
+    save.selectedStartingWearableId = currentSelection.hand || null;
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    persistedWearableSelection = JSON.stringify(currentSelection);
     updateWallet();
   }
 
