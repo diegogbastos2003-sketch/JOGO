@@ -1691,7 +1691,7 @@
       makeBeachAtlasProp(23,1470,1110,58,{rot:.06})
     ];
   }
-  function resolveBeachPlayerPosition  function resolveBeachPlayerPosition(nextX,nextY,fromX,fromY,r){
+  function resolveBeachPlayerPosition(nextX,nextY,fromX,fromY,r){
     let x=nextX,y=nextY;
     const obstacles=game&&Array.isArray(game.obstacles)?game.obstacles:[];
     const walls=game&&Array.isArray(game.claustroWalls)?game.claustroWalls:[];
