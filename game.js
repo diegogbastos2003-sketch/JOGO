@@ -1885,7 +1885,6 @@
       beachPixelRect(ctx,-33,zone.r*.43,66,15,"#4c4439","#322d2a",2);
       beachPixelRect(ctx,-29,zone.r*.43+3,58,8,"#efd8aa",null);
       ctx.fillStyle="#4b332e";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.textBaseline="middle";
-      ctx.fillText("NASCENTE",0,zone.r*.43+7);
       ctx.restore();
     });
   }
