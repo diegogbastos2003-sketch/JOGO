@@ -1163,15 +1163,7 @@
     return [];
   }
   function makeMapProps(id){
-    if(id==="beach"){
-      const props=makeBeachProps();
-      props.push(
-        {type:"rock",x:-1780,y:300,rot:.18,blockR:31},{type:"rock",x:1780,y:-260,rot:-.22,blockR:30},
-        {type:"palm",x:-1640,y:1030,rot:.12,blockR:10},{type:"palm",x:1650,y:-1080,rot:-.2,blockR:10},
-        {type:"cabana",x:1510,y:1110,rot:.04,blockR:37},{type:"surfboard",x:-1610,y:-1040,rot:.34,blockR:15}
-      );
-      return props;
-    }
+    if(id==="beach")return makeBeachProps();
     if(id==="snow")return [
       {type:"snow-pine",x:-680,y:-500,blockR:35},{type:"snow-pine",x:570,y:-560,blockR:35},
       {type:"snow-pine",x:-1030,y:170,blockR:36},{type:"snow-pine",x:960,y:300,blockR:36},
