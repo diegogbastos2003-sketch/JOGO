@@ -4758,8 +4758,10 @@ function updateSkills(dt) {
     const points=168,step=8;
     for(let i=0;i<=points;i++){
       const angle=i/points*Math.PI*2,f=coastFactor(angle)*scale;
-      const x=Math.round((cx+Math.cos(angle)*BEACH.rx*f)/step)*step;
-      const y=Math.round((cy+Math.sin(angle)*BEACH.ry*f)/step)*step;
+      // Snap only immutable world-space points; camera movement must not reshape the coast.
+      const worldX=Math.round((Math.cos(angle)*BEACH.rx*f)/step)*step;
+      const worldY=Math.round((Math.sin(angle)*BEACH.ry*f)/step)*step;
+      const x=cx+worldX,y=cy+worldY;
       if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
     }
     ctx.closePath();
@@ -4770,7 +4772,7 @@ function updateSkills(dt) {
       const radius=.935+beachPixelHash(i,7,3)*.018;
       const f=coastFactor(angle)*radius;
       const wx=Math.cos(angle)*BEACH.rx*f,wy=Math.sin(angle)*BEACH.ry*f;
-      const x=Math.round(wx-camX),y=Math.round(wy-camY);
+      const x=wx-camX,y=wy-camY;
       if(x< -90||y< -90||x>game.width+90||y>game.height+90)continue;
       const size=18+Math.floor(beachPixelHash(i,11,4)*22);
       const green=beachPixelHash(i,19,5)>.5?"#287247":"#39834b";
@@ -4801,7 +4803,7 @@ function updateSkills(dt) {
     for(let wx=waterStartX;wx<camX+w+waterCell;wx+=waterCell){
       for(let wy=waterStartY;wy<camY+h+waterCell;wy+=waterCell){
         const n=beachPixelHash(wx,wy,1);
-        const x=Math.round(wx-camX),y=Math.round(wy-camY);
+        const x=wx-camX,y=wy-camY;
         ctx.fillStyle=n>.52?"#167e91":n>.25?"#0e617c":"#208e9d";
         ctx.fillRect(x,y,waterCell+1,waterCell+1);
         const waveX=x+8+Math.floor(beachPixelHash(wx,wy,2)*35);
@@ -4846,7 +4848,7 @@ function updateSkills(dt) {
       const angle=i/116*Math.PI*2;
       const f=coastFactor(angle)*1.012;
       const wx=Math.cos(angle)*BEACH.rx*f,wy=Math.sin(angle)*BEACH.ry*f;
-      const x=Math.round(wx-camX),y=Math.round(wy-camY);
+      const x=wx-camX,y=wy-camY;
       if(x< -55||y< -55||x>w+55||y>h+55)continue;
       const tangent=beachPixelHash(i,23,8);
       const width=10+Math.floor(tangent*23);
@@ -4872,7 +4874,7 @@ function updateSkills(dt) {
     for(let wx=sandStartX;wx<camX+w+sandCell;wx+=sandCell){
       for(let wy=sandStartY;wy<camY+h+sandCell;wy+=sandCell){
         const n=beachPixelHash(wx,wy,12);
-        const x=Math.round(wx-camX),y=Math.round(wy-camY);
+        const x=wx-camX,y=wy-camY;
         if(n>.18){
           ctx.fillStyle=n>.78?"#f7d38a":n>.45?"#e8ae65":"#e9b66c";
           const patchW=11+Math.floor(n*22),patchH=4+Math.floor(n*5);
@@ -4898,8 +4900,8 @@ function updateSkills(dt) {
       for(let wy=detailStartY;wy<camY+h+detailCell;wy+=detailCell){
         const n=beachPixelHash(wx,wy,21);
         if(n<.34)continue;
-        const x=Math.round(wx-camX+beachPixelHash(wx,wy,22)*48);
-        const y=Math.round(wy-camY+beachPixelHash(wx,wy,23)*44);
+        const x=wx-camX+beachPixelHash(wx,wy,22)*48;
+        const y=wy-camY+beachPixelHash(wx,wy,23)*44;
         if(n>.78){
           ctx.fillStyle="#8c6548";ctx.fillRect(x,y+3,10,5);
           ctx.fillStyle="#d9a06b";ctx.fillRect(x+2,y,6,4);
@@ -4916,31 +4918,9 @@ function updateSkills(dt) {
     drawBeachFoliageBorder(ctx,camX,camY);
   }
 
-  let beachPropsPixelCanvas=null;
   function drawBeachPropsInPixelStyle(ctx,camX,camY,foreground){
-    if(!game||game.mapId!=="beach"){
-      drawBeachProps(ctx,camX,camY,foreground);
-      return;
-    }
-    const pixelScale=.58;
-    const pixelWidth=Math.max(1,Math.ceil(game.width*pixelScale));
-    const pixelHeight=Math.max(1,Math.ceil(game.height*pixelScale));
-    if(!beachPropsPixelCanvas)beachPropsPixelCanvas=document.createElement("canvas");
-    if(beachPropsPixelCanvas.width!==pixelWidth||beachPropsPixelCanvas.height!==pixelHeight){
-      beachPropsPixelCanvas.width=pixelWidth;
-      beachPropsPixelCanvas.height=pixelHeight;
-    }
-    const pixelCtx=beachPropsPixelCanvas.getContext("2d");
-    if(!pixelCtx){drawBeachProps(ctx,camX,camY,foreground);return;}
-    pixelCtx.setTransform(1,0,0,1,0,0);
-    pixelCtx.clearRect(0,0,pixelWidth,pixelHeight);
-    pixelCtx.imageSmoothingEnabled=false;
-    pixelCtx.setTransform(pixelScale,0,0,pixelScale,0,0);
-    drawBeachProps(pixelCtx,camX,camY,foreground);
-    ctx.save();
-    ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(beachPropsPixelCanvas,0,0,pixelWidth,pixelHeight,0,0,game.width,game.height);
-    ctx.restore();
+    // Pixel silhouettes are drawn directly at world scale; no per-frame resampling.
+    drawBeachProps(ctx,camX,camY,foreground);
   }
 
   function beachPixelRect(ctx,x,y,w,h,fill,stroke,lineWidth){
@@ -4975,29 +4955,49 @@ function updateSkills(dt) {
     const dark="#3b302b",shadow="#9b6848",wood="#79503a",woodLight="#b97850";
     const pink="#ed6d9e",pinkLight="#ffacd0",cream="#fff0d4",teal="#3d9b9b";
     if(p.type==="umbrella"){
-      beachPixelShadow(ctx,3,12,100,54);
-      beachPixelRect(ctx,-3,-5,6,54,wood,dark,3);
-      beachPixelRect(ctx,-1,38,3,12,"#d8a36a");
-      beachPixelPath(ctx,[[-46,-10],[-40,-24],[-25,-36],[-9,-44],[0,-47],[12,-43],[29,-33],[41,-21],[47,-9],[42,-3],[34,-1],[25,-4],[16,-1],[8,-4],[0,-1],[-9,-4],[-18,-1],[-27,-4],[-36,-1],[-44,-4]],pink,dark,4);
-      beachPixelPath(ctx,[[-38,-11],[-31,-29],[-18,-37],[-7,-43],[-2,-8]],pinkLight,dark,2);
-      beachPixelPath(ctx,[[-2,-8],[-2,-47],[8,-43],[22,-36],[33,-24],[40,-10]],cream,dark,2);
-      beachPixelPath(ctx,[[8,-9],[8,-42],[22,-36],[33,-24],[40,-10]],pink,dark,2);
-      beachPixelRect(ctx,-3,-50,7,7,"#f8d68c",dark,2);
-      beachPixelRect(ctx,-42,-5,9,5,"#b94d7d",dark,2);
-      beachPixelRect(ctx,-8,-4,9,5,"#b94d7d",dark,2);
-      beachPixelRect(ctx,26,-5,10,5,"#b94d7d",dark,2);
+      // Broad canopy with a clear dome, alternating fabric panels and stepped fringe.
+      beachPixelShadow(ctx,4,20,104,52);
+      beachPixelRect(ctx,-3,-3,6,65,wood,dark,3);
+      beachPixelRect(ctx,-1,5,2,47,"#d8a16c",null);
+      beachPixelRect(ctx,-5,57,10,7,"#74503a",dark,2);
+      beachPixelPath(ctx,[[-50,-12],[-47,-26],[-36,-39],[-20,-49],[-6,-54],[7,-54],[23,-48],[38,-38],[48,-25],[51,-12],[46,-5],[38,-8],[30,-3],[21,-7],[12,-3],[3,-7],[-6,-3],[-15,-7],[-24,-3],[-33,-7],[-42,-3],[-49,-7]],pink,dark,4);
+      beachPixelPath(ctx,[[-46,-14],[-39,-31],[-26,-42],[-15,-47],[-10,-9],[-17,-6],[-25,-10],[-33,-6],[-41,-10]],pinkLight,dark,2);
+      beachPixelPath(ctx,[[-10,-9],[-15,-47],[-5,-53],[7,-53],[12,-8],[3,-5]],cream,dark,2);
+      beachPixelPath(ctx,[[12,-8],[7,-53],[22,-47],[36,-37],[45,-22],[48,-13],[41,-7],[33,-10],[24,-5],[17,-9]],"#f58ab3",dark,2);
+      beachPixelPath(ctx,[[-4,-51],[1,-55],[7,-53],[12,-9],[5,-6]],"#fff5de",null);
+      beachPixelRect(ctx,-31,-31,5,4,"#ffbfd4",null);
+      beachPixelRect(ctx,-23,-38,5,4,"#ffbfd4",null);
+      beachPixelRect(ctx,17,-39,5,4,"#ffbfd4",null);
+      beachPixelRect(ctx,31,-29,5,4,"#ffe5d3",null);
+      beachPixelRect(ctx,-46,-10,8,5,"#bd4d7b",dark,2);
+      beachPixelRect(ctx,-29,-6,9,5,"#fff0d4",dark,1);
+      beachPixelRect(ctx,-10,-8,9,5,"#c34e7c",dark,1);
+      beachPixelRect(ctx,9,-7,9,5,"#fff0d4",dark,1);
+      beachPixelRect(ctx,29,-8,9,5,"#bd4d7b",dark,1);
+      beachPixelRect(ctx,44,-10,5,5,"#fff0d4",dark,1);
+      beachPixelRect(ctx,-4,-57,8,7,"#f8d68c",dark,2);
       return true;
     }
     if(p.type==="chair"){
-      beachPixelShadow(ctx,0,15,83,52);
-      beachPixelPath(ctx,[[-25,-22],[-18,-26],[-8,19],[-15,23]],wood,dark,3);
-      beachPixelPath(ctx,[[17,-24],[23,-22],[15,24],[8,21]],woodLight,dark,3);
-      beachPixelPath(ctx,[[-18,-30],[16,-38],[28,6],[-10,20]],p.color||pink,dark,4);
-      beachPixelPath(ctx,[[-12,-31],[-5,-34],[5,11],[-2,14]],cream,dark,2);
-      beachPixelPath(ctx,[[3,-35],[10,-36],[19,4],[12,7]],cream,dark,2);
-      beachPixelRect(ctx,-23,19,8,5,wood,dark,2);
-      beachPixelRect(ctx,13,18,8,5,wood,dark,2);
-      beachPixelRect(ctx,-17,-36,34,6,"#dca778",dark,2);
+      // Reclining lounger with a distinct backrest, seat cushion, frame and hinges.
+      beachPixelShadow(ctx,4,20,91,60);
+      beachPixelPath(ctx,[[-29,-37],[-22,-41],[-5,7],[-12,12]],wood,dark,4);
+      beachPixelPath(ctx,[[19,-47],[26,-44],[36,6],[28,10]],wood,dark,4);
+      beachPixelPath(ctx,[[-25,-46],[-7,-56],[28,-8],[7,5]],"#df5b91",dark,4);
+      beachPixelPath(ctx,[[-19,-46],[-11,-50],[-1,-31],[-10,-26]],"#ffb1ce",null);
+      beachPixelPath(ctx,[[-5,-53],[3,-54],[14,-37],[5,-32]],cream,null);
+      beachPixelPath(ctx,[[9,-34],[17,-23],[25,-8],[16,-3],[8,-19]],"#ffb1ce",null);
+      beachPixelRect(ctx,-19,-48,33,5,"#ffc7dc",dark,2);
+      beachPixelRect(ctx,24,-12,8,5,"#9d6748",dark,2);
+      beachPixelPath(ctx,[[-5,1],[27,-10],[42,12],[8,25]],"#e85f96",dark,4);
+      beachPixelPath(ctx,[[2,3],[9,1],[23,17],[16,20]],cream,null);
+      beachPixelPath(ctx,[[19,-4],[26,-7],[38,9],[31,12]],cream,null);
+      beachPixelRect(ctx,-2,22,43,5,wood,dark,2);
+      beachPixelPath(ctx,[[-22,6],[-16,5],[-22,39],[-29,39]],wood,dark,3);
+      beachPixelPath(ctx,[[32,12],[39,10],[46,37],[39,39]],wood,dark,3);
+      beachPixelPath(ctx,[[-24,31],[-19,27],[42,25],[44,30],[-19,34]],woodLight,dark,3);
+      beachPixelRect(ctx,-12,8,7,7,"#f3cb8b",dark,2);
+      beachPixelRect(ctx,36,5,6,7,"#f3cb8b",dark,2);
       return true;
     }
     if(p.type==="towel"){
