@@ -1433,6 +1433,8 @@
   const BEACH_SCALE = 1.15;
   const BEACH = { rx: BEACH_BASE.rx * BEACH_SCALE, ry: BEACH_BASE.ry * BEACH_SCALE };
   function coastFactor(a){return 1+.095*Math.sin(a*3+.42)+.058*Math.cos(a*5-.88)+.028*Math.sin(a*8+1.3);}
+  // Contorno exclusivo da praia: mais longo e suave, acompanhando a referência.
+  function beachCoastFactor(a){return 1+.045*Math.sin(a*3+.42)+.027*Math.cos(a*5-.88)+.012*Math.sin(a*8+1.3);}
   function traceIsland(ctx,cx,cy,scale){for(let i=0;i<=220;i++){const a=i/220*Math.PI*2,f=coastFactor(a)*(scale||1),x=cx+Math.cos(a)*BEACH.rx*f,y=cy+Math.sin(a)*BEACH.ry*f;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();}
   const AUDIO_PREFERENCES_KEY = "aventuraLetilcaAudioPreferencesV1";
   function loadAudioPreferences(){
@@ -1634,7 +1636,12 @@
       {type:"cactus",x:-740,y:420,rot:-.08,blockR:24},
       {type:"cactus",x:720,y:720,rot:.16,blockR:24},
       {type:"cactus",x:-1180,y:-320,rot:-.12,blockR:24},
-      {type:"cactus",x:880,y:-1180,rot:.1,blockR:24}
+      {type:"cactus",x:880,y:-1180,rot:.1,blockR:24},
+      {type:"umbrella",x:1900,y:-170,rot:-.22,blockR:22,color:"#b9786c"},
+      {type:"chair",x:1840,y:210,rot:.18,blockR:24,color:"#8296aa"},
+      {type:"cactus",x:1930,y:-300,rot:-.12,blockR:24},
+      {type:"cactus",x:1920,y:300,rot:.12,blockR:24},
+      {type:"palm",x:1860,y:440,rot:-.22,blockR:10}
     ];
     const colors=["#8b6e5d","#667b76","#a18e70","#746d70","#927b62"];
     for(let i=0;i<9;i++){const x=-1450+(i%3)*270,y=-1120+Math.floor(i/3)*280;props.push({type:"umbrella",x,y,rot:i%2?-.18:.24,blockR:22,color:colors[i%5]});if(i%2===0)props.push({type:"chair",x:x+65,y:y+65,rot:-.25,blockR:24,color:colors[(i+2)%5]});}
@@ -1683,7 +1690,7 @@
     }
     return {x,y};
   }
-  function clampPlayerToBeach(p){const nx=p.x/BEACH.rx,ny=p.y/BEACH.ry,d=Math.hypot(nx,ny),a=Math.atan2(ny,nx),limit=Math.max(.1,coastFactor(a)-p.r/Math.min(BEACH.rx,BEACH.ry)-.012);if(d>limit){const scale=limit/d;p.x*=scale;p.y*=scale;}}
+  function clampPlayerToBeach(p){const nx=p.x/BEACH.rx,ny=p.y/BEACH.ry,d=Math.hypot(nx,ny),a=Math.atan2(ny,nx),coast=game&&game.mapId==="beach"?beachCoastFactor(a):coastFactor(a),limit=Math.max(.1,coast-p.r/Math.min(BEACH.rx,BEACH.ry)-.012);if(d>limit){const scale=limit/d;p.x*=scale;p.y*=scale;}}
 
   function persist() {
     const currentSelection = Object.assign({}, defaults.selectedStartingWearables, save.selectedStartingWearables || {});
@@ -2777,7 +2784,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapEnemyHp:mapEnemyHpMultiplier(save.selectedMapId||"beach"),mapEnemyDamage:mapEnemyDamageMultiplier(save.selectedMapId||"beach"),mapEnemySpawn:mapEnemySpawnMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
       lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMonsterSpeechAt:4+Math.random()*3, monsterSpeech:null, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, bossCount: 0, carPass: null,
-      player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
+      player: { x: (save.selectedMapId||"beach")==="beach"?2100:0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
       equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:2.4,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
       shotTimer: 0, autoTimer: 0, specialReadyAt: 0, specialActive: null,
@@ -3807,7 +3814,13 @@ function updateSkills(dt) {
     const def=enemyDefs[type];if(!def)return;
     const late=Math.max(0,t-1200),difficulty=(1+Math.max(0,t-35)/180)*Math.pow(1.045,late/60);
     let sx=game.player.x+Math.cos(angle)*radius,sy=game.player.y+Math.sin(angle)*radius;
-    const edge=Math.hypot(sx/(BEACH.rx-90),sy/(BEACH.ry-90));if(edge>.9){sx*=.9/edge;sy*=.9/edge;}
+    if(game.mapId==="beach"){
+      const nx=sx/BEACH.rx,ny=sy/BEACH.ry,d=Math.hypot(nx,ny),a=Math.atan2(ny,nx);
+      const safeEdge=Math.max(.1,beachCoastFactor(a)-.075);
+      if(d>safeEdge){sx*=safeEdge/d;sy*=safeEdge/d;}
+    }else{
+      const edge=Math.hypot(sx/(BEACH.rx-90),sy/(BEACH.ry-90));if(edge>.9){sx*=.9/edge;sy*=.9/edge;}
+    }
     if(t>=300&&Math.hypot(sx-game.player.x,sy-game.player.y)<Math.max(game.width,game.height)*.62){
       const a=angle+Math.PI;sx=game.player.x+Math.cos(a)*Math.max(game.width,game.height)*.78;sy=game.player.y+Math.sin(a)*Math.max(game.width,game.height)*.78;
     }
@@ -4768,7 +4781,7 @@ function updateSkills(dt) {
     ctx.beginPath();
     const points=480,step=4;
     for(let i=0;i<=points;i++){
-      const angle=i/points*Math.PI*2,f=coastFactor(angle)*scale;
+      const angle=i/points*Math.PI*2,f=beachCoastFactor(angle)*scale;
       // Snap only immutable world-space points; camera movement must not reshape the coast.
       const worldX=Math.round((Math.cos(angle)*BEACH.rx*f)/step)*step;
       const worldY=Math.round((Math.sin(angle)*BEACH.ry*f)/step)*step;
@@ -4780,7 +4793,7 @@ function updateSkills(dt) {
   function beachPointInside(wx,wy,scale){
     const nx=wx/BEACH.rx,ny=wy/BEACH.ry;
     const radius=Math.hypot(nx,ny),angle=Math.atan2(ny,nx);
-    return radius<coastFactor(angle)*(scale||.972);
+    return radius<beachCoastFactor(angle)*(scale||.972);
   }
 
   function drawBeachFoliageBorder(ctx,camX,camY){
@@ -4788,7 +4801,7 @@ function updateSkills(dt) {
     for(let i=0;i<54;i++){
       const angle=i/54*Math.PI*2;
       const radius=.934+beachPixelHash(i,7,3)*.026;
-      const f=coastFactor(angle)*radius;
+      const f=beachCoastFactor(angle)*radius;
       const wx=Math.cos(angle)*BEACH.rx*f,wy=Math.sin(angle)*BEACH.ry*f;
       const x=Math.round(wx-camX),y=Math.round(wy-camY);
       const size=22+Math.floor(beachPixelHash(i,11,4)*25);
@@ -4866,7 +4879,7 @@ function updateSkills(dt) {
       for(let wy=startY;wy<camY+h+cell;wy+=cell){
         const nx=wx/BEACH.rx,ny=wy/BEACH.ry;
         const angle=Math.atan2(ny,nx);
-        const ratio=Math.hypot(nx,ny)/coastFactor(angle);
+        const ratio=Math.hypot(nx,ny)/beachCoastFactor(angle);
         if(ratio<.962||ratio>1.068)continue;
         const n=beachPixelHash(wx,wy,87);
         let palette;
@@ -4894,7 +4907,7 @@ function updateSkills(dt) {
       }
     }
     function coastPoint(angle,scale){
-      const f=coastFactor(angle)*scale;
+      const f=beachCoastFactor(angle)*scale;
       return {x:Math.cos(angle)*BEACH.rx*f,y:Math.sin(angle)*BEACH.ry*f};
     }
     function foamPiece(x,y,tx,ty,nx,ny,length,thickness,color){
@@ -4942,8 +4955,8 @@ function updateSkills(dt) {
 
   function drawBeachVehicleTracks(ctx,w,h,camX,camY){
     const paths=[
-      [[-760,570],[-590,495],[-400,415],[-205,320],[15,205],[230,105]],
-      [[-1480,-370],[-1270,-300],[-1080,-220],[-900,-135],[-720,-55]]
+      [[1420,700],[1550,630],[1690,550],[1840,450],[1980,350],[2120,250],[2260,170]],
+      [[1370,350],[1510,280],[1640,200],[1780,110],[1910,30]]
     ];
     ctx.save();
     paths.forEach(function(points,index){
