@@ -5077,6 +5077,7 @@ function updateSkills(dt) {
       ctx.translate(-camX,-camY);
       ctx.imageSmoothingEnabled = true;
       if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
+      ctx.filter = "blur(0.55px)";
       ctx.fillStyle=pattern;
       ctx.fillRect(camX,camY,w,h);
       ctx.restore();
