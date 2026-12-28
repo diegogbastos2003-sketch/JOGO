@@ -5147,32 +5147,32 @@ function updateSkills(dt) {
 
   function drawBeachFoam(ctx,camX,camY){
     const samples=420;
-    const minRadius=Math.min(BEACH.rx,BEACH.ry);
-    const phase=(game.elapsed||0)*.52;
+    // Posição e desenho ancorados no mundo: a espuma não oscila com o tempo
+    // nem é arredondada em relação à posição fracionária da câmera.
+    const pixelCamX=Math.round(camX/2)*2;
+    const pixelCamY=Math.round(camY/2)*2;
     ctx.save();
     for(let i=0;i<samples;i++){
       const n=beachPixelHash(i,29,61);
       if(n<.18)continue;
       const angle=i/samples*Math.PI*2;
-      const wave=Math.sin(phase+i*.19)*2.4+Math.sin(phase*.63+i*.073)*1.2;
-      const scale=1.064+Math.round(wave/2)*2/minRadius;
+      const scale=1.064;
       const f=coastFactor(angle)*scale;
-      const x=Math.cos(angle)*BEACH.rx*f-camX;
-      const y=Math.sin(angle)*BEACH.ry*f-camY;
-      if(x< -38||y< -38||x>game.width+38||y>game.height+38)continue;
-
-      const tangent=Math.round((beachPixelHash(i,31,62)-.5)*12);
+      const tangent=Math.round((beachPixelHash(i,31,62)-.5)*6)*2;
+      const worldX=Math.round((Math.cos(angle)*BEACH.rx*f-Math.sin(angle)*tangent)/2)*2;
+      const worldY=Math.round((Math.sin(angle)*BEACH.ry*f+Math.cos(angle)*tangent)/2)*2;
+      const px=worldX-pixelCamX;
+      const py=worldY-pixelCamY;
       const width=5+Math.floor(beachPixelHash(i,33,63)*13);
-      const px=Math.round((x-Math.sin(angle)*tangent)/2)*2;
-      const py=Math.round((y+Math.cos(angle)*tangent)/2)*2;
+      if(px< -42||py< -42||px>game.width+42||py>game.height+42)continue;
 
-      // Filete de sombra teal ancora os blocos brancos à água.
+      // Filete de sombra teal, com posição fixa em relação à costa.
       ctx.globalAlpha=.30+beachPixelHash(i,37,65)*.22;
       ctx.fillStyle="#287b78";
       ctx.fillRect(px-2,py+3,width+5,3);
       ctx.fillRect(px+3,py+5,Math.max(4,width-2),2);
 
-      // Espuma em pequenas placas escalonadas, com luz e sombra como nos sprites.
+      // Placas escalonadas de espuma, sem deslocamento ou ondulação por frame.
       ctx.globalAlpha=.62+beachPixelHash(i,39,66)*.30;
       ctx.fillStyle=i%4===0?"#c8eee3":"#fff6df";
       ctx.fillRect(px,py,width,3);
@@ -5217,6 +5217,27 @@ function updateSkills(dt) {
       ctx.fillStyle="#f0ce96";
       ctx.fillRect(0,0,w,h);
     }
+
+    // Transição gradual para a areia molhada: faixas quentes de baixa opacidade
+    // se acumulam perto da costa e desaparecem progressivamente para o interior.
+    const transitionBands=[
+      {width:104,alpha:.025},
+      {width:82,alpha:.032},
+      {width:60,alpha:.042},
+      {width:40,alpha:.052},
+      {width:22,alpha:.058}
+    ];
+    ctx.save();
+    ctx.strokeStyle="#b9784d";
+    ctx.lineJoin="miter";
+    ctx.lineCap="butt";
+    transitionBands.forEach(function(band){
+      ctx.globalAlpha=band.alpha;
+      ctx.lineWidth=band.width;
+      traceBeachPixelIsland(ctx,-camX,-camY,1.0);
+      ctx.stroke();
+    });
+    ctx.restore();
     ctx.restore();
   }
 
