@@ -1475,9 +1475,9 @@
     const sourceY = 0;
     const sourceCropWidth = sourceWidth;
     const sourceCropHeight = sourceHeight;
-    // Uma redução leve deixa os grãos mais finos na escala do cenário, sem ampliar
-    // os pixels originais da referência.
-    const textureScale = 0.9;
+    // Repete a referência em escala menor: as conchas ficam discretas e os
+    // detalhes pixelados da própria imagem deixam de dominar a superfície.
+    const textureScale = 0.38;
     const tileW = Math.max(1, Math.round(sourceCropWidth * textureScale));
     const tileH = Math.max(1, Math.round(sourceCropHeight * textureScale));
     const tile = document.createElement("canvas");
