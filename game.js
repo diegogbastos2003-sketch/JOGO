@@ -1779,7 +1779,8 @@
       type:"beachAtlas",spriteIndex:spriteIndex,x:x,y:y,rot:0,
       drawW:drawW,drawH:scaledH,
       depthY:y+scaledH*.46,
-      groundPlane:[9,14,15,16,20,21].includes(spriteIndex)
+      groundPlane:[9,14,15,16,20,21].includes(spriteIndex),
+      shadow:settings.shadow!==false
     },settings);
   }
   function makeBeachProps(){
@@ -5427,23 +5428,63 @@ function updateSkills(dt) {
 
   function drawBeachPropShadowPass(ctx,camX,camY){
     if(!game||game.mapId!=="beach"||!Array.isArray(game.obstacles))return;
-    ctx.save();
-    ctx.fillStyle="#43352d";
+
     game.obstacles.forEach(function(p){
-      if(!p.shadow || !p.drawW || !p.drawH)return;
-      const x=p.x-camX,y=p.y-camY+7;
-      const w=p.drawW*.78,h=Math.max(8,p.drawH*.18);
-      if(x< -w-36||y< -p.drawH*.8-36||x>game.width+w+36||y>game.height+p.drawH*.8+36)return;
-      ctx.save();ctx.translate(x,y);ctx.rotate(p.rot||0);ctx.globalAlpha=.17;
-      // Sombra baixa e compacta, sempre desenhada atrás de personagens e monstros.
-      const rows=5;
+      if(p.shadow===false||!p.drawW||!p.drawH)return;
+
+      const groundPlane=p.groundPlane===true;
+      const palmTree=p.spriteIndex===17;
+      const largeStructure=[0,1,2,3].includes(p.spriteIndex);
+      const x=p.x-camX;
+      const y=p.y-camY;
+      const width=p.drawW*(groundPlane?.66:palmTree?1.12:largeStructure?1.02:.88);
+      const height=Math.max(groundPlane?3:6,p.drawH*(groundPlane?.12:palmTree?.28:largeStructure?.24:.19));
+      const offsetX=p.drawW*(groundPlane?.015:palmTree?.19:largeStructure?.11:.075);
+      const offsetY=p.drawH*(groundPlane?.045:palmTree?.22:largeStructure?.16:.12);
+      const shadowX=x+offsetX;
+      const shadowY=y+offsetY;
+      const margin=width*.5+18;
+
+      if(shadowX< -margin||shadowY< -height-24||shadowX>game.width+margin||shadowY>game.height+height+24)return;
+
+      ctx.save();
+      ctx.translate(shadowX,shadowY);
+      ctx.rotate((p.rot||0)*.42);
+
+      // Sombra externa em degraus: acompanha a projeção e a dimensão do objeto.
+      const rows=groundPlane?5:7;
+      const rowH=groundPlane?2:3;
+      ctx.globalAlpha=groundPlane?.105:palmTree?.19:largeStructure?.18:.155;
+      ctx.fillStyle="#49382f";
       for(let row=0;row<rows;row++){
-        const inset=Math.abs(row-(rows-1)/2)*Math.max(2,w*.045);
-        ctx.fillRect(-w/2+inset,h*.18+row*3,w-inset*2,3);
+        const t=(row-(rows-1)/2)/Math.max(1,(rows-1)/2);
+        const profile=Math.sqrt(Math.max(.12,1-t*t));
+        const halfWidth=width*.5*profile;
+        const stepInset=groundPlane?0:Math.abs(t)*2.2;
+        ctx.fillRect(-halfWidth+stepInset,row*rowH,Math.max(1,halfWidth*2-stepInset*2),rowH+1);
+      }
+
+      // Núcleo mais escuro, curto e deslocado na direção da luz, dá contato com o chão.
+      ctx.globalAlpha=groundPlane?.07:.095;
+      ctx.fillStyle="#302923";
+      const coreWidth=width*(groundPlane?.52:.62);
+      const coreHeight=Math.max(2,height*.28);
+      const coreRows=groundPlane?2:3;
+      for(let row=0;row<coreRows;row++){
+        const t=(row-(coreRows-1)/2)/Math.max(1,(coreRows-1)/2);
+        const profile=Math.sqrt(Math.max(.25,1-t*t));
+        const halfWidth=coreWidth*.5*profile;
+        ctx.fillRect(-halfWidth,row*2,halfWidth*2,2);
+      }
+
+      // Reflexo terroso muito discreto para não transformar a sombra em uma mancha preta.
+      if(!groundPlane&&palmTree){
+        ctx.globalAlpha=.07;
+        ctx.fillStyle="#72513d";
+        ctx.fillRect(-width*.19,-2,width*.38,2);
       }
       ctx.restore();
     });
-    ctx.restore();
   }
 
   function drawBeachPropsInPixelStyle(ctx,camX,camY,foreground){
