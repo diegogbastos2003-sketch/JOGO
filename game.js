@@ -5118,7 +5118,7 @@ function updateSkills(dt) {
     ctx.globalAlpha=1;
   }
 
-  function drawBeachWaterLayer(ctx,camX,camY,scale,baseColor,lightColor,darkColor,salt){function drawBeachWaterLayer(ctx,camX,camY,scale,baseColor,lightColor,darkColor,salt){
+  function drawBeachWaterLayer(ctx,camX,camY,scale,baseColor,lightColor,darkColor,salt){
     ctx.save();
     traceBeachPixelIsland(ctx,-camX,-camY,scale);
     ctx.clip();
@@ -5250,7 +5250,7 @@ function updateSkills(dt) {
     ctx.restore();
   }
 
-  function drawBeachFoam(ctx,camX,camY){function drawBeachFoam(ctx,camX,camY){
+  function drawBeachFoam(ctx,camX,camY){
     const samples=420;
     // Posição e desenho ancorados no mundo: a espuma não oscila com o tempo
     // nem é arredondada em relação à posição fracionária da câmera.
@@ -5398,7 +5398,7 @@ function updateSkills(dt) {
     ctx.restore();
   }
 
-  function drawBeach(ctx,w,h,camX,camY){function drawBeach(ctx,w,h,camX,camY){
+  function drawBeach(ctx,w,h,camX,camY){
     if(game.mapId!=="beach"){drawMapGround(ctx,w,h,camX,camY);return;}
 
     // O mar recebe um gradiente contínuo de profundidade, sem anéis ou faixas chapadas.
