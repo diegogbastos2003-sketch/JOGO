@@ -5437,10 +5437,10 @@ function updateSkills(dt) {
       const largeStructure=[0,1,2,3].includes(p.spriteIndex);
       const x=p.x-camX;
       const y=p.y-camY;
-      const width=p.drawW*(groundPlane?.66:palmTree?1.12:largeStructure?1.02:.88);
-      const height=Math.max(groundPlane?3:6,p.drawH*(groundPlane?.12:palmTree?.28:largeStructure?.24:.19));
-      const offsetX=p.drawW*(groundPlane?.015:palmTree?.19:largeStructure?.11:.075);
-      const offsetY=p.drawH*(groundPlane?.045:palmTree?.22:largeStructure?.16:.12);
+      const width=p.drawW*(groundPlane ? 0.66 : palmTree ? 1.12 : largeStructure ? 1.02 : 0.88);
+      const height=Math.max(groundPlane?3:6,p.drawH*(groundPlane ? 0.12 : palmTree ? 0.28 : largeStructure ? 0.24 : 0.19));
+      const offsetX=p.drawW*(groundPlane ? 0.015 : palmTree ? 0.19 : largeStructure ? 0.11 : 0.075);
+      const offsetY=p.drawH*(groundPlane ? 0.045 : palmTree ? 0.22 : largeStructure ? 0.16 : 0.12);
       const shadowX=x+offsetX;
       const shadowY=y+offsetY;
       const margin=width*.5+18;
@@ -5454,7 +5454,7 @@ function updateSkills(dt) {
       // Sombra externa em degraus: acompanha a projeção e a dimensão do objeto.
       const rows=groundPlane?5:7;
       const rowH=groundPlane?2:3;
-      ctx.globalAlpha=groundPlane?.105:palmTree?.19:largeStructure?.18:.155;
+      ctx.globalAlpha=groundPlane ? 0.105 : palmTree ? 0.19 : largeStructure ? 0.18 : 0.155;
       ctx.fillStyle="#49382f";
       for(let row=0;row<rows;row++){
         const t=(row-(rows-1)/2)/Math.max(1,(rows-1)/2);
@@ -5465,9 +5465,9 @@ function updateSkills(dt) {
       }
 
       // Núcleo mais escuro, curto e deslocado na direção da luz, dá contato com o chão.
-      ctx.globalAlpha=groundPlane?.07:.095;
+      ctx.globalAlpha=groundPlane ? 0.07 : 0.095;
       ctx.fillStyle="#302923";
-      const coreWidth=width*(groundPlane?.52:.62);
+      const coreWidth=width*(groundPlane ? 0.52 : 0.62);
       const coreHeight=Math.max(2,height*.28);
       const coreRows=groundPlane?2:3;
       for(let row=0;row<coreRows;row++){
