@@ -5002,32 +5002,47 @@ function updateSkills(dt) {
     ctx.closePath();
   }
   function drawBeachWaterSurface(ctx,w,h,camX,camY,salt){
-    // Mar aberto em agrupamentos de pixels horizontais, com movimento discreto.
-    const cell=132;
+    // Reflexos em clusters variáveis; a cor acompanha a profundidade real do mar.
+    const cell=148;
     const startX=Math.floor(camX/cell)*cell-cell;
     const startY=Math.floor(camY/cell)*cell-cell;
-    const phase=(game.elapsed||0)*.42;
+    const phase=(game.elapsed||0)*.34;
     for(let wx=startX;wx<camX+w+cell;wx+=cell){
       for(let wy=startY;wy<camY+h+cell;wy+=cell){
         const n=beachPixelHash(wx,wy,salt);
-        if(n<.12)continue;
-        const x=wx-camX+beachPixelHash(wx,wy,salt+1)*104;
-        const y=wy-camY+beachPixelHash(wx,wy,salt+2)*104;
+        if(n<.14)continue;
+        const depth=Math.hypot(wx/BEACH.rx,wy/BEACH.ry);
+        const x=wx-camX+beachPixelHash(wx,wy,salt+1)*116;
+        const y=wy-camY+beachPixelHash(wx,wy,salt+2)*116;
         const drift=Math.round(Math.sin(phase+beachPixelHash(wx,wy,salt+3)*6.28)*2)*2;
-        const width=8+Math.floor(beachPixelHash(wx,wy,salt+4)*22);
+        const width=9+Math.floor(beachPixelHash(wx,wy,salt+4)*25);
         const height=2+Math.floor(beachPixelHash(wx,wy,salt+5)*3);
-        ctx.globalAlpha=.08+n*.10;
-        ctx.fillStyle=n>.78?"#79c5c1":n>.45?"#398c9b":"#155d77";
-        ctx.fillRect(Math.round((x+drift)/2)*2,Math.round(y/2)*2,width,height);
-        if(n>.42){
-          ctx.globalAlpha=.07+n*.06;
-          ctx.fillStyle="#9ad8cb";
-          ctx.fillRect(Math.round((x+drift+width*.35)/2)*2,Math.round((y+height+2)/2)*2,Math.max(4,Math.floor(width*.42)),2);
+        const px=Math.round((x+drift)/2)*2;
+        const py=Math.round(y/2)*2;
+        const color=depth<1.35
+          ? (n>.72?"#b3e3c9":"#78c9be")
+          : depth<1.8
+            ? (n>.72?"#8bd1c7":"#55a9b1")
+            : depth<2.35
+              ? (n>.72?"#68b9c1":"#398da8")
+              : depth<2.9
+                ? (n>.72?"#4d9caf":"#276f94")
+                : (n>.72?"#347e9d":"#1c567b");
+
+        ctx.globalAlpha=.07+n*.10;
+        ctx.fillStyle=color;
+        // Três placas escalonadas formam um reflexo irregular, sem traços vetoriais.
+        ctx.fillRect(px,py,width,height);
+        ctx.fillRect(px+4,py-2,Math.max(4,width*.62),2);
+        if(n>.46){
+          ctx.globalAlpha=.06+n*.08;
+          ctx.fillStyle=depth<1.8?"#c2ead2":depth<2.6?"#8dced0":"#6ba9bd";
+          ctx.fillRect(px+Math.max(3,width*.28),py+height+2,Math.max(4,width*.48),2);
         }
-        if(n<.24){
-          ctx.globalAlpha=.12;
-          ctx.fillStyle="#052f49";
-          ctx.fillRect(Math.round((x+15)/2)*2,Math.round((y+8)/2)*2,6+Math.floor(n*12),2);
+        if(n<.28){
+          ctx.globalAlpha=.07;
+          ctx.fillStyle=depth>2.2?"#061f3b":"#1c687c";
+          ctx.fillRect(px+width+4,py+2,4+Math.floor(n*8),2);
         }
       }
     }
@@ -5241,19 +5256,40 @@ function updateSkills(dt) {
     ctx.restore();
   }
 
+  function drawBeachDepthGradient(ctx,w,h,camX,camY){
+    // Profundidade contínua em coordenadas elípticas alinhadas ao contorno da ilha.
+    // O gradiente parte do turquesa raso e escurece progressivamente até o azul abissal.
+    const centerX=-camX;
+    const centerY=-camY;
+    const verticalScale=BEACH.rx/BEACH.ry;
+    const outerRadius=BEACH.rx*3.65;
+    ctx.save();
+    ctx.translate(centerX,centerY);
+    ctx.scale(1,verticalScale);
+    const ocean=ctx.createRadialGradient(0,0,0,0,0,outerRadius);
+    ocean.addColorStop(0.00,"#57b9ad");
+    ocean.addColorStop(0.16,"#53b6ad");
+    ocean.addColorStop(0.22,"#48ada8");
+    ocean.addColorStop(0.28,"#369b9e");
+    ocean.addColorStop(0.34,"#2c8f9a");
+    ocean.addColorStop(0.40,"#247f91");
+    ocean.addColorStop(0.48,"#1c6d85");
+    ocean.addColorStop(0.57,"#155a79");
+    ocean.addColorStop(0.67,"#104b6c");
+    ocean.addColorStop(0.78,"#0b3c5b");
+    ocean.addColorStop(0.89,"#072d49");
+    ocean.addColorStop(1.00,"#041b34");
+    ctx.fillStyle=ocean;
+    ctx.fillRect(-centerX,-centerY/verticalScale,w,h/verticalScale);
+    ctx.restore();
+  }
+
   function drawBeach(ctx,w,h,camX,camY){
     if(game.mapId!=="beach"){drawMapGround(ctx,w,h,camX,camY);return;}
 
-    // Mar aberto em base azul profunda, sem gradiente vetorial destoando do pixel art.
-    ctx.fillStyle="#073d56";
-    ctx.fillRect(0,0,w,h);
+    // O mar recebe um gradiente contínuo de profundidade, sem anéis ou faixas chapadas.
+    drawBeachDepthGradient(ctx,w,h,camX,camY);
     drawBeachWaterSurface(ctx,w,h,camX,camY,71);
-
-    // Contornos em degraus e cores sobrepostas: oceano, água média, rasa e espuma.
-    drawBeachWaterLayer(ctx,camX,camY,1.205,"#0b4a63","#367f8c","#052f49",81);
-    drawBeachWaterLayer(ctx,camX,camY,1.15,"#126b7d","#5aa99f","#0a536c",91);
-    drawBeachWaterLayer(ctx,camX,camY,1.095,"#31999a","#8bd0bc","#1d7784",101);
-    drawBeachWaterLayer(ctx,camX,camY,1.073,"#62b9ad","#b1dfcc","#3b9998",111);
 
     drawBeachWetSandBand(ctx,camX,camY);
 
