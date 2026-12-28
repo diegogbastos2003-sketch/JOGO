@@ -1630,7 +1630,11 @@
       {type:"chair",x:1470,y:-450,rot:.4,blockR:24,color:"#b67c68"},{type:"umbrella",x:-300,y:1270,rot:.4,blockR:22,color:"#a77e75"},
       {type:"umbrella",x:1560,y:220,rot:-.3,blockR:22,color:"#c4a46f"},{type:"surfboard",x:-1530,y:690,rot:-.5,blockR:15},
       {type:"cooler",x:520,y:-1160,rot:.2,blockR:20},{type:"castle",x:1520,y:-860,rot:.1,blockR:18},
-      {type:"ball",x:-1310,y:-220,rot:.2,blockR:13},{type:"rock",x:300,y:1420,rot:.1,blockR:31}
+      {type:"ball",x:-1310,y:-220,rot:.2,blockR:13},{type:"rock",x:300,y:1420,rot:.1,blockR:31},
+      {type:"cactus",x:-740,y:420,rot:-.08,blockR:24},
+      {type:"cactus",x:720,y:720,rot:.16,blockR:24},
+      {type:"cactus",x:-1180,y:-320,rot:-.12,blockR:24},
+      {type:"cactus",x:880,y:-1180,rot:.1,blockR:24}
     ];
     const colors=["#8b6e5d","#667b76","#a18e70","#746d70","#927b62"];
     for(let i=0;i<9;i++){const x=-1450+(i%3)*270,y=-1120+Math.floor(i/3)*280;props.push({type:"umbrella",x,y,rot:i%2?-.18:.24,blockR:22,color:colors[i%5]});if(i%2===0)props.push({type:"chair",x:x+65,y:y+65,rot:-.25,blockR:24,color:colors[(i+2)%5]});}
@@ -2657,16 +2661,21 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     mainView.innerHTML=
       '<section class="arena-shell in-game" aria-label="Arena da Aventura de Letilça">'+
         '<header class="arena-top">'+
-          '<div class="arena-title"><span class="arena-title-mark">L</span><div><strong>'+escapeHtml(getMapDef(save.selectedMapId).name.toUpperCase())+'</strong><small>'+attack.name+' · '+special.name+'</small></div></div>'+
+          '<div class="arena-title">'+
+            '<div class="arena-avatar"><img src="./assets/letilca-wardrobe-character.webp" alt=""></div>'+
+            '<div class="arena-title-copy"><strong>LETILÇA</strong><small class="arena-map-name">'+escapeHtml(getMapDef(save.selectedMapId).name.toUpperCase())+'</small><span class="arena-environment-status">CLIMA AMENO</span></div>'+
+            '<div class="arena-loadout-icons"><span class="hud-item-icon" title="Ataque principal">'+renderItemIcon(attack.id)+'</span><span class="hud-item-icon" title="Poder especial">'+renderItemIcon(special.id)+'</span></div>'+
+          '</div>'+
           '<div class="arena-hud" aria-label="Indicadores da partida">'+
-            '<div class="hud-pill hud-time"><small>TEMPO</small><strong id="hudTime">00:00</strong></div>'+
             '<div class="arena-vitals">'+
-              '<div class="hud-pill hud-health"><div class="hud-resource-label"><small>VIDA</small><b id="hudHpText">100/100</b></div><div class="hud-track"><div class="hud-fill" id="hudHp" style="background:linear-gradient(90deg,#c95f72,#f1a0a5)"></div></div></div>'+
-              '<div class="hud-pill hud-xp"><div class="hud-resource-label"><small>EXPERIÊNCIA · NÍVEL <span id="hudLevel">1</span></small><b id="hudXpText">0/32</b></div><div class="hud-track"><div class="hud-fill" id="hudXp" style="background:linear-gradient(90deg,#d8a05d,#f4d48b);width:0%"></div></div></div>'+
+              '<div class="hud-pill hud-health"><div class="hud-resource-label"><small>HP</small><b id="hudHpText">100/100</b></div><div class="hud-track"><div class="hud-fill" id="hudHp" style="background:linear-gradient(90deg,#b84d69,#f28aa7)"></div></div></div>'+
+              '<div class="hud-pill hud-xp"><div class="hud-resource-label"><small>XP NV. <span id="hudLevel">1</span></small><b id="hudXpText">0/32</b></div><div class="hud-track"><div class="hud-fill" id="hudXp" style="background:linear-gradient(90deg,#b26ac4,#e0a2e9);width:0%"></div></div></div>'+
             '</div>'+
-            '<div class="arena-currency">'+
-              '<div class="hud-pill hud-bank"><small>SALDO</small><strong id="hudCoins">'+(save.infiniteCoins?"∞":save.coins)+'</strong></div>'+
-              '<div class="hud-pill hud-gold-collected"><small>COLETADO</small><strong id="hudRunCoins">0</strong></div>'+
+            '<div class="arena-metrics">'+
+              '<div class="hud-pill hud-time"><small>TEMPO</small><strong id="hudTime">00:00</strong></div>'+
+              '<div class="hud-pill hud-bank"><small>OURO</small><strong id="hudCoins">'+(save.infiniteCoins?"∞":save.coins)+'</strong></div>'+
+              '<div class="hud-pill hud-gold-collected"><small>NESTA PARTIDA</small><strong id="hudRunCoins">0</strong></div>'+
+              '<div class="hud-pill hud-kills"><small>KILLS</small><strong id="hudKills">0</strong></div>'+
             '</div>'+
           '</div>'+
           '<div class="arena-tools">'+
@@ -2684,6 +2693,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
             '<button class="pause-button" data-action="pause-game" type="button">Ⅱ PAUSAR</button>'+
             '<button class="pause-button quit-button" data-action="quit-game" type="button">SAIR</button>'+
           '</div></div>'+
+          '<div class="arena-control-strip">WASD / Setas: Mover · Mouse: Mirar · Espaço: Atacar · Esc: Pausar</div>'+
           '<button class="special-button special-button-overlay" id="specialButton" data-action="use-special" type="button">'+renderItemIcon(special.id)+'<span class="special-button-copy">'+special.name+'<small id="specialStatus">DISPONÍVEL · RECARGA '+special.cooldown+'S</small></span></button>'+
         '</div>'+
       '</section>';
@@ -4435,12 +4445,12 @@ function updateSkills(dt) {
     if (!game) return;
     const time=document.getElementById("hudTime"),hpText=document.getElementById("hudHpText"),hp=document.getElementById("hudHp");
     const xp=document.getElementById("hudXp"),xpText=document.getElementById("hudXpText"),level=document.getElementById("hudLevel");
-    const coins=document.getElementById("hudCoins"),runCoins=document.getElementById("hudRunCoins");
+    const coins=document.getElementById("hudCoins"),runCoins=document.getElementById("hudRunCoins"),kills=document.getElementById("hudKills");
     const bossTrack=document.getElementById("bossTrack"),bossFill=document.getElementById("bossFill");
     const bossTrackIcon=document.getElementById("bossTrackIcon"),bossTrackName=document.getElementById("bossTrackName");
     const specialStatus=document.getElementById("specialStatus"),specialButton=document.getElementById("specialButton"),bonusBanner=document.getElementById("bonusRunBanner");
     if(time)time.textContent=formatTime(game.elapsed);
-     const arenaSubtitle=document.querySelector(".arena-title small");if(arenaSubtitle)arenaSubtitle.textContent=environmentStatusLabel();
+    const arenaSubtitle=document.querySelector(".arena-environment-status");if(arenaSubtitle)arenaSubtitle.textContent=environmentStatusLabel();
     if(hpText)hpText.textContent=Math.ceil(game.player.hp)+"/"+Math.ceil(game.player.maxHp);
     if(hp)hp.style.width=Math.max(0,game.player.hp/game.player.maxHp*100)+"%";
     if(xp)xp.style.width=Math.max(0,game.xp/game.xpNext*100)+"%";
@@ -4448,6 +4458,7 @@ function updateSkills(dt) {
     if(level)level.textContent=String(game.level);
     if(coins)coins.textContent=save.infiniteCoins?"∞":String(save.coins);
     if(runCoins)runCoins.textContent=String(game.runCoins);
+    if(kills)kills.textContent=String(game.kills);
     if(bonusBanner)bonusBanner.style.display=game.isBonusRun?"block":"none";
     if(bossTrack){
       const boss=game.boss&&!game.boss.dead?game.boss:null;
@@ -5110,7 +5121,7 @@ function updateSkills(dt) {
     function drawBeachPropShadowPass(ctx,camX,camY){
     if(!game||game.mapId!=="beach"||!Array.isArray(game.obstacles))return;
     const sizes={
-      umbrella:[62,44],chair:[46,60],towel:[38,59],cooler:[40,30],surfboard:[20,56],
+      umbrella:[62,44],chair:[46,60],towel:[38,59],cooler:[40,30],surfboard:[20,56],cactus:[38,46],
       castle:[45,31],ball:[20,12],palm:[69,38],lifeguard:[72,31],bar:[104,39],
       volleyball:[130,26],rock:[58,31],cabana:[76,43],shower:[28,17]
     };
@@ -5167,6 +5178,24 @@ function updateSkills(dt) {
   function drawBeachPixelProp(ctx,p){
     const dark="#392e2a",darkSoft="#554036",wood="#805337",woodLight="#b77b4e";
     const pink="#ed6b9d",pinkLight="#ffb8d1",cream="#fff0d7",teal="#368f91";
+
+    if(p.type==="cactus"){
+      beachPixelPath(ctx,[[-17,24],[-21,17],[-18,9],[-12,7],[-10,-7],[-5,-16],[6,-18],[13,-11],[15,5],[20,8],[23,17],[18,25],[8,27],[-7,27]],"#2c563d",dark,3);
+      beachPixelPath(ctx,[[-12,21],[-15,15],[-13,8],[-7,5],[-6,-9],[-2,-14],[5,-13],[9,-7],[10,8],[17,11],[18,18],[13,22],[5,23],[-4,23]],"#5ca65b","#2f6745",2);
+      beachPixelRect(ctx,-3,-11,4,28,"#85c76b",null);
+      beachPixelRect(ctx,3,-8,3,24,"#397d4a",null);
+      beachPixelPath(ctx,[[-12,10],[-20,8],[-23,2],[-22,-5],[-17,-7],[-14,-2],[-15,3],[-10,4]],"#4e9654",dark,2);
+      beachPixelRect(ctx,-20,-4,4,12,"#83c96b",null);
+      beachPixelPath(ctx,[[9,10],[15,8],[17,1],[16,-7],[21,-9],[25,-3],[24,7],[20,15],[12,17]],"#438d50",dark,2);
+      beachPixelRect(ctx,18,-4,4,12,"#91cb6c",null);
+      for(let i=0;i<9;i++){
+        const yy=-9+i*3;
+        beachPixelRect(ctx,-8+(i%2)*3,yy,2,2,"#d5e7a0",null);
+        beachPixelRect(ctx,7-(i%3),yy+1,2,2,"#d5e7a0",null);
+      }
+      beachPixelRect(ctx,-2,-20,5,3,"#9bd276",null);
+      return true;
+    }
     if(p.type==="umbrella"){
       // Guarda-sol visto de cima: copa octogonal com gomos radiais bem separados.
       const rim=[[-2,-34],[19,-28],[32,-12],[33,9],[19,28],[-2,34],[-23,27],[-34,8],[-31,-13],[-16,-29]];
