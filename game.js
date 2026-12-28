@@ -1174,7 +1174,7 @@
       {x:1360,y:-1010,r:172,angle:-.2},{x:-1530,y:820,r:162,angle:.28},
       {x:330,y:1080,r:174,angle:-.18},{x:1510,y:900,r:164,angle:.22}
     ];
-    if(id==="beach")return [{x:-720,y:620,r:96,angle:-.18},{x:850,y:-520,r:112,angle:.24}];
+    if(id==="beach")return [];
     return [];
   }
   function makeMapClimateZones(id){
@@ -1637,7 +1637,7 @@
     return Object.assign({
       type:"beachAtlas",spriteIndex:spriteIndex,x:x,y:y,rot:0,
       drawW:drawW,drawH:drawH,
-      depthY:y+drawH*.38,
+      depthY:y+drawH*.46,
       groundPlane:[9,14,15,16,20,21].includes(spriteIndex)
     },extra||{});
   }
@@ -1664,7 +1664,7 @@
       makeBeachAtlasProp(9,1180,-480,56,{rot:-.1}),
       makeBeachAtlasProp(10,250,-950,66,{rot:.08}),
       makeBeachAtlasProp(10,-690,520,64,{rot:-.08}),
-      makeBeachAtlasProp(11,-480,-315,76,{rot:.14}),
+      makeBeachAtlasProp(11,-850,-530,76,{rot:.14}),
       makeBeachAtlasProp(11,760,10,74,{rot:-.12}),
       makeBeachAtlasProp(11,-1530,690,72,{rot:-.16}),
       makeBeachAtlasProp(13,480,-350,68,{rot:0}),
@@ -1673,14 +1673,14 @@
       makeBeachAtlasProp(14,520,-1160,54,{rot:-.1}),
       makeBeachAtlasProp(15,430,365,52,{rot:.1}),
       makeBeachAtlasProp(15,-1310,-220,50,{rot:-.12}),
-      makeBeachAtlasProp(16,600,245,64,{rot:.1}),
+      makeBeachAtlasProp(16,1020,350,64,{rot:.1}),
       makeBeachAtlasProp(16,1300,120,62,{rot:-.08}),
       makeBeachAtlasProp(17,-1270,-620,152,{rot:-.1,blockR:10,shadow:true}),
       makeBeachAtlasProp(17,-1450,160,148,{rot:.08,blockR:10,shadow:true}),
       makeBeachAtlasProp(17,1290,-940,148,{rot:.1,blockR:10,shadow:true}),
       makeBeachAtlasProp(17,1470,520,146,{rot:-.12,blockR:10,shadow:true}),
       makeBeachAtlasProp(18,-1650,-540,54,{rot:.08}),
-      makeBeachAtlasProp(18,1650,-1080,54,{rot:-.08}),
+      makeBeachAtlasProp(18,1110,-1120,54,{rot:-.08}),
       makeBeachAtlasProp(19,1650,910,64,{rot:-.1,blockR:34,shadow:true}),
       makeBeachAtlasProp(19,720,-1320,60,{rot:.08,blockR:28,shadow:true}),
       makeBeachAtlasProp(19,300,1420,60,{rot:.04,blockR:31,shadow:true}),
@@ -1690,7 +1690,7 @@
       makeBeachAtlasProp(21,1050,-680,40,{rot:-.08}),
       makeBeachAtlasProp(22,920,-930,70,{rot:-.08}),
       makeBeachAtlasProp(22,-1600,-920,68,{rot:.08}),
-      makeBeachAtlasProp(23,1470,1110,58,{rot:.06})
+      makeBeachAtlasProp(23,1150,1190,58,{rot:.06})
     ];
   }
   function resolveBeachPlayerPosition(nextX,nextY,fromX,fromY,r){
@@ -5239,11 +5239,20 @@ function updateSkills(dt) {
   }
 
   function drawBeachProps(ctx,camX,camY,foreground){
-    game.obstacles.forEach(function(p){
-      // Tapetes, areia, bolas, boias e conchas ficam no plano do chão: Letilça passa por cima.
-      if(p.groundPlane&&foreground)return;
-      const depthY=Number.isFinite(p.depthY)?p.depthY:(p.drawH?p.y+p.drawH*.38:p.y);
-      if(!p.groundPlane && !!foreground!==(depthY>=game.player.y))return;
+    const playerFeetY=game.player.y+26;
+    const orderedProps=game.obstacles.map(function(p,index){
+      const depthY=Number.isFinite(p.depthY)?p.depthY:(p.drawH?p.y+p.drawH*.46:p.y);
+      return {prop:p,depthY:depthY,index:index};
+    }).filter(function(item){
+      // Tapetes, areia, bolas, boias e conchas (sprite 21) são sempre parte do chão.
+      if(item.prop.groundPlane===true)return !foreground;
+      return foreground?item.depthY>=playerFeetY:item.depthY<playerFeetY;
+    }).sort(function(a,b){
+      // Desenha do fundo para a frente, mantendo a ordem original em empates.
+      return a.depthY-b.depthY||a.index-b.index;
+    });
+    orderedProps.forEach(function(item){
+      const p=item.prop;
       const x=p.x-camX,y=p.y-camY;
       // Margens baseadas no tamanho real do sprite evitam cortes enquanto ele ainda está visível.
       const halfW=(p.drawW||120)*.7+36,halfH=(p.drawH||120)*.7+36;
