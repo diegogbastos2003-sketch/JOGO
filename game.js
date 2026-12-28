@@ -1454,6 +1454,67 @@
   const BEACH_BASE = { rx: 2050, ry: 1580 };
   const BEACH_SCALE = 1.15;
   const BEACH = { rx: BEACH_BASE.rx * BEACH_SCALE, ry: BEACH_BASE.ry * BEACH_SCALE };
+
+  const BEACH_SAND_TEXTURE_IMAGE = new Image();
+  let BEACH_SAND_TEXTURE_CANVAS = null;
+  let BEACH_SAND_TEXTURE_READY = false;
+  let BEACH_SAND_PATTERN = null;
+  let BEACH_SAND_PATTERN_CONTEXT = null;
+  BEACH_SAND_TEXTURE_IMAGE.decoding = "async";
+  BEACH_SAND_TEXTURE_IMAGE.onload = function(){
+    const sourceWidth = BEACH_SAND_TEXTURE_IMAGE.naturalWidth || 0;
+    const sourceHeight = BEACH_SAND_TEXTURE_IMAGE.naturalHeight || 0;
+    if (sourceWidth < 512 || sourceHeight < 512) {
+      BEACH_SAND_TEXTURE_READY = false;
+      return;
+    }
+
+    // Crop a clean lower strip of the reference: only the diagonal sand waves remain,
+    // while the larger shells and scattered stones in the upper area are excluded.
+    const sourceY = Math.floor(sourceHeight * 0.79);
+    const sourceCropHeight = sourceHeight - sourceY;
+    const pixelScale = 1.5;
+    const tileW = Math.max(1, Math.round(sourceWidth * pixelScale));
+    const tileH = Math.max(1, Math.round(sourceCropHeight * pixelScale));
+    const tile = document.createElement("canvas");
+    tile.width = tileW * 2;
+    tile.height = tileH * 2;
+    const tileContext = tile.getContext("2d");
+    if (!tileContext) {
+      BEACH_SAND_TEXTURE_READY = false;
+      return;
+    }
+
+    // Mirror the clean crop on both axes. Opposing edges then share the exact same
+    // pixels, producing a seamless repeat without blur or visible tile borders.
+    tileContext.imageSmoothingEnabled = false;
+    function drawSandPatch(dx, dy, flipX, flipY) {
+      tileContext.save();
+      tileContext.translate(dx + (flipX ? tileW : 0), dy + (flipY ? tileH : 0));
+      tileContext.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+      tileContext.drawImage(
+        BEACH_SAND_TEXTURE_IMAGE,
+        0, sourceY, sourceWidth, sourceCropHeight,
+        0, 0, tileW, tileH
+      );
+      tileContext.restore();
+    }
+    drawSandPatch(0, 0, false, false);
+    drawSandPatch(tileW, 0, true, false);
+    drawSandPatch(0, tileH, false, true);
+    drawSandPatch(tileW, tileH, true, true);
+
+    BEACH_SAND_TEXTURE_CANVAS = tile;
+    BEACH_SAND_TEXTURE_READY = true;
+    BEACH_SAND_PATTERN = null;
+    BEACH_SAND_PATTERN_CONTEXT = null;
+  };
+  BEACH_SAND_TEXTURE_IMAGE.onerror = function(){
+    BEACH_SAND_TEXTURE_READY = false;
+    BEACH_SAND_TEXTURE_CANVAS = null;
+  };
+  BEACH_SAND_TEXTURE_IMAGE.src = "./Gemini_Generated_Image_f943c1fb72c63f4c.jpeg?v=20261228-sand-source-v1";
+
   function coastFactor(a){return 1+.095*Math.sin(a*3+.42)+.058*Math.cos(a*5-.88)+.028*Math.sin(a*8+1.3);}
   function traceIsland(ctx,cx,cy,scale){for(let i=0;i<=220;i++){const a=i/220*Math.PI*2,f=coastFactor(a)*(scale||1),x=cx+Math.cos(a)*BEACH.rx*f,y=cy+Math.sin(a)*BEACH.ry*f;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();}
   const AUDIO_PREFERENCES_KEY = "aventuraLetilcaAudioPreferencesV1";
@@ -1751,7 +1812,32 @@
     }
     return {x,y};
   }
-  function clampPlayerToBeach(p){const nx=p.x/BEACH.rx,ny=p.y/BEACH.ry,d=Math.hypot(nx,ny),a=Math.atan2(ny,nx),limit=Math.max(.1,coastFactor(a)-p.r/Math.min(BEACH.rx,BEACH.ry)-.012);if(d>limit){const scale=limit/d;p.x*=scale;p.y*=scale;}}
+  function clampBeachWorldPoint(x,y,margin,coastScale){
+    const nx=x/BEACH.rx,ny=y/BEACH.ry,d=Math.hypot(nx,ny);
+    if(d<.0001)return {x:x,y:y};
+    const angle=Math.atan2(ny,nx);
+    const safeScale=Number.isFinite(coastScale)?coastScale:1;
+    const safeMargin=Math.max(0,Number(margin)||0)/Math.min(BEACH.rx,BEACH.ry);
+    const limit=Math.max(.1,coastFactor(angle)*safeScale-safeMargin);
+    if(d>limit){const scale=limit/d;x*=scale;y*=scale;}
+    return {x:x,y:y};
+  }
+  function clampPlayerToBeach(p){
+    if(game&&game.mapId==="beach"){
+      const safe=clampBeachWorldPoint(p.x,p.y,p.r+3,1.033);
+      p.x=safe.x;p.y=safe.y;
+      return;
+    }
+    const nx=p.x/BEACH.rx,ny=p.y/BEACH.ry,d=Math.hypot(nx,ny),a=Math.atan2(ny,nx),limit=Math.max(.1,coastFactor(a)-p.r/Math.min(BEACH.rx,BEACH.ry)-.012);
+    if(d>limit){const scale=limit/d;p.x*=scale;p.y*=scale;}
+  }
+  function pushMapPickup(item){
+    if(game&&game.mapId==="beach"){
+      const safe=clampBeachWorldPoint(item.x,item.y,(item.r||8)+8,1.0);
+      item.x=safe.x;item.y=safe.y;
+    }
+    game.pickups.push(item);
+  }
 
   function persist() {
     const currentSelection = Object.assign({}, defaults.selectedStartingWearables, save.selectedStartingWearables || {});
@@ -3869,11 +3955,16 @@ function updateSkills(dt) {
     const group=type==="crowd"?7+Math.min(7,Math.floor(t/55))+Math.floor(Math.random()*3):1;
     for(let i=0;i<group;i++){
       const a=angle+i*2.399,spread=i===0?0:24+Math.random()*42,size=def.boss?1:(type==="crowd"?.78+Math.random()*.52:type==="mosquito"?.72+Math.random()*.2:.82+Math.random()*.58),typeScale=type==="soap"?1.2:1;
+      let enemyX=sx+Math.cos(a)*spread,enemyY=sy+Math.sin(a)*spread;
+      if(game.mapId==="beach"){
+        const safe=clampBeachWorldPoint(enemyX,enemyY,(type==="crowd"?11:def.r)*size*typeScale+12,1.0);
+        enemyX=safe.x;enemyY=safe.y;
+      }
       const basicGrowth=["hand","onion","pickle","crowd"].includes(type)?1+Math.min(.60,Math.floor(t/60)*.025):1;
       const mapHpStrength=game.mapEnemyHp||1,mapDamageStrength=game.mapEnemyDamage||1;
       const tripleHealth=!def.boss&&Math.random()<.05;
       const hp=def.hp*(def.boss?1+t/1700:difficulty*(.76+Math.random()*.56+Math.max(0,size-1)*.34))*mapHpStrength*basicGrowth*(tripleHealth?3:1);
-      game.enemies.push({type:type,x:sx+Math.cos(a)*spread,y:sy+Math.sin(a)*spread,r:(type==="crowd"?11:def.r)*size*typeScale,sizeScale:size*typeScale,hp:hp,maxHp:hp,tripleHealth:tripleHealth,
+      game.enemies.push({type:type,x:enemyX,y:enemyY,r:(type==="crowd"?11:def.r)*size*typeScale,sizeScale:size*typeScale,hp:hp,maxHp:hp,tripleHealth:tripleHealth,
         speed:def.speed*(1.18+Math.min(.9,t/360))*(.92+Math.random()*.16),damage:def.damage*mapDamageStrength*(1+Math.min(1.5,t/440))*(.92+Math.random()*.18),
         coins:def.coins,coinChance:def.coinChance,coinMin:def.coinMin,coinMax:def.coinMax,xp:def.xp,boss:!!def.boss,nextSpeechAt:def.boss&&monsterSpeechLine(type)?t+12:0,zooAnimal:!!def.zooAnimal,hitTimer:0,attackTimer:type==="snake"?3.8+Math.random()*1.6:type==="migraine"?1+Math.random():type==="zooMonkey"?2.5+Math.random()*1.2:2.2+Math.random()*1.5,poopWindup:0,poopTarget:null,
         spitWindup:0,mouthOpenUntil:0,slowUntil:0,stunUntil:0,rootedUntil:0,dead:false,phase:Math.random()*Math.PI*2,variant:Math.floor(Math.random()*5),
@@ -4332,10 +4423,10 @@ function updateSkills(dt) {
       const coinMax=Math.max(coinMin,Math.round(Number.isFinite(enemy.coinMax)?enemy.coinMax:coinMin));
       const rolledReward=Math.random()<coinChance?coinMin+Math.floor(Math.random()*(coinMax-coinMin+1)):0;
       const reward=rolledReward>0?Math.ceil(rolledReward*1.10):0;
-      if(reward>0)game.pickups.push({type:"coin",x:enemy.x,y:enemy.y,value:reward,r:10,life:22.5,maxLife:22.5});
-      game.pickups.push({type:"xp",x:enemy.x+7,y:enemy.y-7,value:enemy.xp*.375*(save.activeUpgrades.xp?1+(save.upgrades.xp||0)*.10:1),r:7,life:20,maxLife:20});
+      if(reward>0)pushMapPickup({type:"coin",x:enemy.x,y:enemy.y,value:reward,r:10,life:22.5,maxLife:22.5});
+      pushMapPickup({type:"xp",x:enemy.x+7,y:enemy.y-7,value:enemy.xp*.375*(save.activeUpgrades.xp?1+(save.upgrades.xp||0)*.10:1),r:7,life:20,maxLife:20});
       if(!enemy.boss&&game.player.hp<game.player.maxHp&&game.elapsed>=(game.nextHealDropAt||65)&&Math.random()<.16){
-        game.pickups.push({type:"heal",x:enemy.x-8,y:enemy.y+12,value:10,r:11,life:22,maxLife:22});
+        pushMapPickup({type:"heal",x:enemy.x-8,y:enemy.y+12,value:10,r:11,life:22,maxLife:22});
         game.nextHealDropAt=game.elapsed+60+Math.random()*30;
       }
       playEnemyDeathSound(!!enemy.boss);
@@ -4831,130 +4922,189 @@ function updateSkills(dt) {
     }
     ctx.closePath();
   }
+  function drawBeachWaterSurface(ctx,w,h,camX,camY,salt){
+    const cell = 112;
+    const startX = Math.floor(camX / cell) * cell - cell;
+    const startY = Math.floor(camY / cell) * cell - cell;
+    const phase = (game.elapsed || 0) * .72;
+    for(let wx=startX;wx<camX+w+cell;wx+=cell){
+      for(let wy=startY;wy<camY+h+cell;wy+=cell){
+        const n=beachPixelHash(wx,wy,salt);
+        const x=wx-camX+10+beachPixelHash(wx,wy,salt+1)*48;
+        const y=wy-camY+8+beachPixelHash(wx,wy,salt+2)*54;
+        const drift=Math.round(Math.sin(phase+beachPixelHash(wx,wy,salt+3)*6.28)*2);
+        if(n>.34){
+          ctx.globalAlpha=.10+n*.08;
+          ctx.fillStyle=n>.72?"#70c9c0":"#368f9c";
+          ctx.fillRect(Math.round(x+drift),Math.round(y),12+Math.floor(n*18),3);
+          ctx.fillRect(Math.round(x+5+drift),Math.round(y+4),7+Math.floor(n*9),2);
+        }
+        if(n<.16){
+          ctx.globalAlpha=.10;
+          ctx.fillStyle="#073e59";
+          ctx.fillRect(Math.round(x+25),Math.round(y+24),17,3);
+          ctx.fillRect(Math.round(x+33),Math.round(y+20),8,3);
+        }
+        ctx.globalAlpha=1;
+      }
+    }
+    ctx.globalAlpha=1;
+  }
+
+  function drawBeachWaterLayer(ctx,camX,camY,scale,baseColor,lightColor,darkColor,salt){
+    ctx.save();
+    traceBeachPixelIsland(ctx,-camX,-camY,scale);
+    ctx.clip();
+    ctx.fillStyle=baseColor;
+    ctx.fillRect(0,0,game.width,game.height);
+
+    const cell=88;
+    const startX=Math.floor(camX/cell)*cell-cell;
+    const startY=Math.floor(camY/cell)*cell-cell;
+    const phase=(game.elapsed||0)*.58;
+    for(let wx=startX;wx<camX+game.width+cell;wx+=cell){
+      for(let wy=startY;wy<camY+game.height+cell;wy+=cell){
+        const n=beachPixelHash(wx,wy,salt);
+        const x=wx-camX+beachPixelHash(wx,wy,salt+1)*54;
+        const y=wy-camY+beachPixelHash(wx,wy,salt+2)*48;
+        if(n>.48){
+          ctx.globalAlpha=.12+n*.08;
+          ctx.fillStyle=lightColor;
+          const drift=Math.round(Math.sin(phase+beachPixelHash(wx,wy,salt+3)*6.28)*2);
+          ctx.fillRect(Math.round(x+drift),Math.round(y),8+Math.floor(n*14),3);
+          if(n>.82)ctx.fillRect(Math.round(x+5+drift),Math.round(y+4),5,2);
+        }else if(n<.12){
+          ctx.globalAlpha=.12;
+          ctx.fillStyle=darkColor;
+          ctx.fillRect(Math.round(x),Math.round(y+4),8,3);
+        }
+        ctx.globalAlpha=1;
+      }
+    }
+    ctx.restore();
+    ctx.globalAlpha=1;
+  }
+
+  function drawBeachWetSandBand(ctx,camX,camY){
+    ctx.save();
+    traceBeachPixelIsland(ctx,-camX,-camY,1.04);
+    ctx.clip();
+    ctx.fillStyle="#c48c57";
+    ctx.fillRect(0,0,game.width,game.height);
+
+    // Tiny warm/caramel dither clusters soften dry-to-wet sand without a blurred gradient.
+    const cell=48;
+    const startX=Math.floor(camX/cell)*cell-cell;
+    const startY=Math.floor(camY/cell)*cell-cell;
+    for(let wx=startX;wx<camX+game.width+cell;wx+=cell){
+      for(let wy=startY;wy<camY+game.height+cell;wy+=cell){
+        const n=beachPixelHash(wx,wy,51);
+        const x=wx-camX+beachPixelHash(wx,wy,52)*34;
+        const y=wy-camY+beachPixelHash(wx,wy,53)*30;
+        if(n>.42){
+          ctx.globalAlpha=.22;
+          ctx.fillStyle=n>.76?"#f0c47d":"#e0ad70";
+          ctx.fillRect(Math.round(x),Math.round(y),4+Math.floor(n*5),2+Math.floor(n*2));
+        }else if(n<.13){
+          ctx.globalAlpha=.16;
+          ctx.fillStyle="#976640";
+          ctx.fillRect(Math.round(x+9),Math.round(y+5),4,2);
+        }
+        ctx.globalAlpha=1;
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawBeachFoam(ctx,camX,camY){
+    const samples=252;
+    const minRadius=Math.min(BEACH.rx,BEACH.ry);
+    const phase=(game.elapsed||0)*.82;
+    ctx.save();
+    for(let i=0;i<samples;i++){
+      const n=beachPixelHash(i,29,61);
+      if(n<.10)continue;
+      const angle=i/samples*Math.PI*2;
+      const wave=Math.sin(phase+i*.19)*1.8+Math.sin(phase*.63+i*.073)*.8;
+      const scale=1.035+wave/minRadius;
+      const f=coastFactor(angle)*scale;
+      const x=Math.cos(angle)*BEACH.rx*f-camX;
+      const y=Math.sin(angle)*BEACH.ry*f-camY;
+      if(x< -30||y< -30||x>game.width+30||y>game.height+30)continue;
+
+      const tangent=(beachPixelHash(i,31,62)-.5)*10;
+      const width=5+Math.floor(beachPixelHash(i,33,63)*12);
+      const height=2+Math.floor(beachPixelHash(i,35,64)*3);
+      const tx=-Math.sin(angle)*tangent;
+      const ty=Math.cos(angle)*tangent;
+
+      ctx.globalAlpha=.76+beachPixelHash(i,37,65)*.2;
+      ctx.fillStyle=i%4===0?"#d7f0e9":"#fff4dc";
+      ctx.fillRect(Math.round(x+tx-width/2),Math.round(y+ty-height/2),width,height);
+
+      if(i%3===0){
+        ctx.globalAlpha=.52;
+        ctx.fillStyle="#bfe6e1";
+        ctx.fillRect(Math.round(x+tx+Math.cos(angle)*4),Math.round(y+ty+Math.sin(angle)*4),4,2);
+      }
+      if(i%7===0){
+        ctx.globalAlpha=.64;
+        ctx.fillStyle="#ffffff";
+        ctx.fillRect(Math.round(x+tx-2),Math.round(y+ty-5),3,2);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawBeachDrySand(ctx,w,h,camX,camY){
+    ctx.save();
+    traceBeachPixelIsland(ctx,-camX,-camY,1.0);
+    ctx.clip();
+    const pattern=BEACH_SAND_TEXTURE_READY&&BEACH_SAND_TEXTURE_CANVAS
+      ? (BEACH_SAND_PATTERN_CONTEXT===ctx&&BEACH_SAND_PATTERN
+        ? BEACH_SAND_PATTERN
+        : (BEACH_SAND_PATTERN_CONTEXT=ctx,BEACH_SAND_PATTERN=ctx.createPattern(BEACH_SAND_TEXTURE_CANVAS,"repeat")))
+      : null;
+
+    if(pattern){
+      // Anchor the nearest-neighbor pattern in world space so camera movement cannot swim it.
+      ctx.save();
+      ctx.translate(-camX,-camY);
+      ctx.imageSmoothingEnabled=false;
+      ctx.fillStyle=pattern;
+      ctx.fillRect(camX,camY,w,h);
+      ctx.restore();
+    }else{
+      ctx.fillStyle="#f0ce96";
+      ctx.fillRect(0,0,w,h);
+    }
+    ctx.restore();
+  }
+
   function drawBeach(ctx,w,h,camX,camY){
     if(game.mapId!=="beach"){drawMapGround(ctx,w,h,camX,camY);return;}
 
-    // Mar em blocos largos: os padrões são ancorados ao mundo para não tremular com a câmera.
-    ctx.fillStyle="#126b83";
+    // Deep ocean fills the entire viewport, so the camera never exposes an empty/black edge.
+    const ocean=ctx.createRadialGradient(w*.5,h*.48,18,w*.5,h*.48,Math.max(w,h)*.82);
+    ocean.addColorStop(0,"#176b7b");
+    ocean.addColorStop(.42,"#10596f");
+    ocean.addColorStop(.78,"#083f59");
+    ocean.addColorStop(1,"#052f49");
+    ctx.fillStyle=ocean;
     ctx.fillRect(0,0,w,h);
-    const waterCell=72;
-    const waterStartX=Math.floor(camX/waterCell)*waterCell-waterCell;
-    const waterStartY=Math.floor(camY/waterCell)*waterCell-waterCell;
-    for(let wx=waterStartX;wx<camX+w+waterCell;wx+=waterCell){
-      for(let wy=waterStartY;wy<camY+h+waterCell;wy+=waterCell){
-        const n=beachPixelHash(wx,wy,1);
-        const x=wx-camX,y=wy-camY;
-        ctx.fillStyle=n>.52?"#167e91":n>.25?"#0e617c":"#208e9d";
-        ctx.fillRect(x,y,waterCell+1,waterCell+1);
-        const waveX=x+8+Math.floor(beachPixelHash(wx,wy,2)*35);
-        const waveY=y+9+Math.floor(beachPixelHash(wx,wy,3)*42);
-        ctx.fillStyle=n>.46?"#35b8b3":"#289dad";
-        ctx.fillRect(waveX,waveY,18+Math.floor(n*20),5);
-        ctx.fillStyle="#8be0d0";
-        ctx.fillRect(waveX+5,waveY+5,Math.max(7,Math.floor(n*17)),3);
-        if(n>.68){
-          ctx.fillStyle="#d0f0d9";
-          ctx.fillRect(waveX+16,waveY-4,9,3);
-        }
-        if(n<.19){
-          ctx.fillStyle="#0b526d";
-          ctx.fillRect(x+42,y+51,20,4);
-          ctx.fillRect(x+52,y+46,8,4);
-        }
-      }
-    }
 
-    // Recortes da ilha e faixa costeira com silhueta em degraus e contorno escuro.
-    ctx.save();
-    traceBeachPixelIsland(ctx,-camX,-camY,1.055);
-    ctx.fillStyle="#44342f";
-    ctx.fill();
-    traceBeachPixelIsland(ctx,-camX,-camY,1.035);
-    ctx.fillStyle="#9b5f43";
-    ctx.fill();
-    traceBeachPixelIsland(ctx,-camX,-camY,1.019);
-    ctx.fillStyle="#c47a4b";
-    ctx.fill();
-    traceBeachPixelIsland(ctx,-camX,-camY,1.006);
-    ctx.fillStyle="#e6a35c";
-    ctx.fill();
-    traceBeachPixelIsland(ctx,-camX,-camY,.999);
-    ctx.fillStyle="#efbd72";
-    ctx.fill();
-    ctx.restore();
+    // Low-contrast pixel ripples remain visible in the deep sea beyond the island.
+    drawBeachWaterSurface(ctx,w,h,camX,camY,71);
 
-    // Espuma costeira em grupos de pixels, mantendo o contorno da ilha original.
-    for(let i=0;i<116;i++){
-      const angle=i/116*Math.PI*2;
-      const f=coastFactor(angle)*1.012;
-      const wx=Math.cos(angle)*BEACH.rx*f,wy=Math.sin(angle)*BEACH.ry*f;
-      const x=wx-camX,y=wy-camY;
-      if(x< -55||y< -55||x>w+55||y>h+55)continue;
-      const tangent=beachPixelHash(i,23,8);
-      const width=10+Math.floor(tangent*23);
-      ctx.fillStyle=i%3===0?"#f4e5bd":"#fff0d3";
-      ctx.fillRect(x-width/2,y-4,width,7);
-      ctx.fillStyle="#9de3d4";
-      ctx.fillRect(x-width/2+3,y+5,Math.max(6,width-9),4);
-      if(i%2===0){
-        ctx.fillStyle="#ffffff";
-        ctx.fillRect(x+width/2-5,y-8,6,4);
-      }
-    }
+    // Organic shoreline rings: deep sea -> medium water -> shallow turquoise -> wet sand.
+    drawBeachWaterLayer(ctx,camX,camY,1.145,"#0d536b","#327f8c","#083e56",81);
+    drawBeachWaterLayer(ctx,camX,camY,1.105,"#147487","#4aa7a6","#0c5b72",91);
+    drawBeachWaterLayer(ctx,camX,camY,1.065,"#39a3a0","#7dcbbb","#277f86",101);
 
-    // Areia sólida com textura em clusters; clip segue a mesma ilha usada pela jogabilidade.
-    ctx.save();
-    traceBeachPixelIsland(ctx,-camX,-camY,.999);
-    ctx.clip();
-    ctx.fillStyle="#efbd72";
-    ctx.fillRect(0,0,w,h);
-    const sandCell=54;
-    const sandStartX=Math.floor(camX/sandCell)*sandCell-sandCell;
-    const sandStartY=Math.floor(camY/sandCell)*sandCell-sandCell;
-    for(let wx=sandStartX;wx<camX+w+sandCell;wx+=sandCell){
-      for(let wy=sandStartY;wy<camY+h+sandCell;wy+=sandCell){
-        const n=beachPixelHash(wx,wy,12);
-        const x=wx-camX,y=wy-camY;
-        if(n>.18){
-          ctx.fillStyle=n>.78?"#f7d38a":n>.45?"#e8ae65":"#e9b66c";
-          const patchW=11+Math.floor(n*22),patchH=4+Math.floor(n*5);
-          ctx.fillRect(x+9+Math.floor(n*19),y+8+Math.floor(n*27),patchW,patchH);
-        }
-        if(n>.56){
-          ctx.fillStyle="#d99a58";
-          ctx.fillRect(x+31,y+37,8,4);
-          ctx.fillRect(x+35,y+33,6,4);
-        }
-        if(n<.12){
-          ctx.fillStyle="#ffe1a0";
-          ctx.fillRect(x+6,y+44,9,3);
-        }
-      }
-    }
-
-    // Pequenas marcas de areia, conchas e pedrinhas sem hitbox.
-    const detailCell=92;
-    const detailStartX=Math.floor(camX/detailCell)*detailCell-detailCell;
-    const detailStartY=Math.floor(camY/detailCell)*detailCell-detailCell;
-    for(let wx=detailStartX;wx<camX+w+detailCell;wx+=detailCell){
-      for(let wy=detailStartY;wy<camY+h+detailCell;wy+=detailCell){
-        const n=beachPixelHash(wx,wy,21);
-        if(n<.34)continue;
-        const x=wx-camX+beachPixelHash(wx,wy,22)*48;
-        const y=wy-camY+beachPixelHash(wx,wy,23)*44;
-        if(n>.78){
-          ctx.fillStyle="#8c6548";ctx.fillRect(x,y+3,10,5);
-          ctx.fillStyle="#d9a06b";ctx.fillRect(x+2,y,6,4);
-          ctx.fillStyle="#f1d09a";ctx.fillRect(x+2,y,3,2);
-        }else{
-          ctx.fillStyle="#d18f59";ctx.fillRect(x,y,5,3);
-          ctx.fillStyle="#f8d895";ctx.fillRect(x+2,y-2,4,3);
-        }
-      }
-    }
-    ctx.restore();
-
-    // Vegetação costeira é representada apenas pelos sprites individuais do mapa.
+    // A warm wet-sand band follows the same all-around coast contour.
+    drawBeachWetSandBand(ctx,camX,camY);
+    drawBeachFoam(ctx,camX,camY);
+    drawBeachDrySand(ctx,w,h,camX,camY);
   }
 
   function drawBeachPropShadowPass(ctx,camX,camY){
