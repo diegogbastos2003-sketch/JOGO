@@ -1828,8 +1828,6 @@
       makeBeachAtlasProp(19,1650,910,64,{rot:-.1,blockR:34,shadow:true}),
       makeBeachAtlasProp(19,720,-1320,60,{rot:.08,blockR:28,shadow:true}),
       makeBeachAtlasProp(19,300,1420,60,{rot:.04,blockR:31,shadow:true}),
-      makeBeachAtlasProp(20,900,-250,54,{rot:.08}),
-      makeBeachAtlasProp(20,-900,1120,52,{rot:-.08}),
       makeBeachAtlasProp(21,-525,220,42,{rot:.1}),
       makeBeachAtlasProp(21,1050,-680,40,{rot:-.08}),
       makeBeachAtlasProp(22,920,-930,70,{rot:-.08}),
