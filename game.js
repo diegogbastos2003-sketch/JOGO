@@ -718,6 +718,7 @@
     guacamole: { name: "Guacamole", icon:"", desc: "Um abacate é atraído até Letilça e causa dano nos inimigos que atravessa.", rarity: "Rara", color: "#9bc779", max: 5 },
     calmPatience: { name: "Calma e Paciência", icon:"", desc: "Uma aura 25% maior desacelera os inimigos próximos em 30% no nível 1 até 60% no nível 5. Cada nível amplia o alcance.", rarity: "Rara", color: "#a9cfc4", max: 5 },
     batmanCape: { name: "Capa do Batman", icon:"", desc: "Teletransporta Letilça imediatamente ao ser adquirida e, depois, a cada 45 segundos para um ponto seguro e aleatório, longe da multidão.", rarity: "Lendária", color: "#e7c36f", max: 1 },
+    ansiedade: { name: "Ansiedade", icon:"", desc: "Acelera a recarga da habilidade especial: redução de 20% no nível 1, aumentando 10% por nível até 60% no nível 5.", rarity: "Rara", color: "#d9b4e8", max: 5 },
     rivotril: { name: "Rivotril", icon:"", desc: "A cada 30 segundos, reduz em 50% a velocidade de todos os monstros por 5 segundos.", rarity: "Lendária", color: "#d9c1f0", max: 1 }
   };
 
@@ -743,9 +744,10 @@
           throw new Error("Dimensão inesperada na grade de cartas: "+sheet.naturalWidth+"×"+sheet.naturalHeight+".");
         }
         const skillIds = Object.keys(skillDefs);
+        const atlasSkillIds = skillIds.filter(function(id){return id !== "ansiedade";});
         const mappedIds = Object.keys(SKILL_ICON_GRID_POSITION);
-        if(skillIds.length !== 31 || mappedIds.length !== 31 || skillIds.some(function(id){return !SKILL_ICON_GRID_POSITION[id];})) {
-          throw new Error("O mapeamento da grade não corresponde às 31 habilidades cadastradas.");
+        if(atlasSkillIds.length !== 31 || mappedIds.length !== 31 || atlasSkillIds.some(function(id){return !SKILL_ICON_GRID_POSITION[id];})) {
+          throw new Error("O mapeamento do atlas não corresponde às 31 cartas com sprites em grade.");
         }
         mappedIds.forEach(function(id){
           const position = SKILL_ICON_GRID_POSITION[id];
@@ -2375,6 +2377,10 @@
   }
 
   function skillArtwork(id){
+    if(id==="ansiedade"){
+      const skill=skillDefs[id];
+      return '<div class="skill-art skill-art-sprite skill-art-ansiedade"><img class="skill-card-sprite-image" src="./Gemini_Generated_Image.png?v=20261228-ansiedade-card-v1" alt="' + escapeHtml(skill?skill.name:"Ansiedade") + '" draggable="false" decoding="async"></div>';
+    }
     const sprite=SKILL_ICON_SPRITES[id];
     if(sprite){
       const skill=skillDefs[id];
@@ -3002,7 +3008,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
       equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:2.4,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
-      shotTimer: 0, autoTimer: 0, specialReadyAt: 0, specialActive: null,
+      shotTimer: 0, autoTimer: 0, specialReadyAt: 0, specialActive: null, specialCooldownReduction: 0, specialLastUsedAt: null,
       skills: {}, level: 1, xp: 0, xpNext: Math.round(Math.round(32*1.2)*.7225),xpNextBase:32, runCoins: 0, kills: 0, damageDealt: 0, damageReceived: {}, environmentalDamage: 0, pending: 0,
       aim: { x: 1, y: 0 }, mouseDown: false, keyboardFire: false, zoltraakQueued: false, cloneCast: null, singingUntil: 0, joystick: null, touchFire: false, pointerIds: {},
       keys: {}, discovered: [], uiTimer: 0, boss: null, bossWindup: 0,
@@ -3169,8 +3175,9 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     const moveNow=pct(game.stats.move,baseMove);
     const damageTakenNow=pct(game.stats.resistance||1,1);
     const skills=Object.keys(skillDefs).filter(function(id){return (game.skills[id]||0)<skillDefs[id].max;}).map(function(id){
-      const skill=skillDefs[id],current=game.skills[id]||0;
-      return {id:id,type:"skill",name:skill.name,icon:skill.icon,desc:current?skill.desc+" Nível atual: "+current+" → após escolher: "+(current+1)+".":skill.desc,rarity:skill.rarity,color:skill.color};
+      const skill=skillDefs[id],current=game.skills[id]||0,nextLevel=current+1;
+      const description=id==="ansiedade"?"Reduz a recarga da habilidade especial em "+(10+nextLevel*10)+"% no nível "+nextLevel+".":(current?skill.desc+" Nível atual: "+current+" → após escolher: "+nextLevel+".":skill.desc);
+      return {id:id,type:"skill",name:skill.name,icon:skill.icon,desc:description,rarity:skill.rarity,color:skill.color};
     });
     const stats=[
       {id:"damage",type:"stat",name:"Treino de Pilates",icon:"",desc:"Dano: "+damageNow+"% → "+pct(game.stats.damage*1.2,baseDamage)+"% do valor inicial (+20% sobre o dano atual).",rarity:"Comum"},
@@ -3235,6 +3242,13 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       if (!save.discoveries.includes(option.id)) save.discoveries.push(option.id);
       if (option.id === "batmanCape") { game.batmanCapeNextAt = game.elapsed + 45; triggerBatmanCapeTeleport(); }
       if (option.id === "rivotril") { game.nextRivotrilAt = game.elapsed + 30; toast("Rivotril adquirido: todos os monstros ficarão 50% mais lentos por 5 segundos a cada 30 segundos."); }
+      if (option.id === "ansiedade") {
+        game.specialCooldownReduction = Math.min(0.6,0.1+(game.skills.ansiedade||0)*0.1);
+        const selectedSpecial=specialDefs[save.selectedSpecial||"bench"]||specialDefs.bench;
+        if(Number.isFinite(game.specialLastUsedAt)){
+          game.specialReadyAt=Math.max(game.elapsed,game.specialLastUsedAt+selectedSpecial.cooldown*(1-game.specialCooldownReduction));
+        }
+      }
       persist();
       return;
     }
@@ -3250,7 +3264,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   function useSpecial() {
     if(!game||game.paused||!game.running||game.elapsed<game.specialReadyAt)return;
     const id=save.selectedSpecial||"bench",def=specialDefs[id]||specialDefs.bench;
-    game.specialReadyAt=game.elapsed+def.cooldown;
+    game.specialLastUsedAt=game.elapsed;
+    game.specialReadyAt=game.elapsed+def.cooldown*(1-(game.specialCooldownReduction||0));
     const duration=id==="bench"?4.6:id==="badu"?5.2:id==="fiat500"?4.8:id==="invisibility"?6:id==="batman"?.5:4.2;
     const active={id:id,started:game.elapsed,duration:duration,until:game.elapsed+duration,nextPulse:game.elapsed};if(id==="invisibility"){active.lastSeenX=game.player.x;active.lastSeenY=game.player.y;}
     if(id==="barbie")active.angle=Math.atan2(game.player.facingY||1,game.player.facingX||0);
