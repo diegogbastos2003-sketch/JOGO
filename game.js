@@ -13,6 +13,25 @@
   const PREP_UPGRADE_COPY = MENU_UI_PATCH.PREP_UPGRADE_COPY;
   const buildShopLayoutHtml = MENU_UI_PATCH.buildShopLayoutHtml;
 
+  // Atlas original do mapa da praia: 6 colunas x 4 linhas, sem redimensionar a origem.
+  const BEACH_ATLAS_CELL_W = 192;
+  const BEACH_ATLAS_CELL_H = 216;
+  const BEACH_ATLAS_CROPS = [
+    [47,30,97,130], [29,32,133,128], [28,31,136,129], [46,36,100,124],
+    [50,40,92,120], [34,68,124,92], [14,68,163,92], [26,45,139,115],
+    [13,50,165,110], [13,64,166,96], [22,66,148,94], [30,49,131,111],
+    null, [27,44,138,116], [33,59,125,101], [42,71,108,89],
+    [20,62,152,98], [34,34,124,126], [21,83,150,77], [29,78,133,82],
+    [19,90,154,70], [38,92,116,68], [27,48,138,112], [55,51,81,109]
+  ];
+  const BEACH_ATLAS_IMAGE = new Image();
+  let BEACH_ATLAS_READY = false;
+  BEACH_ATLAS_IMAGE.onload = function(){
+    BEACH_ATLAS_READY = BEACH_ATLAS_IMAGE.naturalWidth === 1152 && BEACH_ATLAS_IMAGE.naturalHeight === 864;
+  };
+  BEACH_ATLAS_IMAGE.onerror = function(){ BEACH_ATLAS_READY = false; };
+  BEACH_ATLAS_IMAGE.src = "./assets/beach-objects-atlas.png?v=20261228-atlas-original-v1";
+
   // A interface usa sprites rasterizados em baixa resolução, na linguagem pixel-art da capa.
   function pixelateGlyph(host){
     if(!host||host.dataset.pixelArtDone==="1")return;
@@ -1166,9 +1185,12 @@
     if(id==="beach"){
       const props=makeBeachProps();
       props.push(
-        {type:"rock",x:-1780,y:300,rot:.18,blockR:31},{type:"rock",x:1780,y:-260,rot:-.22,blockR:30},
-        {type:"palm",x:-1640,y:1030,rot:.12,blockR:10},{type:"palm",x:1650,y:-1080,rot:-.2,blockR:10},
-        {type:"cabana",x:1510,y:1110,rot:.04,blockR:37},{type:"surfboard",x:-1610,y:-1040,rot:.34,blockR:15}
+        makeBeachAtlasProp(19,-1780,300,58,{rot:.18,blockR:31,shadow:true}),
+        makeBeachAtlasProp(19,1780,-260,58,{rot:-.22,blockR:30,shadow:true}),
+        makeBeachAtlasProp(17,-1640,1030,98,{rot:.12,blockR:10,shadow:true}),
+        makeBeachAtlasProp(17,1650,-1080,98,{rot:-.2,blockR:10,shadow:true}),
+        makeBeachAtlasProp(1,1510,1110,100,{rot:.04,blockR:37,shadow:true}),
+        makeBeachAtlasProp(11,-1610,-1040,70,{rot:.34})
       );
       return props;
     }
@@ -1609,34 +1631,67 @@
   }
   function toggleAudio(){effectsEnabled=!effectsEnabled;persistAudioPreferences();if(effectsEnabled)ensureAudio();updateAudioButton();}
   function toggleMusic(){musicEnabled=!musicEnabled;persistAudioPreferences();if(musicEnabled)ensureAudio();else stopBackgroundMusic();updateAudioButton();}
-  function makeBeachProps(){
-    const props=[
-      {type:"chair",x:-245,y:-125,rot:-.28,blockR:24,color:"#bd8071"},{type:"towel",x:-92,y:-258,rot:.16,color:"#c2a09d"},
-      {type:"umbrella",x:130,y:-250,rot:.18,blockR:22,color:"#b9786c"},{type:"cooler",x:280,y:-110,rot:.12,blockR:20},
-      {type:"chair",x:360,y:105,rot:.42,blockR:24,color:"#6d9694"},{type:"towel",x:220,y:265,rot:-.3,color:"#819d9d"},
-      {type:"umbrella",x:-355,y:255,rot:-.4,blockR:22,color:"#c3a36e"},{type:"chair",x:-380,y:-55,rot:.24,blockR:24,color:"#8296aa"},
-      {type:"surfboard",x:-480,y:-315,rot:.42,blockR:15},{type:"castle",x:480,y:-350,rot:0,blockR:18},{type:"ball",x:430,y:365,rot:.2,blockR:13},
-      {type:"towel",x:-525,y:220,rot:.45,color:"#bca59f"},{type:"cooler",x:625,y:-300,rot:-.12,blockR:20},
-      {type:"umbrella",x:600,y:245,rot:.4,blockR:22,color:"#7fa18d"},{type:"chair",x:105,y:535,rot:.26,blockR:24,color:"#b98c6f"},
-      {type:"towel",x:-235,y:585,rot:-.18,color:"#a99ab0"},{type:"surfboard",x:760,y:10,rot:-.55,blockR:15},
-      {type:"palm",x:-1270,y:-620,rot:-.15,blockR:10},{type:"palm",x:-1450,y:160,rot:.35,blockR:10},
-      {type:"palm",x:1290,y:-940,rot:.2,blockR:10},{type:"palm",x:1470,y:520,rot:-.3,blockR:10},
-      {type:"lifeguard",x:-1140,y:-1010,rot:-.06,blockR:34},{type:"bar",x:1040,y:850,rot:.02,blockR:48},
-      {type:"rock",x:-1650,y:-540,rot:.3,blockR:34},
-      {type:"rock",x:1650,y:910,rot:-.2,blockR:32},{type:"rock",x:720,y:-1320,rot:.1,blockR:28},
-      {type:"cabana",x:-990,y:850,rot:.02,blockR:37},{type:"cabana",x:920,y:-930,rot:-.08,blockR:37},
-      {type:"shower",x:470,y:980,rot:0,blockR:15},{type:"shower",x:-820,y:-820,rot:0,blockR:15},
-      {type:"towel",x:-1180,y:430,rot:.2,color:"#c5b1a0"},{type:"towel",x:1180,y:-480,rot:-.3,color:"#93b0ad"},
-      {type:"chair",x:1470,y:-450,rot:.4,blockR:24,color:"#b67c68"},{type:"umbrella",x:-300,y:1270,rot:.4,blockR:22,color:"#a77e75"},
-      {type:"umbrella",x:1560,y:220,rot:-.3,blockR:22,color:"#c4a46f"},{type:"surfboard",x:-1530,y:690,rot:-.5,blockR:15},
-      {type:"cooler",x:520,y:-1160,rot:.2,blockR:20},{type:"castle",x:1520,y:-860,rot:.1,blockR:18},
-      {type:"ball",x:-1310,y:-220,rot:.2,blockR:13},{type:"rock",x:300,y:1420,rot:.1,blockR:31}
-    ];
-    const colors=["#8b6e5d","#667b76","#a18e70","#746d70","#927b62"];
-    for(let i=0;i<9;i++){const x=-1450+(i%3)*270,y=-1120+Math.floor(i/3)*280;props.push({type:"umbrella",x,y,rot:i%2?-.18:.24,blockR:22,color:colors[i%5]});if(i%2===0)props.push({type:"chair",x:x+65,y:y+65,rot:-.25,blockR:24,color:colors[(i+2)%5]});}
-    return props;
+  function makeBeachAtlasProp(spriteIndex,x,y,drawH,extra){
+    const crop=BEACH_ATLAS_CROPS[spriteIndex];
+    const drawW=crop?drawH*(crop[2]/crop[3]):drawH;
+    return Object.assign({
+      type:"beachAtlas",spriteIndex:spriteIndex,x:x,y:y,rot:0,
+      drawW:drawW,drawH:drawH
+    },extra||{});
   }
-  function resolveBeachPlayerPosition(nextX,nextY,fromX,fromY,r){
+  function makeBeachProps(){
+    // Composições agrupadas da spritesheet; todos os elementos usam recortes nativos.
+    return [
+      makeBeachAtlasProp(0,-1140,-1010,116,{rot:-.06,blockR:34,shadow:true}),
+      makeBeachAtlasProp(1,1040,850,108,{rot:.02,blockR:48,shadow:true}),
+      makeBeachAtlasProp(2,-990,850,106,{rot:.02,blockR:37,shadow:true}),
+      makeBeachAtlasProp(3,-500,-315,88,{rot:.12,blockR:24,shadow:true}),
+      makeBeachAtlasProp(4,470,980,86,{blockR:15,shadow:true}),
+      makeBeachAtlasProp(5,625,-300,66,{blockR:20,shadow:true}),
+      makeBeachAtlasProp(6,130,-250,70,{rot:.08}),
+      makeBeachAtlasProp(6,-355,255,68,{rot:-.12}),
+      makeBeachAtlasProp(6,600,245,66,{rot:.14}),
+      makeBeachAtlasProp(7,360,105,76,{rot:.08}),
+      makeBeachAtlasProp(7,-380,-55,74,{rot:-.08}),
+      makeBeachAtlasProp(7,105,535,74,{rot:.12}),
+      makeBeachAtlasProp(8,-245,-125,78,{rot:-.08}),
+      makeBeachAtlasProp(8,1470,-450,76,{rot:.12}),
+      makeBeachAtlasProp(9,-92,-258,60,{rot:.08}),
+      makeBeachAtlasProp(9,220,265,58,{rot:-.12}),
+      makeBeachAtlasProp(9,-1180,430,56,{rot:.1}),
+      makeBeachAtlasProp(9,1180,-480,56,{rot:-.1}),
+      makeBeachAtlasProp(10,250,-950,66,{rot:.08}),
+      makeBeachAtlasProp(10,-690,520,64,{rot:-.08}),
+      makeBeachAtlasProp(11,-480,-315,76,{rot:.14}),
+      makeBeachAtlasProp(11,760,10,74,{rot:-.12}),
+      makeBeachAtlasProp(11,-1530,690,72,{rot:-.16}),
+      makeBeachAtlasProp(13,480,-350,68,{rot:0}),
+      makeBeachAtlasProp(13,1520,-860,66,{rot:.05}),
+      makeBeachAtlasProp(14,280,-110,56,{rot:.08}),
+      makeBeachAtlasProp(14,520,-1160,54,{rot:-.1}),
+      makeBeachAtlasProp(15,430,365,52,{rot:.1}),
+      makeBeachAtlasProp(15,-1310,-220,50,{rot:-.12}),
+      makeBeachAtlasProp(16,600,245,64,{rot:.1}),
+      makeBeachAtlasProp(16,1300,120,62,{rot:-.08}),
+      makeBeachAtlasProp(17,-1270,-620,104,{rot:-.1,blockR:10,shadow:true}),
+      makeBeachAtlasProp(17,-1450,160,100,{rot:.08,blockR:10,shadow:true}),
+      makeBeachAtlasProp(17,1290,-940,100,{rot:.1,blockR:10,shadow:true}),
+      makeBeachAtlasProp(17,1470,520,98,{rot:-.12,blockR:10,shadow:true}),
+      makeBeachAtlasProp(18,-1650,-540,54,{rot:.08}),
+      makeBeachAtlasProp(18,1650,-1080,54,{rot:-.08}),
+      makeBeachAtlasProp(19,1650,910,64,{rot:-.1,blockR:34,shadow:true}),
+      makeBeachAtlasProp(19,720,-1320,60,{rot:.08,blockR:28,shadow:true}),
+      makeBeachAtlasProp(19,300,1420,60,{rot:.04,blockR:31,shadow:true}),
+      makeBeachAtlasProp(20,900,-250,54,{rot:.08}),
+      makeBeachAtlasProp(20,-900,1120,52,{rot:-.08}),
+      makeBeachAtlasProp(21,-525,220,42,{rot:.1}),
+      makeBeachAtlasProp(21,1050,-680,40,{rot:-.08}),
+      makeBeachAtlasProp(22,920,-930,70,{rot:-.08,blockR:12}),
+      makeBeachAtlasProp(22,-1600,-920,68,{rot:.08,blockR:12}),
+      makeBeachAtlasProp(23,1470,1110,58,{rot:.06})
+    ];
+  }
+  function resolveBeachPlayerPosition  function resolveBeachPlayerPosition(nextX,nextY,fromX,fromY,r){
     let x=nextX,y=nextY;
     const obstacles=game&&Array.isArray(game.obstacles)?game.obstacles:[];
     const walls=game&&Array.isArray(game.claustroWalls)?game.claustroWalls:[];
@@ -4920,20 +4975,16 @@ function updateSkills(dt) {
 
   function drawBeachPropShadowPass(ctx,camX,camY){
     if(!game||game.mapId!=="beach"||!Array.isArray(game.obstacles))return;
-    const sizes={
-      umbrella:[62,44],chair:[46,60],towel:[38,59],cooler:[40,30],surfboard:[20,56],
-      castle:[45,31],ball:[20,12],palm:[69,38],lifeguard:[72,31],bar:[104,39],
-      rock:[58,31],cabana:[76,43],shower:[28,17]
-    };
     ctx.save();
     ctx.fillStyle="#43352d";
     game.obstacles.forEach(function(p){
-      const size=sizes[p.type];if(!size)return;
+      if(!p.shadow || !p.drawW || !p.drawH)return;
       const x=p.x-camX,y=p.y-camY+7;
-      if(x< -size[0]-20||y< -size[1]-20||x>game.width+size[0]+20||y>game.height+size[1]+20)return;
-      ctx.save();ctx.translate(x,y);ctx.rotate(p.rot||0);ctx.globalAlpha=.22;
-      // Stepped, low-contrast footprint; drawn under terrain actors only.
-      const w=size[0],h=size[1],rows=7;
+      const w=p.drawW*.78,h=Math.max(8,p.drawH*.18);
+      if(x< -w-20||y< -h-20||x>game.width+w+20||y>game.height+h+20)return;
+      ctx.save();ctx.translate(x,y);ctx.rotate(p.rot||0);ctx.globalAlpha=.17;
+      // Sombra baixa e compacta, sempre desenhada atrás de personagens e monstros.
+      const rows=5;
       for(let row=0;row<rows;row++){
         const inset=Math.abs(row-(rows-1)/2)*Math.max(2,w*.045);
         ctx.fillRect(-w/2+inset,h*.18+row*3,w-inset*2,3);
@@ -4975,7 +5026,30 @@ function updateSkills(dt) {
     }
     return points;
   }
+  function drawBeachAtlasSprite(ctx,p){
+    if(!BEACH_ATLAS_READY || !p || !Number.isInteger(p.spriteIndex))return true;
+    const crop=BEACH_ATLAS_CROPS[p.spriteIndex];
+    // A célula 13 da prancha é deliberadamente pulada.
+    if(!crop)return true;
+    const [sx,sy,sw,sh]=crop;
+    const drawH=Number(p.drawH)||64;
+    const drawW=Number(p.drawW)||drawH*(sw/sh);
+    ctx.save();
+    ctx.imageSmoothingEnabled=true;
+    if("imageSmoothingQuality" in ctx)ctx.imageSmoothingQuality="high";
+    ctx.drawImage(
+      BEACH_ATLAS_IMAGE,
+      (p.spriteIndex%6)*BEACH_ATLAS_CELL_W+sx,
+      Math.floor(p.spriteIndex/6)*BEACH_ATLAS_CELL_H+sy,
+      sw,sh,
+      -drawW/2,-drawH/2,drawW,drawH
+    );
+    ctx.restore();
+    return true;
+  }
+
   function drawBeachPixelProp(ctx,p){
+    if(p && Number.isInteger(p.spriteIndex))return drawBeachAtlasSprite(ctx,p);
     const dark="#392e2a",darkSoft="#554036",wood="#805337",woodLight="#b77b4e";
     const pink="#ed6b9d",pinkLight="#ffb8d1",cream="#fff0d7",teal="#368f91";
     if(p.type==="umbrella"){
