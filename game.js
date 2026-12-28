@@ -1190,7 +1190,7 @@
         makeBeachAtlasProp(17,-1640,1030,146,{rot:.12,blockR:10,shadow:true}),
         makeBeachAtlasProp(17,1650,-1080,146,{rot:-.2,blockR:10,shadow:true}),
         makeBeachAtlasProp(1,1510,1110,100,{rot:.04,blockR:37,shadow:true}),
-        makeBeachAtlasProp(11,-1610,-1040,70,{rot:.34})
+
       );
       return props;
     }
@@ -1664,9 +1664,9 @@
       makeBeachAtlasProp(9,1180,-480,56,{rot:-.1}),
       makeBeachAtlasProp(10,250,-950,66,{rot:.08}),
       makeBeachAtlasProp(10,-690,520,64,{rot:-.08}),
-      makeBeachAtlasProp(11,-850,-530,76,{rot:.14}),
-      makeBeachAtlasProp(11,760,10,74,{rot:-.12}),
-      makeBeachAtlasProp(11,-1530,690,72,{rot:-.16}),
+
+
+
       makeBeachAtlasProp(13,480,-350,68,{rot:0}),
       makeBeachAtlasProp(13,1520,-860,66,{rot:.05}),
       makeBeachAtlasProp(14,280,-110,56,{rot:.08}),
