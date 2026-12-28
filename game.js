@@ -5248,7 +5248,9 @@ function updateSkills(dt) {
       if(item.prop.groundPlane===true)return !foreground;
       return foreground?item.depthY>=playerFeetY:item.depthY<playerFeetY;
     }).sort(function(a,b){
-      // Desenha do fundo para a frente, mantendo a ordem original em empates.
+      // O chão (inclusive as conchas) fica atrás de todos os objetos verticais.
+      if(a.prop.groundPlane!==b.prop.groundPlane)return a.prop.groundPlane?-1:1;
+      // Dentro de cada camada, desenha do fundo para a frente.
       return a.depthY-b.depthY||a.index-b.index;
     });
     orderedProps.forEach(function(item){
