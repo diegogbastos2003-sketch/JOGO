@@ -1469,6 +1469,11 @@
       return;
     }
 
+    const sourceX = 0;
+    const sourceY = 0;
+    const sourceCropWidth = sourceWidth;
+    const sourceCropHeight = sourceHeight;
+
     // Monta um mosaico amplo com recortes sobrepostos, orientações variadas e
     // bordas em crossfade. Assim, a textura não repete em espelhos nem forma losangos.
     const columns = 6;
