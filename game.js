@@ -3824,6 +3824,12 @@ function updateSkills(dt) {
     if(t>=300&&Math.hypot(sx-game.player.x,sy-game.player.y)<Math.max(game.width,game.height)*.62){
       const a=angle+Math.PI;sx=game.player.x+Math.cos(a)*Math.max(game.width,game.height)*.78;sy=game.player.y+Math.sin(a)*Math.max(game.width,game.height)*.78;
     }
+    // A reposição tardia também precisa respeitar a costa após inverter o lado de surgimento.
+    if(game.mapId==="beach"){
+      const nx=sx/BEACH.rx,ny=sy/BEACH.ry,d=Math.hypot(nx,ny),a=Math.atan2(ny,nx);
+      const safeEdge=Math.max(.1,beachCoastFactor(a)-.075);
+      if(d>safeEdge){sx*=safeEdge/d;sy*=safeEdge/d;}
+    }
     const group=type==="crowd"?7+Math.min(7,Math.floor(t/55))+Math.floor(Math.random()*3):1;
     for(let i=0;i<group;i++){
       const a=angle+i*2.399,spread=i===0?0:24+Math.random()*42,size=def.boss?1:(type==="crowd"?.78+Math.random()*.52:type==="mosquito"?.72+Math.random()*.2:.82+Math.random()*.58),typeScale=type==="soap"?1.2:1;
@@ -5134,7 +5140,7 @@ function updateSkills(dt) {
     function drawBeachPropShadowPass(ctx,camX,camY){
     if(!game||game.mapId!=="beach"||!Array.isArray(game.obstacles))return;
     const sizes={
-      umbrella:[62,44],chair:[46,60],towel:[38,59],cooler:[40,30],surfboard:[20,56],cactus:[38,46],
+      umbrella:[62,44],chair:[46,60],towel:[38,59],cooler:[40,30],surfboard:[20,56],cactus:[38,46],cactus:[38,46],
       castle:[45,31],ball:[20,12],palm:[69,38],lifeguard:[72,31],bar:[104,39],
       volleyball:[130,26],rock:[58,31],cabana:[76,43],shower:[28,17]
     };
