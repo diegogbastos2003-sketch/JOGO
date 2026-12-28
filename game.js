@@ -5266,27 +5266,42 @@ function updateSkills(dt) {
 
   // Recortes do atlas transparente beach-objects-atlas.webp (1152x864).
   // A origem de cada sprite é o centro inferior: a base encosta em p.y.
+  // Atlas WebP 192x144. Recortes reduzidos em escala uniforme para sprites 16-bit.
+  const BEACH_SPRITE_ATLAS_SCALE=6;
   const BEACH_SPRITE_META={
-    1:[47,30,97,130],2:[221,32,133,128],3:[412,31,136,129],4:[622,36,100,124],
-    5:[818,40,92,120],6:[994,68,124,92],7:[14,284,163,92],8:[218,261,139,115],
-    9:[397,266,165,110],10:[589,280,166,96],11:[790,282,148,94],12:[990,265,131,111],
-    13:[33,469,125,123],14:[219,476,138,116],15:[417,491,125,101],16:[618,503,108,89],
-    17:[788,494,152,98],18:[994,466,124,126],19:[21,731,150,77],20:[221,726,133,82],
-    21:[403,738,154,70],22:[614,740,116,68],23:[795,696,138,112],24:[1015,699,81,109]
+    1:[7.833,5,16.167,21.667],2:[36.833,5.333,22.167,21.333],3:[68.667,5.167,22.667,21.5],4:[103.667,6,16.667,20.667],
+    5:[136.333,6.667,15.333,20],6:[165.667,11.333,20.667,15.333],7:[2.333,47.333,27.167,15.333],8:[36.333,43.5,23.167,19.167],
+    9:[66.167,44.333,27.5,18.333],10:[98.167,46.667,27.667,16],11:[131.667,47,24.667,15.667],12:[165,44.167,21.833,18.5],
+    13:[5.5,78.167,20.833,20.5],14:[36.5,79.333,23,19.333],15:[69.5,81.833,20.833,16.833],16:[103,83.833,18,14.833],
+    17:[131.333,82.333,25.333,16.333],18:[165.667,77.667,20.667,21],19:[3.5,121.833,25,12.833],20:[36.833,121,22.167,13.667],
+    21:[67.167,123,25.667,11.667],22:[102.333,123.333,19.333,11.333],23:[132.5,116,23,18.667],24:[169.167,116.5,13.5,18.167]
   };
   const BEACH_SPRITE_ATLAS=new Image();
   BEACH_SPRITE_ATLAS.decoding="async";
-  BEACH_SPRITE_ATLAS.src="./assets/beach-objects-atlas.webp?v=20261228-atlas-v1";
+  Promise.all([
+    "./assets/beach-objects-atlas-part1.b64?v=20261228-atlas-v2",
+    "./assets/beach-objects-atlas-part2.b64?v=20261228-atlas-v2",
+    "./assets/beach-objects-atlas-part3.b64?v=20261228-atlas-v2"
+  ].map(function(url){
+    return fetch(url).then(function(response){
+      if(!response.ok)throw new Error("HTTP "+response.status+" ao carregar "+url);
+      return response.text();
+    });
+  })).then(function(parts){
+    BEACH_SPRITE_ATLAS.src="data:image/webp;base64,"+parts.join("").replace(/\s/g,"");
+  }).catch(function(error){
+    console.error("Falha ao carregar os sprites da praia:",error);
+  });
   const BEACH_Y_SORT_IDS=new Set([1,2,3,4,5,6,7,13,18,20,23]);
   function drawBeachAtlasSprite(ctx,p,camX,camY,alpha){
     const src=BEACH_SPRITE_META[p.spriteId];
     if(!src||!BEACH_SPRITE_ATLAS.complete||!BEACH_SPRITE_ATLAS.naturalWidth)return;
     const scale=p.spriteScale||1, sx=src[0],sy=src[1],sw=src[2],sh=src[3];
-    const dw=sw*scale,dh=sh*scale,x=Math.round(p.x-camX),y=Math.round(p.y-camY);
+    const dw=sw*BEACH_SPRITE_ATLAS_SCALE*scale,dh=sh*BEACH_SPRITE_ATLAS_SCALE*scale,x=Math.round(p.x-camX),y=Math.round(p.y-camY);
     ctx.save();
     ctx.translate(x,y);ctx.rotate(p.rot||0);
     if(alpha!==undefined&&alpha!==1)ctx.globalAlpha*=alpha;
-    ctx.imageSmoothingEnabled=true;
+    ctx.imageSmoothingEnabled=false;
     ctx.drawImage(BEACH_SPRITE_ATLAS,sx,sy,sw,sh,Math.round(-dw/2),Math.round(-dh),Math.round(dw),Math.round(dh));
     ctx.restore();
   }
@@ -5295,7 +5310,7 @@ function updateSkills(dt) {
     game.obstacles.forEach(function(prop){
       if(BEACH_Y_SORT_IDS.has(prop.spriteId))return;
       const src=BEACH_SPRITE_META[prop.spriteId];if(!src)return;
-      const scale=prop.spriteScale||1,w=src[2]*scale,h=src[3]*scale;
+      const scale=prop.spriteScale||1,w=src[2]*BEACH_SPRITE_ATLAS_SCALE*scale,h=src[3]*BEACH_SPRITE_ATLAS_SCALE*scale;
       const x=prop.x-camX,y=prop.y-camY;
       if(x+w*.7< -40||x-w*.7>game.width+40||y-h< -40||y>game.height+40)return;
       drawBeachAtlasSprite(ctx,prop,camX,camY,1);
@@ -5329,7 +5344,7 @@ function updateSkills(dt) {
     entries.forEach(function(entry){
       if(entry.kind==="prop"){
         const prop=entry.value,src=BEACH_SPRITE_META[prop.spriteId],scale=prop.spriteScale||1;
-        const width=src[2]*scale,height=src[3]*scale;
+        const width=src[2]*BEACH_SPRITE_ATLAS_SCALE*scale,height=src[3]*BEACH_SPRITE_ATLAS_SCALE*scale;
         const hidden=prop.transparentWhenBehind&&actors.some(function(actor){
           return actor.y<prop.y&&actor.y>prop.y-height*.93&&Math.abs(actor.x-prop.x)<width*.43;
         });
