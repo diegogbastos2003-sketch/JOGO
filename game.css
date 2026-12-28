@@ -3965,3 +3965,18 @@ body.game-active .arena-shell:-webkit-full-screen .game-canvas{
   object-position:center 48%!important;
   image-rendering:auto!important;
 }
+
+
+/* Retratos dos chefes: manter a imagem contida no quadrado do alerta/HUD. */
+.boss-status-icon .monster-icon-crop img,
+.pause-boss-preview-icon .monster-icon-crop img,
+.toast-boss-icon .monster-icon-crop img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  image-rendering:pixelated;
+}
