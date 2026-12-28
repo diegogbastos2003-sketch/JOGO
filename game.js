@@ -5018,48 +5018,99 @@ function updateSkills(dt) {
     ctx.closePath();
   }
   function drawBeachWaterSurface(ctx,w,h,camX,camY,salt){
-    // Reflexos maiores e mais contrastados, distribuídos em coordenadas fixas do mundo.
-    const cell=132;
-    const startX=Math.floor(camX/cell)*cell-cell;
-    const startY=Math.floor(camY/cell)*cell-cell;
-    const phase=(game.elapsed||0)*.28;
-    for(let wx=startX;wx<camX+w+cell;wx+=cell){
-      for(let wy=startY;wy<camY+h+cell;wy+=cell){
+    // Variações amplas de cor simulam bancos de areia submersos e mudanças
+    // graduais de profundidade. As manchas são ancoradas no mundo, sem tremer.
+    const patchCell=304;
+    const patchStartX=Math.floor(camX/patchCell)*patchCell-patchCell;
+    const patchStartY=Math.floor(camY/patchCell)*patchCell-patchCell;
+    const slowPhase=(game.elapsed||0)*.11;
+    for(let wx=patchStartX;wx<camX+w+patchCell;wx+=patchCell){
+      for(let wy=patchStartY;wy<camY+h+patchCell;wy+=patchCell){
         const n=beachPixelHash(wx,wy,salt);
-        if(n<.12)continue;
-        const worldX=wx+beachPixelHash(wx,wy,salt+1)*cell;
-        const worldY=wy+beachPixelHash(wx,wy,salt+2)*cell;
+        if(n<.2)continue;
+        const worldX=wx+beachPixelHash(wx,wy,salt+1)*patchCell;
+        const worldY=wy+beachPixelHash(wx,wy,salt+2)*patchCell;
         const depth=Math.hypot(worldX/BEACH.rx,worldY/BEACH.ry);
-        if(depth<1.13)continue;
+        if(depth<1.105)continue;
+        const radius=78+beachPixelHash(wx,wy,salt+3)*112;
         const x=worldX-camX;
         const y=worldY-camY;
-        const shimmer=.88+.12*Math.sin(phase+n*6.28);
-        const width=15+Math.floor(beachPixelHash(wx,wy,salt+3)*37);
-        const height=2+Math.floor(beachPixelHash(wx,wy,salt+4)*3);
-        const px=Math.round(x/2)*2;
-        const py=Math.round(y/2)*2;
-        const color=depth<1.55
-          ? (n>.66?"#d4f0dc":"#9cddd0")
-          : depth<2.15
-            ? (n>.66?"#a6ded7":"#70c5c8")
-            : depth<2.85
-              ? (n>.66?"#80c8d0":"#4b9fb8")
-              : (n>.66?"#5b9fbb":"#347ca0");
-
-        ctx.globalAlpha=(.12+n*.13)*shimmer;
-        ctx.fillStyle=color;
-        ctx.fillRect(px,py,width,height);
-        ctx.fillRect(px+4,py-3,Math.max(6,width*.66),2);
-        ctx.fillRect(px+Math.max(5,width*.58),py+height+2,Math.max(5,width*.25),2);
-        if(n>.58){
-          ctx.globalAlpha=(.14+n*.12)*shimmer;
-          ctx.fillStyle=depth<1.7?"#eff5df":depth<2.55?"#b9e6df":"#83c3d0";
-          ctx.fillRect(px+3,py-3,Math.max(5,width*.30),2);
+        const tangent=Math.atan2(worldY/BEACH.ry,worldX/BEACH.rx)+Math.PI/2;
+        const pulse=.94+.06*Math.sin(slowPhase+n*6.28);
+        const bright=n>.58;
+        let center,mid;
+        if(depth<1.58){
+          center=bright?"rgba(220,246,220,.25)":"rgba(33,139,139,.19)";
+          mid=bright?"rgba(161,222,202,.12)":"rgba(47,160,157,.09)";
+        }else if(depth<2.45){
+          center=bright?"rgba(151,211,207,.18)":"rgba(12,83,126,.19)";
+          mid=bright?"rgba(103,180,189,.10)":"rgba(31,112,151,.10)";
+        }else{
+          center=bright?"rgba(105,164,190,.14)":"rgba(5,38,75,.22)";
+          mid=bright?"rgba(66,126,163,.09)":"rgba(7,48,83,.12)";
         }
-        if(n<.28){
-          ctx.globalAlpha=.12;
-          ctx.fillStyle=depth>2.2?"#092f51":"#1d7184";
-          ctx.fillRect(px+width+4,py+2,6,2);
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.rotate(tangent);
+        ctx.scale(1,.42);
+        const patch=ctx.createRadialGradient(0,0,radius*.04,0,0,radius);
+        patch.addColorStop(0,center);
+        patch.addColorStop(.48,mid);
+        patch.addColorStop(1,"rgba(0,0,0,0)");
+        ctx.globalAlpha=pulse;
+        ctx.fillStyle=patch;
+        ctx.fillRect(-radius,-radius,radius*2,radius*2);
+        ctx.restore();
+      }
+    }
+
+    // Reflexos estreitos acompanham a direção natural das ondas junto à costa.
+    const cell=142;
+    const startX=Math.floor(camX/cell)*cell-cell;
+    const startY=Math.floor(camY/cell)*cell-cell;
+    const phase=(game.elapsed||0)*.19;
+    for(let wx=startX;wx<camX+w+cell;wx+=cell){
+      for(let wy=startY;wy<camY+h+cell;wy+=cell){
+        const n=beachPixelHash(wx,wy,salt+17);
+        if(n<.16)continue;
+        const worldX=wx+beachPixelHash(wx,wy,salt+18)*cell;
+        const worldY=wy+beachPixelHash(wx,wy,salt+19)*cell;
+        const depth=Math.hypot(worldX/BEACH.rx,worldY/BEACH.ry);
+        if(depth<1.12)continue;
+        const angle=Math.atan2(worldY/BEACH.ry,worldX/BEACH.rx)+Math.PI/2;
+        const dx=Math.cos(angle),dy=Math.sin(angle);
+        const length=28+Math.floor(beachPixelHash(wx,wy,salt+20)*54);
+        const segments=3+Math.floor(beachPixelHash(wx,wy,salt+21)*3);
+        const shimmer=.91+.09*Math.sin(phase+n*6.28);
+        const near=depth<1.58;
+        const color=near?(n>.66?"#ccebd7":"#7fd0c5"):
+          depth<2.5?(n>.66?"#9dd4d0":"#58aebd"):
+          (n>.66?"#76afc1":"#3e83a5");
+        const shadow=depth<1.7?"#286f75":depth<2.6?"#164e70":"#082f55";
+        for(let k=0;k<segments;k++){
+          const t=(k/(segments-1)-.5)*length;
+          const bend=Math.round(Math.sin(k*.75+n*5.1)*2)*2;
+          const px=Math.round((worldX+dx*t-dy*bend-camX)/2)*2;
+          const py=Math.round((worldY+dy*t+dx*bend-camY)/2)*2;
+          const dash=9+Math.floor(beachPixelHash(wx+k,wy,salt+22)*12);
+          ctx.globalAlpha=(.08+n*.07)*shimmer;
+          ctx.fillStyle=shadow;
+          ctx.fillRect(px+2,py+3,dash,2);
+          ctx.globalAlpha=(.12+n*.12)*shimmer;
+          ctx.fillStyle=color;
+          ctx.fillRect(px,py,dash,2);
+          if(k%2===0){
+            ctx.globalAlpha=(.07+n*.08)*shimmer;
+            ctx.fillStyle=near?"#e2f2df":"#b5dedb";
+            ctx.fillRect(px+3,py-2,Math.max(4,dash*.48),2);
+          }
+        }
+        if(n>.91){
+          const px=Math.round((worldX-camX)/2)*2;
+          const py=Math.round((worldY-camY)/2)*2;
+          ctx.globalAlpha=.2*shimmer;
+          ctx.fillStyle="#edf6e4";
+          ctx.fillRect(px,py,4,2);
         }
       }
     }
@@ -5067,65 +5118,63 @@ function updateSkills(dt) {
   }
 
   function drawBeachWaveField(ctx,w,h,camX,camY,salt){
-    // Cristas quebradas em pequenos degraus; a posição fica presa ao mundo,
-    // enquanto só a intensidade do brilho varia lentamente.
-    const cell=214;
+    // Cristas longas e quebradas seguem a tangente da costa, com curvas leves
+    // e brilho discreto para lembrar ondas vistas de cima sem formar faixas.
+    const cell=252;
     const startX=Math.floor(camX/cell)*cell-cell;
     const startY=Math.floor(camY/cell)*cell-cell;
-    const phase=(game.elapsed||0)*.34;
+    const phase=(game.elapsed||0)*.22;
     for(let wx=startX;wx<camX+w+cell;wx+=cell){
       for(let wy=startY;wy<camY+h+cell;wy+=cell){
         const n=beachPixelHash(wx,wy,salt);
-        if(n<.27)continue;
+        if(n<.22)continue;
         const worldX=wx+beachPixelHash(wx,wy,salt+1)*cell;
         const worldY=wy+beachPixelHash(wx,wy,salt+2)*cell;
         const depth=Math.hypot(worldX/BEACH.rx,worldY/BEACH.ry);
-        if(depth<1.105)continue;
-
+        if(depth<1.11)continue;
         const angle=Math.atan2(worldY/BEACH.ry,worldX/BEACH.rx)+Math.PI/2;
         const dx=Math.cos(angle),dy=Math.sin(angle);
-        const length=48+Math.floor(beachPixelHash(wx,wy,salt+3)*62);
-        const segments=5+Math.floor(beachPixelHash(wx,wy,salt+4)*3);
-        const pulse=.86+.14*Math.sin(phase+n*6.28);
-        const near=depth<1.52;
-        const mid=depth<2.35;
-        const crestColor=near?"#e0f2df":mid?"#a9dedb":"#6daec3";
-        const shadeColor=near?"#4caaa5":mid?"#347f9c":"#174d78";
-        const opacity=(near?.25:mid?.19:.14)*pulse*(.82+n*.24);
-
+        const length=76+Math.floor(beachPixelHash(wx,wy,salt+3)*100);
+        const segments=7+Math.floor(beachPixelHash(wx,wy,salt+4)*4);
+        const pulse=.92+.08*Math.sin(phase+n*6.28);
+        const near=depth<1.62;
+        const mid=depth<2.5;
+        const crestColor=near?"#a8ded0":mid?"#7cbfc4":"#5b9bb7";
+        const shadeColor=near?"#367f7a":mid?"#286d84":"#174c70";
+        const opacity=(near?.17:mid?.14:.11)*pulse*(.78+n*.28);
+        const bendAmount=2+beachPixelHash(wx,wy,salt+5)*2;
         ctx.save();
         ctx.globalAlpha=opacity;
         ctx.fillStyle=shadeColor;
         for(let k=0;k<segments;k++){
           const t=(k/(segments-1)-.5)*length;
-          const bend=Math.round(Math.sin(k*.82+n*5.7)*2)*2;
+          const curve=Math.sin(k*.55+n*5.7)*bendAmount+Math.sin(k*.22+n*2.4)*1.5;
+          const bend=Math.round(curve/2)*2;
           const px=Math.round((worldX+dx*t-dy*bend-camX)/2)*2;
           const py=Math.round((worldY+dy*t+dx*bend-camY)/2)*2;
-          const dash=10+Math.floor(beachPixelHash(wx+k,wy,salt+5)*9);
+          const dash=11+Math.floor(beachPixelHash(wx+k,wy,salt+6)*14);
           ctx.fillRect(px+2,py+3,dash,2);
-          if(k%2===0)ctx.fillRect(px+7,py+5,Math.max(4,dash-6),2);
+          if(k%3===0)ctx.fillRect(px+7,py+5,Math.max(5,dash-9),2);
         }
-
-        ctx.globalAlpha=opacity*(near?.92:.78);
+        ctx.globalAlpha=opacity*.9;
         ctx.fillStyle=crestColor;
         for(let k=0;k<segments;k++){
           const t=(k/(segments-1)-.5)*length;
-          const bend=Math.round(Math.sin(k*.82+n*5.7)*2)*2;
+          const curve=Math.sin(k*.55+n*5.7)*bendAmount+Math.sin(k*.22+n*2.4)*1.5;
+          const bend=Math.round(curve/2)*2;
           const px=Math.round((worldX+dx*t-dy*bend-camX)/2)*2;
           const py=Math.round((worldY+dy*t+dx*bend-camY)/2)*2;
-          const dash=9+Math.floor(beachPixelHash(wx+k,wy,salt+6)*10);
+          const dash=9+Math.floor(beachPixelHash(wx+k,wy,salt+7)*14);
           ctx.fillRect(px,py,dash,2);
-          if(k===1||k===segments-2)ctx.fillRect(px+4,py-2,Math.max(4,dash-7),2);
+          if(k===1||k===segments-2)ctx.fillRect(px+4,py-2,Math.max(4,dash-8),2);
         }
-
-        // Espuma quebrada e esparsa nas cristas mais próximas da praia.
-        if(near&&n>.69){
-          ctx.globalAlpha=opacity*.76;
-          ctx.fillStyle="#fff4df";
+        if(near&&n>.78){
+          ctx.globalAlpha=opacity*.62;
+          ctx.fillStyle="#e4f2df";
           const px=Math.round((worldX-camX)/2)*2;
           const py=Math.round((worldY-camY)/2)*2;
-          ctx.fillRect(px-3,py-5,8,2);
-          ctx.fillRect(px+7,py-3,6,2);
+          ctx.fillRect(px-4,py-4,8,2);
+          ctx.fillRect(px+7,py-2,7,2);
         }
         ctx.restore();
       }
@@ -5193,32 +5242,36 @@ function updateSkills(dt) {
     ctx.save();
     traceBeachPixelIsland(ctx,-camX,-camY,1.055);
     ctx.clip();
-    ctx.fillStyle="#bd8759";
-    ctx.fillRect(0,0,game.width,game.height);
 
-    // A textura da areia continua na faixa molhada, mas com pigmento mais escuro
-    // e saturado. O padrão permanece preso às coordenadas do cenário.
+    // Areia molhada mais clara: a textura original continua sendo a superfície,
+    // enquanto o tom úmido entra como uma película translúcida por cima.
+    ctx.fillStyle="#c9aa82";
+    ctx.fillRect(0,0,game.width,game.height);
     if(BEACH_SAND_TEXTURE_READY&&BEACH_SAND_TEXTURE_CANVAS){
       const sandPattern=ctx.createPattern(BEACH_SAND_TEXTURE_CANVAS,"repeat");
       if(sandPattern){
         ctx.save();
         ctx.translate(-camX,-camY);
-        ctx.globalCompositeOperation="multiply";
-        ctx.globalAlpha=.34;
+        ctx.globalCompositeOperation="source-over";
+        ctx.globalAlpha=.76;
         ctx.fillStyle=sandPattern;
+        ctx.fillRect(camX,camY,game.width,game.height);
+        // Um véu bege acinzentado tira o aspecto seco sem esconder o relevo.
+        ctx.globalCompositeOperation="multiply";
+        ctx.globalAlpha=.16;
+        ctx.fillStyle="#c5ad8d";
         ctx.fillRect(camX,camY,game.width,game.height);
         ctx.restore();
       }
     }
 
-    // A água deixa umidade progressiva na areia: camadas de cor se sobrepõem
-    // a partir da linha da costa e se dissipam ao longo da faixa intermareal.
+    // A umidade se dissipa suavemente até a areia seca, sem anéis castanhos.
     const wetTransition=[
-      {width:164,color:"#e7bb80",alpha:.15},
-      {width:126,color:"#d9a36c",alpha:.18},
-      {width:90,color:"#c88f5d",alpha:.21},
-      {width:58,color:"#b77d52",alpha:.23},
-      {width:28,color:"#986744",alpha:.22}
+      {width:164,color:"#e4cfaa",alpha:.09},
+      {width:126,color:"#d3bd98",alpha:.10},
+      {width:90,color:"#c2aa86",alpha:.095},
+      {width:58,color:"#ae9573",alpha:.075},
+      {width:28,color:"#927b61",alpha:.055}
     ];
     ctx.save();
     ctx.lineJoin="miter";
@@ -5232,7 +5285,7 @@ function updateSkills(dt) {
     });
     ctx.restore();
 
-    // Pequenos veios e grãos acompanham o desenho da areia, sem formar uma grade.
+    // Grãos, conchas e pequenos veios permanecem nítidos na zona úmida.
     const cell=38,unit=2;
     const startX=Math.floor(camX/cell)*cell-cell;
     const startY=Math.floor(camY/cell)*cell-cell;
@@ -5244,18 +5297,18 @@ function updateSkills(dt) {
         const width=5+Math.floor(beachPixelHash(wx,wy,54)*11);
         const px=Math.round(x/unit)*unit,py=Math.round(y/unit)*unit;
         if(n>.34){
-          ctx.globalAlpha=.10+n*.10;
-          ctx.fillStyle=n>.78?"#f4cb8b":"#dca36b";
+          ctx.globalAlpha=.11+n*.09;
+          ctx.fillStyle=n>.78?"#f4d9ae":"#c99f70";
           ctx.fillRect(px,py,width,unit*2);
-          ctx.fillRect(px+4,py-2,Math.max(4,width*.55),unit*2);
+          ctx.fillRect(px+4,py-2,Math.max(4,width*.55),unit);
           if(n>.74){
-            ctx.globalAlpha=.14;
-            ctx.fillStyle="#f8d9a5";
+            ctx.globalAlpha=.17;
+            ctx.fillStyle="#f8e5c4";
             ctx.fillRect(px+3,py-2,Math.max(3,width*.36),unit);
           }
         }else if(n<.12){
-          ctx.globalAlpha=.13;
-          ctx.fillStyle="#82583e";
+          ctx.globalAlpha=.12;
+          ctx.fillStyle="#92785f";
           ctx.fillRect(px+4,py+4,unit*2,unit);
           ctx.fillRect(px+8,py+2,unit,unit);
         }
@@ -5388,26 +5441,27 @@ function updateSkills(dt) {
   }
 
   function drawBeachDepthGradient(ctx,w,h,camX,camY){
-    // O raio inicial coincide com a borda da faixa úmida; dali o azul
-    // muda continuamente de água rasa para oceano profundo.
+    // Profundidade contínua: água clara na borda, turquesa no raso e azul
+    // oceânico no horizonte, sem degraus ou anéis de cores muito marcados.
     const centerX=-camX;
     const centerY=-camY;
     const verticalScale=BEACH.rx/BEACH.ry;
     const shallowRadius=BEACH.rx*1.055;
-    const deepRadius=BEACH.rx*4.6;
+    const deepRadius=BEACH.rx*4.8;
     ctx.save();
     ctx.translate(centerX,centerY);
     ctx.scale(1,verticalScale);
     const ocean=ctx.createRadialGradient(0,0,shallowRadius,0,0,deepRadius);
-    ocean.addColorStop(0.00,"#76d8c8");
-    ocean.addColorStop(0.08,"#63cbbf");
-    ocean.addColorStop(0.20,"#43b5b5");
-    ocean.addColorStop(0.34,"#3199aa");
-    ocean.addColorStop(0.49,"#267e9d");
-    ocean.addColorStop(0.64,"#1b638b");
-    ocean.addColorStop(0.80,"#124a72");
-    ocean.addColorStop(0.92,"#0a3559");
-    ocean.addColorStop(1.00,"#061f3e");
+    ocean.addColorStop(0.00,"#9fdfca");
+    ocean.addColorStop(0.08,"#7bd4c4");
+    ocean.addColorStop(0.18,"#59c0b8");
+    ocean.addColorStop(0.31,"#3fa7ad");
+    ocean.addColorStop(0.45,"#3294aa");
+    ocean.addColorStop(0.60,"#287e9d");
+    ocean.addColorStop(0.74,"#216b8e");
+    ocean.addColorStop(0.87,"#175579");
+    ocean.addColorStop(0.96,"#0e4165");
+    ocean.addColorStop(1.00,"#082d4c");
     ctx.fillStyle=ocean;
     ctx.fillRect(-centerX,-centerY/verticalScale,w,h/verticalScale);
     ctx.restore();
