@@ -4831,31 +4831,6 @@ function updateSkills(dt) {
     }
     ctx.closePath();
   }
-  function drawBeachFoliageBorder(ctx,camX,camY){
-    for(let i=0;i<52;i++){
-      const angle=i/52*Math.PI*2;
-      const radius=.935+beachPixelHash(i,7,3)*.018;
-      const f=coastFactor(angle)*radius;
-      const wx=Math.cos(angle)*BEACH.rx*f,wy=Math.sin(angle)*BEACH.ry*f;
-      const x=wx-camX,y=wy-camY;
-      if(x< -90||y< -90||x>game.width+90||y>game.height+90)continue;
-      const size=18+Math.floor(beachPixelHash(i,11,4)*22);
-      const green=beachPixelHash(i,19,5)>.5?"#287247":"#39834b";
-      ctx.fillStyle="#263d30";
-      ctx.fillRect(x-size/2-4,y-size/2-3,size+8,size+7);
-      ctx.fillStyle=green;
-      ctx.fillRect(x-size/2,y-size/2,size,size-2);
-      ctx.fillStyle="#65a94c";
-      ctx.fillRect(x-size/2+4,y-size/2+3,Math.max(5,size*.36),5);
-      ctx.fillStyle="#174d3c";
-      ctx.fillRect(x+size*.2,y-size*.16,Math.max(4,size*.34),5);
-      if(i%6===0){
-        ctx.fillStyle="#6b2844";ctx.fillRect(x+4,y-5,12,12);
-        ctx.fillStyle="#ff8cb5";ctx.fillRect(x+7,y-8,7,7);
-        ctx.fillStyle="#ffe2a8";ctx.fillRect(x+9,y-6,3,3);
-      }
-    }
-  }
   function drawBeach(ctx,w,h,camX,camY){
     if(game.mapId!=="beach"){drawMapGround(ctx,w,h,camX,camY);return;}
 
@@ -4979,8 +4954,7 @@ function updateSkills(dt) {
     }
     ctx.restore();
 
-    // Vegetação costeira decorativa. Os objetos com colisão continuam em makeBeachProps().
-    drawBeachFoliageBorder(ctx,camX,camY);
+    // Vegetação costeira é representada apenas pelos sprites individuais do mapa.
   }
 
   function drawBeachPropShadowPass(ctx,camX,camY){
