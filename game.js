@@ -5137,38 +5137,36 @@ function updateSkills(dt) {
     drawBeachFoliageBorder(ctx,camX,camY);
   }
 
-    function drawBeachPropShadowPass(ctx,camX,camY){
+  
+  function drawBeachPropShadowPass(ctx,camX,camY){
     if(!game||game.mapId!=="beach"||!Array.isArray(game.obstacles))return;
-    const shadowShapes={
-      umbrella:[[-35,1],[-26,-7],[20,-6],[37,4],[31,15],[-20,17],[-37,10]],
-      chair:[[-24,-29],[18,-22],[31,34],[21,42],[-18,32],[-29,-8]],
-      towel:[[-19,-25],[20,-14],[16,42],[-24,28]],
-      cooler:[[-20,-12],[18,-3],[23,20],[-13,27],[-25,8]],
-      surfboard:[[-4,-39],[10,-31],[19,22],[8,50],[-7,42],[-15,8]],
-      cactus:[[-15,-18],[9,-15],[30,18],[19,31],[-14,29],[-25,7]],
-      castle:[[-27,-15],[20,-8],[39,24],[27,35],[-27,28]],
-      ball:[[-14,-11],[8,-20],[24,-3],[12,20],[-14,18]],
-      palm:[[-3,-82],[40,-73],[76,-33],[46,10],[12,22],[-27,-4],[-38,-47]],
-      lifeguard:[[-36,-15],[32,-9],[44,35],[-13,45],[-47,14]],
-      bar:[[-55,-23],[45,-17],[67,20],[-28,45],[-66,12]],
-      volleyball:[[-63,-16],[60,-10],[70,20],[-53,30]],
-      rock:[[-31,-13],[18,-29],[44,8],[23,30],[-21,30],[-40,5]],
-      cabana:[[-38,-18],[30,-12],[52,37],[-15,48],[-51,18]],
-      shower:[[-6,-27],[27,-21],[34,30],[-18,36],[-28,9]]
+    const footprints={
+      umbrella:[[-34,-5],[-22,-15],[22,-14],[38,-2],[29,12],[-21,14]],
+      chair:[[-24,-29],[17,-21],[30,26],[18,39],[-22,28],[-30,-8]],
+      towel:[[-22,-28],[19,-19],[15,33],[-26,23]],
+      cooler:[[-25,-12],[19,-5],[27,23],[-13,30],[-29,9]],
+      surfboard:[[-6,-46],[11,-34],[18,19],[7,50],[-9,43],[-18,6]],
+      castle:[[-32,-16],[19,-19],[42,15],[29,32],[-30,27]],
+      ball:[[-17,-12],[8,-21],[25,-2],[13,18],[-14,17]],
+      palm:[[-4,-98],[40,-84],[84,-37],[54,13],[18,28],[-35,-5],[-52,-51]],
+      lifeguard:[[-41,-21],[36,-17],[49,31],[-18,49],[-51,18]],
+      bar:[[-57,-28],[45,-27],[70,22],[-28,50],[-71,15]],
+      volleyball:[[-72,-11],[59,-21],[80,34],[-58,51]],
+      rock:[[-35,-19],[21,-33],[50,4],[28,31],[-25,30],[-47,4]],
+      cabana:[[-49,-19],[30,-34],[58,19],[-17,49],[-55,20]],
+      shower:[[-10,-36],[29,-37],[39,31],[-21,43],[-34,11]],
+      cactus:[[-22,-40],[12,-40],[33,20],[10,37],[-28,24]]
     };
     ctx.save();
     game.obstacles.forEach(function(p){
-      const points=shadowShapes[p.type];if(!points)return;
-      const x=p.x-camX+9,y=p.y-camY+13;
-      if(x< -110||y< -130||x>game.width+110||y>game.height+130)return;
-      ctx.save();ctx.translate(x,y);ctx.rotate(p.rot||0);
-      ctx.globalAlpha=p.type==="palm"?.20:.17;
-      beachPixelPath(ctx,points,"#49352f",null);
-      // Borda secundária em pixels separados para uma sombra menos chapada.
-      ctx.globalAlpha=p.type==="palm"?.10:.09;
-      points.forEach(function(pt,i){
-        if(i%2===0)beachPixelRect(ctx,pt[0]+3,pt[1]+4,5,3,"#5c4234",null);
-      });
+      const points=footprints[p.type];if(!points)return;
+      const x=p.x-camX+10,y=p.y-camY+14;
+      if(x< -130||y< -145||x>game.width+130||y>game.height+145)return;
+      ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(p.rot||0);
+      ctx.globalAlpha=p.type==="palm"?.19:.16;
+      beachPixelPath(ctx,points,"#49372f",null);
+      ctx.globalAlpha=.11;
+      for(let i=0;i<points.length;i+=2)beachPixelRect(ctx,points[i][0]+3,points[i][1]+4,6,3,"#644a39",null);
       ctx.restore();
     });
     ctx.restore();
@@ -5206,383 +5204,258 @@ function updateSkills(dt) {
     }
     return points;
   }
+
   function drawBeachPixelProp(ctx,p){
-    // HD neo-16-bit: perspectiva oblíqua de cima, contorno uniforme e volumes por planos.
-    const ink="#382d29",inkSoft="#57443a",cream="#fff0d7",creamShade="#d9b998";
-    const wood="#8e5a3b",woodLight="#c18a58",woodDark="#654333";
-    const pink="#e96d9c",pinkLight="#ffbad0",teal="#438f91",tealLight="#80c4b0";
+    // Sprites reconstruídos com uma única câmera oblíqua, contorno escuro e cel shading.
+    const I="#352b28",I2="#5b4438",C="#fff0d5",CH="#fff8e8",W="#9a6340",WH="#c28a58",WD="#684333";
+    const LH="#8fbd5e",LD="#315d3c",P="#e8759e",PH="#ffbfd0",S="#4c9290",SH="#91c9b7";
+    const main=p.color||P;
+    function poly(q,c,stroke,lw){beachPixelPath(ctx,q,c,stroke===false?null:(stroke||I),lw||3);}
+    function rect(x,y,w,h,c,stroke,lw){beachPixelRect(ctx,x,y,w,h,c,stroke===false?null:(stroke||I),lw||2);}
+    function line(q,c,w){ctx.beginPath();q.forEach(function(v,i){const x=Math.round(v[0]),y=Math.round(v[1]);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.strokeStyle=c||I;ctx.lineWidth=w||3;ctx.lineJoin="miter";ctx.lineCap="square";ctx.stroke();}
+    function oval(x,y,rx,ry,c,stroke,n){const q=[];for(let i=0;i<(n||16);i++){const a=i/(n||16)*Math.PI*2;q.push([Math.round(x+Math.cos(a)*rx),Math.round(y+Math.sin(a)*ry)]);}poly(q,c,stroke,rx>35?3:2);}
+    function fleck(x,y,c,w,h){rect(x,y,w||3,h||2,c,false);}
 
     if(p.type==="umbrella"){
-      // Copa circular vista em 3/4: borda frontal, gomos radiais e haste curta.
-      beachPixelPath(ctx,[[-37,-13],[-31,-29],[-15,-39],[7,-41],[28,-31],[39,-13],[36,7],[23,23],[2,30],[-22,24],[-36,8]],creamShade,ink,3);
-      beachPixelPath(ctx,[[-34,-16],[-28,-29],[-12,-36],[8,-37],[27,-28],[35,-12],[31,4],[18,17],[-2,23],[-23,17],[-33,3]],"#f4d9bd",ink,2);
+      // Guarda-sol: cobertura em gomos, aba frontal recortada, mastro e base.
+      line([[4,-2],[7,39],[10,50]],WD,5);line([[5,0],[8,37]],WH,2);
+      poly([[-40,-7],[-34,-23],[-19,-35],[3,-41],[25,-35],[39,-21],[43,-5],[34,5],[21,11],[8,13],[-8,12],[-24,7],[-36,1]],WD,I,3);
+      poly([[-36,-9],[-30,-23],[-16,-33],[4,-38],[24,-31],[36,-19],[39,-7],[30,0],[16,5],[0,7],[-17,5],[-30,0]],C,I,2);
       const panels=[
-        [[0,-7],[-28,-29],[-12,-36]],[[0,-7],[-12,-36],[8,-37]],
-        [[0,-7],[8,-37],[27,-28]],[[0,-7],[27,-28],[35,-12]],
-        [[0,-7],[35,-12],[31,4]],[[0,-7],[31,4],[18,17]],
-        [[0,-7],[18,17],[-2,23]],[[0,-7],[-2,23],[-23,17]],
-        [[0,-7],[-23,17],[-33,3]],[[0,-7],[-33,3],[-34,-16]]
+        [[1,-6],[-30,-23],[-16,-33],[4,-38]],
+        [[1,-6],[4,-38],[24,-31],[36,-19]],
+        [[1,-6],[36,-19],[39,-7],[30,0]],
+        [[1,-6],[30,0],[16,5],[0,7]],
+        [[1,-6],[0,7],[-17,5],[-30,0]],
+        [[1,-6],[-30,0],[-36,-9],[-30,-23]]
       ];
-      panels.forEach(function(poly,i){beachPixelPath(ctx,poly,i%2===0?pink:cream,ink,1);});
-      beachPixelPath(ctx,[[-34,-16],[-28,-29],[-12,-36],[8,-37],[27,-28],[35,-12],[31,4],[18,17],[-2,23],[-23,17],[-33,3]],"rgba(0,0,0,0)",ink,2);
-      beachPixelPath(ctx,[[0,-7],[-2,23],[4,29],[8,19],[4,4]],wood,ink,2);
-      beachPixelRect(ctx,-3,-10,7,7,"#f8d18b",ink,2);
-      beachPixelRect(ctx,-1,-8,3,3,cream,null);
-      beachPixelRect(ctx,5,24,5,4,woodDark,ink,1);
-      beachPixelPath(ctx,[[-25,-25],[-12,-32],[0,-34],[-8,-29],[-19,-22]],pinkLight,null);
+      panels.forEach(function(q,i){poly(q,i%2?C:main,I,2);});
+      poly([[-40,-7],[-34,-23],[-19,-35],[3,-41],[25,-35],[39,-21],[43,-5],[34,5],[21,11],[8,13],[-8,12],[-24,7],[-36,1]],"rgba(0,0,0,0)",I,3);
+      poly([[-33,-18],[-22,-29],[-9,-33],[-19,-25]],PH,false);
+      rect(3,-8,5,5,"#f5d69b",I,1);oval(8,50,8,4,WD,I,8);
       return true;
     }
 
     if(p.type==="chair"){
-      // Espreguiçadeira oblíqua: encosto elevado, assento, travessas e quatro pés.
-      beachPixelPath(ctx,[[-25,-37],[-17,-43],[19,-34],[27,-26],[24,34],[16,43],[-22,34],[-28,25]],woodDark,ink,3);
-      beachPixelPath(ctx,[[-21,-34],[-15,-38],[18,-30],[22,-23],[19,26],[-17,18]],woodLight,ink,2);
-      beachPixelPath(ctx,[[-17,-31],[16,-24],[13,-7],[-15,-14]],cream,ink,2);
-      beachPixelPath(ctx,[[-15,-13],[13,-6],[16,25],[-12,18]],p.color||"#d77f89",ink,2);
-      // Listras seguem o plano do tecido, sem virar barras flutuantes.
-      [[-10,-27],[-5,-25],[0,-23],[5,-21]].forEach(function(v,i){
-        beachPixelPath(ctx,[[v[0]-3,v[1]-1],[v[0]+1,v[1]], [v[0]+1,v[1]+15],[v[0]-3,v[1]+14]],i%2?cream:pinkLight,null);
-      });
-      beachPixelPath(ctx,[[-21,-37],[-16,-42],[19,-33],[23,-27],[19,-21],[-17,-30]],"#f5d9b8",ink,2);
-      beachPixelPath(ctx,[[-12,-17],[14,-10],[16,22],[11,28],[-14,21]],p.color||"#d77f89",ink,2);
-      beachPixelPath(ctx,[[-22,28],[-14,31],[18,39],[24,34],[22,41],[15,46],[-21,37]],wood,ink,2);
-      beachPixelRect(ctx,-25,28,5,12,woodDark,ink,1);
-      beachPixelRect(ctx,19,34,5,12,woodDark,ink,1);
-      beachPixelRect(ctx,-19,-35,4,5,"#d8ac75",ink,1);
-      beachPixelRect(ctx,16,-28,4,5,"#d8ac75",ink,1);
-      beachPixelPath(ctx,[[-14,-29],[12,-23],[9,-19],[-13,-25]],cream,null);
+      // Espreguiçadeira dobrável com encosto, lona listrada e estrutura cruzada.
+      line([[-25,-26],[-30,34],[-18,42]],WD,5);line([[20,-18],[27,38],[15,45]],WD,5);
+      line([[-24,13],[22,-9]],WH,4);line([[-19,30],[23,9]],WH,4);
+      poly([[-24,-37],[-16,-43],[20,-31],[25,-23],[10,-3],[-28,-15]],WD,I,3);
+      poly([[-19,-35],[-14,-39],[17,-29],[20,-23],[8,-8],[-22,-19]],C,I,2);
+      poly([[-17,-32],[-11,-35],[14,-26],[17,-22],[10,-16],[-14,-24]],main,I,1);
+      poly([[-22,-16],[10,-5],[18,18],[-13,8]],WD,I,3);
+      poly([[-18,-15],[8,-4],[14,13],[-10,5]],main,I,2);
+      [[-15,-13],[-8,-10],[-1,-7],[6,-4]].forEach(function(v,i){poly([[v[0],v[1]],[v[0]+3,v[1]+1],[v[0]+9,v[1]+16],[v[0]+6,v[1]+15]],i%2?C:PH,false);});
+      poly([[-15,9],[17,20],[22,27],[-11,18]],W,I,2);
+      rect(-27,31,6,12,WD,I,1);rect(20,27,6,14,WD,I,1);
+      fleck(-16,-33,CH,12,2);fleck(13,16,"#704632",5,3);
       return true;
     }
 
     if(p.type==="towel"){
-      // Toalha retangular sobre a areia, com dobra frontal levantada e franjas.
-      beachPixelPath(ctx,[[-24,-32],[-16,-39],[22,-29],[27,-21],[20,36],[12,42],[-24,31],[-28,23]],inkSoft,ink,3);
-      beachPixelPath(ctx,[[-21,-31],[-15,-35],[21,-26],[23,-20],[16,31],[-21,22]],p.color||pink,ink,2);
-      beachPixelPath(ctx,[[-16,-31],[-10,-33],[18,-25],[15,-18],[-17,-26]],cream,ink,1);
-      beachPixelPath(ctx,[[-17,-20],[-12,-18],[10,-12],[6,25],[-19,18]],pinkLight,null);
-      beachPixelPath(ctx,[[-5,-17],[0,-16],[-5,22],[-10,21]],cream,null);
-      beachPixelPath(ctx,[[9,-13],[14,-11],[9,27],[4,25]],cream,null);
-      beachPixelPath(ctx,[[-21,21],[16,30],[13,38],[-22,29]],"#f4d8be",ink,2);
-      for(let i=0;i<7;i++)beachPixelRect(ctx,-19+i*5,30+(i%2),3,5,i%2?cream:creamShade,ink,1);
-      beachPixelRect(ctx,-13,-29,18,3,"#fff3df",null);
+      // Toalha deitada: tecido em perspectiva, dobra, borda costurada e franjas.
+      poly([[-25,-31],[-16,-39],[22,-29],[29,-20],[21,34],[12,41],[-25,29],[-30,21]],I2,I,3);
+      poly([[-22,-31],[-15,-35],[21,-26],[25,-19],[17,30],[-22,22]],main,I,2);
+      poly([[-18,-29],[-12,-32],[16,-23],[20,-18],[-17,-24]],C,I,1);
+      poly([[-18,-18],[-10,-16],[9,-10],[5,22],[-20,14]],PH,false);
+      poly([[-4,-14],[1,-12],[-3,20],[-8,18]],C,false);
+      poly([[9,-9],[14,-7],[9,26],[4,24]],C,false);
+      poly([[-22,20],[17,28],[14,36],[-24,27]],"#f2d7ba",I,2);
+      for(let i=0;i<7;i++)rect(-21+i*5,28+(i%2),3,5,i%2?C:"#d9b994",I,1);
+      fleck(-18,-27,CH,11,2);fleck(9,25,"#b95c7d",5,2);
       return true;
     }
 
     if(p.type==="cooler"){
-      // Caixa térmica em 3/4: tampa superior, frente colorida, lateral escura e alça.
-      beachPixelPath(ctx,[[-24,-14],[-8,-25],[25,-17],[28,-10],[25,18],[8,27],[-25,17]],inkSoft,ink,3);
-      beachPixelPath(ctx,[[-24,-14],[-8,-25],[25,-17],[10,-7]],"#fff0d8",ink,2);
-      beachPixelPath(ctx,[[10,-7],[25,-17],[25,13],[10,22]],"#397d81",ink,2);
-      beachPixelPath(ctx,[[-24,-14],[10,-7],[10,22],[-25,13]],p.color||"#e9e2d2",ink,2);
-      beachPixelPath(ctx,[[-21,-13],[-7,-22],[20,-15],[7,-8]],pink,ink,1);
-      beachPixelRect(ctx,-19,-3,25,4,"#f5d3bd",null);
-      beachPixelRect(ctx,-18,5,25,3,"#89bbb0",null);
-      beachPixelRect(ctx,-4,-26,15,5,woodLight,ink,2);
-      beachPixelRect(ctx,0,-23,7,3,cream,null);
-      beachPixelRect(ctx,-3,9,7,7,"#c18b5b",ink,1);
-      beachPixelRect(ctx,19,-3,3,11,"#b2d8ca",null);
+      // Caixa térmica: tampa superior, frente, lateral, fecho e alça.
+      poly([[-26,-15],[-9,-27],[25,-18],[31,-11],[27,23],[9,33],[-27,22]],WD,I,3);
+      poly([[-26,-15],[-9,-27],[25,-18],[9,-7]],CH,I,2);
+      poly([[9,-7],[25,-18],[31,-11],[27,23],[9,33]],"#35757a",I,3);
+      poly([[-26,-15],[9,-7],[9,33],[-27,22]],main,I,3);
+      poly([[-22,-12],[-8,-22],[19,-15],[7,-9]],"#f4e5cb",I,1);
+      rect(-22,-3,27,5,C,I,1);rect(-22,7,27,4,SH,false);
+      rect(-4,-29,16,5,WH,I,2);rect(-1,-27,9,2,CH,false);
+      rect(-3,11,8,8,W,I,1);rect(20,-6,4,17,"#2b6269",false);
+      fleck(-18,-9,PH,10,2);
       return true;
     }
 
     if(p.type==="surfboard"){
-      // Prancha alongada em 3/4, com bico, rabeta, quilha e faixa central.
-      beachPixelPath(ctx,[[-2,-49],[10,-40],[16,-19],[15,18],[9,43],[0,52],[-10,43],[-16,18],[-15,-18],[-9,-40]],woodDark,ink,3);
-      beachPixelPath(ctx,[[0,-47],[8,-38],[13,-17],[12,17],[7,39],[0,47],[-7,39],[-12,17],[-12,-17],[-7,-38]],cream,ink,2);
-      beachPixelPath(ctx,[[0,-39],[5,-30],[8,15],[4,36],[0,43],[-4,34],[-7,14],[-5,-29]],p.color||pink,ink,1);
-      beachPixelRect(ctx,-2,-30,4,58,teal,null);
-      beachPixelPath(ctx,[[-8,35],[0,47],[8,35],[4,31],[-4,31]],woodLight,ink,1);
-      beachPixelRect(ctx,-4,-40,8,4,"#fff9e9",null);
-      beachPixelPath(ctx,[[-6,-31],[-2,-36],[1,-29],[0,14],[-3,19]],"#fff9e8",null);
+      // Prancha com bico, rabeta, quilha, deck e faixa central.
+      poly([[-3,-53],[8,-44],[16,-20],[15,19],[8,45],[0,54],[-9,45],[-16,19],[-15,-20],[-9,-44]],WD,I,3);
+      poly([[0,-49],[7,-41],[13,-19],[12,18],[6,41],[0,48],[-7,41],[-12,18],[-12,-19],[-7,-41]],C,I,2);
+      poly([[-2,-40],[3,-36],[8,-15],[7,17],[2,37],[-3,39],[-8,15],[-7,-17]],main,I,1);
+      line([[-1,-34],[1,30]],CH,3);
+      poly([[-8,36],[0,49],[8,36],[3,32],[-3,32]],S,I,1);fleck(-6,-42,CH,7,3);
       return true;
     }
 
     if(p.type==="castle"){
-      // Castelo com três torres, ameias frontais e entrada escura visível.
-      beachPixelPath(ctx,[[-31,25],[-34,13],[-27,5],[-25,-18],[-16,-26],[-6,-22],[-5,-6],[5,-10],[7,-35],[18,-42],[27,-34],[26,-8],[34,-2],[35,17],[28,29],[-20,30]],"#bd8652",ink,3);
-      beachPixelPath(ctx,[[-27,13],[-24,-16],[-16,-21],[-9,-16],[-8,8],[4,4],[5,-28],[16,-34],[22,-27],[21,1],[29,5],[29,18],[22,23],[-20,23]],"#f1cb91",ink,2);
-      beachPixelPath(ctx,[[-30,-16],[-25,-30],[-15,-35],[-6,-28],[-8,-18]],"#e2b57d",ink,2);
-      beachPixelPath(ctx,[[5,-27],[9,-44],[19,-48],[27,-39],[22,-27]],"#e7bd83",ink,2);
-      beachPixelPath(ctx,[[-20,9],[-7,12],[-7,24],[-19,22]],"#d59e68",ink,1);
-      beachPixelPath(ctx,[[9,6],[22,9],[22,23],[9,22]],"#d59e68",ink,1);
-      beachPixelPath(ctx,[[-5,12],[8,13],[8,28],[-5,27]],"#75503b",ink,2);
-      beachPixelPath(ctx,[[-2,16],[5,17],[5,26],[-2,26]],"#49372f",null);
-      beachPixelRect(ctx,-1,-53,3,14,woodDark,ink,1);
-      beachPixelPath(ctx,[[2,-52],[19,-47],[3,-39]],pink,ink,1);
-      beachPixelRect(ctx,-25,-30,6,3,cream,null);
-      beachPixelRect(ctx,12,-39,7,3,cream,null);
+      // Castelo de areia com três torres, ameias, portas e base em montículo.
+      oval(0,15,39,20,"#c58d57",I,12);
+      poly([[-34,16],[-29,-9],[-19,-17],[-8,-13],[-7,11],[7,8],[9,-25],[21,-31],[31,-23],[31,11],[36,18],[27,26],[-25,27]],"#e9bf85",I,3);
+      poly([[-28,-4],[-22,-21],[-12,-25],[-4,-16],[-7,7],[-28,8]],"#f4d49d",I,2);
+      poly([[8,-20],[13,-39],[23,-43],[31,-34],[29,-13],[8,-11]],"#e6b77a",I,2);
+      poly([[-10,4],[6,2],[7,26],[-11,25]],"#d49b68",I,2);
+      poly([[-4,12],[3,12],[3,25],[-4,25]],"#5d4034",I,1);
+      for(const x of [-23,-13,15,25])rect(x,-29+(x>0?-12:0),7,6,"#f2cf97",I,1);
+      rect(-25,-6,6,3,CH,false);rect(15,-27,7,3,CH,false);fleck(20,18,"#f5d9aa",7,3);
       return true;
     }
 
     if(p.type==="ball"){
-      // Bola com volume e painéis curvos em leitura de esfera 3/4.
-      beachPixelPath(ctx,[[-17,-9],[-14,-19],[-2,-23],[12,-18],[20,-6],[18,9],[8,20],[-7,20],[-19,10]],ink,ink,2);
-      beachPixelPath(ctx,[[-15,-10],[-11,-17],[-1,-20],[10,-16],[16,-6],[15,7],[6,16],[-7,16],[-16,8]],"#f5d9bd",ink,2);
-      beachPixelPath(ctx,[[-15,-10],[-11,-17],[-1,-20],[3,-8],[-6,2],[-16,8]],pink,ink,1);
-      beachPixelPath(ctx,[[-1,-20],[10,-16],[16,-6],[5,-3],[3,-8]],teal,ink,1);
-      beachPixelPath(ctx,[[5,-3],[16,-6],[15,7],[6,16],[-1,7]],"#ef8eaa",ink,1);
-      beachPixelPath(ctx,[[-16,8],[-6,2],[3,7],[-7,16]],"#f7c96f",ink,1);
-      beachPixelPath(ctx,[[-10,-14],[-3,-18],[2,-16],[-2,-11]],"#fff8e8",null);
-      beachPixelRect(ctx,-10,-13,4,3,"#fffdf1",null);
+      // Bola de praia facetada, com painéis coloridos e brilho em bloco.
+      oval(0,1,20,19,I,I,12);
+      poly([[-16,-9],[-9,-17],[0,-19],[4,-7],[-3,2],[-17,8]],"#ef789c",I,1);
+      poly([[-9,-17],[0,-19],[13,-13],[17,-3],[5,-5],[4,-7]],C,I,1);
+      poly([[4,-7],[17,-3],[17,9],[7,17],[-2,7],[-3,2]],"#4c9b9c",I,1);
+      poly([[-17,8],[-3,2],[-2,7],[7,17],[-5,18],[-16,11]],"#e9c36f",I,1);
+      poly([[-16,-9],[-9,-17],[0,-19],[13,-13],[17,-3],[17,9],[7,17],[-5,18],[-16,11]],"rgba(0,0,0,0)",I,2);
+      fleck(-10,-13,CH,6,3);fleck(10,10,"#286e74",4,3);
       return true;
     }
 
     if(p.type==="palm"){
-      // Coqueiro em 3/4: tronco inteiro visível, copa elevada e folhas em planos.
-      // A raiz fica no ponto de colisão; a copa projeta-se para cima e para trás.
-      beachPixelPath(ctx,[[-9,27],[-12,18],[-9,4],[-8,-14],[-5,-34],[0,-47],[8,-43],[6,-25],[8,-6],[12,12],[10,28],[1,34]],woodDark,ink,3);
-      beachPixelPath(ctx,[[-5,26],[-7,16],[-5,1],[-4,-17],[0,-38],[4,-43],[5,-24],[6,-3],[8,13],[6,27],[1,30]],wood,ink,2);
-      beachPixelPath(ctx,[[-3,21],[-2,4],[1,-14],[3,-31],[5,-37]],woodLight,null);
-      for(let ring=0;ring<4;ring++){
-        const y=10-ring*12;
-        beachPixelPath(ctx,[[-7,y],[1,y+2],[8,y-1],[8,y+2],[1,y+5],[-7,y+3]],"#d09a62",inkSoft,1);
-      }
-      // Copa em leque vista de cima, ligada visualmente ao tronco.
-      const crownX=1,crownY=-44;
+      // Coqueiro completo: tronco enraizado, inclinação leve, anéis e copa de folhas articuladas.
       const fronds=[
-        {tip:[-48,-75],edge:[-24,-61],light:"#73a94d",dark:"#397747"},
-        {tip:[-34,-95],edge:[-9,-72],light:"#83b957",dark:"#3c7d48"},
-        {tip:[-5,-101],edge:[5,-73],light:"#93c35d",dark:"#477f45"},
-        {tip:[27,-91],edge:[13,-69],light:"#76a94d",dark:"#346b3e"},
-        {tip:[49,-63],edge:[20,-56],light:"#80b551",dark:"#366f3f"},
-        {tip:[45,-32],edge:[19,-41],light:"#6c9d47",dark:"#315f39"},
-        {tip:[-42,-29],edge:[-19,-42],light:"#659845",dark:"#315f39"}
+        {q:[[-4,-45],[-47,-76],[-70,-88],[-56,-63],[-18,-39]],d:"#387447",l:"#7eae55"},
+        {q:[[-2,-48],[-34,-91],[-37,-111],[-20,-96],[8,-52]],d:"#346b42",l:"#80b958"},
+        {q:[[2,-49],[-5,-103],[4,-121],[12,-99],[10,-51]],d:"#3a7545",l:"#9ac765"},
+        {q:[[5,-47],[24,-98],[45,-107],[36,-83],[13,-48]],d:"#346b42",l:"#80b958"},
+        {q:[[8,-44],[52,-82],[72,-82],[53,-61],[16,-38]],d:"#315f3c",l:"#75a84e"},
+        {q:[[10,-40],[57,-47],[77,-34],[54,-29],[15,-34]],d:"#386f42",l:"#8bbc5a"},
+        {q:[[8,-39],[41,-11],[48,5],[28,-5],[6,-31]],d:"#315f3c",l:"#75a84e"},
+        {q:[[1,-40],[-26,-15],[-44,-8],[-32,-29],[-7,-45]],d:"#386f42",l:"#8bbc5a"}
       ];
-      fronds.forEach(function(frond,i){
-        const tip=frond.tip,edge=frond.edge;
-        beachPixelPath(ctx,[[crownX,crownY],[edge[0],edge[1]],[tip[0],tip[1]],[tip[0]*.68+crownX*.32,tip[1]*.68+crownY*.32]],frond.dark,ink,2);
-        beachPixelPath(ctx,[[crownX,crownY-2],[edge[0]*.72,edge[1]*.72],[tip[0]*.86,tip[1]*.86],[tip[0]*.70,tip[1]*.70]],frond.light,null);
-        const vx=tip[0]-crownX,vy=tip[1]-crownY;
-        for(let k=1;k<=5;k++){
-          const t=k/6,bx=crownX+vx*t,by=crownY+vy*t;
-          const spread=(1-t)*9+3;
-          beachPixelPath(ctx,[[bx,by],[bx-spread,by-spread*.38],[bx-spread*.55,by+spread*.35]],i%2?"#9bc96a":"#a6ce72",null);
-          beachPixelPath(ctx,[[bx,by],[bx+spread,by-spread*.25],[bx+spread*.58,by+spread*.45]],"#4a8949",null);
+      fronds.forEach(function(f){
+        poly(f.q,f.d,I,2);
+        line([f.q[0],f.q[2]],f.l,2);
+        for(let k=1;k<=4;k++){
+          const t=k/5,x=f.q[0][0]+(f.q[1][0]-f.q[0][0])*t,y=f.q[0][1]+(f.q[1][1]-f.q[0][1])*t;
+          poly([[x-3,y+2],[x-12,y-5],[x-7,y+5]],f.l,false);
+          const x2=f.q[0][0]+(f.q[2][0]-f.q[0][0])*t,y2=f.q[0][1]+(f.q[2][1]-f.q[0][1])*t;
+          poly([[x2+2,y2+2],[x2+10,y2-4],[x2+7,y2+6]],LD,false);
         }
       });
-      beachPixelPath(ctx,[[-8,-43],[-3,-54],[5,-57],[13,-48],[10,-37],[1,-32]],"#4c8745",ink,2);
-      beachPixelRect(ctx,-3,-48,6,7,"#d0a263",ink,1);
-      beachPixelRect(ctx,5,-49,6,6,"#b9844b",ink,1);
-      beachPixelRect(ctx,-1,-40,4,4,"#f1c17a",null);
-      // Folhas mais claras no lado voltado à luz.
-      beachPixelPath(ctx,[[-43,-75],[-30,-91],[-18,-84],[-26,-74]],"#b4d77a",null);
-      beachPixelPath(ctx,[[24,-86],[35,-82],[42,-69],[30,-72]],"#a7ce6c",null);
+      poly([[-6,-46],[5,-47],[7,-28],[10,-7],[16,17],[20,32],[9,40],[-10,37],[-7,20],[-8,1],[-10,-23]],WD,I,3);
+      poly([[-4,-43],[3,-44],[4,-24],[7,-5],[12,16],[14,30],[7,34],[-3,31],[-2,14],[-4,-6]],W,I,1);
+      line([[-1,-39],[0,-23],[4,-5],[8,12],[10,27]],WH,3);
+      for(let k=0;k<5;k++){const y=-22+k*11;poly([[-7,y],[-2,y+2],[8,y-1],[11,y+2],[4,y+6],[-6,y+5]],"#b9804e",I2,1);}
+      oval(-1,-48,8,7,"#8c603d",I,8);oval(8,-48,7,6,"#b27a47",I,8);
+      fleck(-4,-52,"#e1b071",4,3);poly([[-11,34],[18,30],[24,39],[9,45],[-13,42]],"#c28c56",I,2);
       return true;
     }
 
     if(p.type==="lifeguard"){
-      // Posto de salva-vidas elevado em 3/4: telhado, plataforma, pernas e escada.
-      beachPixelPath(ctx,[[-39,-17],[-28,-31],[24,-28],[41,-13],[37,24],[-15,29],[-42,12]],woodDark,ink,3);
-      beachPixelPath(ctx,[[-34,-19],[-24,-29],[24,-25],[34,-12],[31,17],[-15,21],[-36,8]],"#d8b88b",ink,2);
-      beachPixelPath(ctx,[[-30,-12],[-19,-20],[25,-16],[28,-7],[-14,-1],[-31,-3]],"#f7e6c8",ink,2);
-      beachPixelPath(ctx,[[-14,-1],[28,-7],[28,13],[-14,20]],"#397b7c",ink,2);
-      beachPixelPath(ctx,[[-14,3],[2,5],[2,18],[-14,16]],"#e9d2ac",ink,1);
-      beachPixelRect(ctx,5,1,15,13,"#c95f70",ink,2);
-      beachPixelRect(ctx,9,5,7,4,cream,null);
-      // Pernas sustentam o estrado; escada aponta para o observador.
-      beachPixelPath(ctx,[[-30,9],[-24,12],[-22,38],[-29,36]],woodDark,ink,2);
-      beachPixelPath(ctx,[[24,5],[30,3],[34,29],[27,31]],woodDark,ink,2);
-      beachPixelPath(ctx,[[-7,18],[0,19],[4,42],[-3,41]],wood,ink,2);
-      beachPixelRect(ctx,-11,28,21,4,woodLight,ink,1);
-      beachPixelRect(ctx,-8,35,16,4,woodLight,ink,1);
-      beachPixelPath(ctx,[[-42,-17],[-33,-35],[-4,-48],[30,-37],[43,-17],[30,-11],[-31,-9]],"#b97850",ink,3);
-      beachPixelPath(ctx,[[-32,-18],[-25,-31],[-4,-41],[24,-33],[34,-18],[22,-16],[-25,-16]],"#f1d4b0",ink,2);
-      beachPixelRect(ctx,-24,-24,13,4,pink,ink,1);
-      beachPixelRect(ctx,-4,-34,15,4,cream,ink,1);
-      beachPixelRect(ctx,17,-27,11,4,pink,ink,1);
-      beachPixelPath(ctx,[[-34,-9],[-27,-12],[26,-5],[28,0],[-29,-5]],woodLight,null);
+      // Posto elevado: telhado, plataforma, quatro pernas e escada apoiada na frente.
+      line([[-28,9],[-32,51]],WD,5);line([[27,8],[32,51]],WD,5);
+      line([[-13,20],[-15,56]],W,4);line([[13,18],[16,54]],W,4);
+      poly([[-38,12],[-25,3],[30,7],[42,18],[38,31],[-18,33],[-42,22]],WD,I,3);
+      poly([[-34,11],[-23,5],[29,10],[37,19],[33,26],[-17,28],[-37,19]],WH,I,2);
+      poly([[-29,9],[-21,4],[26,9],[31,15],[-25,18]],C,I,2);
+      poly([[-18,18],[31,14],[31,25],[-18,30]],"#477e7d",I,2);
+      rect(-11,18,13,9,"#e16d83",I,1);rect(-8,20,7,5,C,false);
+      poly([[-48,0],[-36,-23],[-5,-37],[35,-28],[49,-7],[35,1],[-34,-11]],WD,I,3);
+      poly([[-42,-2],[-32,-20],[-5,-31],[30,-24],[42,-8],[29,-3],[-31,-15]],"#e9c18c",I,2);
+      for(let i=0;i<6;i++){const x=-29+i*11;poly([[x,-17],[x+6,-19],[x+12,-7],[x+5,-6]],i%2?C:"#d68c5a",I,1);}
+      line([[-9,28],[-10,51],[4,58],[9,33]],WD,3);
+      for(let i=0;i<3;i++)line([[-9+i*2,34+i*5],[7+i,37+i*5]],WH,2);
+      fleck(-30,7,CH,8,3);fleck(14,14,"#79aaa0",8,3);
       return true;
     }
 
     if(p.type==="bar"){
-      // Quiosque em 3/4: cobertura de palha, testeira listrada e balcão frontal.
-      beachPixelPath(ctx,[[-59,-21],[-43,-39],[43,-37],[61,-19],[57,28],[-28,38],[-62,17]],woodDark,ink,3);
-      beachPixelPath(ctx,[[-54,-23],[-40,-35],[41,-33],[55,-18],[51,18],[-28,28],[-56,11]],"#d0ad7e",ink,2);
-      beachPixelPath(ctx,[[-48,-25],[-35,-33],[36,-31],[48,-19],[4,-10],[-40,-17]],"#c58b52",ink,2);
-      // Palha em camadas, não uma faixa lisa.
-      for(let i=0;i<7;i++){
-        const x=-34+i*11;
-        beachPixelPath(ctx,[[x,-31],[x+6,-31],[x+12,-20],[x+5,-18]],i%2?cream:"#e4bd85",ink,1);
-      }
-      beachPixelPath(ctx,[[-53,-5],[2,5],[48,-5],[49,18],[-27,29],[-54,10]],"#6c9690",ink,2);
-      beachPixelPath(ctx,[[-47,0],[0,10],[43,0],[43,7],[-28,17],[-47,9]],woodLight,null);
-      beachPixelPath(ctx,[[-40,9],[-15,14],[-15,26],[-40,20]],"#f2ddbd",ink,1);
-      beachPixelPath(ctx,[[-7,14],[18,8],[18,20],[-7,26]],"#f2ddbd",ink,1);
-      beachPixelRect(ctx,25,2,10,12,"#e8c9a4",ink,1);
-      beachPixelRect(ctx,-5,-14,12,4,"#fff0d7",null);
-      beachPixelPath(ctx,[[-51,-21],[-38,-33],[-23,-30],[-35,-20]],pink,ink,1);
+      // Quiosque tropical: teto de palha, paredes abertas, pilares e balcão frontal.
+      line([[-39,-4],[-39,37]],WD,5);line([[37,-4],[37,33]],WD,5);
+      line([[-25,0],[-25,43]],W,4);line([[22,-1],[22,38]],W,4);
+      poly([[-53,1],[-38,-18],[34,-17],[52,0],[47,35],[-30,45],[-56,27]],WD,I,3);
+      poly([[-48,3],[-35,-12],[33,-11],[45,3],[40,27],[-29,36],[-51,22]],"#d8b886",I,2);
+      poly([[-45,4],[-26,9],[-26,34],[-46,27]],"#a96849",I,2);
+      poly([[-26,9],[39,3],[40,27],[-26,35]],"#6d9990",I,2);
+      poly([[-61,0],[-44,-27],[-8,-45],[39,-33],[61,-7],[43,3],[-37,-10]],WD,I,3);
+      poly([[-55,-2],[-40,-24],[-8,-39],[35,-29],[54,-8],[38,-1],[-35,-15]],"#bf8853",I,2);
+      for(let i=0;i<8;i++){const x=-39+i*11;poly([[x,-22],[x+6,-25],[x+13,-9],[x+5,-7]],i%2?C:"#e1b979",I2,1);}
+      poly([[-52,-1],[-38,4],[-35,11],[-50,7]],P,I,1);
+      rect(-19,13,17,7,C,I,1);rect(9,9,17,8,"#e9d2a8",I,1);
+      fleck(-38,-19,"#f1d4a5",12,3);
       return true;
     }
 
     if(p.type==="volleyball"){
-      // Quadra em perspectiva oblíqua, rede com malha, faixa superior e postes.
-      beachPixelPath(ctx,[[-65,-15],[-53,-24],[54,-18],[66,-7],[61,19],[-53,26],[-67,13]],ink,ink,2);
-      beachPixelPath(ctx,[[-61,-13],[-52,-20],[52,-14],[61,-6],[57,14],[-52,20],[-62,9]],"#c4a77f",ink,1);
-      beachPixelPath(ctx,[[-57,-14],[53,-8],[51,11],[-55,17]],"#f0dfc3",ink,2);
-      for(let x=-48;x<=48;x+=12){
-        beachPixelPath(ctx,[[x,-13+x*.055],[x+2,-13+x*.055],[x+2,13+x*.055],[x,13+x*.055]],"#987b5e",null);
-      }
-      beachPixelPath(ctx,[[-61,-16],[53,-10],[54,-6],[-60,-12]],cream,ink,1);
-      beachPixelPath(ctx,[[-61,12],[58,7],[59,12],[-60,18]],cream,ink,1);
-      beachPixelRect(ctx,-66,-19,5,13,woodDark,ink,1);
-      beachPixelRect(ctx,58,-13,6,16,woodDark,ink,1);
-      beachPixelRect(ctx,-69,-21,8,4,pink,ink,1);
-      beachPixelRect(ctx,56,-15,8,4,pink,ink,1);
+      // Quadra trapezoidal; rede e postes seguem a perspectiva do chão.
+      poly([[-72,-8],[-55,-23],[56,-18],[73,-2],[62,41],[-58,51],[-78,31]],"#dfbd86",I,3);
+      poly([[-66,-6],[-52,-18],[51,-13],[66,0],[56,35],[-53,44],[-71,27]],"#f1dfbd",I,2);
+      line([[-70,29],[61,20]],"#b99368",2);line([[-52,-18],[-56,44]],"#f7ead0",2);line([[51,-13],[56,35]],"#b99368",2);
+      line([[-49,-22],[-54,18]],WD,5);line([[50,-17],[56,23]],WD,5);
+      line([[-49,-22],[50,-17]],CH,3);line([[-54,18],[56,23]],CH,3);
+      for(let i=0;i<=10;i++){const t=i/10,x=-49+t*99,y=-22+t*5;line([[x,y],[x,18+t*5]],"#a98767",1);}
+      for(let i=1;i<=3;i++){const y=-22+i*10;line([[-49,y],[50,y+5]],"#fff3df",1);}
+      rect(-57,-26,9,5,P,I,1);rect(51,-21,9,5,P,I,1);fleck(-57,38,CH,17,2);
       return true;
     }
 
     if(p.type==="rock"){
-      // Pedras agrupadas com planos superiores claros e faces inferiores escuras.
-      beachPixelPath(ctx,[[-35,12],[-38,0],[-31,-17],[-18,-28],[-4,-24],[6,-34],[24,-25],[37,-8],[33,12],[20,24],[-17,27]],ink,ink,2);
-      beachPixelPath(ctx,[[-31,3],[-27,-14],[-17,-24],[-5,-20],[0,-9],[-10,2],[-23,11]],"#c0b49a",ink,2);
-      beachPixelPath(ctx,[[-5,-9],[6,-30],[22,-22],[32,-7],[25,4],[9,5]],"#9c9887",ink,2);
-      beachPixelPath(ctx,[[-23,11],[-10,2],[9,5],[25,4],[32,12],[18,22],[-17,24]],"#69695f",ink,2);
-      beachPixelPath(ctx,[[-28,-12],[-16,-25],[-8,-22],[-17,-13]],"#e0d1b2",null);
-      beachPixelRect(ctx,-21,6,8,4,"#777467",null);
-      beachPixelRect(ctx,12,-18,8,4,"#c8b99b",null);
-      beachPixelRect(ctx,19,12,7,3,"#4b4943",null);
+      // Three boulders, each with a distinct top plane and dark front face.
+      poly([[-39,12],[-34,-7],[-20,-27],[-4,-30],[7,-18],[4,5],[-10,24],[-32,24]],"#77796e",I,3);
+      poly([[-34,-8],[-20,-27],[-4,-30],[4,-17],[-9,-6],[-26,3]],"#c2b79d",I,2);
+      poly([[-26,3],[-9,-6],[4,-17],[7,5],[-10,24],[-32,24]],"#696b62",I,2);
+      poly([[-6,15],[4,-8],[23,-29],[39,-21],[46,1],[30,22],[7,28]],"#797b70",I,3);
+      poly([[4,-8],[23,-29],[39,-21],[46,1],[23,4]],"#d1c4a6",I,2);
+      poly([[23,4],[46,1],[30,22],[7,28]],"#5e615a",I,2);
+      poly([[-13,-1],[-5,-20],[4,-25],[14,-14],[11,2],[-1,9]],"#96978a",I,2);
+      fleck(-24,-14,"#e6d8ba",7,3);fleck(24,-19,"#ede0c5",8,3);rect(15,15,12,3,"#4b4d47",false);
       return true;
     }
 
     if(p.type==="cabana"){
-      // Cabana em 3/4: telhado de palha sobre estrutura aberta, pilares e entrada.
-      beachPixelPath(ctx,[[-42,-21],[-27,-39],[28,-35],[46,-18],[41,31],[-16,42],[-47,20]],woodDark,ink,3);
-      beachPixelPath(ctx,[[-36,-21],[-23,-34],[26,-30],[39,-16],[34,24],[-15,33],[-40,15]],"#ba8150",ink,2);
-      beachPixelPath(ctx,[[-31,-22],[-20,-31],[22,-27],[33,-15],[-9,-7],[-36,-14]],"#e7c58e",ink,2);
-      for(let i=0;i<6;i++){
-        const x=-22+i*10;
-        beachPixelRect(ctx,x,-30+Math.floor(i*.5),4,3, i%2?cream:"#d8ad73",null);
-      }
-      // Abertura escura e parede lateral mostram a profundidade do abrigo.
-      beachPixelPath(ctx,[[-36,-13],[-8,-7],[-8,28],[-33,21]],"#816047",ink,2);
-      beachPixelPath(ctx,[[-8,-7],[31,-15],[32,22],[-8,28]],"#d6bd98",ink,2);
-      beachPixelPath(ctx,[[-3,-3],[20,-8],[21,17],[-3,23]],"#3c625f",ink,2);
-      beachPixelPath(ctx,[[2,20],[26,15],[37,26],[-12,38],[-33,26]],wood,ink,2);
-      beachPixelRect(ctx,-18,27,12,4,woodLight,null);
-      beachPixelRect(ctx,22,20,5,5,"#c18b58",ink,1);
+      // Abrigo aberto: telhado inclinado com duas faces, interior sombreado e espreguiçadeira.
+      line([[-34,-7],[-38,38]],WD,5);line([[33,-1],[37,32]],WD,5);
+      line([[-9,4],[-10,43]],W,4);line([[15,1],[18,37]],W,4);
+      poly([[-47,4],[-29,-27],[27,-23],[47,0],[43,32],[-23,43],[-50,23]],WD,I,3);
+      poly([[-42,4],[-25,-21],[25,-17],[40,2],[35,25],[-22,35],[-45,18]],"#bd9466",I,2);
+      poly([[-49,-5],[-31,-38],[21,-34],[49,-11],[2,4]],"#d7ab70",I,3);
+      poly([[-31,-38],[21,-34],[49,-11],[2,4]],"#9c6c4c",I,2);
+      for(let i=0;i<6;i++){const x=-25+i*9;line([[x,-31],[x+17,-3]],i%2?C:"#c58c56",2);}
+      poly([[-37,8],[-7,15],[-7,31],[-34,24]],"#755640",I,2);
+      poly([[-31,9],[-10,14],[-10,23],[-30,18]],"#6d9290",I,1);
+      poly([[-8,14],[32,6],[33,23],[-7,32]],"#e4c8a0",I,2);
+      poly([[-4,14],[14,10],[18,17],[0,24]],PH,I,1);
+      poly([[33,23],[42,18],[45,28],[35,34]],WD,I,2);fleck(-22,-29,CH,13,3);
       return true;
     }
 
     if(p.type==="shower"){
-      // Chuveiro 3/4: base molhada, coluna, braço alto e ducha quadrada.
-      beachPixelPath(ctx,[[-22,17],[-8,7],[21,14],[25,25],[8,34],[-22,26]],"#75b5ad",ink,2);
-      beachPixelPath(ctx,[[-18,17],[-7,11],[17,17],[18,23],[2,29],[-19,23]],"#b7ded0",ink,1);
-      beachPixelPath(ctx,[[-4,19],[2,18],[4,-30],[-2,-32]],woodDark,ink,2);
-      beachPixelRect(ctx,-3,-25,6,33,woodLight,ink,1);
-      beachPixelPath(ctx,[[-3,-29],[17,-36],[23,-31],[2,-24]],"#d3c19b",ink,2);
-      beachPixelPath(ctx,[[15,-38],[29,-34],[27,-27],[14,-30]],"#e6d6b4",ink,2);
-      beachPixelRect(ctx,20,-34,5,3,teal,ink,1);
-      [[18,-22],[24,-16],[15,-12],[22,-5],[13,-1]].forEach(function(pt,i){
-        beachPixelRect(ctx,pt[0],pt[1],2,3,i%2?tealLight:"#d9f4e8",null);
-      });
+      // Chuveiro: base de piso, coluna vertical, braço, ducha quadrada e jatos visíveis.
+      poly([[-18,24],[-7,16],[22,23],[26,34],[6,43],[-21,34]],"#8fc9b9",I,2);
+      poly([[-14,25],[-6,20],[17,26],[18,32],[3,38],[-16,32]],"#d7eee0",I,1);
+      line([[-1,25],[1,-29],[17,-38]],WD,6);line([[1,21],[3,-27],[17,-35]],WH,2);
+      poly([[10,-42],[29,-46],[35,-40],[19,-32]],"#d7d0b4",I,2);
+      poly([[18,-43],[31,-45],[34,-41],[22,-38]],"#f7ecd5",I,1);
+      for(let i=0;i<5;i++){const x=19+i*3,y=-34+(i%2)*2;line([[x,y],[x-4+(i%3)*3,y+9+(i%2)*3]],i%2?SH:"#bce9de",2);}
+      fleck(-5,-22,CH,4,3);
       return true;
     }
 
     if(p.type==="cactus"){
-      // Cacto vertical em 3/4, com volume lateral, braços e espinhos em clusters.
-      beachPixelPath(ctx,[[-17,23],[-21,14],[-16,7],[-14,-18],[-8,-31],[2,-35],[12,-27],[14,-5],[21,3],[25,14],[18,25],[5,29],[-9,28]],ink,ink,2);
-      beachPixelPath(ctx,[[-12,22],[-14,13],[-10,6],[-9,-18],[-4,-27],[3,-30],[9,-22],[10,-4],[16,5],[18,14],[12,22],[3,24],[-7,25]],"#65a85b",ink,2);
-      beachPixelPath(ctx,[[2,-28],[9,-22],[10,-4],[16,5],[18,14],[12,22],[4,22],[7,9],[4,1]],"#397c49",ink,1);
-      beachPixelPath(ctx,[[-10,5],[-20,2],[-24,-5],[-22,-17],[-15,-22],[-10,-15],[-13,-8],[-8,-7]],"#4b9654",ink,2);
-      beachPixelRect(ctx,-19,-17,5,12,"#89c86b",ink,1);
-      beachPixelPath(ctx,[[9,5],[16,1],[16,-12],[22,-18],[28,-12],[27,2],[21,12],[13,15]],"#438a4d",ink,2);
-      beachPixelRect(ctx,20,-13,5,12,"#9bc96e",ink,1);
-      for(let i=0;i<9;i++){
-        const y=-21+i*5;
-        beachPixelRect(ctx,-5+(i%2)*3,y,2,2,"#d6e9a3",null);
-        beachPixelRect(ctx,8-(i%3),y+2,2,2,"#d6e9a3",null);
-      }
-      beachPixelRect(ctx,-5,-35,8,4,"#8bc76b",ink,1);
+      // Saguaro: trunk upright, two asymmetrical arms, rib lines and sand base.
+      poly([[-26,20],[-24,9],[-17,1],[-16,-27],[-9,-41],[5,-44],[17,-34],[18,-3],[27,5],[30,18],[20,29],[-12,31]],I,I,2);
+      poly([[-19,20],[-18,7],[-11,0],[-11,-27],[-5,-37],[5,-39],[11,-31],[12,-1],[20,7],[22,17],[15,23],[-10,26]],"#60a85d",I,2);
+      poly([[7,-34],[13,-29],[14,-3],[20,7],[22,17],[15,23],[7,21],[11,11],[7,2]],"#397b49",I,1);
+      poly([[-11,1],[-21,-2],[-27,-12],[-25,-25],[-17,-31],[-10,-24],[-14,-17],[-8,-14]],"#4a9252",I,2);
+      poly([[10,3],[18,-1],[19,-15],[26,-23],[33,-17],[32,-1],[25,11],[15,14]],"#4a9252",I,2);
+      line([[-5,-34],[-4,-13],[-4,14]],"#98d16d",3);
+      for(let i=0;i<10;i++){const y=-30+i*5;rect(-8+(i%2)*2,y,2,2,"#e0eab0",false);rect(8-(i%3),y+1,2,2,"#e0eab0",false);}
+      poly([[-17,23],[11,20],[25,26],[8,34],[-18,31]],"#c99b63",I,2);
       return true;
     }
     return false;
-  }
-
-  function drawBeachPropPixelFinish(ctx,p){
-    // Detalhes finais em pixels alinhados: luz no topo esquerdo e sombra na face inferior.
-    const ink="#382d29";
-    if(p.type==="umbrella"){
-      beachPixelPath(ctx,[[-28,-25],[-16,-34],[-5,-36],[0,-33],[-12,-27],[-24,-18]],"#fff6e5",null);
-      for(let i=0;i<8;i++){
-        const a=i*Math.PI/4;
-        beachPixelRect(ctx,Math.round(Math.cos(a)*28),Math.round(Math.sin(a)*20),3,3,
-          i%2?"#ae5578":"#ffe5d0",null);
-      }
-    }else if(p.type==="chair"){
-      beachPixelRect(ctx,-21,-37,4,8,"#e3bc83",null);
-      beachPixelRect(ctx,17,-31,4,8,"#d9a56f",null);
-      beachPixelRect(ctx,-15,-25,20,3,"#fff0d7",null);
-      beachPixelRect(ctx,-11,2,18,2,"#f8b4c9",null);
-      beachPixelRect(ctx,14,32,5,7,ink,null);
-    }else if(p.type==="towel"){
-      beachPixelRect(ctx,-18,-28,8,2,"#fff6e8",null);
-      beachPixelRect(ctx,15,20,7,3,"#b65a79",null);
-      beachPixelRect(ctx,-16,29,4,3,"#fff6e8",null);
-    }else if(p.type==="cooler"){
-      beachPixelRect(ctx,-16,-18,20,3,"#fff9e8",null);
-      beachPixelRect(ctx,-16,2,20,3,"#fff2d9",null);
-      beachPixelRect(ctx,11,-14,3,27,"#2c6d72",null);
-      beachPixelRect(ctx,-4,-25,11,2,"#fff9e8",null);
-    }else if(p.type==="surfboard"){
-      beachPixelRect(ctx,-5,-40,5,25,"#fff9e8",null);
-      beachPixelRect(ctx,-3,8,6,22,"#ffcfdb",null);
-      beachPixelRect(ctx,7,33,3,7,ink,null);
-    }else if(p.type==="castle"){
-      beachPixelRect(ctx,-20,-16,6,3,"#fff0ca",null);
-      beachPixelRect(ctx,11,-34,6,3,"#fff0ca",null);
-      beachPixelRect(ctx,-1,1,3,4,"#d7a36c",null);
-    }else if(p.type==="ball"){
-      beachPixelRect(ctx,-10,-14,6,4,"#fffdf0",null);
-      beachPixelRect(ctx,-13,-8,3,3,"#fffdf0",null);
-      beachPixelRect(ctx,10,8,4,3,"#d67a89",null);
-    }else if(p.type==="palm"){
-      // Nervura central e pequenos recortes claros fazem a copa ligar-se ao tronco.
-      beachPixelPath(ctx,[[-3,-46],[1,-67],[5,-87],[8,-91],[7,-65],[3,-45]],"#b4d477",null);
-      beachPixelRect(ctx,-4,-47,5,5,"#e0b675",null);
-      beachPixelRect(ctx,4,-48,5,5,"#b97949",ink,1);
-      beachPixelRect(ctx,-2,-20,4,4,"#d5a06a",null);
-      beachPixelRect(ctx,2,4,4,4,"#d5a06a",null);
-    }else if(p.type==="lifeguard"){
-      beachPixelRect(ctx,-25,-28,7,3,"#ffe7c7",null);
-      beachPixelRect(ctx,-4,-39,12,3,"#fff1dc",null);
-      beachPixelRect(ctx,-8,20,4,12,"#bd8955",null);
-      beachPixelRect(ctx,23,14,4,13,"#6b4533",null);
-    }else if(p.type==="bar"){
-      beachPixelRect(ctx,-44,-24,12,3,"#fff0d8",null);
-      beachPixelRect(ctx,-5,-29,12,3,"#fff0d8",null);
-      beachPixelRect(ctx,28,-21,10,3,"#fff0d8",null);
-      beachPixelRect(ctx,-42,18,24,3,"#f8e4c7",null);
-      beachPixelRect(ctx,7,8,24,3,"#8db5a3",null);
-    }else if(p.type==="volleyball"){
-      for(let x=-43;x<=43;x+=16)beachPixelRect(ctx,x,-9,2,17,"#fff7e7",null);
-      beachPixelRect(ctx,-61,-16,4,5,"#f9d5aa",null);
-      beachPixelRect(ctx,57,-12,4,5,"#f9d5aa",null);
-    }else if(p.type==="rock"){
-      beachPixelRect(ctx,-20,-17,6,3,"#eee0c2",null);
-      beachPixelRect(ctx,7,-22,7,3,"#c9c0a8",null);
-      beachPixelRect(ctx,15,15,10,4,"#56534b",null);
-    }else if(p.type==="cabana"){
-      beachPixelRect(ctx,-25,-30,10,3,"#f5d9a3",null);
-      beachPixelRect(ctx,8,-27,11,3,"#f5d9a3",null);
-      beachPixelRect(ctx,-30,18,5,9,"#4e3429",null);
-      beachPixelRect(ctx,23,13,5,8,"#694531",null);
-    }else if(p.type==="shower"){
-      beachPixelRect(ctx,-2,-27,4,3,"#fff5de",null);
-      beachPixelRect(ctx,22,-35,5,2,"#fff8e9",null);
-      beachPixelRect(ctx,18,-10,3,4,"#e8ffff",null);
-      beachPixelRect(ctx,-14,22,7,3,"#d9f4e7",null);
-    }else if(p.type==="cactus"){
-      beachPixelRect(ctx,-4,-26,4,12,"#a7d579",null);
-      beachPixelRect(ctx,8,-19,3,11,"#b3d77d",null);
-      beachPixelRect(ctx,-17,-14,3,6,"#a8d276",null);
-      beachPixelRect(ctx,22,-12,3,6,"#a8d276",null);
-    }
   }
 
   function drawBeachProps(ctx,camX,camY,foreground){
     game.obstacles.forEach(function(p){
       if(!!foreground!==(p.y>=game.player.y))return;const x=p.x-camX,y=p.y-camY;if(x< -180||y< -190||x>game.width+180||y>game.height+190)return;
       ctx.save();ctx.translate(x,y);ctx.rotate(p.rot||0);
-      if(game.mapId==="beach"&&drawBeachPixelProp(ctx,p)){drawBeachPropPixelFinish(ctx,p);ctx.restore();return;}
+      if(game.mapId==="beach"&&drawBeachPixelProp(ctx,p)){ctx.restore();return;}
       if(p.type==="towel"){
         ctx.fillStyle="rgba(104,86,69,.09)";ctx.beginPath();ctx.ellipse(2,7,34,44,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=p.color||"#a18e80";ctx.strokeStyle="#f7ead5";ctx.lineWidth=2.2;ctx.beginPath();ctx.roundRect(-25,-41,50,82,5);ctx.fill();ctx.stroke();ctx.save();ctx.beginPath();ctx.roundRect(-22,-38,44,76,3);ctx.clip();ctx.strokeStyle="rgba(255,244,224,.66)";ctx.lineWidth=4;for(let xx=-20;xx<=20;xx+=10){ctx.beginPath();ctx.moveTo(xx,-39);ctx.lineTo(xx,39);ctx.stroke();}ctx.restore();
       }else if(p.type==="chair"){
