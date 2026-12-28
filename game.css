@@ -3822,3 +3822,27 @@ body.game-active .special-button.special-button-overlay small{
   body.game-active .arena-overlay-actions{left:5px!important;bottom:5px!important}
   body.game-active .arena-overlay-actions .pause-button{min-height:30px!important;padding:4px 6px!important}
 }
+
+
+/* Correção de empilhamento responsivo do HUD da referência. */
+@media(max-width:1100px){
+  body.game-active .arena-top{
+    grid-template-columns:minmax(210px,250px) minmax(0,1fr)!important;
+  }
+  body.game-active .arena-title{grid-column:1!important;grid-row:1!important}
+  body.game-active .arena-tools{
+    grid-column:2!important;grid-row:1!important;
+    display:grid!important;grid-template-columns:repeat(2,auto)!important;
+    justify-content:end!important;
+  }
+  body.game-active .arena-hud{
+    grid-column:1/-1!important;grid-row:2!important;
+    grid-template-columns:minmax(190px,.92fr) minmax(280px,1.35fr)!important;
+  }
+}
+@media(max-width:760px){
+  body.game-active .arena-top{grid-template-columns:minmax(0,1fr) auto!important}
+  body.game-active .arena-title{grid-column:1!important;grid-row:1!important}
+  body.game-active .arena-tools{grid-column:2!important;grid-row:1!important}
+  body.game-active .arena-hud{grid-column:1/-1!important;grid-row:2!important}
+}
