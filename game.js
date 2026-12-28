@@ -1714,6 +1714,35 @@
     }
     return {x,y};
   }
+  function resolveBeachEnemyPosition(nextX,nextY,fromX,fromY,r){
+    let x=nextX,y=nextY;
+    const obstacles=game&&Array.isArray(game.obstacles)?game.obstacles:[];
+    for(let pass=0;pass<7;pass++){
+      let corrected=false;
+      for(const prop of obstacles){
+        const parts=prop.collisionParts;
+        if(!Array.isArray(parts)||!parts.length)continue;
+        const rot=prop.rot||0,cos=Math.cos(rot),sin=Math.sin(rot);
+        for(const part of parts){
+          const ox=part[0]*cos-part[1]*sin,oy=part[0]*sin+part[1]*cos;
+          const px=prop.x+ox,py=prop.y+oy;
+          let dx=x-px,dy=y-py,dist=Math.hypot(dx,dy);
+          const minDist=r+part[2];
+          if(dist>=minDist)continue;
+          if(dist<.001){
+            dx=fromX-px;dy=fromY-py;dist=Math.hypot(dx,dy);
+            if(dist<.001){dx=fromX-nextX;dy=fromY-nextY;dist=Math.hypot(dx,dy);}
+            if(dist<.001){dx=1;dy=0;dist=1;}
+          }
+          const push=minDist-dist+.2;
+          x+=dx/dist*push;y+=dy/dist*push;corrected=true;
+        }
+      }
+      if(!corrected)break;
+    }
+    return {x:x,y:y};
+  }
+
   function clampPlayerToBeach(p){const nx=p.x/BEACH.rx,ny=p.y/BEACH.ry,d=Math.hypot(nx,ny),a=Math.atan2(ny,nx),coast=game&&game.mapId==="beach"?beachCoastFactor(a):coastFactor(a),limit=Math.max(.1,coast-p.r/Math.min(BEACH.rx,BEACH.ry)-.012);if(d>limit){const scale=limit/d;p.x*=scale;p.y*=scale;}}
 
   function persist() {
@@ -3955,6 +3984,7 @@ function updateSkills(dt) {
       if(hasWearable("army-camo")&&enemy.zooAnimal)return;
       if(game.mathChallengeOpen)return;
       if(enemy.type==="fart"&&game.elapsed>=(enemy.despawnAt||0)){enemy.dead=true;game.effects.push({type:"fartFade",x:enemy.x,y:enemy.y,radius:enemy.r+18,life:.55,max:.55});return;}
+      const previousX=enemy.x,previousY=enemy.y;
       const active=game.specialActive;
       const invisible=!!(active&&active.id==="invisibility"&&game.elapsed<active.until);
       const pastaActive=!!(active&&active.id==="pasta"&&game.elapsed<active.until);
@@ -4121,6 +4151,10 @@ function updateSkills(dt) {
         }
       } else {
         enemy.x += dx / dist * speed * dt; enemy.y += dy / dist * speed * dt;
+      }
+      if(game.mapId==="beach"){
+        const corrected=resolveBeachEnemyPosition(enemy.x,enemy.y,previousX,previousY,enemy.r||12);
+        enemy.x=corrected.x;enemy.y=corrected.y;
       }
       enemy.phase += dt * (enemy.type==="crowd"?5.2:enemy.type==="snake"?4.6:3);
       if (playerDist < p.r + enemy.r && invisible) return;
@@ -5230,27 +5264,29 @@ function updateSkills(dt) {
     return points;
   }
 
+  // Recortes do atlas transparente beach-objects-atlas.webp (1152x864).
+  // A origem de cada sprite é o centro inferior: a base encosta em p.y.
   const BEACH_SPRITE_META={
-    1:[39,5,105,140],2:[205,7,141,138],3:[388,6,144,139],4:[590,11,108,134],
-    5:[778,16,100,129],6:[946,45,132,100],7:[7,193,170,100],8:[202,172,147,121],
-    9:[375,175,170,118],10:[559,189,170,104],11:[750,191,156,102],12:[942,174,139,119],
-    13:[25,308,133,133],14:[207,313,137,128],15:[402,336,116,105],16:[586,344,116,97],
-    17:[748,335,160,106],18:[946,307,132,134],19:[13,500,158,89],20:[203,498,145,91],
-    21:[378,511,163,78],22:[582,513,124,76],23:[755,469,146,120],24:[967,472,89,117]
+    1:[47,30,97,130],2:[221,32,133,128],3:[412,31,136,129],4:[622,36,100,124],
+    5:[818,40,92,120],6:[994,68,124,92],7:[14,284,163,92],8:[218,261,139,115],
+    9:[397,266,165,110],10:[589,280,166,96],11:[790,282,148,94],12:[990,265,131,111],
+    13:[33,469,125,123],14:[219,476,138,116],15:[417,491,125,101],16:[618,503,108,89],
+    17:[788,494,152,98],18:[994,466,124,126],19:[21,731,150,77],20:[221,726,133,82],
+    21:[403,738,154,70],22:[614,740,116,68],23:[795,696,138,112],24:[1015,699,81,109]
   };
   const BEACH_SPRITE_ATLAS=new Image();
   BEACH_SPRITE_ATLAS.decoding="async";
-  BEACH_SPRITE_ATLAS.src="./assets/beach-objects-sheet.webp?v=20261228-1";
+  BEACH_SPRITE_ATLAS.src="./assets/beach-objects-atlas.webp?v=20261228-atlas-v1";
   const BEACH_Y_SORT_IDS=new Set([1,2,3,4,5,6,7,13,18,20,23]);
   function drawBeachAtlasSprite(ctx,p,camX,camY,alpha){
     const src=BEACH_SPRITE_META[p.spriteId];
     if(!src||!BEACH_SPRITE_ATLAS.complete||!BEACH_SPRITE_ATLAS.naturalWidth)return;
-    const scale=p.spriteScale||1, sx=src[0]*.5,sy=src[1]*.5,sw=src[2]*.5,sh=src[3]*.5;
+    const scale=p.spriteScale||1, sx=src[0],sy=src[1],sw=src[2],sh=src[3];
     const dw=sw*scale,dh=sh*scale,x=Math.round(p.x-camX),y=Math.round(p.y-camY);
     ctx.save();
     ctx.translate(x,y);ctx.rotate(p.rot||0);
     if(alpha!==undefined&&alpha!==1)ctx.globalAlpha*=alpha;
-    ctx.imageSmoothingEnabled=false;
+    ctx.imageSmoothingEnabled=true;
     ctx.drawImage(BEACH_SPRITE_ATLAS,sx,sy,sw,sh,Math.round(-dw/2),Math.round(-dh),Math.round(dw),Math.round(dh));
     ctx.restore();
   }
@@ -5259,7 +5295,7 @@ function updateSkills(dt) {
     game.obstacles.forEach(function(prop){
       if(BEACH_Y_SORT_IDS.has(prop.spriteId))return;
       const src=BEACH_SPRITE_META[prop.spriteId];if(!src)return;
-      const scale=prop.spriteScale||1,w=src[2]*.5*scale,h=src[3]*.5*scale;
+      const scale=prop.spriteScale||1,w=src[2]*scale,h=src[3]*scale;
       const x=prop.x-camX,y=prop.y-camY;
       if(x+w*.7< -40||x-w*.7>game.width+40||y-h< -40||y>game.height+40)return;
       drawBeachAtlasSprite(ctx,prop,camX,camY,1);
@@ -5293,7 +5329,7 @@ function updateSkills(dt) {
     entries.forEach(function(entry){
       if(entry.kind==="prop"){
         const prop=entry.value,src=BEACH_SPRITE_META[prop.spriteId],scale=prop.spriteScale||1;
-        const width=src[2]*.5*scale,height=src[3]*.5*scale;
+        const width=src[2]*scale,height=src[3]*scale;
         const hidden=prop.transparentWhenBehind&&actors.some(function(actor){
           return actor.y<prop.y&&actor.y>prop.y-height*.93&&Math.abs(actor.x-prop.x)<width*.43;
         });
