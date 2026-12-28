@@ -1115,7 +1115,7 @@
   };
 
   const mapDefs=[
-    {id:"beach",name:"Praia do Sossego",short:"Praia",tag:"MAPA 01 · INICIAL",description:"O calor reduz a velocidade em 15%. Cactos espalhados pela areia causam dano ao contato.",climate:"CALOR",difficulty:1},
+    {id:"beach",name:"Praia do Sossego",short:"Praia",tag:"MAPA 01 · INICIAL",description:"O calor reduz a velocidade em 15%. Explore a praia entre quiosques, coqueiros e objetos espalhados pela areia.",climate:"CALOR",difficulty:1},
     {id:"snow",name:"Globo de Neve",short:"Globo de Neve",tag:"MAPA 02 · FRIO",description:"Trilhas congeladas, lagoas de gelo e pinheiros cercam o vale. O frio intenso causa 1 ponto de dano a cada 2,5 segundos.",climate:"FRIO INTENSO",difficulty:1.1},
     {id:"farm",name:"Chácara",short:"Chácara",tag:"MAPA 03 · CAMPO",description:"Caminhos de terra cruzam plantações, celeiros e árvores. A água reduz a velocidade enquanto Letilça estiver dentro dela.",climate:"CAMPO ABERTO",difficulty:1.2},
     {id:"restaurant",name:"Restaurante",short:"Restaurante",tag:"MAPA 04 · INTERIOR",description:"Salão com mesas, cabines, balcão de atendimento e corredores entre as áreas. Comidas aparecem pelo salão e recuperam 3 pontos de vida.",climate:"SALÃO",difficulty:1.3},
@@ -1187,8 +1187,8 @@
       props.push(
         makeBeachAtlasProp(19,-1780,300,58,{rot:.18,blockR:31,shadow:true}),
         makeBeachAtlasProp(19,1780,-260,58,{rot:-.22,blockR:30,shadow:true}),
-        makeBeachAtlasProp(17,-1640,1030,98,{rot:.12,blockR:10,shadow:true}),
-        makeBeachAtlasProp(17,1650,-1080,98,{rot:-.2,blockR:10,shadow:true}),
+        makeBeachAtlasProp(17,-1640,1030,146,{rot:.12,blockR:10,shadow:true}),
+        makeBeachAtlasProp(17,1650,-1080,146,{rot:-.2,blockR:10,shadow:true}),
         makeBeachAtlasProp(1,1510,1110,100,{rot:.04,blockR:37,shadow:true}),
         makeBeachAtlasProp(11,-1610,-1040,70,{rot:.34})
       );
@@ -1636,7 +1636,9 @@
     const drawW=crop?drawH*(crop[2]/crop[3]):drawH;
     return Object.assign({
       type:"beachAtlas",spriteIndex:spriteIndex,x:x,y:y,rot:0,
-      drawW:drawW,drawH:drawH
+      drawW:drawW,drawH:drawH,
+      depthY:y+drawH*.38,
+      groundPlane:[9,14,15,16,20,21].includes(spriteIndex)
     },extra||{});
   }
   function makeBeachProps(){
@@ -1651,11 +1653,11 @@
       makeBeachAtlasProp(6,130,-250,70,{rot:.08}),
       makeBeachAtlasProp(6,-355,255,68,{rot:-.12}),
       makeBeachAtlasProp(6,600,245,66,{rot:.14}),
-      makeBeachAtlasProp(7,360,105,76,{rot:.08}),
-      makeBeachAtlasProp(7,-380,-55,74,{rot:-.08}),
-      makeBeachAtlasProp(7,105,535,74,{rot:.12}),
-      makeBeachAtlasProp(8,-245,-125,78,{rot:-.08}),
-      makeBeachAtlasProp(8,1470,-450,76,{rot:.12}),
+      makeBeachAtlasProp(7,360,105,76,{rot:.08,blockPoints:[{x:-28,y:16,r:15},{x:28,y:16,r:15}],shadow:true}),
+      makeBeachAtlasProp(7,-380,-55,74,{rot:-.08,blockPoints:[{x:-28,y:16,r:15},{x:28,y:16,r:15}],shadow:true}),
+      makeBeachAtlasProp(7,105,535,74,{rot:.12,blockPoints:[{x:-28,y:16,r:15},{x:28,y:16,r:15}],shadow:true}),
+      makeBeachAtlasProp(8,-245,-125,78,{rot:-.08,blockPoints:[{x:-31,y:18,r:16},{x:31,y:18,r:16}],shadow:true}),
+      makeBeachAtlasProp(8,1470,-450,76,{rot:.12,blockPoints:[{x:-31,y:18,r:16},{x:31,y:18,r:16}],shadow:true}),
       makeBeachAtlasProp(9,-92,-258,60,{rot:.08}),
       makeBeachAtlasProp(9,220,265,58,{rot:-.12}),
       makeBeachAtlasProp(9,-1180,430,56,{rot:.1}),
@@ -1673,10 +1675,10 @@
       makeBeachAtlasProp(15,-1310,-220,50,{rot:-.12}),
       makeBeachAtlasProp(16,600,245,64,{rot:.1}),
       makeBeachAtlasProp(16,1300,120,62,{rot:-.08}),
-      makeBeachAtlasProp(17,-1270,-620,104,{rot:-.1,blockR:10,shadow:true}),
-      makeBeachAtlasProp(17,-1450,160,100,{rot:.08,blockR:10,shadow:true}),
-      makeBeachAtlasProp(17,1290,-940,100,{rot:.1,blockR:10,shadow:true}),
-      makeBeachAtlasProp(17,1470,520,98,{rot:-.12,blockR:10,shadow:true}),
+      makeBeachAtlasProp(17,-1270,-620,152,{rot:-.1,blockR:10,shadow:true}),
+      makeBeachAtlasProp(17,-1450,160,148,{rot:.08,blockR:10,shadow:true}),
+      makeBeachAtlasProp(17,1290,-940,148,{rot:.1,blockR:10,shadow:true}),
+      makeBeachAtlasProp(17,1470,520,146,{rot:-.12,blockR:10,shadow:true}),
       makeBeachAtlasProp(18,-1650,-540,54,{rot:.08}),
       makeBeachAtlasProp(18,1650,-1080,54,{rot:-.08}),
       makeBeachAtlasProp(19,1650,910,64,{rot:-.1,blockR:34,shadow:true}),
@@ -1698,6 +1700,21 @@
     for(let pass=0;pass<7;pass++){
       let corrected=false;
       for(const prop of obstacles){
+        if(Array.isArray(prop.blockPoints)&&prop.blockPoints.length){
+          const angle=prop.rot||0,cos=Math.cos(angle),sin=Math.sin(angle);
+          for(const point of prop.blockPoints){
+            const px=prop.x+(point.x||0)*cos-(point.y||0)*sin;
+            const py=prop.y+(point.x||0)*sin+(point.y||0)*cos;
+            let dx=x-px,dy=y-py,dist=Math.hypot(dx,dy);
+            const minDist=r+(point.r||14);
+            if(dist<minDist){
+              if(dist<.001){dx=fromX-px;dy=fromY-py;dist=Math.hypot(dx,dy);}
+              if(dist<.001){dx=1;dy=0;dist=1;}
+              const push=minDist-dist+.2;
+              x+=dx/dist*push;y+=dy/dist*push;corrected=true;
+            }
+          }
+        }
         if(prop.blockW&&prop.blockH){
           const halfW=prop.blockW*.5,halfH=prop.blockH*.5,dx=x-prop.x,dy=y-prop.y;
           const overlapX=r+halfW-Math.abs(dx),overlapY=r+halfH-Math.abs(dy);
@@ -1884,13 +1901,6 @@
   function updateMapHazards(){
     if(!game)return;
     const p=game.player;
-    if(game.mapId==="beach"&&game.elapsed>=(p.nextCactusDamageAt||0)){
-      const cactus=game.obstacles.find(function(prop){return prop.type==="cactus"&&Math.hypot(prop.x-p.x,prop.y-p.y)<p.r+prop.blockR+5;});
-      if(cactus&&game.elapsed>=p.hurtUntil){
-        recordEnvironmentalDamage(7*game.stats.resistance);p.hp=Math.max(0,p.hp-7*game.stats.resistance);p.hurtUntil=game.elapsed+.72;p.nextCactusDamageAt=game.elapsed+1.05;
-        triggerPlayerAction("hurt",.3,Math.atan2(p.y-cactus.y,p.x-cactus.x));burst(p.x,p.y,"#70a65b",8);toast("Espinhos do cacto! -7 de vida.");
-      }
-    }
     const coldExposure=(game.environment.cold||isPlayerInClimateZone("cold"))&&!hasWearable("diego-coat");
     if(!coldExposure){
       p.mapColdExposureActive=false;
@@ -4981,7 +4991,7 @@ function updateSkills(dt) {
       if(!p.shadow || !p.drawW || !p.drawH)return;
       const x=p.x-camX,y=p.y-camY+7;
       const w=p.drawW*.78,h=Math.max(8,p.drawH*.18);
-      if(x< -w-20||y< -h-20||x>game.width+w+20||y>game.height+h+20)return;
+      if(x< -w-36||y< -p.drawH*.8-36||x>game.width+w+36||y>game.height+p.drawH*.8+36)return;
       ctx.save();ctx.translate(x,y);ctx.rotate(p.rot||0);ctx.globalAlpha=.17;
       // Sombra baixa e compacta, sempre desenhada atrás de personagens e monstros.
       const rows=5;
@@ -5230,7 +5240,14 @@ function updateSkills(dt) {
 
   function drawBeachProps(ctx,camX,camY,foreground){
     game.obstacles.forEach(function(p){
-      if(!!foreground!==(p.y>=game.player.y))return;const x=p.x-camX,y=p.y-camY;if(x< -180||y< -190||x>game.width+180||y>game.height+190)return;
+      // Tapetes, areia, bolas, boias e conchas ficam no plano do chão: Letilça passa por cima.
+      if(p.groundPlane&&foreground)return;
+      const depthY=Number.isFinite(p.depthY)?p.depthY:(p.drawH?p.y+p.drawH*.38:p.y);
+      if(!p.groundPlane && !!foreground!==(depthY>=game.player.y))return;
+      const x=p.x-camX,y=p.y-camY;
+      // Margens baseadas no tamanho real do sprite evitam cortes enquanto ele ainda está visível.
+      const halfW=(p.drawW||120)*.7+36,halfH=(p.drawH||120)*.7+36;
+      if(x< -halfW||y< -halfH||x>game.width+halfW||y>game.height+halfH)return;
       ctx.save();ctx.translate(x,y);ctx.rotate(p.rot||0);
       if(game.mapId==="beach"&&drawBeachPixelProp(ctx,p)){ctx.restore();return;}
       if(p.type==="towel"){
@@ -5268,11 +5285,6 @@ function updateSkills(dt) {
         ctx.fillStyle="rgba(104,86,69,.09)";ctx.beginPath();ctx.ellipse(0,23,50,29,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e7d6b9";ctx.strokeStyle="#7d6b54";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-42,20);ctx.lineTo(-36,-28);ctx.lineTo(36,-28);ctx.lineTo(42,20);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#b47c68";ctx.beginPath();ctx.moveTo(-49,-28);ctx.lineTo(0,-56);ctx.lineTo(49,-28);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#6b8880";ctx.fillRect(-31,-15,62,32);ctx.fillStyle="#e9d6b5";ctx.fillRect(-8,-15,16,32);ctx.strokeStyle="#765c49";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-39,18);ctx.lineTo(-43,47);ctx.moveTo(39,18);ctx.lineTo(43,47);ctx.stroke();
       }else if(p.type==="shower"){
         ctx.strokeStyle="#8a7963";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(0,22);ctx.lineTo(0,-18);ctx.quadraticCurveTo(0,-31,12,-31);ctx.lineTo(22,-31);ctx.stroke();ctx.strokeStyle="#d4c6a6";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(16,-36);ctx.lineTo(27,-36);ctx.stroke();ctx.strokeStyle="rgba(114,166,177,.7)";ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(18+i*2,-30);ctx.lineTo(13+i*2,-13);ctx.stroke();}
-      }else if(p.type==="cactus"){
-        ctx.fillStyle="rgba(52,63,37,.2)";ctx.beginPath();ctx.ellipse(2,18,20,7,0,0,Math.PI*2);ctx.fill();
-        const cactus=ctx.createLinearGradient(-14,-32,14,22);cactus.addColorStop(0,"#8eb66d");cactus.addColorStop(.5,"#5f914f");cactus.addColorStop(1,"#356b46");
-        ctx.fillStyle=cactus;ctx.strokeStyle="#315c40";ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(-10,-30,20,51,9);ctx.fill();ctx.stroke();
-        ctx.beginPath();ctx.roundRect(-25,-10,11,27,6);ctx.roundRect(14,-18,11,31,6);ctx.fill();ctx.stroke();
       }else if(p.type==="tree"){
         ctx.fillStyle="#9a6d48";ctx.fillRect(-8,-25,16,52);ctx.fillStyle="#47764d";ctx.strokeStyle="#315d40";ctx.lineWidth=2;
         [-15,0,15].forEach(function(x){ctx.beginPath();ctx.arc(x,-31,22,0,Math.PI*2);ctx.fill();ctx.stroke();});
