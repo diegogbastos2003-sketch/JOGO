@@ -2922,7 +2922,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
             '<button class="pause-button" data-action="pause-game" type="button">Ⅱ PAUSAR</button>'+
             '<button class="pause-button quit-button" data-action="quit-game" type="button">SAIR</button>'+
           '</div></div>'+
-          '<button class="special-button special-button-overlay" id="specialButton" data-action="use-special" type="button">'+renderItemIcon(special.id)+'<span class="special-button-copy">'+special.name+'<small id="specialStatus">DISPONÍVEL · RECARGA '+special.cooldown+'S</small></span></button>'+
+          '<button class="special-button special-button-overlay" id="specialButton" data-action="use-special" type="button">'+renderSpecialSprite(save.selectedSpecial,false)+'<span class="special-button-copy">'+special.name+'<small id="specialStatus">DISPONÍVEL · RECARGA '+special.cooldown+'S</small></span></button>'+
         '</div>'+
       '</section>';
     mainView.querySelectorAll(".arena-shell button").forEach(function(button){button.classList.add("in-game-btn");});
