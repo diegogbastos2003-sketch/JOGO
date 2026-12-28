@@ -1622,7 +1622,7 @@
       {type:"palm",x:-1270,y:-620,rot:-.15,blockR:10},{type:"palm",x:-1450,y:160,rot:.35,blockR:10},
       {type:"palm",x:1290,y:-940,rot:.2,blockR:10},{type:"palm",x:1470,y:520,rot:-.3,blockR:10},
       {type:"lifeguard",x:-1140,y:-1010,rot:-.06,blockR:34},{type:"bar",x:1040,y:850,rot:.02,blockR:48},
-      {type:"volleyball",x:1320,y:-180,rot:.02},{type:"rock",x:-1650,y:-540,rot:.3,blockR:34},
+      {type:"rock",x:-1650,y:-540,rot:.3,blockR:34},
       {type:"rock",x:1650,y:910,rot:-.2,blockR:32},{type:"rock",x:720,y:-1320,rot:.1,blockR:28},
       {type:"cabana",x:-990,y:850,rot:.02,blockR:37},{type:"cabana",x:920,y:-930,rot:-.08,blockR:37},
       {type:"shower",x:470,y:980,rot:0,blockR:15},{type:"shower",x:-820,y:-820,rot:0,blockR:15},
@@ -4923,7 +4923,7 @@ function updateSkills(dt) {
     const sizes={
       umbrella:[62,44],chair:[46,60],towel:[38,59],cooler:[40,30],surfboard:[20,56],
       castle:[45,31],ball:[20,12],palm:[69,38],lifeguard:[72,31],bar:[104,39],
-      volleyball:[130,26],rock:[58,31],cabana:[76,43],shower:[28,17]
+      rock:[58,31],cabana:[76,43],shower:[28,17]
     };
     ctx.save();
     ctx.fillStyle="#43352d";
@@ -5117,16 +5117,6 @@ function updateSkills(dt) {
       beachPixelRect(ctx,27,-39,10,9,cream,null);
       return true;
     }
-    if(p.type==="volleyball"){
-      // Rede de vôlei: dois postes e malha central.
-      beachPixelRect(ctx,-61,-35,7,71,wood,dark,2);
-      beachPixelRect(ctx,54,-35,7,71,wood,dark,2);
-      beachPixelRect(ctx,-54,-29,108,4,cream,dark,1);
-      beachPixelRect(ctx,-54,25,108,4,cream,dark,1);
-      for(let x=-49;x<=48;x+=12)beachPixelRect(ctx,x,-25,3,48,"#8b765c",null);
-      beachPixelRect(ctx,-56,-35,111,3,pink,null);
-      return true;
-    }
     if(p.type==="rock"){
       // Pedra com planos superiores e recortes angulares.
       beachPixelPath(ctx,[[-30,13],[-34,-3],[-23,-23],[-7,-31],[12,-28],[29,-13],[34,6],[22,24],[-19,25]],"#69675e",dark,4);
@@ -5189,8 +5179,6 @@ function updateSkills(dt) {
         ctx.fillStyle="rgba(104,86,69,.09)";ctx.beginPath();ctx.ellipse(4,34,49,17,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#765d49";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-30,22);ctx.lineTo(-35,65);ctx.moveTo(30,22);ctx.lineTo(35,65);ctx.moveTo(-21,20);ctx.lineTo(-24,65);ctx.moveTo(21,20);ctx.lineTo(24,65);ctx.stroke();ctx.fillStyle="#d8c9ad";ctx.strokeStyle="#725c49";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-43,-5,86,31,4);ctx.fill();ctx.stroke();ctx.fillStyle="#8b6759";ctx.fillRect(-39,0,78,8);ctx.fillStyle="#6b8f8d";ctx.fillRect(-39,10,78,10);ctx.strokeStyle="#f0dfc3";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-42,-6);ctx.lineTo(42,-6);ctx.moveTo(-34,-17);ctx.lineTo(34,-17);ctx.stroke();ctx.fillStyle="#957362";ctx.beginPath();ctx.moveTo(-47,-17);ctx.lineTo(0,-47);ctx.lineTo(47,-17);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#efe2c9";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText("SALVA-VIDAS",0,7);
       }else if(p.type==="bar"){
         ctx.fillStyle="rgba(58,54,44,.24)";ctx.beginPath();ctx.ellipse(3,30,62,25,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#cdbb9b";ctx.strokeStyle="#74614d";ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(-58,-16,116,52,6);ctx.fill();ctx.stroke();ctx.fillStyle="#9a6b54";ctx.fillRect(-54,-11,108,16);ctx.fillStyle="#6c8980";ctx.fillRect(-50,10,100,20);ctx.strokeStyle="#e9dcc2";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-56,-17);ctx.lineTo(56,-17);ctx.stroke();ctx.fillStyle="#b67b65";ctx.beginPath();ctx.moveTo(-66,-19);ctx.lineTo(-43,-52);ctx.lineTo(43,-52);ctx.lineTo(66,-19);ctx.closePath();ctx.fill();ctx.strokeStyle="#f0dfc3";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#efe2c9";ctx.font="bold 13px Georgia,serif";ctx.textAlign="center";ctx.fillText("PRAIA  •  BAR",0,-29);
-      }else if(p.type==="volleyball"){
-        ctx.fillStyle="rgba(104,86,69,.07)";ctx.beginPath();ctx.ellipse(0,25,74,38,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(250,238,212,.7)";ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.strokeRect(-72,-32,144,80);ctx.setLineDash([]);ctx.strokeStyle="#7b654e";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-63,-27);ctx.lineTo(-63,34);ctx.moveTo(63,-27);ctx.lineTo(63,34);ctx.stroke();ctx.strokeStyle="#f0eadb";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-63,-4);ctx.lineTo(63,-4);ctx.stroke();ctx.strokeStyle="rgba(89,94,82,.75)";ctx.lineWidth=1;for(let xx=-60;xx<=60;xx+=10){ctx.beginPath();ctx.moveTo(xx,-4);ctx.lineTo(xx,0);ctx.stroke();}
       }else if(p.type==="rock"){
         const g=ctx.createLinearGradient(-24,-25,22,20);g.addColorStop(0,"#c2b9a3");g.addColorStop(1,"#827f72");ctx.fillStyle="rgba(47,54,37,.24)";ctx.beginPath();ctx.ellipse(5,13,39,21,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=g;ctx.strokeStyle="#716e60";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-33,9);ctx.quadraticCurveTo(-42,-5,-24,-22);ctx.lineTo(-4,-31);ctx.quadraticCurveTo(18,-34,32,-13);ctx.quadraticCurveTo(44,5,28,18);ctx.quadraticCurveTo(0,28,-25,17);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="rgba(255,250,230,.46)";ctx.beginPath();ctx.moveTo(-23,-16);ctx.lineTo(-4,-27);ctx.lineTo(8,-25);ctx.lineTo(-9,-12);ctx.closePath();ctx.fill();
       }else if(p.type==="farm-log"){
