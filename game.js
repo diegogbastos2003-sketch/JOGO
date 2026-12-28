@@ -1861,7 +1861,34 @@
       ctx.globalAlpha=.7;ctx.font="800 9px Georgia,serif";ctx.textAlign="center";ctx.fillStyle=zone.type==="hot"?"#ffd09b":"#d5edff";ctx.fillText(zone.label||"",x,y-zone.r*.78);ctx.restore();
     });
   }
-  function drawWearableWaterZones(ctx,camX,camY){if(!game||!game.waterZones)return;game.waterZones.forEach(function(zone){const x=zone.x-camX,y=zone.y-camY;ctx.save();ctx.translate(x,y);ctx.fillStyle="rgba(91,174,183,.34)";ctx.strokeStyle="rgba(229,250,239,.68)";ctx.lineWidth=3;ctx.shadowColor="#a5e5df";ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(0,0,zone.r,zone.r*.68,zone.angle||0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.setLineDash([8,7]);ctx.lineWidth=1.5;ctx.strokeStyle="rgba(244,255,246,.55)";ctx.beginPath();ctx.ellipse(0,0,zone.r*.7,zone.r*.43,zone.angle||0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="rgba(245,255,250,.88)";ctx.font="800 10px system-ui";ctx.textAlign="center";ctx.fillText("NASCENTE",0,4);ctx.restore();});}
+  function drawWearableWaterZones(ctx,camX,camY){
+    if(!game||!game.waterZones)return;
+    game.waterZones.forEach(function(zone){
+      const x=zone.x-camX,y=zone.y-camY;
+      if(game.mapId!=="beach"){
+        ctx.save();ctx.translate(x,y);ctx.fillStyle="rgba(91,174,183,.34)";ctx.strokeStyle="rgba(229,250,239,.68)";ctx.lineWidth=3;ctx.shadowColor="#a5e5df";ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(0,0,zone.r,zone.r*.68,zone.angle||0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.setLineDash([8,7]);ctx.lineWidth=1.5;ctx.strokeStyle="rgba(244,255,246,.55)";ctx.beginPath();ctx.ellipse(0,0,zone.r*.7,zone.r*.43,zone.angle||0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="rgba(245,255,250,.88)";ctx.font="800 10px system-ui";ctx.textAlign="center";ctx.fillText("NASCENTE",0,4);ctx.restore();return;
+      }
+      ctx.save();ctx.translate(x,y);ctx.rotate(zone.angle||0);
+      beachPixelPath(ctx,beachPixelOvalPath(zone.r+10,zone.r*.72+10,8),"#4a493e","#39332e",4);
+      beachPixelPath(ctx,beachPixelOvalPath(zone.r,zone.r*.68,8),"#4c8e83","#2c514e",3);
+      beachPixelPath(ctx,beachPixelOvalPath(zone.r-13,zone.r*.68-12,8),"#287f8a","#244f4c",2);
+      beachPixelPath(ctx,[[-zone.r*.56,-7],[-zone.r*.36,-19],[-zone.r*.1,-23],[zone.r*.14,-17],[zone.r*.43,-16],[zone.r*.58,-4],[zone.r*.3,5],[zone.r*.02,1],[-zone.r*.25,7]],"#59c1b1",null);
+      beachPixelPath(ctx,[[-zone.r*.42,zone.r*.22],[-zone.r*.17,zone.r*.27],[zone.r*.04,zone.r*.2],[zone.r*.23,zone.r*.25],[zone.r*.4,zone.r*.17]],"#a9e5d1",null);
+      const pulse=1+Math.sin((game.elapsed||0)*2.4)*.045;
+      const rx=zone.r*.24*pulse,ry=zone.r*.17*pulse;
+      beachPixelPath(ctx,beachPixelOvalPath(rx+5,ry+5,4),"#225e61",null);
+      beachPixelPath(ctx,beachPixelOvalPath(rx,ry,4),"#b7eee0","#356b68",2);
+      beachPixelRect(ctx,-5,-4,10,7,"#fff4d7",null);
+      [[-zone.r*.5,-zone.r*.16],[zone.r*.51,-zone.r*.1],[-zone.r*.22,zone.r*.38],[zone.r*.31,zone.r*.32]].forEach(function(point,index){
+        beachPixelRect(ctx,point[0],point[1],index%2?7:5,4,index%2?"#c0f1df":"#83d9ce",null);
+      });
+      beachPixelRect(ctx,-33,zone.r*.43,66,15,"#4c4439","#322d2a",2);
+      beachPixelRect(ctx,-29,zone.r*.43+3,58,8,"#efd8aa",null);
+      ctx.fillStyle="#4b332e";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("NASCENTE",0,zone.r*.43+7);
+      ctx.restore();
+    });
+  }
   function wearablePercentText(value){
     const pct=Math.round(((Number(value)||1)-1)*100);
     return (pct>0?"+":"")+pct+"%";
@@ -4916,9 +4943,217 @@ function updateSkills(dt) {
     ctx.restore();
   }
 
+  function beachPixelRect(ctx,x,y,w,h,fill,stroke,lineWidth){
+    x=Math.round(x);y=Math.round(y);w=Math.round(w);h=Math.round(h);
+    ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth||3;ctx.lineJoin="miter";ctx.strokeRect(x+.5,y+.5,w-1,h-1);}
+  }
+  function beachPixelPath(ctx,points,fill,stroke,lineWidth){
+    ctx.beginPath();
+    points.forEach(function(point,index){
+      const x=Math.round(point[0]),y=Math.round(point[1]);
+      if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    });
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth||3;ctx.lineJoin="miter";ctx.lineCap="square";ctx.stroke();}
+  }
+  function beachPixelShadow(ctx,x,y,w,h){
+    beachPixelPath(ctx,[[x-w/2+8,y-h/2+4],[x+w/2-8,y-h/2+4],[x+w/2,y-h/2+10],
+      [x+w/2,y+h/2-8],[x+w/2-10,y+h/2],[x-w/2+8,y+h/2],[x-w/2,y+h/2-8],
+      [x-w/2,y-h/2+10]],"#9a6848",null);
+    beachPixelRect(ctx,x-w/2+14,y-h/2+5,w-28,h-10,"rgba(79,52,43,.22)");
+  }
+  function beachPixelOvalPath(rx,ry,step){
+    const points=[];
+    for(let i=0;i<32;i++){
+      const angle=i/32*Math.PI*2;
+      points.push([Math.round(Math.cos(angle)*rx/step)*step,Math.round(Math.sin(angle)*ry/step)*step]);
+    }
+    return points;
+  }
+  function drawBeachPixelProp(ctx,p){
+    const dark="#3b302b",shadow="#9b6848",wood="#79503a",woodLight="#b97850";
+    const pink="#ed6d9e",pinkLight="#ffacd0",cream="#fff0d4",teal="#3d9b9b";
+    if(p.type==="umbrella"){
+      beachPixelShadow(ctx,3,12,100,54);
+      beachPixelRect(ctx,-3,-5,6,54,wood,dark,3);
+      beachPixelRect(ctx,-1,38,3,12,"#d8a36a");
+      beachPixelPath(ctx,[[-46,-10],[-40,-24],[-25,-36],[-9,-44],[0,-47],[12,-43],[29,-33],[41,-21],[47,-9],[42,-3],[34,-1],[25,-4],[16,-1],[8,-4],[0,-1],[-9,-4],[-18,-1],[-27,-4],[-36,-1],[-44,-4]],pink,dark,4);
+      beachPixelPath(ctx,[[-38,-11],[-31,-29],[-18,-37],[-7,-43],[-2,-8]],pinkLight,dark,2);
+      beachPixelPath(ctx,[[-2,-8],[-2,-47],[8,-43],[22,-36],[33,-24],[40,-10]],cream,dark,2);
+      beachPixelPath(ctx,[[8,-9],[8,-42],[22,-36],[33,-24],[40,-10]],pink,dark,2);
+      beachPixelRect(ctx,-3,-50,7,7,"#f8d68c",dark,2);
+      beachPixelRect(ctx,-42,-5,9,5,"#b94d7d",dark,2);
+      beachPixelRect(ctx,-8,-4,9,5,"#b94d7d",dark,2);
+      beachPixelRect(ctx,26,-5,10,5,"#b94d7d",dark,2);
+      return true;
+    }
+    if(p.type==="chair"){
+      beachPixelShadow(ctx,0,15,83,52);
+      beachPixelPath(ctx,[[-25,-22],[-18,-26],[-8,19],[-15,23]],wood,dark,3);
+      beachPixelPath(ctx,[[17,-24],[23,-22],[15,24],[8,21]],woodLight,dark,3);
+      beachPixelPath(ctx,[[-18,-30],[16,-38],[28,6],[-10,20]],p.color||pink,dark,4);
+      beachPixelPath(ctx,[[-12,-31],[-5,-34],[5,11],[-2,14]],cream,dark,2);
+      beachPixelPath(ctx,[[3,-35],[10,-36],[19,4],[12,7]],cream,dark,2);
+      beachPixelRect(ctx,-23,19,8,5,wood,dark,2);
+      beachPixelRect(ctx,13,18,8,5,wood,dark,2);
+      beachPixelRect(ctx,-17,-36,34,6,"#dca778",dark,2);
+      return true;
+    }
+    if(p.type==="towel"){
+      beachPixelShadow(ctx,0,3,67,95);
+      beachPixelPath(ctx,[[-29,-42],[25,-42],[29,-36],[29,37],[23,43],[-25,43],[-30,36],[-30,-35]],p.color||pink,dark,4);
+      beachPixelRect(ctx,-22,-34,9,68,cream,null);
+      beachPixelRect(ctx,-4,-37,8,73,cream,null);
+      beachPixelRect(ctx,14,-34,8,68,cream,null);
+      beachPixelRect(ctx,-27,-44,53,5,"#ffbfd8",dark,2);
+      beachPixelRect(ctx,-27,42,53,5,"#ffbfd8",dark,2);
+      for(let x=-24;x<=22;x+=8){beachPixelRect(ctx,x,46,3,4,cream,null);}
+      return true;
+    }
+    if(p.type==="cooler"){
+      beachPixelShadow(ctx,0,13,64,43);
+      beachPixelPath(ctx,[[-27,-14],[27,-14],[25,23],[-24,23]],"#e9e1cb",dark,4);
+      beachPixelRect(ctx,-24,-22,48,11,pink,dark,3);
+      beachPixelRect(ctx,-22,-7,44,8,"#f7e8cd",dark,2);
+      beachPixelRect(ctx,-21,3,42,16,"#5b9d9b",dark,2);
+      beachPixelRect(ctx,-8,-27,16,5,cream,dark,2);
+      beachPixelRect(ctx,-4,0,8,5,"#d28b65",dark,2);
+      return true;
+    }
+    if(p.type==="surfboard"){
+      beachPixelShadow(ctx,1,5,38,104);
+      beachPixelPath(ctx,[[0,-51],[9,-41],[16,-17],[16,17],[10,43],[0,53],[-10,43],[-16,17],[-16,-17],[-9,-41]],cream,dark,4);
+      beachPixelPath(ctx,[[-5,-38],[0,-44],[5,-38],[7,27],[0,41],[-7,27]],pink,dark,2);
+      beachPixelRect(ctx,-2,-24,4,49,teal,null);
+      beachPixelPath(ctx,[[-9,41],[0,51],[9,41],[0,35]],"#d5b58d",dark,2);
+      return true;
+    }
+    if(p.type==="castle"){
+      beachPixelShadow(ctx,0,16,77,38);
+      beachPixelRect(ctx,-31,-10,62,35,"#e7bd82",dark,4);
+      beachPixelRect(ctx,-25,-28,18,21,"#f2d39b",dark,3);
+      beachPixelRect(ctx,8,-31,19,24,"#f2d39b",dark,3);
+      beachPixelRect(ctx,-6,-42,16,53,"#f5d99e",dark,3);
+      [-29,-17,-5,7,19].forEach(function(x){beachPixelRect(ctx,x,-16,7,7,"#fff0d4",dark,1);});
+      beachPixelRect(ctx,-7,9,14,16,"#694235",dark,2);
+      beachPixelRect(ctx,-1,-57,4,16,wood,dark,1);
+      beachPixelPath(ctx,[[-1,-57],[17,-52],[-1,-46]],pink,dark,2);
+      beachPixelRect(ctx,15,-42,3,15,wood,dark,1);
+      beachPixelPath(ctx,[[16,-42],[30,-37],[16,-31]],pink,dark,2);
+      return true;
+    }
+    if(p.type==="ball"){
+      beachPixelShadow(ctx,1,18,38,19);
+      beachPixelPath(ctx,[[-13,-11],[-5,-17],[8,-16],[16,-7],[17,7],[8,16],[-6,16],[-16,6],[-17,-4]],cream,dark,3);
+      beachPixelPath(ctx,[[-13,-11],[-5,-17],[0,-13],[0,12],[-6,16],[-16,6]],pink,dark,2);
+      beachPixelPath(ctx,[[1,-13],[9,-14],[16,-7],[17,5],[10,11],[2,7]],"#df6997",dark,2);
+      beachPixelRect(ctx,-4,-10,6,4,"#ffffff",null);
+      return true;
+    }
+    if(p.type==="palm"){
+      beachPixelShadow(ctx,0,24,77,39);
+      beachPixelPath(ctx,[[-7,27],[-12,15],[-7,0],[-10,-18],[-5,-47],[3,-67],[11,-63],[8,-40],[11,-20],[8,1],[13,24]],"#8a5637",dark,4);
+      beachPixelPath(ctx,[[0,8],[-3,-12],[1,-36],[6,-59],[10,-58],[6,-30],[8,-8],[8,10]],"#d39a5e",null);
+      const fronds=[
+        [[5,-61],[-13,-79],[-36,-82],[-56,-73],[-42,-68],[-25,-70],[-13,-56],[-4,-50]],
+        [[7,-62],[21,-84],[43,-88],[60,-74],[43,-71],[28,-74],[15,-55]],
+        [[6,-63],[0,-91],[6,-111],[15,-119],[18,-99],[13,-78],[11,-58]],
+        [[3,-60],[-18,-57],[-45,-45],[-53,-29],[-33,-37],[-15,-43],[7,-49]],
+        [[9,-58],[28,-53],[51,-38],[56,-22],[39,-34],[22,-42],[8,-48]]
+      ];
+      fronds.forEach(function(points,index){
+        beachPixelPath(ctx,points,index%2?"#397d47":"#4c9148",dark,3);
+        beachPixelPath(ctx,points.slice(1,4),"#83b94e",null);
+      });
+      beachPixelRect(ctx,1,-66,12,9,"#a66b43",dark,2);
+      return true;
+    }
+    if(p.type==="lifeguard"){
+      beachPixelShadow(ctx,3,61,111,40);
+      beachPixelPath(ctx,[[-42,15],[-35,-5],[35,-5],[42,15],[36,19],[-36,19]],"#8e5b3c",dark,4);
+      beachPixelRect(ctx,-34,17,7,47,wood,dark,2);
+      beachPixelRect(ctx,26,17,7,47,wood,dark,2);
+      beachPixelRect(ctx,-44,-13,88,34,"#e9d7b3",dark,4);
+      beachPixelRect(ctx,-39,-7,78,10,"#9c654b",null);
+      beachPixelRect(ctx,-39,6,78,13,"#4d9290",null);
+      beachPixelRect(ctx,-7,-11,14,30,"#332e31",dark,2);
+      beachPixelPath(ctx,[[-51,-16],[-37,-36],[0,-53],[39,-36],[52,-16],[43,-12],[-43,-12]],"#b87949",dark,4);
+      for(let x=-37;x<=34;x+=12){beachPixelRect(ctx,x,-29,7,4,"#e7bc78",null);}
+      beachPixelRect(ctx,-3,-60,5,14,wood,dark,1);
+      beachPixelPath(ctx,[[-1,-59],[27,-53],[-1,-46]],pink,dark,2);
+      beachPixelRect(ctx,24,-6,14,7,cream,dark,2);
+      return true;
+    }
+    if(p.type==="bar"){
+      beachPixelShadow(ctx,0,37,142,54);
+      beachPixelRect(ctx,-55,-16,110,53,"#d8bd92",dark,4);
+      beachPixelRect(ctx,-50,-10,100,13,"#b97850",null);
+      beachPixelRect(ctx,-48,8,96,22,"#4f8781",null);
+      beachPixelRect(ctx,-61,-28,122,13,"#7d4d3a",dark,3);
+      beachPixelPath(ctx,[[-66,-28],[-48,-56],[48,-56],[66,-28]],pink,dark,4);
+      beachPixelRect(ctx,-42,-50,14,21,cream,null);
+      beachPixelRect(ctx,-8,-54,15,25,cream,null);
+      beachPixelRect(ctx,28,-50,14,21,cream,null);
+      beachPixelRect(ctx,-12,15,24,20,"#694b3a",dark,2);
+      beachPixelRect(ctx,-5,-3,10,8,"#f6e3c6",dark,1);
+      return true;
+    }
+    if(p.type==="volleyball"){
+      beachPixelShadow(ctx,0,32,165,48);
+      beachPixelRect(ctx,-68,-35,7,84,wood,dark,2);
+      beachPixelRect(ctx,61,-35,7,84,wood,dark,2);
+      beachPixelRect(ctx,-64,-30,125,4,cream,null);
+      beachPixelRect(ctx,-64,-3,125,4,cream,null);
+      beachPixelRect(ctx,-64,25,125,4,cream,null);
+      for(let x=-60;x<=57;x+=12){
+        beachPixelRect(ctx,x,-27,3,50,"#806a54",null);
+      }
+      beachPixelRect(ctx,-72,-40,15,7,pink,dark,2);
+      beachPixelRect(ctx,58,-40,15,7,pink,dark,2);
+      return true;
+    }
+    if(p.type==="rock"){
+      beachPixelShadow(ctx,4,17,84,42);
+      beachPixelPath(ctx,[[-39,15],[-34,-4],[-22,-23],[-5,-31],[14,-27],[30,-15],[39,6],[29,22],[-26,24]],"#65635c",dark,4);
+      beachPixelPath(ctx,[[-31,1],[-22,-19],[-5,-27],[5,-20],[-8,-6]],"#aaa18b",null);
+      beachPixelPath(ctx,[[5,-21],[17,-20],[29,-10],[34,5],[21,0],[12,-8]],"#817e70",null);
+      beachPixelRect(ctx,-22,11,14,5,"#514f4a",null);
+      beachPixelRect(ctx,7,-3,10,4,"#d1c2a0",null);
+      return true;
+    }
+    if(p.type==="cabana"){
+      beachPixelShadow(ctx,0,48,108,41);
+      beachPixelRect(ctx,-38,-20,76,65,"#d8bd91",dark,4);
+      beachPixelRect(ctx,-27,-11,54,28,"#4b6660",dark,2);
+      beachPixelRect(ctx,-10,-11,20,56,"#694534",dark,2);
+      beachPixelRect(ctx,-44,35,8,25,wood,dark,2);
+      beachPixelRect(ctx,36,35,8,25,wood,dark,2);
+      beachPixelPath(ctx,[[-53,-18],[-42,-37],[0,-61],[42,-37],[53,-18],[39,-13],[-39,-13]],"#b7794b",dark,4);
+      for(let x=-37;x<=31;x+=12){beachPixelRect(ctx,x,-34,7,4,"#e8bd7b",null);}
+      beachPixelRect(ctx,-4,-5,8,50,"#8c6041",null);
+      return true;
+    }
+    if(p.type==="shower"){
+      beachPixelShadow(ctx,5,27,42,23);
+      beachPixelRect(ctx,-4,-30,8,63,"#8c7657",dark,2);
+      beachPixelRect(ctx,-4,-34,26,7,"#d3bd94",dark,2);
+      beachPixelRect(ctx,15,-38,11,6,wood,dark,2);
+      beachPixelRect(ctx,15,-28,5,5,"#9de4dc",null);
+      beachPixelRect(ctx,22,-21,5,8,"#70c9d1",null);
+      beachPixelRect(ctx,10,-17,5,7,"#b9f0e4",null);
+      beachPixelRect(ctx,22,-5,5,6,"#73cbd2",null);
+      beachPixelRect(ctx,15,4,5,6,"#d1f2df",null);
+      return true;
+    }
+    return false;
+  }
+
   function drawBeachProps(ctx,camX,camY,foreground){
     game.obstacles.forEach(function(p){
-      if(!!foreground!==(p.y>=game.player.y))return;const x=p.x-camX,y=p.y-camY;if(x< -180||y< -190||x>game.width+180||y>game.height+190)return;ctx.save();ctx.translate(x,y);ctx.rotate(p.rot||0);
+      if(!!foreground!==(p.y>=game.player.y))return;const x=p.x-camX,y=p.y-camY;if(x< -180||y< -190||x>game.width+180||y>game.height+190)return;
+      ctx.save();ctx.translate(x,y);ctx.rotate(p.rot||0);
+      if(game.mapId==="beach"&&drawBeachPixelProp(ctx,p)){ctx.restore();return;}
       if(p.type==="towel"){
         ctx.fillStyle="rgba(104,86,69,.09)";ctx.beginPath();ctx.ellipse(2,7,34,44,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=p.color||"#a18e80";ctx.strokeStyle="#f7ead5";ctx.lineWidth=2.2;ctx.beginPath();ctx.roundRect(-25,-41,50,82,5);ctx.fill();ctx.stroke();ctx.save();ctx.beginPath();ctx.roundRect(-22,-38,44,76,3);ctx.clip();ctx.strokeStyle="rgba(255,244,224,.66)";ctx.lineWidth=4;for(let xx=-20;xx<=20;xx+=10){ctx.beginPath();ctx.moveTo(xx,-39);ctx.lineTo(xx,39);ctx.stroke();}ctx.restore();
       }else if(p.type==="chair"){
