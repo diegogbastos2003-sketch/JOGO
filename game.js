@@ -1469,13 +1469,17 @@
       return;
     }
 
-    // Crop a clean lower strip of the reference: only the diagonal sand waves remain,
-    // while the larger shells and scattered stones in the upper area are excluded.
-    const sourceY = Math.floor(sourceHeight * 0.79);
-    const sourceCropHeight = sourceHeight - sourceY;
-    const pixelScale = 1.5;
-    const tileW = Math.max(1, Math.round(sourceWidth * pixelScale));
-    const tileH = Math.max(1, Math.round(sourceCropHeight * pixelScale));
+    // Usa a referência inteira para preservar as variações naturais da areia,
+    // as ondulações e os pequenos detalhes distribuídos pela superfície.
+    const sourceX = 0;
+    const sourceY = 0;
+    const sourceCropWidth = sourceWidth;
+    const sourceCropHeight = sourceHeight;
+    // Uma redução leve deixa os grãos mais finos na escala do cenário, sem ampliar
+    // os pixels originais da referência.
+    const textureScale = 0.9;
+    const tileW = Math.max(1, Math.round(sourceCropWidth * textureScale));
+    const tileH = Math.max(1, Math.round(sourceCropHeight * textureScale));
     const tile = document.createElement("canvas");
     tile.width = tileW * 2;
     tile.height = tileH * 2;
@@ -1485,16 +1489,17 @@
       return;
     }
 
-    // Mirror the clean crop on both axes. Opposing edges then share the exact same
-    // pixels, producing a seamless repeat without blur or visible tile borders.
-    tileContext.imageSmoothingEnabled = false;
+    // Espelhamento nas duas direções para repetir sem emendas visíveis,
+    // com reamostragem de alta qualidade para evitar bordas serrilhadas.
+    tileContext.imageSmoothingEnabled = true;
+    if ("imageSmoothingQuality" in tileContext) tileContext.imageSmoothingQuality = "high";
     function drawSandPatch(dx, dy, flipX, flipY) {
       tileContext.save();
       tileContext.translate(dx + (flipX ? tileW : 0), dy + (flipY ? tileH : 0));
       tileContext.scale(flipX ? -1 : 1, flipY ? -1 : 1);
       tileContext.drawImage(
         BEACH_SAND_TEXTURE_IMAGE,
-        0, sourceY, sourceWidth, sourceCropHeight,
+        sourceX, sourceY, sourceCropWidth, sourceCropHeight,
         0, 0, tileW, tileH
       );
       tileContext.restore();
@@ -5067,10 +5072,11 @@ function updateSkills(dt) {
       : null;
 
     if(pattern){
-      // Anchor the nearest-neighbor pattern in world space so camera movement cannot swim it.
+      // Mantém a textura fixa no mundo e suaviza a escala final no canvas.
       ctx.save();
       ctx.translate(-camX,-camY);
-      ctx.imageSmoothingEnabled=false;
+      ctx.imageSmoothingEnabled = true;
+      if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
       ctx.fillStyle=pattern;
       ctx.fillRect(camX,camY,w,h);
       ctx.restore();
