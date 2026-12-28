@@ -3846,3 +3846,111 @@ body.game-active .special-button.special-button-overlay small{
   body.game-active .arena-tools{grid-column:2!important;grid-row:1!important}
   body.game-active .arena-hud{grid-column:1/-1!important;grid-row:2!important}
 }
+
+/* Ajuste de tela cheia: canvas ocupa toda a área e o HUD fica mais compacto. */
+body.game-active .arena-shell:fullscreen,
+body.game-active .arena-shell:-webkit-full-screen{
+  box-sizing:border-box!important;
+  width:100vw!important;
+  height:100dvh!important;
+  min-height:0!important;
+  max-height:100dvh!important;
+  margin:0!important;
+  padding:5px 8px!important;
+  overflow:hidden!important;
+  outline:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  grid-template-rows:auto auto auto minmax(0,1fr) 0!important;
+  gap:4px!important;
+}
+body.game-active .arena-shell:fullscreen .arena-top,
+body.game-active .arena-shell:-webkit-full-screen .arena-top{
+  min-height:0!important;
+  padding:3px 5px!important;
+  gap:5px!important;
+}
+body.game-active .arena-shell:fullscreen .arena-avatar,
+body.game-active .arena-shell:-webkit-full-screen .arena-avatar{
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  min-height:42px!important;
+}
+body.game-active .arena-shell:fullscreen .arena-hud,
+body.game-active .arena-shell:-webkit-full-screen .arena-hud{
+  grid-template-columns:minmax(165px,.78fr) minmax(225px,1fr)!important;
+  gap:4px!important;
+}
+body.game-active .arena-shell:fullscreen .arena-vitals,
+body.game-active .arena-shell:-webkit-full-screen .arena-vitals,
+body.game-active .arena-shell:fullscreen .arena-metrics,
+body.game-active .arena-shell:-webkit-full-screen .arena-metrics{
+  gap:3px!important;
+}
+body.game-active .arena-shell:fullscreen .arena-hud .hud-pill,
+body.game-active .arena-shell:-webkit-full-screen .arena-hud .hud-pill{
+  min-height:35px!important;
+  padding:3px 5px!important;
+}
+body.game-active .arena-shell:fullscreen .arena-hud .hud-pill strong,
+body.game-active .arena-shell:-webkit-full-screen .arena-hud .hud-pill strong{
+  margin-top:2px!important;
+  font-size:10px!important;
+}
+body.game-active .arena-shell:fullscreen .hud-resource-label,
+body.game-active .arena-shell:-webkit-full-screen .hud-resource-label{
+  margin-bottom:3px!important;
+  gap:3px!important;
+}
+body.game-active .arena-shell:fullscreen .arena-hud .hud-track,
+body.game-active .arena-shell:-webkit-full-screen .arena-hud .hud-track{
+  height:5px!important;
+}
+body.game-active .arena-shell:fullscreen .canvas-wrap,
+body.game-active .arena-shell:-webkit-full-screen .canvas-wrap{
+  box-sizing:border-box!important;
+  display:flex!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  background:transparent!important;
+}
+body.game-active .arena-shell:fullscreen .game-canvas,
+body.game-active .arena-shell:-webkit-full-screen .game-canvas{
+  display:block!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  background:transparent!important;
+}
+@media(max-width:760px){
+  body.game-active .arena-shell:fullscreen,
+  body.game-active .arena-shell:-webkit-full-screen{
+    padding:3px!important;
+    gap:3px!important;
+  }
+  body.game-active .arena-shell:fullscreen .arena-hud,
+  body.game-active .arena-shell:-webkit-full-screen .arena-hud{
+    grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;
+    gap:3px!important;
+  }
+  body.game-active .arena-shell:fullscreen .arena-hud .hud-pill,
+  body.game-active .arena-shell:-webkit-full-screen .arena-hud .hud-pill{
+    min-height:31px!important;
+    padding:2px 4px!important;
+  }
+  body.game-active .arena-shell:fullscreen .arena-hud .hud-pill small,
+  body.game-active .arena-shell:-webkit-full-screen .arena-hud .hud-pill small{
+    font-size:5px!important;
+  }
+  body.game-active .arena-shell:fullscreen .arena-hud .hud-pill strong,
+  body.game-active .arena-shell:-webkit-full-screen .arena-hud .hud-pill strong{
+    font-size:8px!important;
+  }
+}
