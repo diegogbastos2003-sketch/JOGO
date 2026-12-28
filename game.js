@@ -4848,27 +4848,7 @@ function updateSkills(dt) {
 
   function drawBeachCoastTransition(ctx,w,h,camX,camY){
     ctx.save();
-    // Água rasa: cada camada avança poucos pixels para criar uma gradação natural.
-    [
-      [1.076,"#10566b"],
-      [1.056,"#126879"],
-      [1.038,"#187f88"],
-      [1.022,"#2a9b96"],
-      [1.010,"#72c2ad"],
-      [1.003,"#c5dfc2"],
-      [.997,"#f2e8ca"],
-      [.990,"#c48b59"],
-      [.982,"#d09a61"],
-      [.974,"#dda96c"],
-      [.966,"#ebbf79"]
-    ].forEach(function(band){
-      traceBeachPixelIsland(ctx,-camX,-camY,band[0]);
-      ctx.fillStyle=band[1];
-      ctx.fill();
-    });
-
-    // Dithering localizado mistura as cores vizinhas e evita degraus concêntricos perfeitos.
-    const cell=12;
+    const cell=9;
     const startX=Math.floor(camX/cell)*cell-cell;
     const startY=Math.floor(camY/cell)*cell-cell;
     for(let wx=startX;wx<camX+w+cell;wx+=cell){
@@ -4876,135 +4856,156 @@ function updateSkills(dt) {
         const nx=wx/BEACH.rx,ny=wy/BEACH.ry;
         const angle=Math.atan2(ny,nx);
         const ratio=Math.hypot(nx,ny)/coastFactor(angle);
-        if(ratio<.965||ratio>1.064)continue;
+        if(ratio<.962||ratio>1.068)continue;
         const n=beachPixelHash(wx,wy,87);
-        if(n<.72)continue;
-        const colors=ratio>1.047?["#176477","#1c7180"]:
-          ratio>1.034?["#197f88","#23918e"]:
-          ratio>1.020?["#2b9d97","#4aafa1"]:
-          ratio>1.010?["#7bc5ad","#a8d7bd"]:
-          ratio>1.000?["#d6e5c8","#f5edda"]:
-          ratio>.990?["#bd8557","#d09a63"]:
-          ratio>.980?["#d09a61","#d9a46a"]:
-          ratio>.970?["#dfad70","#e8b879"]:
-          ["#e9bd79","#f0c987"];
-        const size=3+Math.floor(n*5);
-        ctx.fillStyle=colors[n>.88?1:0];
+        let palette;
+        if(ratio>1.052)palette=["#176d86","#1d7990","#267f94"];
+        else if(ratio>1.038)palette=["#167b8d","#218c9a","#2b95a0"];
+        else if(ratio>1.022)palette=["#29979c","#3aa6a5","#4bb2aa"];
+        else if(ratio>1.010)palette=["#62b9ac","#77c7b4","#92d1bc"];
+        else if(ratio>1.001)palette=["#a6d6bf","#b9dfc6","#d1e7cf"];
+        else if(ratio>.992)palette=["#d9e7ce","#eee8ce","#f4e8c9"];
+        else if(ratio>.982)palette=["#b98256","#c58f5c","#d09b63"];
+        else if(ratio>.972)palette=["#d19a60","#dda86a","#e6b879"];
+        else palette=["#e7b978","#efc782","#f3d18e"];
+        const pick=beachPixelHash(wx,wy,91);
+        ctx.fillStyle=palette[pick>.78?2:pick>.36?1:0];
+        const size=cell-1+Math.floor(n*3);
         ctx.fillRect(Math.round(wx-camX),Math.round(wy-camY),size,size);
+        if(ratio>1.004&&ratio<1.044&&n>.83){
+          ctx.fillStyle=ratio>1.024?"#79c9be":"#b8e2d1";
+          ctx.fillRect(Math.round(wx-camX)+2,Math.round(wy-camY)+2,3,2);
+        }
+        if(ratio<.999&&ratio>.975&&n>.88){
+          ctx.fillStyle="#e9c28b";
+          ctx.fillRect(Math.round(wx-camX)+1,Math.round(wy-camY)+4,4,2);
+        }
       }
     }
-
-    // Espuma em fragmentos orientados pela linha real da costa, não em riscos horizontais.
     function coastPoint(angle,scale){
       const f=coastFactor(angle)*scale;
       return {x:Math.cos(angle)*BEACH.rx*f,y:Math.sin(angle)*BEACH.ry*f};
     }
-    function foamBlock(x,y,tx,ty,nx,ny,length,thickness,color){
-      const along=length/2,across=thickness/2;
+    function foamPiece(x,y,tx,ty,nx,ny,length,thickness,color){
+      const a=length/2,b=thickness/2;
       beachPixelPath(ctx,[
-        [x-tx*along-nx*across,y-ty*along-ny*across],
-        [x+tx*along-nx*across,y+ty*along-ny*across],
-        [x+tx*along+nx*across,y+ty*along+ny*across],
-        [x-tx*along+nx*across,y-ty*along+ny*across]
+        [x-tx*a-nx*b,y-ty*a-ny*b],[x+tx*a-nx*b,y+ty*a-ny*b],
+        [x+tx*a+nx*b,y+ty*a+ny*b],[x-tx*a+nx*b,y-ty*a+ny*b]
       ],color,null);
     }
-    const foamCount=360;
+    const foamCount=420;
     for(let i=0;i<foamCount;i++){
       const angle=i/foamCount*Math.PI*2;
       const n=beachPixelHash(i,29,8);
-      const scale=1.006+(beachPixelHash(i,23,8)-.5)*.014;
+      const scale=1.003+(beachPixelHash(i,23,8)-.5)*.024;
       const point=coastPoint(angle,scale);
-      const before=coastPoint(angle-.004,scale);
-      const after=coastPoint(angle+.004,scale);
+      const before=coastPoint(angle-.0035,scale),after=coastPoint(angle+.0035,scale);
       let tx=after.x-before.x,ty=after.y-before.y;
-      const tangentLength=Math.hypot(tx,ty)||1;
-      tx/=tangentLength;ty/=tangentLength;
+      const tangentLength=Math.hypot(tx,ty)||1;tx/=tangentLength;ty/=tangentLength;
       let nx=Math.cos(angle)/BEACH.rx,ny=Math.sin(angle)/BEACH.ry;
-      const normalLength=Math.hypot(nx,ny)||1;
-      nx/=normalLength;ny/=normalLength;
+      const normalLength=Math.hypot(nx,ny)||1;nx/=normalLength;ny/=normalLength;
       const x=point.x-camX,y=point.y-camY;
-      if(x< -44||y< -44||x>w+44||y>h+44)continue;
-      foamBlock(x+nx*2,y+ny*2,tx,ty,nx,ny,10+n*17,3,"#54b9aa");
-      foamBlock(x-nx*2,y-ny*2,tx,ty,nx,ny,6+n*13,2+i%3,"#fff0d8");
-      if(n>.62){
-        foamBlock(x+nx*7,y+ny*7,tx,ty,nx,ny,3+n*5,2,"#d8efdc");
-      }
-      if(i%4===0){
-        const bx=x+nx*(10+n*8)+tx*(n-.5)*12;
-        const by=y+ny*(10+n*8)+ty*(n-.5)*12;
-        beachPixelRect(ctx,bx,by,2+(i%3),2,"#eaf5df",null);
+      if(x< -48||y< -48||x>w+48||y>h+48)continue;
+      foamPiece(x+nx*3,y+ny*3,tx,ty,nx,ny,12+n*18,3,"#5ab9ad");
+      if(n>.12)foamPiece(x-nx*2,y-ny*2,tx,ty,nx,ny,7+n*15,2+i%3,"#fff2dc");
+      if(n>.58)foamPiece(x+nx*8,y+ny*8,tx,ty,nx,ny,3+n*8,2,"#d9f0df");
+      if(i%3===0){
+        const splashX=x+nx*(12+n*10)+tx*(n-.5)*14;
+        const splashY=y+ny*(12+n*10)+ty*(n-.5)*14;
+        beachPixelRect(ctx,splashX,splashY,2+(i%4),2,"#f7f3df",null);
       }
     }
-
-    // Pequenas marcas de brilho e recuo da maré na areia úmida.
-    for(let i=0;i<126;i++){
-      const angle=i/126*Math.PI*2;
-      const scale=.982+beachPixelHash(i,44,19)*.012;
+    for(let i=0;i<185;i++){
+      const angle=i/185*Math.PI*2,n=beachPixelHash(i,63,24),scale=1.026+n*.024;
       const point=coastPoint(angle,scale);
       const before=coastPoint(angle-.004,scale),after=coastPoint(angle+.004,scale);
       let tx=after.x-before.x,ty=after.y-before.y;
       const length=Math.hypot(tx,ty)||1;tx/=length;ty/=length;
-      let nx=Math.cos(angle)/BEACH.rx,ny=Math.sin(angle)/BEACH.ry;
-      const normal=Math.hypot(nx,ny)||1;nx/=normal;ny/=normal;
       const x=point.x-camX,y=point.y-camY;
-      if(x< -28||y< -28||x>w+28||y>h+28)continue;
-      const n=beachPixelHash(i,51,19);
-      foamBlock(x,y,tx,ty,nx,ny,7+n*15,2,n>.5?"#edc58c":"#bd895d");
+      if(x< -48||y< -48||x>w+48||y>h+48)continue;
+      foamPiece(x,y,tx,ty,-ty,tx,7+n*13,2,n>.65?"#80c8bc":"#4da7a6");
     }
+    ctx.restore();
+  }
+
+
+  function drawBeachVehicleTracks(ctx,w,h,camX,camY){
+    const paths=[
+      [[-760,570],[-590,495],[-400,415],[-205,320],[15,205],[230,105]],
+      [[-1480,-370],[-1270,-300],[-1080,-220],[-900,-135],[-720,-55]]
+    ];
+    ctx.save();
+    paths.forEach(function(points,index){
+      const screen=points.map(function(p){return [p[0]-camX,p[1]-camY];});
+      ctx.lineCap="butt";ctx.lineJoin="round";
+      for(const offset of [-13,13]){
+        ctx.beginPath();
+        screen.forEach(function(p,i){
+          const prev=screen[Math.max(0,i-1)],next=screen[Math.min(screen.length-1,i+1)];
+          const dx=next[0]-prev[0],dy=next[1]-prev[1],len=Math.hypot(dx,dy)||1;
+          const x=p[0]-dy/len*offset,y=p[1]+dx/len*offset;
+          if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        });
+        ctx.strokeStyle="rgba(125,83,51,.13)";ctx.lineWidth=7;ctx.stroke();
+        ctx.strokeStyle="rgba(245,204,139,.16)";ctx.lineWidth=2;ctx.stroke();
+      }
+      for(let i=0;i<points.length-1;i++){
+        const a=points[i],b=points[i+1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;
+        const nx=-dy/len,ny=dx/len,steps=Math.max(1,Math.floor(len/18));
+        for(let j=0;j<=steps;j++){
+          const t=j/steps,wx=a[0]+dx*t,wy=a[1]+dy*t;
+          for(const side of [-1,1]){
+            const px=wx+nx*side*13-camX,py=wy+ny*side*13-camY;
+            if(px< -12||py< -12||px>w+12||py>h+12)continue;
+            ctx.fillStyle=index===0?"rgba(118,79,52,.18)":"rgba(118,79,52,.11)";
+            ctx.fillRect(Math.round(px)-2,Math.round(py)-3,4,6);
+          }
+        }
+      }
+    });
     ctx.restore();
   }
 
   function drawBeach(ctx,w,h,camX,camY){
     if(game.mapId!=="beach"){drawMapGround(ctx,w,h,camX,camY);return;}
 
-    // Oceano profundo com variação de cor, correntes, reflexos e pequenas formas marinhas.
-    ctx.fillStyle="#0b4e68";
+    // Oceano azul-turquesa com manchas orgânicas, correntes e reflexos em pixel art.
+    ctx.fillStyle="#247f91";
     ctx.fillRect(0,0,w,h);
-    const waterCell=64;
+    const waterCell=56;
     const waterStartX=Math.floor(camX/waterCell)*waterCell-waterCell;
     const waterStartY=Math.floor(camY/waterCell)*waterCell-waterCell;
     for(let wx=waterStartX;wx<camX+w+waterCell;wx+=waterCell){
       for(let wy=waterStartY;wy<camY+h+waterCell;wy+=waterCell){
         const n=beachPixelHash(wx,wy,1);
         const x=Math.round(wx-camX),y=Math.round(wy-camY);
-        const base=n>.69?"#126b7c":n>.36?"#0f6078":"#14566f";
-        ctx.fillStyle=base;ctx.fillRect(x,y,waterCell+1,waterCell+1);
-
-        // Correntes largas e sombras submersas.
-        if(n>.23){
-          ctx.fillStyle=n>.72?"#1b7d87":"#104d69";
-          ctx.fillRect(x+6+Math.floor(n*13),y+13+Math.floor(n*20),22+Math.floor(n*19),5);
-          ctx.fillRect(x+21+Math.floor(n*12),y+40,13+Math.floor(n*12),3);
+        ctx.fillStyle=n>.72?"#328fa0":n>.42?"#247e94":"#1c7189";
+        const patchX=x+5+Math.floor(beachPixelHash(wx,wy,7)*13);
+        const patchY=y+7+Math.floor(beachPixelHash(wx,wy,8)*15);
+        ctx.fillRect(patchX,patchY,28+Math.floor(n*20),12+Math.floor(n*8));
+        ctx.fillStyle=n>.58?"#3d9eaa":"#176b84";
+        ctx.fillRect(x+18+Math.floor(n*12),y+31,16+Math.floor(n*16),5);
+        ctx.fillRect(x+3,y+45+Math.floor(n*5),19+Math.floor(n*12),3);
+        const waveX=x+5+Math.floor(beachPixelHash(wx,wy,2)*29);
+        const waveY=y+5+Math.floor(beachPixelHash(wx,wy,3)*40);
+        const waveW=16+Math.floor(n*27);
+        ctx.fillStyle="#145f79";ctx.fillRect(waveX+2,waveY+6,waveW,3);
+        ctx.fillStyle=n>.5?"#4aabb0":"#399ba8";
+        ctx.fillRect(waveX,waveY+2,waveW-2,3);
+        ctx.fillStyle="#a4d9cf";
+        ctx.fillRect(waveX+5,waveY,waveW-11,2);
+        if(n>.77){
+          ctx.fillStyle="#d7eee0";
+          ctx.fillRect(waveX+waveW-8,waveY-3,6,2);
         }
-        // Ondas em degraus, com linha clara e sombra inferior.
-        const waveX=x+7+Math.floor(beachPixelHash(wx,wy,2)*35);
-        const waveY=y+8+Math.floor(beachPixelHash(wx,wy,3)*42);
-        const waveW=15+Math.floor(n*22);
-        ctx.fillStyle="#238b91";ctx.fillRect(waveX,waveY+5,waveW,4);
-        ctx.fillStyle=n>.5?"#48b9aa":"#32a69e";
-        ctx.fillRect(waveX+3,waveY,waveW-4,4);
-        ctx.fillStyle="#a2e4cf";
-        ctx.fillRect(waveX+7,waveY-3,Math.max(6,waveW-13),3);
-        if(n>.66){
-          ctx.fillStyle="#d5f0d9";
-          ctx.fillRect(waveX+waveW-8,waveY-6,7,3);
+        if(beachPixelHash(wx,wy,4)>.63){
+          ctx.fillStyle="#c4e9df";
+          ctx.fillRect(x+8+Math.floor(n*25),y+12+Math.floor(n*34),5,2);
+          ctx.fillRect(x+16+Math.floor(n*21),y+16+Math.floor(n*30),3,2);
         }
-
-        // Pequenos bancos de algas e cardumes ao fundo.
-        if(n<.13){
-          ctx.fillStyle="#0a465a";
-          ctx.fillRect(x+43,y+22,4,13);ctx.fillRect(x+39,y+29,12,3);
-          ctx.fillRect(x+48,y+18,3,8);
-        }else if(n>.91){
-          ctx.fillStyle="#2c9e9c";
-          ctx.fillRect(x+15,y+53,11,3);ctx.fillRect(x+20,y+50,7,3);
-          ctx.fillRect(x+29,y+53,9,3);
-        }
-        // Brilhos de superfície em clusters pequenos e controlados.
-        if(beachPixelHash(wx,wy,4)>.74){
-          ctx.fillStyle="#b0e7d6";
-          ctx.fillRect(x+5+Math.floor(n*27),y+5+Math.floor(n*39),4,2);
-          ctx.fillRect(x+11+Math.floor(n*31),y+8+Math.floor(n*36),2,2);
+        if(n<.12){
+          ctx.fillStyle="#10536a";
+          ctx.fillRect(x+39,y+21,8,3);ctx.fillRect(x+43,y+18,3,9);
         }
       }
     }
@@ -5084,19 +5085,25 @@ function updateSkills(dt) {
           ctx.fillStyle="#89634b";ctx.fillRect(x,y+2,7,4);
           ctx.fillStyle="#c49a6b";ctx.fillRect(x+2,y,6,3);
           ctx.fillStyle="#ead0a0";ctx.fillRect(x+3,y,3,2);
-        }else if(n<.06){
-          // Pegadas discretas em pares, longe da costa.
-          for(let step=0;step<3;step++){
-            const fx=x+step*7,fy=y+step*9;
-            ctx.fillStyle="#d59b60";
+        }else if(n<.19){
+          // Pegadas pequenas em pares, com orientação e espaçamento irregulares.
+          const direction=beachPixelHash(wx,wy,72)>.5?1:-1;
+          for(let step=0;step<4;step++){
+            const fx=x+step*direction*6+Math.floor(beachPixelHash(wx,wy,73+step)*3);
+            const fy=y+step*8+Math.floor(beachPixelHash(wx,wy,81+step)*3);
+            ctx.fillStyle="#d29a62";
             ctx.fillRect(fx,fy,3,5);ctx.fillRect(fx+4,fy+2,3,4);
+            ctx.fillStyle="#f0c487";
+            ctx.fillRect(fx+1,fy+1,1,2);
           }
         }
       }
     }
     ctx.restore();
 
-    // Vegetação de borda, mantendo a geometria e as colisões originais.
+    drawBeachVehicleTracks(ctx,w,h,camX,camY);
+
+    // Vegetação tropical na borda do mapa.
     drawBeachFoliageBorder(ctx,camX,camY);
   }
 
