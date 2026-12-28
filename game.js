@@ -1747,15 +1747,40 @@
   }
   function toggleAudio(){effectsEnabled=!effectsEnabled;persistAudioPreferences();if(effectsEnabled)ensureAudio();updateAudioButton();}
   function toggleMusic(){musicEnabled=!musicEnabled;persistAudioPreferences();if(musicEnabled)ensureAudio();else stopBackgroundMusic();updateAudioButton();}
+  // Escala calibrada pela altura visual da personagem (aprox. 88 unidades).
+  // Cada fator respeita o tamanho físico de cada categoria, sem uniformizar tudo.
+  const BEACH_ATLAS_SCALE = {
+    0:.92, 1:.94, 2:.94, 3:.98, 4:1.04, 5:.95,
+    6:1.02, 7:1.05, 8:1.05, 9:1.02, 10:.95, 11:.95,
+    13:.72, 14:.80, 15:.82, 16:.80, 17:.88, 18:1.05,
+    19:.82, 20:1, 21:.68, 22:1.03, 23:.88
+  };
   function makeBeachAtlasProp(spriteIndex,x,y,drawH,extra){
     const crop=BEACH_ATLAS_CROPS[spriteIndex];
-    const drawW=crop?drawH*(crop[2]/crop[3]):drawH;
+    const scale=BEACH_ATLAS_SCALE[spriteIndex]||1;
+    const scaledH=drawH*scale;
+    const drawW=crop?scaledH*(crop[2]/crop[3]):scaledH;
+    const settings=Object.assign({},extra||{});
+    // As colisões acompanham a escala visual para não ficarem maiores
+    // ou menores que os próprios objetos.
+    if(Number.isFinite(settings.blockR))settings.blockR*=scale;
+    if(Number.isFinite(settings.blockW))settings.blockW*=scale;
+    if(Number.isFinite(settings.blockH))settings.blockH*=scale;
+    if(Array.isArray(settings.blockPoints)){
+      settings.blockPoints=settings.blockPoints.map(function(point){
+        return Object.assign({},point,{
+          x:(Number(point.x)||0)*scale,
+          y:(Number(point.y)||0)*scale,
+          r:(Number(point.r)||14)*scale
+        });
+      });
+    }
     return Object.assign({
       type:"beachAtlas",spriteIndex:spriteIndex,x:x,y:y,rot:0,
-      drawW:drawW,drawH:drawH,
-      depthY:y+drawH*.46,
+      drawW:drawW,drawH:scaledH,
+      depthY:y+scaledH*.46,
       groundPlane:[9,14,15,16,20,21].includes(spriteIndex)
-    },extra||{});
+    },settings);
   }
   function makeBeachProps(){
     // Composições agrupadas da spritesheet; todos os elementos usam recortes nativos.
