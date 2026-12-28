@@ -3954,3 +3954,14 @@ body.game-active .arena-shell:-webkit-full-screen .game-canvas{
     font-size:8px!important;
   }
 }
+
+ 
+/* Carta Ansiedade: retrato individual e moldura própria, mantendo o formato das demais cartas. */
+.skill-art.skill-art-ansiedade{
+  background:radial-gradient(ellipse at 50% 42%,rgba(217,180,232,.24),transparent 68%),linear-gradient(145deg,#403147,#252538)!important;
+}
+.skill-art.skill-art-ansiedade>.skill-card-sprite-image{
+  object-fit:contain!important;
+  object-position:center 48%!important;
+  image-rendering:auto!important;
+}
