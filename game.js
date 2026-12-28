@@ -1475,9 +1475,9 @@
     const sourceY = 0;
     const sourceCropWidth = sourceWidth;
     const sourceCropHeight = sourceHeight;
-    // Repete a referência em escala menor: as conchas ficam discretas e os
-    // detalhes pixelados da própria imagem deixam de dominar a superfície.
-    const textureScale = 0.38;
+    // Reduz a referência para diminuir as conchas e a granulação aparente,
+    // mantendo as ondulações da areia distribuídas pela superfície.
+    const textureScale = 0.25;
     const tileW = Math.max(1, Math.round(sourceCropWidth * textureScale));
     const tileH = Math.max(1, Math.round(sourceCropHeight * textureScale));
     const tile = document.createElement("canvas");
