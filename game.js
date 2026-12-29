@@ -986,10 +986,9 @@
     const isCast=state==="cast";
     const isVictory=state==="victory";
     const bob=isMoving?-Math.abs(walkWave)*.8:(!isDamage&&!isCast?Math.sin(now*1.7)*.12:0);
-    const lunge=isCast?Math.sin(Math.PI*Math.max(0,Math.min(1,actionProgress))):0;
     const recoil=isDamage?-2.2:0;
     const celebration=isVictory?Math.sin(Math.min(1,stateElapsed*4)*Math.PI)*1.6:0;
-    const tilt=(isMoving?(p.facingX||0)*.028:0)+(isCast?Math.sign(aimX||1)*lunge*.045:0)+(isDamage?-.035:0);
+    const tilt=(isMoving?(p.facingX||0)*.028:0)+(isDamage?-.035:0);
 
     ctx.save();
     ctx.imageSmoothingEnabled=false;
@@ -1020,12 +1019,6 @@
       ctx.font="bold 9px Georgia,serif";
       ctx.textAlign="center";
       ctx.fillText("✦",flip?-31:31,-70-Math.sin(now*12)*2);
-      ctx.restore();
-    }else if(isCast&&actionPulse>.2){
-      ctx.save();
-      ctx.globalAlpha=.45*actionPulse;
-      ctx.fillStyle="#f0a8dc";
-      ctx.beginPath();ctx.arc(flip?-31:31,-45,4+actionPulse*3,0,Math.PI*2);ctx.fill();
       ctx.restore();
     }
     ctx.restore();
