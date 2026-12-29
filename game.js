@@ -5898,48 +5898,14 @@ function updateSkills(dt) {
     traceBeachPixelIsland(ctx,-camX,-camY,1.055);
     ctx.clip();
 
-    // Areia molhada mais clara: a textura original continua sendo a superfície,
-    // enquanto o tom úmido entra como uma película translúcida por cima.
-    ctx.fillStyle="#c9aa82";
+    // A areia molhada reaproveita o terreno já desenhado abaixo.
+    // Não redesenha a imagem gigante: aplica somente uma película de umidade.
+    ctx.globalCompositeOperation="multiply";
+    ctx.globalAlpha=.13;
+    ctx.fillStyle="#c5ad8d";
     ctx.fillRect(0,0,game.width,game.height);
-    if(BEACH_FULL_GROUND_READY){
-      // Continua a arte integral sob a faixa úmida, levemente ampliada para
-      // acompanhar o contorno externo sem criar uma emenda com a areia seca.
-      const bounds=BEACH_FULL_GROUND_BOUNDS;
-      ctx.save();
-      ctx.translate(-camX,-camY);
-      // Suavização restrita à textura ampliada da areia; os sprites continuam em pixel art nítida.
-      ctx.imageSmoothingEnabled=true;
-      if("imageSmoothingQuality" in ctx)ctx.imageSmoothingQuality="high";
-      ctx.filter="none";
-      ctx.drawImage(
-        BEACH_FULL_GROUND_IMAGE,
-        bounds.x-bounds.width*.0275,
-        bounds.y-bounds.height*.0275,
-        bounds.width*1.055,
-        bounds.height*1.055
-      );
-      ctx.globalCompositeOperation="multiply";
-      ctx.globalAlpha=.16;
-      ctx.fillStyle="#c5ad8d";
-      ctx.fillRect(camX,camY,game.width,game.height);
-      ctx.restore();
-    }else if(BEACH_SAND_TEXTURE_READY&&BEACH_SAND_TEXTURE_CANVAS){
-      const sandPattern=ctx.createPattern(BEACH_SAND_TEXTURE_CANVAS,"repeat");
-      if(sandPattern){
-        ctx.save();
-        ctx.translate(-camX,-camY);
-        ctx.globalCompositeOperation="source-over";
-        ctx.globalAlpha=.76;
-        ctx.fillStyle=sandPattern;
-        ctx.fillRect(camX,camY,game.width,game.height);
-        ctx.globalCompositeOperation="multiply";
-        ctx.globalAlpha=.16;
-        ctx.fillStyle="#c5ad8d";
-        ctx.fillRect(camX,camY,game.width,game.height);
-        ctx.restore();
-      }
-    }
+    ctx.globalCompositeOperation="source-over";
+    ctx.globalAlpha=1;
 
     // A umidade se dissipa suavemente até a areia seca, sem anéis castanhos.
     const wetTransition=[
@@ -6047,20 +6013,31 @@ function updateSkills(dt) {
     traceBeachPixelIsland(ctx,-camX,-camY,1.0);
     ctx.clip();
     if(BEACH_FULL_GROUND_READY){
-      // A arte ocupa uma única área do mundo e não se repete conforme a câmera anda.
-      // 5064 x 3736 px correspondem exatamente aos limites do contorno seco atual.
+      // Desenha somente o recorte visível da textura, evitando processar
+      // os 18,9 milhões de pixels do mapa inteiro em todos os quadros.
       const bounds=BEACH_FULL_GROUND_BOUNDS;
-      ctx.save();
-      ctx.translate(-camX,-camY);
-      // Suavização restrita à textura ampliada da areia; os sprites continuam em pixel art nítida.
-      ctx.imageSmoothingEnabled=true;
-      if("imageSmoothingQuality" in ctx)ctx.imageSmoothingQuality="high";
-      ctx.filter="none";
-      ctx.drawImage(
-        BEACH_FULL_GROUND_IMAGE,
-        bounds.x,bounds.y,bounds.width,bounds.height
-      );
-      ctx.restore();
+      const left=Math.max(bounds.x,camX);
+      const top=Math.max(bounds.y,camY);
+      const right=Math.min(bounds.x+bounds.width,camX+w);
+      const bottom=Math.min(bounds.y+bounds.height,camY+h);
+      if(right>left&&bottom>top){
+        const sourceWidth=BEACH_FULL_GROUND_IMAGE.naturalWidth||1;
+        const sourceHeight=BEACH_FULL_GROUND_IMAGE.naturalHeight||1;
+        const sx=(left-bounds.x)/bounds.width*sourceWidth;
+        const sy=(top-bounds.y)/bounds.height*sourceHeight;
+        const sw=(right-left)/bounds.width*sourceWidth;
+        const sh=(bottom-top)/bounds.height*sourceHeight;
+        ctx.save();
+        ctx.imageSmoothingEnabled=true;
+        if("imageSmoothingQuality" in ctx)ctx.imageSmoothingQuality="high";
+        ctx.filter="none";
+        ctx.drawImage(
+          BEACH_FULL_GROUND_IMAGE,
+          sx,sy,sw,sh,
+          left-camX,top-camY,right-left,bottom-top
+        );
+        ctx.restore();
+      }
     }else{
       const pattern=BEACH_SAND_TEXTURE_READY&&BEACH_SAND_TEXTURE_CANVAS
         ? (BEACH_SAND_PATTERN_CONTEXT===ctx&&BEACH_SAND_PATTERN
