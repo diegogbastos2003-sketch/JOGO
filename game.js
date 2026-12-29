@@ -1796,15 +1796,23 @@ function cropPermanentUpgradeIconSheet(image) {
   const BEACH_SCALE = 1.15;
   const BEACH = { rx: BEACH_BASE.rx * BEACH_SCALE, ry: BEACH_BASE.ry * BEACH_SCALE };
 
-  // A areia da Praia do Sossego usa uma textura quadrada repetível, independente do tamanho do mapa.
-  // Arquivo de arte esperado: assets/beach-sand-tile.png (tile seamless, sem conchas ou objetos).
+  // A areia é montada com três tiles seamless combinados; a faixa molhada usa arte própria.
+  // Todos os arquivos são quadrados, repetíveis e independentes da dimensão do mapa.
   const BEACH_SAND_TILE_SIZE = 768;
-  const BEACH_SAND_TILE_URL = "./assets/beach-sand-tile.png?v=20261229-seamless-sand-v1";
+  const BEACH_SAND_TILE_FILES = [
+    "./assets/beach-sand-tile.png?v=20261229-sand-base-v2",
+    "./assets/beach-sand-tile-variation-a.png?v=20261229-sand-a-v1",
+    "./assets/beach-sand-tile-variation-b.png?v=20261229-sand-b-v1"
+  ];
+  const BEACH_WET_SAND_TILE_FILE = "./assets/beach-wet-sand-tile.png?v=20261229-wet-sand-v1";
   let BEACH_SAND_TEXTURE_CANVAS = null;
   let BEACH_SAND_TEXTURE_READY = false;
   let BEACH_SAND_TEXTURE_REQUESTED = false;
   let BEACH_SAND_PATTERN = null;
   let BEACH_SAND_PATTERN_CONTEXT = null;
+  let BEACH_WET_SAND_TEXTURE_CANVAS = null;
+  let BEACH_WET_SAND_PATTERN = null;
+  let BEACH_WET_SAND_PATTERN_CONTEXT = null;
 
   function createBeachSandFallbackTile(){
     const size=BEACH_SAND_TILE_SIZE;
@@ -1817,12 +1825,9 @@ function cropPermanentUpgradeIconSheet(image) {
     for(let y=0;y<size;y++){
       for(let x=0;x<size;x++){
         const offset=(y*size+x)*4;
-        const broad=
-          Math.sin((x/size)*Math.PI*6)*1.5+
-          Math.cos((y/size)*Math.PI*8)*1.35+
-          Math.sin(((x+y)/size)*Math.PI*4)*.9;
+        const broad=Math.sin((x/size)*Math.PI*6)*1.1+Math.cos((y/size)*Math.PI*8)*.95;
         const random=Math.sin((x+1)*127.1+(y+1)*311.7)*43758.5453123;
-        const fine=(random-Math.floor(random)-.5)*3.2;
+        const fine=(random-Math.floor(random)-.5)*2.4;
         const tone=Math.round(broad+fine);
         pixels.data[offset]=235+tone;
         pixels.data[offset+1]=204+tone;
@@ -1841,39 +1846,75 @@ function cropPermanentUpgradeIconSheet(image) {
     BEACH_SAND_PATTERN=null;
     BEACH_SAND_PATTERN_CONTEXT=null;
   }
-
-  // Um fallback procedural muito discreto evita que a praia fique sem chão
-  // enquanto a nova arte ainda não foi enviada para assets/.
   setBeachSandTile(createBeachSandFallbackTile());
 
-  const BEACH_SAND_TEXTURE_IMAGE = new Image();
-  BEACH_SAND_TEXTURE_IMAGE.decoding = "async";
-  BEACH_SAND_TEXTURE_IMAGE.onload = function(){
-    const width=BEACH_SAND_TEXTURE_IMAGE.naturalWidth||0;
-    const height=BEACH_SAND_TEXTURE_IMAGE.naturalHeight||0;
-    const ratio=width/Math.max(1,height);
-    if(width<512||height<512||Math.abs(ratio-1)>.01){
-      console.warn("A textura repetível da areia precisa ser quadrada e ter pelo menos 512 × 512 px.");
-      return;
-    }
+  const BEACH_SAND_TILE_IMAGES = BEACH_SAND_TILE_FILES.map(function(){return new Image();});
+  const BEACH_SAND_TILE_LOADED = [false,false,false];
+  const BEACH_WET_SAND_IMAGE = new Image();
+  BEACH_SAND_TILE_IMAGES.forEach(function(image,index){
+    image.decoding="async";
+    image.onload=function(){
+      const width=image.naturalWidth||0,height=image.naturalHeight||0;
+      if(width<512||height<512||Math.abs(width/Math.max(1,height)-1)>.01){
+        console.warn("Cada tile de areia precisa ser quadrado e ter pelo menos 512 × 512 px.");
+        return;
+      }
+      BEACH_SAND_TILE_LOADED[index]=true;
+      rebuildBeachSandComposite();
+    };
+    image.onerror=function(){console.info("Tile de areia opcional ainda não encontrado:",BEACH_SAND_TILE_FILES[index]);};
+  });
+
+  function rebuildBeachSandComposite(){
+    const available=BEACH_SAND_TILE_IMAGES.filter(function(image,index){return BEACH_SAND_TILE_LOADED[index];});
+    if(!available.length)return;
     const tile=document.createElement("canvas");
     tile.width=BEACH_SAND_TILE_SIZE;
     tile.height=BEACH_SAND_TILE_SIZE;
-    const tileContext=tile.getContext("2d");
-    if(!tileContext)return;
-    tileContext.imageSmoothingEnabled=true;
-    if("imageSmoothingQuality" in tileContext)tileContext.imageSmoothingQuality="high";
-    tileContext.drawImage(BEACH_SAND_TEXTURE_IMAGE,0,0,width,height,0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
+    const c=tile.getContext("2d");
+    if(!c)return;
+    c.imageSmoothingEnabled=true;
+    if("imageSmoothingQuality" in c)c.imageSmoothingQuality="high";
+    // A primeira imagem é a base; as demais entram com baixa opacidade para
+    // quebrar a repetição sem criar manchas, emendas ou mudança brusca de cor.
+    c.drawImage(available[0],0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
+    if(available.length>1){
+      c.globalAlpha=.16;
+      c.drawImage(available[1],0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
+    }
+    if(available.length>2){
+      c.globalAlpha=.11;
+      c.drawImage(available[2],0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
+    }
+    c.globalAlpha=1;
     setBeachSandTile(tile);
+  }
+
+  BEACH_WET_SAND_IMAGE.decoding="async";
+  BEACH_WET_SAND_IMAGE.onload=function(){
+    const width=BEACH_WET_SAND_IMAGE.naturalWidth||0,height=BEACH_WET_SAND_IMAGE.naturalHeight||0;
+    if(width<512||height<512||Math.abs(width/Math.max(1,height)-1)>.01){
+      console.warn("O tile de areia molhada precisa ser quadrado e ter pelo menos 512 × 512 px.");
+      return;
+    }
+    const tile=document.createElement("canvas");
+    tile.width=BEACH_SAND_TILE_SIZE;tile.height=BEACH_SAND_TILE_SIZE;
+    const c=tile.getContext("2d");
+    if(!c)return;
+    c.imageSmoothingEnabled=true;
+    if("imageSmoothingQuality" in c)c.imageSmoothingQuality="high";
+    c.drawImage(BEACH_WET_SAND_IMAGE,0,0,width,height,0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
+    BEACH_WET_SAND_TEXTURE_CANVAS=tile;
+    BEACH_WET_SAND_PATTERN=null;
+    BEACH_WET_SAND_PATTERN_CONTEXT=null;
   };
-  BEACH_SAND_TEXTURE_IMAGE.onerror = function(){
-    console.info("Textura assets/beach-sand-tile.png ainda não encontrada; usando areia procedural temporária.");
-  };
+  BEACH_WET_SAND_IMAGE.onerror=function(){console.info("Tile de areia molhada ainda não enviado; usando acabamento procedural.");};
 
   function loadBeachSandTexture(){
     if(BEACH_SAND_TEXTURE_REQUESTED)return;
     BEACH_SAND_TEXTURE_REQUESTED=true;
-    BEACH_SAND_TEXTURE_IMAGE.src=BEACH_SAND_TILE_URL;
+    BEACH_SAND_TILE_IMAGES.forEach(function(image,index){image.src=BEACH_SAND_TILE_FILES[index];});
+    BEACH_WET_SAND_IMAGE.src=BEACH_WET_SAND_TILE_FILE;
   }
   function loadBeachArenaAssets(){
     loadBeachAtlas();
@@ -5827,14 +5868,29 @@ function updateSkills(dt) {
     traceBeachPixelIsland(ctx,-camX,-camY,1.055);
     ctx.clip();
 
-    // A areia molhada reaproveita o terreno já desenhado abaixo.
-    // Não redesenha a imagem gigante: aplica somente uma película de umidade.
-    ctx.globalCompositeOperation="multiply";
-    ctx.globalAlpha=.13;
-    ctx.fillStyle="#c5ad8d";
-    ctx.fillRect(0,0,game.width,game.height);
-    ctx.globalCompositeOperation="source-over";
-    ctx.globalAlpha=1;
+    // O tile molhado é independente, repetido nas coordenadas do mundo e
+    // limitado à faixa costeira. Sem imagem gigante esticada sobre o mapa.
+    if(BEACH_WET_SAND_TEXTURE_CANVAS){
+      if(BEACH_WET_SAND_PATTERN_CONTEXT!==ctx||!BEACH_WET_SAND_PATTERN){
+        BEACH_WET_SAND_PATTERN=ctx.createPattern(BEACH_WET_SAND_TEXTURE_CANVAS,"repeat");
+        BEACH_WET_SAND_PATTERN_CONTEXT=ctx;
+      }
+      if(BEACH_WET_SAND_PATTERN){
+        ctx.save();
+        ctx.translate(-camX,-camY);
+        ctx.globalAlpha=.78;
+        ctx.fillStyle=BEACH_WET_SAND_PATTERN;
+        ctx.fillRect(camX,camY,game.width,game.height);
+        ctx.restore();
+      }
+    }else{
+      ctx.globalCompositeOperation="multiply";
+      ctx.globalAlpha=.13;
+      ctx.fillStyle="#c5ad8d";
+      ctx.fillRect(0,0,game.width,game.height);
+      ctx.globalCompositeOperation="source-over";
+      ctx.globalAlpha=1;
+    }
 
     // A umidade se dissipa suavemente até a areia seca, sem anéis castanhos.
     const wetTransition=[
