@@ -2635,7 +2635,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     image.src="./home-screen.webp.jpeg";
   }
 
-  function renderPrep(){preloadAttackIconSheet();preloadSpecialIconSheet();const oldDock=document.querySelector(".prep-start-dock");if(oldDock)oldDock.remove();const attacks=save.unlockedAttacks.map(function(id){const item=attackDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small class="loadout-meta-empty" aria-hidden="true">&nbsp;</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=save.unlockedSpecials.map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small>'+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p></p></div><div class="prep-heading-actions"><button type="button" class="wardrobe-entry-button" data-action="open-wearable-screen">♥ EQUIPAR PERSONAGEM</button></div></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><div><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><div><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment prep-start-dock"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button type="button" class="prep-test-mode-toggle '+(save.testMode?'is-on':'')+'" data-action="toggle-test-mode" aria-pressed="'+(save.testMode?'true':'false')+'"><strong>MODO TESTE · '+(save.testMode?'ATIVADO':'DESATIVADO')+'</strong><small>'+(save.testMode?'Infinito: moedas, itens e mapas liberados.':'Ative para testar sem limites; desligue para voltar à progressão normal.')+'</small></button><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';renderMapPrep();const startDock=mainView.querySelector(".prep-start-dock");if(startDock)document.body.appendChild(startDock);}
+  function renderPrep(){preloadAttackIconSheet();preloadSpecialIconSheet();const oldDock=document.querySelector(".prep-start-dock");if(oldDock)oldDock.remove();const attacks=sortCatalogIdsByPrice(save.unlockedAttacks,attackDefs).map(function(id){const item=attackDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small class="loadout-meta-empty" aria-hidden="true">&nbsp;</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=sortCatalogIdsByPrice(save.unlockedSpecials,specialDefs).map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small>'+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p></p></div><div class="prep-heading-actions"><button type="button" class="wardrobe-entry-button" data-action="open-wearable-screen">♥ EQUIPAR PERSONAGEM</button></div></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><div><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><div><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment prep-start-dock"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button type="button" class="prep-test-mode-toggle '+(save.testMode?'is-on':'')+'" data-action="toggle-test-mode" aria-pressed="'+(save.testMode?'true':'false')+'"><strong>MODO TESTE · '+(save.testMode?'ATIVADO':'DESATIVADO')+'</strong><small>'+(save.testMode?'Infinito: moedas, itens e mapas liberados.':'Ative para testar sem limites; desligue para voltar à progressão normal.')+'</small></button><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';renderMapPrep();const startDock=mainView.querySelector(".prep-start-dock");if(startDock)document.body.appendChild(startDock);}
 
 
   function renderMapPrep(){
@@ -2667,10 +2667,18 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   }
 
 
+  function sortCatalogIdsByPrice(ids,definitions){
+    return ids.slice().sort(function(a,b){
+      const priceA=definitions[a]&&Number.isFinite(Number(definitions[a].price))?Number(definitions[a].price):0;
+      const priceB=definitions[b]&&Number.isFinite(Number(definitions[b].price))?Number(definitions[b].price):0;
+      return priceA-priceB;
+    });
+  }
+
   const shopItems = {
-    attacks: ["pingpong", "zoltraak", "water", "clones", "hairShotgun", "cuteGaze", "paintOrbit"],
-    specials: ["bench", "barbie", "fiat500", "letisla", "badu", "pasta", "ciciSkates", "invisibility"],
-    monsters: ["snake", "soap", "milk", "mathematician", "fart", "mosquito", "uber", "migraine", "astigmatismo", "professor"],
+    attacks: sortCatalogIdsByPrice(["pingpong", "zoltraak", "water", "clones", "hairShotgun", "cuteGaze", "paintOrbit"],attackDefs),
+    specials: sortCatalogIdsByPrice(["bench", "barbie", "fiat500", "letisla", "badu", "pasta", "ciciSkates", "invisibility"],specialDefs),
+    monsters: sortCatalogIdsByPrice(["snake", "soap", "milk", "mathematician", "fart", "mosquito", "uber", "migraine", "astigmatismo", "professor"],monsterShopDefs),
     upgrades: ["hp", "speed", "damage", "magnet", "xp"]
   };
 
@@ -2800,12 +2808,12 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       return found?catalogCard("wearables","wearable-"+item.id,"",item.name,item.description,item.rarity.toUpperCase(),false,renderItemIcon(item.id,true),item.rarity):
         catalogCard("wearables","unknown-wearable-"+item.id,"?","???","Encontre este item durante uma partida.","NÃO DESCOBERTO",true,null,"Comum");
     }).join("");
-    const attacks=Object.keys(attackDefs).map(function(id){
+    const attacks=sortCatalogIdsByPrice(Object.keys(attackDefs),attackDefs).map(function(id){
       const item=attackDefs[id],owned=save.unlockedAttacks.includes(id);
       return owned?catalogCard("attacks","attack-"+id,"",item.name,item.desc,"DESBLOQUEADO",false,renderItemIcon(id,true),item.rarity||"Comum"):
         catalogCard("attacks","unknown-attack-"+id,"?","???","Desbloqueie este ataque na loja.","NÃO DESCOBERTO",true,null,"Comum");
     }).join("");
-    const specials=Object.keys(specialDefs).map(function(id){
+    const specials=sortCatalogIdsByPrice(Object.keys(specialDefs),specialDefs).map(function(id){
       const item=specialDefs[id],owned=save.unlockedSpecials.includes(id);
       return owned?catalogCard("specials","special-"+id,"",item.name,item.desc,"DESBLOQUEADO",false,renderItemIcon(id,true),item.rarity||"Comum"):
         catalogCard("specials","unknown-special-"+id,"?","???","Desbloqueie este poder na loja.","NÃO DESCOBERTO",true,null,"Comum");
@@ -2842,7 +2850,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       claustrophobiaBoss:"Chefe que fecha progressivamente a arena, reduzindo o espaço seguro.",
       ignoradorBoss:"Chefe conhecido como O Ignorador."
     };
-    const monsters=monsterIds.map(function(id){
+    const monsters=sortCatalogIdsByPrice(monsterIds,monsterShopDefs).map(function(id){
       const item=enemyDefs[id];if(!item)return "";
       const discovered=save.encounteredMonsters.includes(id);
       if(!discovered)return catalogCard("monsters","unknown-monster-"+id,"?","???","Encontre este monstro visualmente em uma partida para revelar seu registro.","NÃO DESCOBERTO",true,null,"Comum");
