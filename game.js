@@ -3505,17 +3505,24 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   function onKeyDown(event) {
     if (!game || screen !== "game") return;
     const key = event.key.toLowerCase();
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
+    const isSpace = event.code === "Space" || key === " " || key === "spacebar";
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key) || isSpace) event.preventDefault();
     const wasDown = !!game.keys[key];
     game.keys[key] = true;
-    if ((key === " " || key === "spacebar") && !wasDown) game.keyboardFire = true;
+    if (isSpace && !wasDown) {
+      // O espaço ativa o especial uma única vez por pressionamento.
+      // Também mantém o disparo manual dos ataques que usam essa entrada.
+      game.keyboardFire = true;
+      useSpecial();
+    }
     if (key === "p" || key === "escape") pauseGame();
   }
   function onKeyUp(event) {
     if (!game) return;
     const key = event.key.toLowerCase();
+    const isSpace = event.code === "Space" || key === " " || key === "spacebar";
     game.keys[key] = false;
-    if (key === " " || key === "spacebar") game.keyboardFire = false;
+    if (isSpace) game.keyboardFire = false;
   }
 
   function pauseGame() {
@@ -5248,7 +5255,7 @@ function updateSkills(dt) {
         }
       }
     }
-    if(specialStatus&&specialButton){const remaining=Math.max(0,game.specialReadyAt-game.elapsed);specialButton.disabled=remaining>0;specialStatus.textContent=remaining>0?"Recarrega em "+Math.ceil(remaining)+"s":"DISPONÍVEL";}
+    if(specialStatus&&specialButton){const remaining=Math.max(0,game.specialReadyAt-game.elapsed);specialButton.disabled=remaining>0;specialStatus.textContent=remaining>0?"Recarrega em "+Math.ceil(remaining)+"s · ESPAÇO":"DISPONÍVEL · ESPAÇO";}
   }
 
 
