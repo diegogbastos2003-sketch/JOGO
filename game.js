@@ -1078,6 +1078,13 @@
       visual={key:"actions",row:7,fps:5.5,loop:true};
       visualElapsed=now;
     }
+    if(!visual&&!isDamage&&!isVictory&&!p.walking&&(game.skills.ansiedade||0)>0){
+      visual={key:"actions",row:10,fps:5.5,loop:true};
+      visualElapsed=now;
+    }else if(!visual&&!isDamage&&!isVictory&&!p.walking&&(game.skills.tears||0)>0){
+      visual={key:"actions",row:9,fps:5.5,loop:true};
+      visualElapsed=now;
+    }
     if(!visual&&!isDamage&&!isVictory&&p.walking&&(game.skills.skateboard||0)>0){
       visual={key:"actions",row:1,fps:12,loop:true};
       visualElapsed=p.walkTime/12.5;
