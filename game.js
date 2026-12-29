@@ -1351,17 +1351,19 @@
         cropWearableIconSheet(image);
         fillWearableIconNodes();
       } catch (error) {
+        wearableIconSheetRequested = false;
         console.warn("Não foi possível fatiar a grade 7×4 dos itens vestíveis.", error);
       }
     };
     image.onerror = function() {
+      wearableIconSheetRequested = false;
       console.warn("Não foi possível carregar a grade de ícones dos itens vestíveis:", WEARABLE_ICON_SHEET);
     };
     image.src = WEARABLE_ICON_SHEET + "?v=20261223-wearable-icons-v1";
   }
 
 
-  function cropPermanentUpgradeIconSheet(image) {
+function cropPermanentUpgradeIconSheet(image) {
     const width = image.naturalWidth || image.width;
     const height = image.naturalHeight || image.height;
     if (!width || !height || Math.abs(width / height - 1) > 0.001) {
@@ -2355,6 +2357,9 @@
     if(!game||!item)return;
     const alreadyOwned=(save.discoveredWearables||[]).includes(item.id);
     rememberWearable(item.id);
+    // Garante que a grade dos equipamentos esteja carregada também em partidas
+    // iniciadas sem abrir a tela de seleção de vestíveis.
+    preloadWearableIconSheet();
     const host=document.querySelector(".canvas-wrap");
     if(!host)return;
     const previous=host.querySelector(".wearable-drop-notice");
@@ -2367,6 +2372,9 @@
     notice.setAttribute("role","status");
     notice.innerHTML='<div class="wearable-drop-notice-top"><span>RECOMPENSA DO CHEFE</span><b>'+(alreadyOwned?"REPETIDO":"ITEM DESCOBERTO")+'</b></div><div class="wearable-drop-notice-main"><div class="wearable-drop-notice-art">'+renderItemIcon(item.id)+'</div><div class="wearable-drop-notice-copy"><small>'+escapeHtml(item.rarity.toUpperCase())+' · '+escapeHtml(wearableSlotLabels[item.slot]||"EQUIPAMENTO")+'</small><strong>'+escapeHtml(item.name)+'</strong><span>'+escapeHtml(item.description||"Novo equipamento descoberto.")+'</span></div></div><div class="wearable-drop-notice-foot">'+(alreadyOwned?"Você já possui este item. Ele foi registrado novamente na coleção.":"Item desbloqueado e adicionado à coleção. Equipe-o antes da próxima partida.")+'</div>';
     host.appendChild(notice);
+    // Se os sprites já estavam prontos, preenche agora; se ainda estiverem
+    // carregando, o onload de preloadWearableIconSheet fará o preenchimento.
+    fillWearableIconNodes();
     window.requestAnimationFrame(function(){notice.classList.add("is-visible");});
     notice._removeTimer=window.setTimeout(function(){
       notice.classList.remove("is-visible");
