@@ -1800,11 +1800,11 @@ function cropPermanentUpgradeIconSheet(image) {
   // Todos os arquivos são quadrados, repetíveis e independentes da dimensão do mapa.
   const BEACH_SAND_TILE_SIZE = 768;
   const BEACH_SAND_TILE_FILES = [
-    "./assets/beach-sand-tile.png?v=20261229-sand-base-v2",
-    "./assets/beach-sand-tile-variation-a.png?v=20261229-sand-a-v1",
-    "./assets/beach-sand-tile-variation-b.png?v=20261229-sand-b-v1"
+    "./assets/Gemini_Generated_Image_97cb1d800f505708.jpeg?v=20261229-sand-base-jpeg-v1",
+    "./assets/Gemini_Generated_Image_97cb1d800f505708%20(1).jpeg?v=20261229-sand-variation-a-jpeg-v1",
+    "./assets/Gemini_Generated_Image_97cb1d800f505708%20(2).jpeg?v=20261229-sand-variation-b-jpeg-v1"
   ];
-  const BEACH_WET_SAND_TILE_FILE = "./assets/beach-wet-sand-tile.png?v=20261229-wet-sand-v1";
+  const BEACH_WET_SAND_TILE_FILE = "./assets/Gemini_Generated_Image_97cb1d800f505708%20(3).jpeg?v=20261229-wet-sand-jpeg-v1";
   let BEACH_SAND_TEXTURE_CANVAS = null;
   let BEACH_SAND_TEXTURE_READY = false;
   let BEACH_SAND_TEXTURE_REQUESTED = false;
