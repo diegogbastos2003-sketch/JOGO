@@ -4403,7 +4403,7 @@ function updateSkills(dt) {
         }
       });
       burst(x,y,"#ffdf77",16+level*2);
-      game.nextSunflower=game.elapsed+Math.max(1,2.7-(level-1)*.425);
+      game.nextSunflower=game.elapsed+Math.max(1,2.7-(level-1)*.425)*1.25;
     }
     if ((game.skills.lily || 0) && game.elapsed >= (game.nextLily || 0)) {
       const level = game.skills.lily;
@@ -4612,7 +4612,7 @@ function updateSkills(dt) {
       game.nextEarlyPack=t+(t<180?18:12);
     }
   }
-  const MAX_ACTIVE_PROFESSORS=3;
+  const MAX_ACTIVE_PROFESSORS=7;
   function spawnEnemy(typeOverride) {
     const activeProfessorCount=game.enemies.reduce(function(total,enemy){
       return total+(!enemy.dead&&enemy.type==="professor"?1:0);
