@@ -1038,12 +1038,12 @@
     ctx.scale(flip?-1:1,1);
 
     // A folha tem células de 80×107; a âncora da sola fica sempre em y=0.
-    const destination={x:-43,y:-102.63,width:86,height:112};
+    const destination={x:-38.7,y:-92.367,width:77.4,height:100.8};
     const drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination);
     if(!drewSprite&&letilcaHeroArtwork){
       // Fallback apenas para falha de rede: mantém a arte aprovada, sem boneco genérico.
       const ratio=letilcaHeroArtwork.naturalWidth/letilcaHeroArtwork.naturalHeight;
-      const height=92,width=height*ratio;
+      const height=82.8,width=height*ratio;
       ctx.drawImage(letilcaHeroArtwork,-width/2,-height,width,height);
     }
     if(isVictory){
@@ -3413,7 +3413,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapEnemyHp:mapEnemyHpMultiplier(save.selectedMapId||"beach"),mapEnemyDamage:mapEnemyDamageMultiplier(save.selectedMapId||"beach"),mapEnemySpawn:mapEnemySpawnMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
       lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMonsterSpeechAt:4+Math.random()*3, monsterSpeech:null, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, bossCount: 0, bossesDefeated: 0, carPass: null,
-      player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
+      player: { x: 0, y: 0, r: 19.55, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
       equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:2.4,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
       shotTimer: 0, autoTimer: 0, specialReadyAt: 0, specialActive: null, specialCooldownReduction: 0, specialLastUsedAt: null,
