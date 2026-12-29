@@ -756,7 +756,7 @@
   const LETILCA_HERO_ARTWORK_URL = "./assets/letilca-hero-character.webp?v=20261229-hero-alpha-cutout-v1";
   const LETILCA_SPRITE_SHEET_URL = "./assets/letilca-spritesheet.png?v=20261229-actual-animation-frames-v2";
   const LETILCA_SPRITE_GRID = Object.freeze({
-    frameWidth:80,frameHeight:107,columns:7,rows:5,
+    sourceFrameWidth:80,sourceFrameHeight:107,framePadding:4,frameWidth:88,frameHeight:115,columns:7,rows:5,
     animations:Object.freeze({
       idle:Object.freeze({row:0,frames:6,fps:6,loop:true}),
       walk:Object.freeze({row:1,frames:7,fps:10,loop:true}),
@@ -902,20 +902,60 @@
     processed.src=LETILCA_HERO_ARTWORK_URL;
   }
 
-  // Spritesheet real em grade 7×5: células 80×107 px após recorte e redução,
-  // com os pés alinhados na mesma âncora inferior em todas as poses.
+  // Cada quadro recebe uma margem transparente com extensão de 4 px nas bordas.
+  // Isso evita que capas e mãos encostadas no limite da célula pareçam serradas.
+  function padLetilcaSpriteSheet(sourceSheet){
+    const sourceWidth=LETILCA_SPRITE_GRID.sourceFrameWidth;
+    const sourceHeight=LETILCA_SPRITE_GRID.sourceFrameHeight;
+    const padding=LETILCA_SPRITE_GRID.framePadding;
+    const frameWidth=LETILCA_SPRITE_GRID.frameWidth;
+    const frameHeight=LETILCA_SPRITE_GRID.frameHeight;
+    const sourceCanvas=document.createElement("canvas");
+    sourceCanvas.width=sourceWidth;sourceCanvas.height=sourceHeight;
+    const sourceContext=sourceCanvas.getContext("2d",{willReadFrequently:true});
+    const output=document.createElement("canvas");
+    output.width=frameWidth*LETILCA_SPRITE_GRID.columns;
+    output.height=frameHeight*LETILCA_SPRITE_GRID.rows;
+    const outputContext=output.getContext("2d");
+    if(!sourceContext||!outputContext)throw new Error("Não foi possível preparar as margens dos sprites.");
+    for(let row=0;row<LETILCA_SPRITE_GRID.rows;row++){
+      for(let column=0;column<LETILCA_SPRITE_GRID.columns;column++){
+        sourceContext.clearRect(0,0,sourceWidth,sourceHeight);
+        sourceContext.drawImage(sourceSheet,column*sourceWidth,row*sourceHeight,sourceWidth,sourceHeight,0,0,sourceWidth,sourceHeight);
+        const source=sourceContext.getImageData(0,0,sourceWidth,sourceHeight).data;
+        const padded=outputContext.createImageData(frameWidth,frameHeight);
+        for(let y=-padding;y<sourceHeight+padding;y++){
+          const sy=Math.max(0,Math.min(sourceHeight-1,y));
+          for(let x=-padding;x<sourceWidth+padding;x++){
+            const sx=Math.max(0,Math.min(sourceWidth-1,x));
+            const sourceOffset=(sy*sourceWidth+sx)*4;
+            const targetOffset=((y+padding)*frameWidth+(x+padding))*4;
+            padded.data[targetOffset]=source[sourceOffset];
+            padded.data[targetOffset+1]=source[sourceOffset+1];
+            padded.data[targetOffset+2]=source[sourceOffset+2];
+            padded.data[targetOffset+3]=source[sourceOffset+3];
+          }
+        }
+        outputContext.putImageData(padded,column*frameWidth,row*frameHeight);
+      }
+    }
+    return output;
+  }
+
+  // Spritesheet real em grade 7×5; os quadros ganham uma pequena margem externa
+  // sem alterar a escala visual original nem a âncora inferior dos pés.
   function loadLetilcaSpriteSheet(url){
     return new Promise(function(resolve,reject){
       const sheet=new Image();
       sheet.decoding="async";
       sheet.onload=function(){
-        const expectedWidth=LETILCA_SPRITE_GRID.frameWidth*LETILCA_SPRITE_GRID.columns;
-        const expectedHeight=LETILCA_SPRITE_GRID.frameHeight*LETILCA_SPRITE_GRID.rows;
+        const expectedWidth=LETILCA_SPRITE_GRID.sourceFrameWidth*LETILCA_SPRITE_GRID.columns;
+        const expectedHeight=LETILCA_SPRITE_GRID.sourceFrameHeight*LETILCA_SPRITE_GRID.rows;
         if(sheet.naturalWidth!==expectedWidth||sheet.naturalHeight!==expectedHeight){
           reject(new Error("Spritesheet inválida. Esperado "+expectedWidth+"×"+expectedHeight+" px; recebido "+sheet.naturalWidth+"×"+sheet.naturalHeight+" px."));
           return;
         }
-        letilcaSpriteSheetImage=sheet;
+        letilcaSpriteSheetImage=padLetilcaSpriteSheet(sheet);
         renderWearableCharacterPreview();
         if(game&&game.ctx)drawGame();
         resolve(sheet);
@@ -997,7 +1037,7 @@
     ctx.scale(flip?-1:1,1);
 
     // A folha tem células de 80×107; a âncora da sola fica sempre em y=0.
-    const destination={x:-39,y:-98.72,width:78,height:104};
+    const destination={x:-43,y:-102.63,width:86,height:112};
     const drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination);
     if(!drewSprite&&letilcaHeroArtwork){
       // Fallback apenas para falha de rede: mantém a arte aprovada, sem boneco genérico.
@@ -2333,9 +2373,20 @@
       window.setTimeout(function(){notice.remove();},240);
     },3600);
   }
+  function getDayNightCycleDurations(cycleIndex){
+    const sample=function(seed){const value=Math.sin((cycleIndex+1)*seed)*43758.5453;return value-Math.floor(value);};
+    return {day:390+sample(12.9898)*60,night:108+sample(78.233)*24};
+  }
   function environmentForTime(elapsed){
-    const phase=elapsed%540,night=phase>=420,mapId=game&&game.mapId||save.selectedMapId||"beach";
-    return {hot:mapId==="beach"&&!night,night:night,cold:mapId==="snow",phase:phase};
+    let remaining=Math.max(0,Number(elapsed)||0),cycle=0,durations=getDayNightCycleDurations(0);
+    let cycleDuration=durations.day+durations.night;
+    while(remaining>=cycleDuration&&cycle<10000){
+      remaining-=cycleDuration;cycle++;
+      durations=getDayNightCycleDurations(cycle);
+      cycleDuration=durations.day+durations.night;
+    }
+    const night=remaining>=durations.day,mapId=game&&game.mapId||save.selectedMapId||"beach";
+    return {hot:mapId==="beach"&&!night,night:night,cold:mapId==="snow",phase:remaining,dayDuration:durations.day,nightDuration:durations.night,cycleDuration:cycleDuration,cycleIndex:cycle};
   }
   function environmentStatusLabel(){
     if(!game||!game.environment)return "CLIMA AMENO";
@@ -2347,11 +2398,11 @@
     }
     if(game.environment.night){
       const coat=hasWearable("diego-coat")?" · CASACO":"";
-      return "NOITE"+coat+" · DIA EM "+formatTime(Math.max(0,540-phase));
+      return "NOITE"+coat+" · DIA EM "+formatTime(Math.max(0,(game.environment.cycleDuration||540)-phase));
     }
     const map=getMapDef(game.mapId);
     const climate=game.mapId==="beach"?(hasWearable("bune-cap")?"CALOR ANULADO":"CALOR"):map.climate;
-    return climate+" · NOITE EM "+formatTime(Math.max(0,420-phase));
+    return climate+" · NOITE EM "+formatTime(Math.max(0,(game.environment.dayDuration||420)-phase));
   }
   function updateNightTransition(dt){
     if(!game)return;
@@ -2530,7 +2581,7 @@
     }else{
       detail='<div class="wardrobe-detail-empty"><span>?</span><strong>Nenhum item descoberto nesta categoria</strong><small>Encontre equipamentos durante as partidas para adicioná-los ao inventário.</small></div>';
     }
-    mainView.innerHTML='<section class="wardrobe-screen"><header class="wardrobe-hero"><div class="wardrobe-profile"><div class="wardrobe-profile-mark">L</div><div><strong>LETILÇA</strong><small>'+equippedCount+' / 4 ITENS EQUIPADOS</small></div></div><div class="wardrobe-title"><small>EQUIPAMENTOS</small><h1>EQUIPAR PERSONAGEM</h1><p>Escolha roupas, calçados, armas e acessórios para a jornada de Letilça.</p></div><div class="wardrobe-count"><strong>'+equippedCount+'/4</strong><small>SLOTS USADOS</small></div></header><div class="wardrobe-layout"><section class="wardrobe-panel wardrobe-character-panel"><header class="wardrobe-panel-heading"><span>♥</span><strong>PERSONAGEM &amp; VESTUÁRIO</strong><i>✦ ✧</i></header><div class="wardrobe-character-stage"><div class="wardrobe-character-halo"></div><canvas id="wardrobeCharacterCanvas" width="832" height="1240" aria-label="Prévia da personagem Letilça"></canvas>'+slotCards+'</div><div class="wardrobe-stats-panel"><header>ATRIBUTOS DO CONJUNTO</header><div class="wardrobe-stats-grid">'+stats+'</div></div></section><section class="wardrobe-panel wardrobe-inventory-panel"><header class="wardrobe-panel-heading"><span>♥</span><strong>INVENTÁRIO DE EQUIPAMENTOS</strong><i>✦ ✧</i></header><nav class="wardrobe-tabs" aria-label="Categorias de equipamentos">'+tabs+'</nav><div class="wardrobe-inventory-grid">'+(cards||'<div class="wardrobe-empty-inventory">Nenhum item cadastrado nesta categoria.</div>')+'</div><section class="wardrobe-detail-panel">'+detail+'</section></section></div><footer class="wardrobe-bottom-actions"><button type="button" class="wardrobe-back-button" data-action="cancel-wearable-loadout">◀ VOLTAR</button><span>As mudanças só serão salvas após a confirmação.</span><button type="button" class="wardrobe-confirm-button" data-action="confirm-wearable-loadout">CONFIRMAR <b>▶</b></button></footer></section>';
+    mainView.innerHTML='<section class="wardrobe-screen"><header class="wardrobe-hero"><div class="wardrobe-profile"><div class="wardrobe-profile-mark">L</div><div><strong>LETILÇA</strong><small>'+equippedCount+' / 4 ITENS EQUIPADOS</small></div></div><div class="wardrobe-title"><small>EQUIPAMENTOS</small><h1>EQUIPAR PERSONAGEM</h1><p>Escolha roupas, calçados, armas e acessórios para a jornada de Letilça.</p></div><div class="wardrobe-count"><strong>'+equippedCount+'/4</strong><small>SLOTS USADOS</small></div></header><div class="wardrobe-layout"><section class="wardrobe-panel wardrobe-character-panel"><header class="wardrobe-panel-heading"><span>♥</span><strong>PERSONAGEM &amp; VESTUÁRIO</strong><i>✦ ✧</i></header><div class="wardrobe-character-stage"><div class="wardrobe-character-halo"></div><canvas id="wardrobeCharacterCanvas" width="832" height="1240" aria-label="Prévia da personagem Letilça"></canvas>'+slotCards+'</div><div class="wardrobe-stats-panel"><header>ATRIBUTOS DO CONJUNTO</header><div class="wardrobe-stats-grid">'+stats+'</div></div></section><section class="wardrobe-panel wardrobe-inventory-panel"><header class="wardrobe-panel-heading"><span>♥</span><strong>INVENTÁRIO DE EQUIPAMENTOS</strong><i>✦ ✧</i></header><nav class="wardrobe-tabs" aria-label="Categorias de equipamentos">'+tabs+'</nav><div class="wardrobe-inventory-grid">'+(cards||'<div class="wardrobe-empty-inventory">Nenhum item cadastrado nesta categoria.</div>')+'</div><section class="wardrobe-detail-panel">'+detail+'</section></section></div><footer class="wardrobe-bottom-actions"><button type="button" class="wardrobe-back-button" data-action="cancel-wearable-loadout">◀ VOLTAR À PREPARAÇÃO</button><span>Equipamentos salvos automaticamente ao clicar em EQUIPAR.</span></footer></section>';
     renderWearableCharacterPreview();
   }
 
@@ -3554,7 +3605,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     ];
     const instant=[
       {id:"chilique",type:"instant",name:"Chilique",icon:"",desc:"Elimina todos os monstros presentes no mapa.",rarity:"Épica",color:"#e99aa6"},
-      {id:"fortune",type:"instant",name:"Sorte ou Azar",icon:"",desc:"50% de chance de ganhar +30% de dano ou perder 15% de velocidade.",rarity:"Épica",color:"#a8c98b"}
+      {id:"fortune",type:"instant",name:"Sorte ou Azar",icon:"",desc:"50% de chance de ganhar +30% de dano ou perder 10% de velocidade.",rarity:"Épica",color:"#a8c98b"}
     ];
     if(game.player.hp<game.player.maxHp)instant.push({id:"medkit",type:"instant",name:"Kit Médico",icon:"",desc:"Recupera até 85 pontos de vida.",rarity:"Comum",color:"#ef9c9c"});
     const copy=skills.concat(stats,instant);
@@ -3642,8 +3693,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
           game.stats.damage *= 1.3;
           game.fortuneOutcome = "luck"; toast("SORTE! +30% DE DANO ATÉ O FIM DA PARTIDA.", 4600);
         } else {
-          game.stats.move *= 0.85;
-          game.fortuneOutcome = "badLuck"; toast("AZAR! -15% DE VELOCIDADE ATÉ O FIM DA PARTIDA.", 4600);
+          game.stats.move *= 0.90;
+          game.fortuneOutcome = "badLuck"; toast("AZAR! -10% DE VELOCIDADE ATÉ O FIM DA PARTIDA.", 4600);
         }
       }
       return;
@@ -5089,7 +5140,7 @@ function updateSkills(dt) {
         }else if(item.type==="heal"||item.type==="food"){
           const healed=Math.min(item.value,p.maxHp-p.hp);
           p.hp+=healed;
-          if(healed>0){burst(item.x,item.y,item.type==="food"?"#a8c77b":"#ef8798",item.type==="food"?6:12);if(item.type==="heal")toast("Vida +"+healed);}
+          if(healed>0){burst(item.x,item.y,item.type==="food"?"#a8c77b":"#ef8798",item.type==="food"?6:12);if(item.type==="heal"&&game.elapsed-(game.lastHealNoticeAt===undefined?-Infinity:game.lastHealNoticeAt)>=1.8){game.lastHealNoticeAt=game.elapsed;toast("+"+healed,850);}}
         }else{
           game.xp+=Math.round(item.value*mapXpRewardMultiplier(game.mapId));playXpSound();
           while(game.xp>=game.xpNext){game.xp-=game.xpNext;game.level+=1;game.player.levelUpStarted=game.elapsed;game.player.levelUpUntil=game.elapsed+.95;game.xpNextBase=Math.round((game.xpNextBase||32)*1.28+8);game.xpNext=Math.round(Math.round(game.xpNextBase*1.2)*.7225);queueChoice();}
@@ -5965,10 +6016,22 @@ function updateSkills(dt) {
 
       const groundPlane=p.groundPlane===true;
       const palmTree=p.spriteIndex===17;
+      const beachBalls=p.spriteIndex===15;
       const largeStructure=[0,1,2,3].includes(p.spriteIndex);
       const x=p.x-camX;
       const y=p.y-camY;
-      const width=p.drawW*(groundPlane ? 0.66 : palmTree ? 1.12 : largeStructure ? 1.02 : 0.88);
+      if(palmTree){
+        ctx.save();ctx.translate(x+p.drawW*.13,y+p.drawH*.42);ctx.rotate(-.34+(p.rot||0)*.18);
+        ctx.globalAlpha=.16;ctx.fillStyle="#49372e";
+        const shadowW=p.drawW*.78,shadowH=Math.max(7,p.drawH*.105);
+        ctx.beginPath();ctx.moveTo(-shadowW*.52,-shadowH*.12);ctx.lineTo(-shadowW*.36,-shadowH*.56);ctx.lineTo(shadowW*.23,-shadowH*.62);ctx.lineTo(shadowW*.52,-shadowH*.12);ctx.lineTo(shadowW*.38,shadowH*.48);ctx.lineTo(-shadowW*.31,shadowH*.48);ctx.closePath();ctx.fill();
+        ctx.globalAlpha=.22;ctx.beginPath();ctx.ellipse(-p.drawW*.06,0,p.drawW*.18,Math.max(3,p.drawH*.035),-.12,0,Math.PI*2);ctx.fill();ctx.restore();return;
+      }
+      if(beachBalls){
+        ctx.save();ctx.translate(x,y+p.drawH*.37);ctx.fillStyle="#49372e";ctx.globalAlpha=.24;
+        ctx.beginPath();ctx.ellipse(-p.drawW*.18,0,p.drawW*.20,Math.max(3,p.drawH*.075),0,0,Math.PI*2);ctx.ellipse(p.drawW*.18,1,p.drawW*.20,Math.max(3,p.drawH*.075),0,0,Math.PI*2);ctx.fill();ctx.restore();return;
+      }
+      const width=p.drawW*(groundPlane ? 0.66 : largeStructure ? 1.02 : 0.88);
       const height=Math.max(groundPlane?3:6,p.drawH*(groundPlane ? 0.12 : palmTree ? 0.28 : largeStructure ? 0.24 : 0.19));
       const offsetX=p.drawW*(groundPlane ? 0.015 : palmTree ? 0.19 : largeStructure ? 0.11 : 0.075);
       const offsetY=p.drawH*(groundPlane ? 0.045 : palmTree ? 0.22 : largeStructure ? 0.16 : 0.12);
@@ -6433,7 +6496,7 @@ function updateSkills(dt) {
     }else if(type==="onion"){ctx.scale(1.18,1.18);drawOnionEnemy(ctx,game.elapsed*1.5);}
     else if(type==="pickle"){ctx.scale(1.08,1.08);drawPickleEnemy(ctx,game.elapsed*1.4);}
     else if(type==="crowd"){
-      ctx.rotate(Math.atan2(p.facingY||1,p.facingX||0)+Math.PI/2);ctx.scale(1.18,1.18);
+      ctx.scale(1.18,1.18);
       drawCrowdEnemy(ctx,game.elapsed*7,game.disguise.variant||0);
     }else if(type==="snake"){ctx.scale(1.12,1.12);drawSnakeEnemy(ctx,game.elapsed*1.6);}
     else drawOnionEnemy(ctx,game.elapsed);
@@ -6798,7 +6861,7 @@ function updateSkills(dt) {
     if(enemy.type==="hand"){ctx.rotate(Math.atan2(game.player.y-enemy.y,game.player.x-enemy.x)+Math.PI/2);drawHandEnemy(ctx,enemy.phase);}
     else if(enemy.type==="onion")drawOnionEnemy(ctx,enemy.phase);
     else if(enemy.type==="pickle")drawPickleEnemy(ctx,enemy.phase);
-    else if(enemy.type==="crowd"){ctx.rotate(Math.atan2(game.player.y-enemy.y,game.player.x-enemy.x)+Math.PI/2);drawCrowdEnemy(ctx,enemy.phase,enemy.variant||0);}
+    else if(enemy.type==="crowd"){drawCrowdEnemy(ctx,enemy.phase,enemy.variant||0);}
     else if(enemy.type==="snake"){ctx.rotate(Math.atan2(game.player.y-enemy.y,game.player.x-enemy.x));drawSnakeEnemy(ctx,enemy.phase,enemy.mouthOpenUntil>game.elapsed||enemy.spitWindup>0);}
     else if(enemy.type==="soap"){ctx.fillStyle="#d9f5ef";ctx.strokeStyle="#6eabb0";ctx.lineWidth=2;ctx.shadowColor="#b7f4ef";ctx.shadowBlur=13;ctx.beginPath();ctx.roundRect(-18,-13,36,26,9);ctx.fill();ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-6,-4,5,0,Math.PI*2);ctx.arc(7,5,3,0,Math.PI*2);ctx.fill();ctx.fillStyle="#6a8990";ctx.font="bold 7px system-ui";ctx.textAlign="center";ctx.fillText("SOAP",0,3);}
     else if(enemy.type==="migraine"){ctx.fillStyle="#8070a6";ctx.strokeStyle="#40375d";ctx.lineWidth=2;ctx.shadowColor="#b49be1";ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(-20,-9);ctx.bezierCurveTo(-28,-30,14,-32,20,-10);ctx.quadraticCurveTo(28,12,5,22);ctx.quadraticCurveTo(-19,22,-20,-9);ctx.fill();ctx.stroke();ctx.strokeStyle="#ded1ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,enemy.r+6+Math.sin(game.elapsed*6)*3,-1.7,1.7);ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-6,-3,3,0,Math.PI*2);ctx.arc(7,-3,3,0,Math.PI*2);ctx.fill();}
@@ -7779,8 +7842,12 @@ function updateSkills(dt) {
     if(action==="equip-wearable-preview"){
       const item=getWearable(button.dataset.id);
       if(item&&canUseWearable(item)){
-        if(!wearableDraftSelection)wearableDraftSelection=getStartingWearables();
-        wearableDraftSelection[item.slot]=item.id;
+        const nextSelection=Object.assign({},getStartingWearables(),wearableDraftSelection||{});
+        nextSelection[item.slot]=item.id;
+        wearableDraftSelection=nextSelection;
+        save.selectedStartingWearables=Object.assign({},nextSelection);
+        save.selectedStartingWearableId=save.selectedStartingWearables.hand||defaults.selectedStartingWearableId;
+        persist();
         wearableSelectionId=item.id;
         renderWearablesScreen();
       }
@@ -7788,7 +7855,12 @@ function updateSkills(dt) {
     if(action==="remove-wearable-preview"){
       const slot=button.dataset.slot;
       if(slot in wearableSlotLabels&&wearableDraftSelection){
-        wearableDraftSelection[slot]=null;
+        const nextSelection=Object.assign({},getStartingWearables(),wearableDraftSelection);
+        nextSelection[slot]=null;
+        wearableDraftSelection=nextSelection;
+        save.selectedStartingWearables=Object.assign({},nextSelection);
+        save.selectedStartingWearableId=save.selectedStartingWearables.hand||defaults.selectedStartingWearableId;
+        persist();
         wearableSelectionId=null;
         renderWearablesScreen();
       }
