@@ -6949,7 +6949,7 @@ function updateSkills(dt) {
         if(Math.hypot(e.x-p.x,e.y-p.y)>Math.max(game.width,game.height)*1.7)e.dead=true;
       }else if(e.type==="professor"){
         e.attackTimer-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<230){const a=Math.atan2(e.y-p.y,e.x-p.x),auraFactor=calmSlowFactor(e);e.x+=Math.cos(a)*e.speed*.6*dt*baduFactor*auraFactor;e.y+=Math.sin(a)*e.speed*.6*dt*baduFactor*auraFactor;}
-        if(e.attackTimer<=0&&d<720){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=308;game.projectiles.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:e.damage,radius:12,color:"#e8dce7",type:"professorFail",life:2.7,fromEnemy:true,sourceEnemyType:e.type});e.attackTimer=2.4+Math.random()*.5;}
+        if(e.attackTimer<=0&&d<720){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=308;game.projectiles.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:e.damage*.85,radius:12,color:"#e8dce7",type:"professorFail",life:2.7,fromEnemy:true,sourceEnemyType:e.type});e.attackTimer=2.4+Math.random()*.5;}
       }
     });
     game.enemies.forEach(function(e){
