@@ -26,11 +26,16 @@
   ];
   const BEACH_ATLAS_IMAGE = new Image();
   let BEACH_ATLAS_READY = false;
+  let BEACH_ATLAS_REQUESTED = false;
   BEACH_ATLAS_IMAGE.onload = function(){
     BEACH_ATLAS_READY = BEACH_ATLAS_IMAGE.naturalWidth === 1152 && BEACH_ATLAS_IMAGE.naturalHeight === 864;
   };
   BEACH_ATLAS_IMAGE.onerror = function(){ BEACH_ATLAS_READY = false; };
-  BEACH_ATLAS_IMAGE.src = "./assets/beach-objects-atlas.png?v=20261228-atlas-original-v1";
+  function loadBeachAtlas() {
+    if (BEACH_ATLAS_REQUESTED) return;
+    BEACH_ATLAS_REQUESTED = true;
+    BEACH_ATLAS_IMAGE.src = "./assets/beach-objects-atlas.png?v=20261228-atlas-original-v1";
+  }
 
   // A interface usa sprites rasterizados em baixa resolução, na linguagem pixel-art da capa.
   function pixelateGlyph(host){
@@ -121,10 +126,12 @@
   const ATTACK_ICON_ORDER = ["taylor","pingpong","zoltraak","water","clones","hairShotgun","cuteGaze","paintOrbit"];
   const ATTACK_ICON_GRID_INDEX = [0,1,2,3,4,5,7,8];
   const attackIconSprites = Object.create(null);
+  let attackIconSheetRequested = false;
 
   const SPECIAL_ICON_SHEET = "./Gemini_Generated_Image_9f4afa0b9923100d.jpeg";
   const SPECIAL_ICON_ORDER = ["bench","barbie","fiat500","letisla","badu","pasta","ciciSkates","invisibility"];
   const specialIconSprites = Object.create(null);
+  let specialIconSheetRequested = false;
 
   const MONSTER_ICON_SHEET = "./Gemini_Generated_Image_2bdf95fa764ae45b.jpeg";
   const ZOO_LION_ICON = "./Gemini_Generated_Image_404b5f66a2bcfa36.jpeg?v=20261223-zoo-lion-icon-v1";
@@ -133,6 +140,8 @@
     "milk","fart","mosquito","mathematician","uber","astigmatismo","professor"
   ];
   const monsterIconSprites = Object.create(null);
+  let monsterIconSheetRequested = false;
+  let zooLionIconRequested = false;
 
   const ELITE_ENEMY_ICON_SHEET = "./Gemini_Generated_Image_260530c2dd5f2458.jpeg";
   const ELITE_ENEMY_ICON_ORDER = [
@@ -141,6 +150,7 @@
     "snakeQueenBoss","claustrophobiaBoss","ignoradorBoss"
   ];
   const eliteEnemyIconSprites = Object.create(null);
+  let eliteEnemyIconSheetRequested = false;
   const WEARABLE_ICON_SHEET = "./Gemini_Generated_Image_06da2439a23fe473.jpeg";
   const PERMANENT_UPGRADE_ICON_SHEET = "./Gemini_Generated_Image_acc252242796831d.jpeg";
   const PERMANENT_UPGRADE_ICON_ORDER = ["hp", "speed", "damage", "magnet"];
@@ -152,6 +162,7 @@
     magnet: { x: 1043, y: 1043 }
   };
   const permanentUpgradeIconSprites = Object.create(null);
+  let permanentUpgradeIconSheetRequested = false;
   const WEARABLE_ICON_ORDER = [
     "giant-pen","iphone","snow-globe","owala","olivia-pillow","xiaomi-watch","one-dollar",
     "tennis-shoes","havaianas-farm","wakeboard","dirty-foot","high-heels","orthopedic-sandal",
@@ -166,6 +177,7 @@
     21,22,23,24,25,26
   ];
   const wearableIconSprites = Object.create(null);
+  let wearableIconSheetRequested = false;
 
   function findAttackGridBand(pixels, width, height, axis, target, radius) {
     const limit = axis === "x" ? width : height;
@@ -307,6 +319,8 @@
   }
 
   function preloadAttackIconSheet() {
+    if (attackIconSheetRequested) return;
+    attackIconSheetRequested = true;
     const image = new Image();
     image.decoding = "async";
     image.fetchPriority = "high";
@@ -324,7 +338,6 @@
     image.src = ATTACK_ICON_SHEET;
   }
 
-  preloadAttackIconSheet();
 
   function cropSpecialIconSheet(image) {
     const width = image.naturalWidth || image.width;
@@ -425,6 +438,8 @@
   }
 
   function preloadSpecialIconSheet() {
+    if (specialIconSheetRequested) return;
+    specialIconSheetRequested = true;
     const image = new Image();
     image.decoding = "async";
     image.fetchPriority = "high";
@@ -442,7 +457,6 @@
     image.src = SPECIAL_ICON_SHEET;
   }
 
-  preloadSpecialIconSheet();
 
   function cropMonsterIconSheet(image) {
     const width = image.naturalWidth || image.width;
@@ -546,6 +560,8 @@
   }
 
   function preloadMonsterIconSheet() {
+    if (monsterIconSheetRequested) return;
+    monsterIconSheetRequested = true;
     const image = new Image();
     image.decoding = "async";
     image.fetchPriority = "high";
@@ -563,9 +579,10 @@
     image.src = MONSTER_ICON_SHEET;
   }
 
-  preloadMonsterIconSheet();
 
   function preloadZooLionIcon() {
+    if (zooLionIconRequested) return;
+    zooLionIconRequested = true;
     const image = new Image();
     image.decoding = "async";
     image.fetchPriority = "high";
@@ -593,7 +610,6 @@
     image.src = ZOO_LION_ICON;
   }
 
-  preloadZooLionIcon();
 
   function cropEliteEnemyIconSheet(image) {
     const width = image.naturalWidth || image.width;
@@ -657,6 +673,8 @@
   }
 
   function preloadEliteEnemyIconSheet() {
+    if (eliteEnemyIconSheetRequested) return;
+    eliteEnemyIconSheetRequested = true;
     const image = new Image();
     image.decoding = "async";
     image.fetchPriority = "high";
@@ -674,7 +692,6 @@
     image.src = ELITE_ENEMY_ICON_SHEET + "?v=20261223-square-collection-v1";
   }
 
-  preloadEliteEnemyIconSheet();
 
   const specialDefs = {
     bench: { name: "Banquinho da Superioridade", icon:"", desc: "Letilça fica imóvel por alguns segundos e libera ondas de impacto ao redor.", price: 0, cooldown: 30 },
@@ -735,7 +752,11 @@
     rivotril:[0,5]
   });
   const SKILL_ICON_SPRITES = Object.create(null);
-  const skillIconSheetReady = new Promise(function(resolve){
+  const SHARED_GEMINI_ART_URL = "./Gemini_Generated_Image.png?v=20261228-shared-art-v1";
+  let skillIconSheetReady = null;
+  function loadSkillIconSheet() {
+    if (skillIconSheetReady) return skillIconSheetReady;
+    skillIconSheetReady = new Promise(function(resolve){
     const sheet = new Image();
     sheet.decoding = "async";
     sheet.onload = function(){
@@ -777,7 +798,9 @@
       resolve(false);
     };
     sheet.src = SKILL_ICON_SHEET_URL;
-  });
+    });
+    return skillIconSheetReady;
+  }
 
 
   // Grade 3×3 das artes das melhorias e cartas de uso único.
@@ -791,7 +814,10 @@
     chilique:[0,2], fortune:[1,2], medkit:[2,2]
   });
   const CHOICE_ARTWORK_SPRITES = Object.create(null);
-  const choiceArtworkSheetReady = new Promise(function(resolve){
+  let choiceArtworkSheetReady = null;
+  function loadChoiceArtworkSheet() {
+    if (choiceArtworkSheetReady) return choiceArtworkSheetReady;
+    choiceArtworkSheetReady = new Promise(function(resolve){
     const sheet = new Image();
     sheet.decoding = "async";
     sheet.onload = function(){
@@ -825,7 +851,9 @@
       resolve(false);
     };
     sheet.src = CHOICE_ARTWORK_SHEET_URL;
-  });
+    });
+    return choiceArtworkSheetReady;
+  }
 
   function skillDamageScale(id,level){
     const skill=skillDefs[id],max=skill&&Number(skill.max)||5;
@@ -1006,6 +1034,8 @@
   }
 
   function preloadWearableIconSheet() {
+    if (wearableIconSheetRequested) return;
+    wearableIconSheetRequested = true;
     const image = new Image();
     image.decoding = "async";
     image.fetchPriority = "high";
@@ -1023,7 +1053,6 @@
     image.src = WEARABLE_ICON_SHEET + "?v=20261223-wearable-icons-v1";
   }
 
-  preloadWearableIconSheet();
 
   function cropPermanentUpgradeIconSheet(image) {
     const width = image.naturalWidth || image.width;
@@ -1084,6 +1113,8 @@
   }
 
   function preloadPermanentUpgradeIconSheet() {
+    if (permanentUpgradeIconSheetRequested) return;
+    permanentUpgradeIconSheetRequested = true;
     const image = new Image();
     image.decoding = "async";
     image.fetchPriority = "high";
@@ -1101,7 +1132,6 @@
     image.src = PERMANENT_UPGRADE_ICON_SHEET + "?v=20261223-permanent-upgrade-icons-v1";
   }
 
-  preloadPermanentUpgradeIconSheet();
 
   const monsterShopDefs = {
     snake:{price:900,icon:"",desc:"Cobra veloz que cospe veneno. Pode aparecer a partir de 1 minuto e 20 segundos."},
@@ -1460,6 +1490,7 @@
   const BEACH_SAND_TEXTURE_IMAGE = new Image();
   let BEACH_SAND_TEXTURE_CANVAS = null;
   let BEACH_SAND_TEXTURE_READY = false;
+  let BEACH_SAND_TEXTURE_REQUESTED = false;
   let BEACH_SAND_PATTERN = null;
   let BEACH_SAND_PATTERN_CONTEXT = null;
   BEACH_SAND_TEXTURE_IMAGE.decoding = "async";
@@ -1570,7 +1601,15 @@
     BEACH_SAND_TEXTURE_READY = false;
     BEACH_SAND_TEXTURE_CANVAS = null;
   };
-  BEACH_SAND_TEXTURE_IMAGE.src = "./Gemini_Generated_Image_f943c1fb72c63f4c.jpeg?v=20261228-sand-source-v1";
+  function loadBeachSandTexture() {
+    if (BEACH_SAND_TEXTURE_REQUESTED) return;
+    BEACH_SAND_TEXTURE_REQUESTED = true;
+    BEACH_SAND_TEXTURE_IMAGE.src = "./Gemini_Generated_Image_f943c1fb72c63f4c.jpeg?v=20261228-sand-source-v1";
+  }
+  function loadBeachArenaAssets() {
+    loadBeachAtlas();
+    loadBeachSandTexture();
+  }
 
   function coastFactor(a){return 1+.095*Math.sin(a*3+.42)+.058*Math.cos(a*5-.88)+.028*Math.sin(a*8+1.3);}
   function traceIsland(ctx,cx,cy,scale){for(let i=0;i<=220;i++){const a=i/220*Math.PI*2,f=coastFactor(a)*(scale||1),x=cx+Math.cos(a)*BEACH.rx*f,y=cy+Math.sin(a)*BEACH.ry*f;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();}
@@ -2152,7 +2191,7 @@
       wardrobeCharacterPortraitImage.onerror=function(){
         console.error("Não foi possível carregar o retrato da personagem na tela de vestuário.");
       };
-      wardrobeCharacterPortraitImage.src="./Gemini_Generated_Image.png?v=20261222-wardrobe-art-v1";
+      wardrobeCharacterPortraitImage.src=SHARED_GEMINI_ART_URL;
       return;
     }
     if(!wardrobeCharacterPortraitImage.complete||!wardrobeCharacterPortraitImage.naturalWidth)return;
@@ -2166,6 +2205,7 @@
     ctx.drawImage(wardrobeCharacterPortraitImage,(canvas.width-drawWidth)/2,(canvas.height-drawHeight)/2,drawWidth,drawHeight);
   }
   function renderWearablesScreen(){
+    preloadWearableIconSheet();
     const selected=Object.assign({},getStartingWearables(),wearableDraftSelection||{});
     const tabLabels={clothing:"ROUPAS",footwear:"CALÇADOS",hand:"MÃO",head:"CABEÇA"};
     const tabOrder=["clothing","footwear","hand","head"];
@@ -2380,7 +2420,7 @@
   function skillArtwork(id){
     if(id==="ansiedade"){
       const skill=skillDefs[id];
-      return '<div class="skill-art skill-art-sprite skill-art-ansiedade"><img class="skill-card-sprite-image" src="./Gemini_Generated_Image.png?v=20261228-ansiedade-card-v1" alt="' + escapeHtml(skill?skill.name:"Ansiedade") + '" draggable="false" decoding="async"></div>';
+      return '<div class="skill-art skill-art-sprite skill-art-ansiedade"><img class="skill-card-sprite-image" src="'+SHARED_GEMINI_ART_URL+'" alt="' + escapeHtml(skill?skill.name:"Ansiedade") + '" draggable="false" decoding="async"></div>';
     }
     const sprite=SKILL_ICON_SPRITES[id];
     if(sprite){
@@ -2595,7 +2635,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     image.src="./home-screen.webp.jpeg";
   }
 
-  function renderPrep(){const oldDock=document.querySelector(".prep-start-dock");if(oldDock)oldDock.remove();const attacks=save.unlockedAttacks.map(function(id){const item=attackDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small class="loadout-meta-empty" aria-hidden="true">&nbsp;</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=save.unlockedSpecials.map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small>'+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p></p></div><div class="prep-heading-actions"><button type="button" class="wardrobe-entry-button" data-action="open-wearable-screen">♥ EQUIPAR PERSONAGEM</button></div></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><div><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><div><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment prep-start-dock"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button type="button" class="prep-test-mode-toggle '+(save.testMode?'is-on':'')+'" data-action="toggle-test-mode" aria-pressed="'+(save.testMode?'true':'false')+'"><strong>MODO TESTE · '+(save.testMode?'ATIVADO':'DESATIVADO')+'</strong><small>'+(save.testMode?'Infinito: moedas, itens e mapas liberados.':'Ative para testar sem limites; desligue para voltar à progressão normal.')+'</small></button><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';renderMapPrep();const startDock=mainView.querySelector(".prep-start-dock");if(startDock)document.body.appendChild(startDock);}
+  function renderPrep(){preloadAttackIconSheet();preloadSpecialIconSheet();const oldDock=document.querySelector(".prep-start-dock");if(oldDock)oldDock.remove();const attacks=save.unlockedAttacks.map(function(id){const item=attackDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedAttack===id?'is-selected':'')+'"><div class="loadout-art attack-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small class="loadout-meta-empty" aria-hidden="true">&nbsp;</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-attack" data-id="'+id+'">'+(save.selectedAttack===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const specials=save.unlockedSpecials.map(function(id){const item=specialDefs[id];if(!item)return "";return '<article class="loadout-choice '+(save.selectedSpecial===id?'is-selected':'')+'"><div class="loadout-art special-art-'+id+'">'+renderItemIcon(id)+'<i></i></div><div class="loadout-copy"><small>'+item.cooldown+'S DE RECARGA</small><strong>'+item.name+'</strong><p>'+item.desc+'</p></div><button class="loadout-equip" data-action="select-special" data-id="'+id+'">'+(save.selectedSpecial===id?"EQUIPADO":"EQUIPAR")+'</button></article>';}).join("");const a=attackDefs[save.selectedAttack]||attackDefs.taylor,s=specialDefs[save.selectedSpecial]||specialDefs.bench;mainView.innerHTML='<section class="prep-room"><header class="prep-room-heading"><div><div class="menu-eyebrow">PREPARAÇÃO DE MISSÃO · PRAIA DO SOSSEGO</div><h2>Monte seu <em>equipamento.</em></h2><p></p></div><div class="prep-heading-actions"><button type="button" class="wardrobe-entry-button" data-action="open-wearable-screen">♥ EQUIPAR PERSONAGEM</button></div></header><div class="prep-room-content"><section class="prep-loadout-column"><div class="prep-column-heading"><div><h3>Escolha o ataque</h3></div><span class="prep-count">'+save.unlockedAttacks.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(attacks||'<div class="empty-state">Desbloqueie ataques na loja.</div>')+'</div></section><section class="prep-loadout-column"><div class="prep-column-heading"><div><h3>Poder especial</h3></div><span class="prep-count">'+save.unlockedSpecials.length+' DISPONÍVEL(IS)</span></div><div class="loadout-options">'+(specials||'<div class="empty-state">Desbloqueie poderes na loja.</div>')+'</div></section></div><div class="prep-deployment prep-start-dock"><div class="deployment-summary"><span class="deployment-label">EQUIPAMENTO CONFIRMADO</span><strong>'+a.name+'</strong><span class="deployment-separator">+</span><strong>'+s.name+'</strong><small>Uma habilidade ativa por partida · Recarga especial: '+s.cooldown+' segundos.</small></div><div class="deployment-actions"><button type="button" class="prep-test-mode-toggle '+(save.testMode?'is-on':'')+'" data-action="toggle-test-mode" aria-pressed="'+(save.testMode?'true':'false')+'"><strong>MODO TESTE · '+(save.testMode?'ATIVADO':'DESATIVADO')+'</strong><small>'+(save.testMode?'Infinito: moedas, itens e mapas liberados.':'Ative para testar sem limites; desligue para voltar à progressão normal.')+'</small></button><button class="btn btn-primary prep-launch" data-action="start-game">ENTRAR NA ARENA <b>→</b></button></div></div></section>';renderMapPrep();const startDock=mainView.querySelector(".prep-start-dock");if(startDock)document.body.appendChild(startDock);}
 
 
   function renderMapPrep(){
@@ -2692,6 +2732,10 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       '</div></section>';
   }
   function renderShop() {
+    if (shopTab === "attacks") preloadAttackIconSheet();
+    else if (shopTab === "specials") preloadSpecialIconSheet();
+    else if (shopTab === "monsters") { preloadMonsterIconSheet(); preloadEliteEnemyIconSheet(); }
+    else if (shopTab === "upgrades") preloadPermanentUpgradeIconSheet();
     const tabs=[
       ["attacks","Ataques básicos"],["specials","Poderes especiais"],
       ["monsters","Monstros"],["upgrades","Melhorias permanentes"]
@@ -2731,6 +2775,14 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   }
 
   function renderCollection() {
+    preloadAttackIconSheet();
+    preloadSpecialIconSheet();
+    preloadMonsterIconSheet();
+    preloadZooLionIcon();
+    preloadEliteEnemyIconSheet();
+    preloadWearableIconSheet();
+    preloadPermanentUpgradeIconSheet();
+    loadSkillIconSheet();
     const collectionEntries=[];
     function catalogCard(group,id,icon,name,description,tag,unknown,artwork,rarity){
       const art=artwork||('<div class="catalog-art">'+icon+'</div>');
@@ -2890,6 +2942,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   }
 
   function renderGame() {
+    if (save.selectedMapId === "beach") loadBeachArenaAssets();
+    if (save.selectedMapId === "zoo") preloadZooLionIcon();
     const attack=attackDefs[save.selectedAttack]||attackDefs.taylor;
     const special=specialDefs[save.selectedSpecial]||specialDefs.bench;
     document.body.classList.add("game-active");
@@ -3204,7 +3258,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     return options;
   }
 
-  async function showNextChoice(){if(!game||!game.running||game.paused||pendingChoices<=0)return;const activeGame=game;activeGame.paused=true;await Promise.all([skillIconSheetReady,choiceArtworkSheetReady]);if(game!==activeGame||!activeGame.running||!activeGame.paused)return;if(pendingChoices<=0){activeGame.paused=false;return;}const options=getChoiceOptions();if(!options.length){pendingChoices=0;game.paused=false;return;}const cards=options.map(function(option,index){const isSkill=option.type==="skill",isInstant=option.type==="instant",level=isSkill?(game.skills[option.id]||0)+1:null;return '<button class="level-choice-card in-game-btn" data-choice="'+index+'"><div class="level-card-top"><span class="level-rarity '+(option.rarity==="Lendária"?"legendary":option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common")+'">'+option.rarity+'</span><span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+choiceArtwork(option)+'<div class="level-card-copy"><strong class="'+(option.id==="peony"?"peony-choice-name":"")+'">'+option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+(isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+'</span><b>ESCOLHER</b></div></button>';}).join("");showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2><p>Selecione uma melhoria para continuar a partida.</p></div><div class="level-medallion"><span>✦</span><small>UP</small></div></div><div class="level-choice-grid">'+cards+'</div></div>');const choiceBackdrop=modalRoot.querySelector(".modal-backdrop");if(choiceBackdrop)choiceBackdrop.classList.add("level-choice-backdrop");modalRoot.querySelectorAll("[data-choice]").forEach(function(button){button.addEventListener("click",function(){const chosen=options[Number(button.dataset.choice)];applyChoice(chosen);pendingChoices=Math.max(0,pendingChoices-1);modalRoot.innerHTML="";game.paused=false;if(chosen.id!=="fortune"&&chosen.id!=="batmanCape")toast(chosen.name+" adquirido!");if(pendingChoices>0)setTimeout(showNextChoice,180);});});}
+  async function showNextChoice(){if(!game||!game.running||game.paused||pendingChoices<=0)return;const activeGame=game;activeGame.paused=true;await Promise.all([loadSkillIconSheet(),loadChoiceArtworkSheet()]);if(game!==activeGame||!activeGame.running||!activeGame.paused)return;if(pendingChoices<=0){activeGame.paused=false;return;}const options=getChoiceOptions();if(!options.length){pendingChoices=0;game.paused=false;return;}const cards=options.map(function(option,index){const isSkill=option.type==="skill",isInstant=option.type==="instant",level=isSkill?(game.skills[option.id]||0)+1:null;return '<button class="level-choice-card in-game-btn" data-choice="'+index+'"><div class="level-card-top"><span class="level-rarity '+(option.rarity==="Lendária"?"legendary":option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common")+'">'+option.rarity+'</span><span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+choiceArtwork(option)+'<div class="level-card-copy"><strong class="'+(option.id==="peony"?"peony-choice-name":"")+'">'+option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+(isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+'</span><b>ESCOLHER</b></div></button>';}).join("");showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2><p>Selecione uma melhoria para continuar a partida.</p></div><div class="level-medallion"><span>✦</span><small>UP</small></div></div><div class="level-choice-grid">'+cards+'</div></div>');const choiceBackdrop=modalRoot.querySelector(".modal-backdrop");if(choiceBackdrop)choiceBackdrop.classList.add("level-choice-backdrop");modalRoot.querySelectorAll("[data-choice]").forEach(function(button){button.addEventListener("click",function(){const chosen=options[Number(button.dataset.choice)];applyChoice(chosen);pendingChoices=Math.max(0,pendingChoices-1);modalRoot.innerHTML="";game.paused=false;if(chosen.id!=="fortune"&&chosen.id!=="batmanCape")toast(chosen.name+" adquirido!");if(pendingChoices>0)setTimeout(showNextChoice,180);});});}
 
     function applyChoice(option) {
     if (option.type === "instant") {
