@@ -3907,8 +3907,15 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       player.walking = Math.hypot(player.x-oldX, player.y-oldY) > 0.1;
       if (player.walking) {
         player.walkTime += dt * 12.5;
-        player.facingX = mx / len;
-        player.facingY = my / len;
+        // Remove pequenas inclinações residuais do joystick para preservar
+        // movimentos cardinais realmente verticais ou horizontais.
+        let facingX = mx / len;
+        let facingY = my / len;
+        if (Math.abs(facingX) < 0.16) facingX = 0;
+        if (Math.abs(facingY) < 0.16) facingY = 0;
+        const facingLen = Math.hypot(facingX, facingY) || 1;
+        player.facingX = facingX / facingLen;
+        player.facingY = facingY / facingLen;
       }
     } else player.walking = false;
 
@@ -7276,7 +7283,15 @@ function updateSkills(dt) {
     if(cuteGaze){
       const gazeX=p.walking?p.facingX:game.aim.x;
       const gazeY=p.walking?p.facingY:game.aim.y;
-      const angle=Math.atan2(gazeY,gazeX);
+      const targetAngle=Math.atan2(gazeY,gazeX);
+      if(!Number.isFinite(p.cuteGazeAngle))p.cuteGazeAngle=targetAngle;
+      const angleDelta=Math.atan2(
+        Math.sin(targetAngle-p.cuteGazeAngle),
+        Math.cos(targetAngle-p.cuteGazeAngle)
+      );
+      // Rotação angular amortecida: acompanha a direção sem saltos bruscos.
+      p.cuteGazeAngle+=angleDelta*(1-Math.exp(-dt*8));
+      const angle=p.cuteGazeAngle;
       const range=430*game.stats.area*(game.stats.basicAttackArea||1)*(game.stats.range||1);
       const eyeX=p.x+Math.cos(angle)*6,eyeY=p.y-55+Math.sin(angle)*6;
       let beam=game.effects.find(function(effect){return effect.type==="cuteGaze"&&effect.playerBeam;});
