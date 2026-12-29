@@ -4236,3 +4236,10 @@ body.game-active .arena-shell:-webkit-full-screen .canvas-wrap>.game-canvas{
 .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-rare:hover{border-color:#d4f9ff!important;filter:brightness(1.08)}
 .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-epic:hover{border-color:#f3e2ff!important;filter:brightness(1.08)}
 .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-legendary:hover{border-color:#fff5c9!important;filter:brightness(1.08)}
+
+
+/* Protagonista Letilça: pixel art nítida nos dois canvases. */
+.game-canvas,#wardrobeCharacterCanvas{
+  image-rendering:pixelated!important;
+  image-rendering:crisp-edges!important;
+}
