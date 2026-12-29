@@ -1798,7 +1798,7 @@ function cropPermanentUpgradeIconSheet(image) {
 
   // Arte única do terreno da Praia do Sossego, posicionada no mundo (sem mosaico).
   // Os limites correspondem ao contorno seco atual gerado por traceBeachPixelIsland(..., 1).
-  // Arquivo esperado: Gemini_Generated_Image_e64de10fcbf9f3b7.jpeg, 2342 x 1728 px (proporção correspondente ao terreno), proporção 1.3552:1.
+  // Arquivo esperado: Gemini_Generated_Image_b8408ff81ee25ead.jpeg, 2342 x 1728 px (proporção correspondente ao terreno), proporção 1.3553:1.
   const BEACH_FULL_GROUND_BOUNDS = { x: -2388, y: -1948, width: 5064, height: 3736 };
   const BEACH_FULL_GROUND_IMAGE = new Image();
   let BEACH_FULL_GROUND_READY = false;
@@ -1944,7 +1944,7 @@ function cropPermanentUpgradeIconSheet(image) {
   function loadBeachSandTexture() {
     if (BEACH_FULL_GROUND_REQUESTED) return;
     BEACH_FULL_GROUND_REQUESTED = true;
-    BEACH_FULL_GROUND_IMAGE.src = "./Gemini_Generated_Image_e64de10fcbf9f3b7.jpeg?v=20261229-beach-ground-upload-v1";
+    BEACH_FULL_GROUND_IMAGE.src = "./Gemini_Generated_Image_b8408ff81ee25ead.jpeg?v=20261229-beach-ground-v2";
   }
   function loadBeachArenaAssets() {
     loadBeachAtlas();
@@ -5908,7 +5908,10 @@ function updateSkills(dt) {
       const bounds=BEACH_FULL_GROUND_BOUNDS;
       ctx.save();
       ctx.translate(-camX,-camY);
-      ctx.imageSmoothingEnabled=false;
+      // Suavização restrita à textura ampliada da areia; os sprites continuam em pixel art nítida.
+      ctx.imageSmoothingEnabled=true;
+      if("imageSmoothingQuality" in ctx)ctx.imageSmoothingQuality="high";
+      ctx.filter="none";
       ctx.drawImage(
         BEACH_FULL_GROUND_IMAGE,
         bounds.x-bounds.width*.0275,
@@ -6049,7 +6052,9 @@ function updateSkills(dt) {
       const bounds=BEACH_FULL_GROUND_BOUNDS;
       ctx.save();
       ctx.translate(-camX,-camY);
-      ctx.imageSmoothingEnabled=false;
+      // Suavização restrita à textura ampliada da areia; os sprites continuam em pixel art nítida.
+      ctx.imageSmoothingEnabled=true;
+      if("imageSmoothingQuality" in ctx)ctx.imageSmoothingQuality="high";
       ctx.filter="none";
       ctx.drawImage(
         BEACH_FULL_GROUND_IMAGE,
