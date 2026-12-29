@@ -6159,7 +6159,8 @@ function updateSkills(dt) {
   }
 
   function drawBeachProps(ctx,camX,camY,foreground){
-    const playerFeetY=game.player.y+26;
+    // Pequena tolerância de profundidade evita que a ponta da capa seja encoberta por objetos quase alinhados aos pés. Objetos claramente à frente continuam passando sobre a personagem.
+    const playerFeetY=game.player.y+38;
     const orderedProps=game.obstacles.map(function(p,index){
       const depthY=Number.isFinite(p.depthY)?p.depthY:(p.drawH?p.y+p.drawH*.46:p.y);
       return {prop:p,depthY:depthY,index:index};
