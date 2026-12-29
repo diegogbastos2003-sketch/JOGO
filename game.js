@@ -6673,8 +6673,10 @@ function updateSkills(dt) {
     }
 
     if(game.disguise&&game.elapsed<game.disguise.until){drawDisguiseForm(ctx,p);ctx.restore();return;}
-    // Hitbox permanece p.r=17; a capa e o balanço visual não participam da colisão.
-    if(drawLetilcaHeroArtwork(ctx,ghost,actionType,actionPulse,actionProgress,aimX)){ctx.restore();return;}
+    // A escala visual de 90% é aplicada ao personagem e às poses/animações corporais.
+    // A hitbox é independente e permanece em coordenadas do mundo: p.r=19.55 (+15%).
+    ctx.save();ctx.scale(.9,.9);
+    if(drawLetilcaHeroArtwork(ctx,ghost,actionType,actionPulse,actionProgress,aimX)){ctx.restore();ctx.restore();return;}
 
     const hair=ctx.createLinearGradient(-12,-52,13,-7);
     hair.addColorStop(0,"#76513c");hair.addColorStop(.48,"#50392e");hair.addColorStop(1,"#302922");
@@ -6858,6 +6860,7 @@ function updateSkills(dt) {
     else if(game.elapsed<(game.singingUntil||0)){ctx.fillStyle="#71434a";ctx.beginPath();ctx.ellipse(0,-33.5,2.1,3.1,0,0,Math.PI*2);ctx.fill();}
     else{ctx.strokeStyle="rgba(111,69,54,.7)";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-2.4,-33.8);ctx.quadraticCurveTo(0,-32.5,2.4,-33.8);ctx.stroke();}
     ctx.strokeStyle="rgba(238,208,180,.38)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-7,-46);ctx.quadraticCurveTo(-2,-50,4,-47);ctx.stroke();
+    ctx.restore();
     ctx.restore();
   }
 
