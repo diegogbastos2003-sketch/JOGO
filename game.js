@@ -7274,11 +7274,11 @@ function updateSkills(dt) {
     oldUpdateSkills(dt);if(!game)return;const p=game.player,skills=game.skills,bite=skills.bite||0;
     const cuteGaze=skills.cuteGaze||0;
     if(cuteGaze){
-      const gazeX=p.walking?(p.facingX||game.aim.x):game.aim.x;
-      const gazeY=p.walking?(p.facingY||game.aim.y):game.aim.y;
+      const gazeX=p.walking?p.facingX:game.aim.x;
+      const gazeY=p.walking?p.facingY:game.aim.y;
       const angle=Math.atan2(gazeY,gazeX);
       const range=430*game.stats.area*(game.stats.basicAttackArea||1)*(game.stats.range||1);
-      const eyeX=p.x+Math.cos(angle)*8,eyeY=p.y-39+Math.sin(angle)*8;
+      const eyeX=p.x+Math.cos(angle)*6,eyeY=p.y-55+Math.sin(angle)*6;
       let beam=game.effects.find(function(effect){return effect.type==="cuteGaze"&&effect.playerBeam;});
       if(!beam){
         beam={type:"cuteGaze",x:eyeX,y:eyeY,radius:range,life:.12,max:.12,angle:angle,length:range,attackAreaScale:game.stats.basicAttackArea||1,playerBeam:true};
