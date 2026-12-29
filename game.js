@@ -3568,26 +3568,26 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
 
   function getChoiceOptions() {
     const shortSkillDescriptions={
-      peony:"Pétalas orbitam Letilça e ferem inimigos próximos.",
+      peony:"Pétalas de peônia orbitam Letilça e ferem inimigos próximos.",
       sunflower:"Um raio explode em uma área aleatória.",
       lily:"Desacelera inimigos próximos e recupera vida.",
       rose:"Espinhos causam dano e prendem inimigos.",
-      igual:"Copia um inimigo e aumenta a velocidade de ataque em 30%.",
-      fofoca:"Marca um inimigo e espalha dano aos próximos.",
-      sushi:"Mais dano e perfuração para os sushis.",
-      espresso:"+10% de velocidade de movimento.",
-      fairy:"Pó mágico atinge inimigos e reduz sua velocidade.",
-      perfume:"Névoa causa dano e desacelera inimigos.",
+      igual:"Copia um inimigo, deixando Letilça igual a ele, e aumenta a velocidade de ataque em 30%.",
+      fofoca:"Marca um inimigo e espalha a fofoca e o dano para os próximos.",
+      sushi:"Arremessa sushis para todos os lados.",
+      espresso:"Bebe um expresso e ganha +10% de velocidade de movimento.",
+      fairy:"Pozinho mágico da Tinker Bell atinge os inimigos e reduz sua velocidade.",
+      perfume:"Névoa cheirosa causa dano e desacelera inimigos.",
       rhinitis:"Espirro infecta inimigos e causa dano contínuo.",
-      dryer:"Rajada de ar em cone com recarga mais rápida.",
+      dryer:"Rajada de ar forte e barulhenta afasta os inimigos.",
       skateboard:"Aumenta a velocidade e derruba inimigos nas arrancadas.",
       tennis:"Bolinhas ricocheteiam e atingem vários inimigos.",
-      sal:"Chance de causar dano crítico.",
+      sal:"Uma pitada exagerada de sal pode causar infarto nos inimigos e provocar dano crítico.",
       piercing:"+5% de dano dos projéteis e mais perfuração.",
       tears:"Inimigos derrotados explodem em lágrimas.",
       impactWave:"Ataques básicos geram uma onda que atinge inimigos alinhados.",
       boomerang:"Bumerangue atravessa inimigos e retorna.",
-      stillWater:"Mais dano nos ataques básicos enquanto Letilça fica parada.",
+      stillWater:"Quando Letilça fica parada, ela bebe água e o dano dos ataques básicos aumenta.",
       pepper:"Ataques básicos deixam rastros de pimenta.",
       tsukiClaws:"Arranhões de Tsuki atingem inimigos em linha.",
       mirrorMakeup:"Chance de duplicar ataques direcionais.",
@@ -3599,8 +3599,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       calmPatience:"Inimigos próximos ficam mais lentos.",
       batmanCape:"Teletransporta Letilça para um local seguro.",
       ansiedade:"Reduz a recarga do poder especial.",
-      rivotril:"Deixa os monstros 50% mais lentos por 5 segundos.",
-      cuteGaze:"Feixe contínuo na direção do olhar, causando dano no caminho."
+      rivotril:"Deixa os monstros mais calmos, reduzindo sua velocidade em 50% por 5 segundos.",
+      cuteGaze:"Um rostinho fofo que causa dano a quem olhar."
     };
     const skills=Object.keys(skillDefs).filter(function(id){
       return (game.skills[id]||0)<skillDefs[id].max;
