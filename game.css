@@ -3980,3 +3980,152 @@ body.game-active .arena-shell:-webkit-full-screen .game-canvas{
   object-position:center!important;
   image-rendering:pixelated;
 }
+
+
+/* HUD compacto: vida, XP, tempo e moedas em uma faixa baixa nos dois modos. */
+body.game-active .arena-top{
+  gap:6px!important;
+  padding-bottom:3px!important;
+}
+body.game-active .arena-hud{
+  display:grid!important;
+  grid-template-columns:minmax(54px,66px) minmax(0,1fr) minmax(112px,132px)!important;
+  align-items:center!important;
+  gap:5px!important;
+  min-width:0!important;
+}
+body.game-active .arena-vitals{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:4px!important;
+  min-width:0!important;
+}
+body.game-active .arena-currency{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:4px!important;
+  min-width:0!important;
+}
+body.game-active .arena-hud .hud-pill{
+  min-width:0!important;
+  min-height:33px!important;
+  padding:3px 5px!important;
+  border-width:1px!important;
+}
+body.game-active .arena-hud .hud-pill small{
+  font-size:5.5px!important;
+  line-height:1!important;
+}
+body.game-active .arena-hud .hud-pill strong{
+  margin-top:1px!important;
+  font-size:10px!important;
+  line-height:1.05!important;
+}
+body.game-active .hud-resource-label{
+  gap:3px!important;
+  margin-bottom:2px!important;
+}
+body.game-active .hud-resource-label small{
+  font-size:5px!important;
+  line-height:1!important;
+}
+body.game-active .hud-resource-label b{
+  font-size:7px!important;
+  line-height:1!important;
+}
+body.game-active .arena-hud .hud-track{
+  height:4px!important;
+  margin:0!important;
+}
+body.game-active .arena-currency .hud-pill strong{
+  margin-top:2px!important;
+  font-size:10px!important;
+}
+
+/* Em telas médias, a faixa ocupa uma linha própria, mas continua compacta. */
+@media(max-width:1100px){
+  body.game-active .arena-top{
+    grid-template-columns:minmax(135px,180px) minmax(0,1fr)!important;
+    row-gap:4px!important;
+  }
+  body.game-active .arena-title{grid-column:1!important;grid-row:1!important}
+  body.game-active .arena-tools{
+    grid-column:2!important;grid-row:1!important;
+    display:flex!important;justify-content:flex-end!important;
+  }
+  body.game-active .arena-hud{
+    grid-column:1/-1!important;grid-row:2!important;
+    grid-template-columns:58px minmax(0,1fr) 126px!important;
+    gap:5px!important;
+  }
+}
+@media(max-width:760px){
+  body.game-active .arena-hud{
+    grid-template-columns:46px minmax(0,1fr) 96px!important;
+    gap:4px!important;
+  }
+  body.game-active .arena-hud .hud-pill{
+    min-height:30px!important;
+    padding:2px 4px!important;
+  }
+  body.game-active .arena-hud .hud-pill small{font-size:5px!important}
+  body.game-active .arena-hud .hud-pill strong{font-size:9px!important}
+  body.game-active .arena-vitals,
+  body.game-active .arena-currency{gap:3px!important}
+  body.game-active .hud-resource-label{gap:2px!important;margin-bottom:2px!important}
+  body.game-active .hud-resource-label small{font-size:4.5px!important}
+  body.game-active .hud-resource-label b{font-size:6px!important}
+  body.game-active .arena-hud .hud-track{height:3px!important}
+}
+@media(max-width:390px){
+  body.game-active .arena-hud{
+    grid-template-columns:42px minmax(0,1fr) 86px!important;
+    gap:3px!important;
+  }
+  body.game-active .arena-hud .hud-pill{padding:2px 3px!important}
+  body.game-active .arena-currency .hud-pill small{font-size:4.5px!important}
+}
+
+/* Mantém o mesmo HUD compacto ao entrar em tela cheia. */
+body.game-active .arena-shell:fullscreen .arena-top,
+body.game-active .arena-shell:-webkit-full-screen .arena-top{
+  gap:5px!important;
+  padding-bottom:2px!important;
+}
+body.game-active .arena-shell:fullscreen .arena-hud,
+body.game-active .arena-shell:-webkit-full-screen .arena-hud{
+  grid-template-columns:minmax(54px,66px) minmax(0,1fr) minmax(112px,132px)!important;
+  gap:4px!important;
+}
+body.game-active .arena-shell:fullscreen .arena-hud .hud-pill,
+body.game-active .arena-shell:-webkit-full-screen .arena-hud .hud-pill{
+  min-height:30px!important;
+  padding:2px 4px!important;
+}
+body.game-active .arena-shell:fullscreen .arena-vitals,
+body.game-active .arena-shell:-webkit-full-screen .arena-vitals,
+body.game-active .arena-shell:fullscreen .arena-currency,
+body.game-active .arena-shell:-webkit-full-screen .arena-currency{
+  gap:3px!important;
+}
+body.game-active .arena-shell:fullscreen .hud-resource-label,
+body.game-active .arena-shell:-webkit-full-screen .hud-resource-label{
+  gap:2px!important;
+  margin-bottom:2px!important;
+}
+body.game-active .arena-shell:fullscreen .arena-hud .hud-track,
+body.game-active .arena-shell:-webkit-full-screen .arena-hud .hud-track{
+  height:4px!important;
+}
+@media(max-width:760px){
+  body.game-active .arena-shell:fullscreen .arena-hud,
+  body.game-active .arena-shell:-webkit-full-screen .arena-hud{
+    grid-template-columns:46px minmax(0,1fr) 96px!important;
+    gap:3px!important;
+  }
+  body.game-active .arena-shell:fullscreen .arena-hud .hud-pill,
+  body.game-active .arena-shell:-webkit-full-screen .arena-hud .hud-pill{
+    min-height:28px!important;
+    padding:2px 3px!important;
+  }
+}
