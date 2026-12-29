@@ -4114,7 +4114,7 @@ function updateSkills(dt) {
           const wave=enemy.rhinitisWave;
           const spreadRadius=(82+level*12)*game.stats.area;
           const spreadTargets=game.enemies.filter(function(other){
-            return !other.dead&&other!==enemy&&game.elapsed>=(other.rhinitisUntil||0)&&
+            return !other.dead&&other.type!=="fart"&&other.type!=="uber"&&other!==enemy&&game.elapsed>=(other.rhinitisUntil||0)&&
               Math.hypot(other.x-enemy.x,other.y-enemy.y)<spreadRadius+other.r;
           }).sort(function(a,b){
             return Math.hypot(a.x-enemy.x,a.y-enemy.y)-Math.hypot(b.x-enemy.x,b.y-enemy.y);
@@ -4128,7 +4128,7 @@ function updateSkills(dt) {
         if(target){
           const angle=Math.atan2(target.y-p.y,target.x-p.x);
           const candidates=game.enemies.filter(function(enemy){
-            if(enemy.dead)return false;
+            if(enemy.dead||enemy.type==="fart"||enemy.type==="uber")return false;
             const d=Math.hypot(enemy.x-p.x,enemy.y-p.y);
             const diff=Math.atan2(Math.sin(Math.atan2(enemy.y-p.y,enemy.x-p.x)-angle),Math.cos(Math.atan2(enemy.y-p.y,enemy.x-p.x)-angle));
             return d<330+rhinitisLevel*28&&Math.abs(diff)<.88;
@@ -4265,7 +4265,7 @@ function updateSkills(dt) {
     }
     if ((game.skills.rose || 0) && game.elapsed >= (game.nextRose || 0)) {
       const level=game.skills.rose;
-      const targets=game.enemies.filter(function(enemy){return !enemy.dead;}).sort(function(a,b){
+      const targets=game.enemies.filter(function(enemy){return !enemy.dead&&enemy.type!=="fart"&&enemy.type!=="uber";}).sort(function(a,b){
         return Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y);
       }).slice(0,level>=4?2:1);
       if(targets.length){
@@ -4296,7 +4296,7 @@ function updateSkills(dt) {
         game.disguise={type:target.type,variant:target.variant||0,until:game.elapsed+duration,damageMultiplier:1,attackSpeedMultiplier:attackSpeedMultiplier};
         game.specialDamageBonus=1;
         game.effects.push({type:"igualTransform",x:p.x,y:p.y,radius:transformRadius,life:.72,max:.72});
-        if(level>=3){game.enemies.forEach(function(enemy){if(!enemy.dead&&Math.hypot(enemy.x-p.x,enemy.y-p.y)<transformRadius+enemy.r)damageEnemy(enemy,(9+level*4)*game.stats.damage*skillDamageScale("igual",level),12);});}
+        if(level>=3){game.enemies.forEach(function(enemy){if(!enemy.dead&&enemy.type!=="fart"&&enemy.type!=="uber"&&Math.hypot(enemy.x-p.x,enemy.y-p.y)<transformRadius+enemy.r)damageEnemy(enemy,(9+level*4)*game.stats.damage*skillDamageScale("igual",level),12);});}
         burst(p.x, p.y, "#c99adf", 20);
         playTransformSound();
         toast("IGUAL TU! · +"+Math.round((attackSpeedMultiplier-1)*100)+"% de velocidade de ataque.");
@@ -4316,7 +4316,7 @@ function updateSkills(dt) {
     }
     if ((game.skills.fairy || 0) && game.elapsed >= (game.nextFairy || 0)) {
       const level=game.skills.fairy;
-      const targets=game.enemies.filter(function(enemy){return !enemy.dead;}).sort(function(a,b){
+      const targets=game.enemies.filter(function(enemy){return !enemy.dead&&enemy.type!=="fart"&&enemy.type!=="uber";}).sort(function(a,b){
         return Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y);
       }).slice(0,Math.min(6,1+level));
       if(targets.length){
@@ -4903,7 +4903,7 @@ function updateSkills(dt) {
           playTennisBounceSound();
           shot.bounces-=1;
           if(shot.bounces>=0&&shot.life>0){
-            const candidates=game.enemies.filter(function(other){return !other.dead&&!(shot.hitEnemies||[]).includes(other);});
+            const candidates=game.enemies.filter(function(other){return !other.dead&&other.type!=="fart"&&other.type!=="uber"&&!(shot.hitEnemies||[]).includes(other);});
             let next=null,best=Infinity;
             candidates.forEach(function(other){const d=Math.hypot(other.x-hitEnemy.x,other.y-hitEnemy.y);if(d<best){best=d;next=other;}});
             let nextAngle;
@@ -7096,7 +7096,7 @@ function updateSkills(dt) {
   function extAngleDelta(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
   function extNearest(x,y){let t=null,best=Infinity;game.enemies.forEach(e=>{if(e.dead||e.type==="fart"||e.type==="uber")return;const d=Math.hypot(e.x-x,e.y-y);if(d<best){best=d;t=e;}});return t;}
   function extEffect(type,x,y,radius,life,extra){game.effects.push(Object.assign({type,x,y,radius,life,max:life},extra||{}));}
-  function extDamageArc(angle,range,halfAngle,damage,knockback){const p=game.player,bonus=(save.selectedAttack==="water"||(game.skills.cuteGaze||0)>0)?stillWaterDamageMultiplier():1;game.enemies.forEach(e=>{if(e.dead)return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<range+e.r&&Math.abs(extAngleDelta(a,angle))<=halfAngle){const hitDamage=damage*game.stats.damage*bonus;damageEnemy(e,hitDamage,knockback,true);applyImpactWave(e,{vx:Math.cos(angle),vy:Math.sin(angle),damage:hitDamage});}});}
+  function extDamageArc(angle,range,halfAngle,damage,knockback){const p=game.player,bonus=(save.selectedAttack==="water"||(game.skills.cuteGaze||0)>0)?stillWaterDamageMultiplier():1;game.enemies.forEach(e=>{if(e.dead||e.type==="fart"||e.type==="uber")return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<range+e.r&&Math.abs(extAngleDelta(a,angle))<=halfAngle){const hitDamage=damage*game.stats.damage*bonus;damageEnemy(e,hitDamage,knockback,true);applyImpactWave(e,{vx:Math.cos(angle),vy:Math.sin(angle),damage:hitDamage});}});}
 
   fireProjectile=function(type,speed,damage,radius,color,pierce,splash,forcedAngle,originPoint){
     const attackId=save.selectedAttack||"taylor";
@@ -7249,7 +7249,7 @@ function updateSkills(dt) {
 
   updateSpecial=function(dt){
     oldUpdateSpecial(dt);if(!game||!game.specialActive||game.specialActive.id!=="ciciSkates")return;const active=game.specialActive,p=game.player;if(game.elapsed<active.nextPulse)return;const radius=112*game.stats.area;
-    for(let i=0;i<2;i++){const a=game.elapsed*3.3+i*Math.PI,x=p.x+Math.cos(a)*radius,y=p.y+Math.sin(a)*radius;game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-x,e.y-y)<e.r+20){const key=i?"ciciYoyoB":"ciciYoyoA";if(e[key]!==undefined&&game.elapsed-e[key]<.36)return;e[key]=game.elapsed;damageEnemy(e,60*game.stats.damage,44);}});}active.nextPulse=game.elapsed+.11;
+    for(let i=0;i<2;i++){const a=game.elapsed*3.3+i*Math.PI,x=p.x+Math.cos(a)*radius,y=p.y+Math.sin(a)*radius;game.enemies.forEach(e=>{if(!e.dead&&e.type!=="fart"&&e.type!=="uber"&&Math.hypot(e.x-x,e.y-y)<e.r+20){const key=i?"ciciYoyoB":"ciciYoyoA";if(e[key]!==undefined&&game.elapsed-e[key]<.36)return;e[key]=game.elapsed;damageEnemy(e,60*game.stats.damage,44);}});}active.nextPulse=game.elapsed+.11;
   };
   useSpecial=function(){if(!game||game.paused||!game.running||game.elapsed<game.specialReadyAt)return;const id=save.selectedSpecial||"bench";if(id!=="ciciSkates"){oldUseSpecial();return;}const duration=8.2;game.specialReadyAt=game.elapsed+48;game.specialActive={id:"ciciSkates",started:game.elapsed,duration,until:game.elapsed+duration,nextPulse:game.elapsed};triggerPlayerAction("special_ciciSkates",.72);extEffect("special_ciciSkates",game.player.x,game.player.y,120,duration,{});toast("Patins da Cici ativados: velocidade e ioiôs orbitais!");updateGameHud();};
 
