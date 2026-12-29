@@ -933,7 +933,8 @@
   function drawLetilcaHeroArtwork(ctx,ghost,actionType,actionPulse,actionProgress,aimX){
     if(!letilcaHeroArtwork){
       preloadLetilcaHeroArtwork();
-      return false;
+      // Não ressuscita o boneco genérico se a arte ainda estiver carregando.
+      return true;
     }
     const p=game.player;
     const now=game.elapsed;
