@@ -7331,7 +7331,7 @@ function updateSkills(dt) {
       }
       Object.assign(beam,{x:eyeX,y:eyeY,radius:range,life:.12,max:.12,angle:angle,length:range,attackAreaScale:game.stats.basicAttackArea||1});
       if(game.elapsed>=(game.cuteGazeDamageNextAt||0)){
-        const damage=(5.7+(cuteGaze-1)*1.2)*skillDamageScale("cuteGaze",cuteGaze)*(1.5+(cuteGaze-1)*.25);
+        const damage=(5.7+(cuteGaze-1)*1.2)*skillDamageScale("cuteGaze",cuteGaze)*(1.5+(cuteGaze-1)*.25)*.70;
         const previousDamageAngle=Number.isFinite(game.cuteGazeDamageAngle)?game.cuteGazeDamageAngle:angle;
         // Considera toda a faixa percorrida pelo feixe desde a última verificação.
         // Isso evita perder monstros quando o jogador varre a mira rapidamente.
