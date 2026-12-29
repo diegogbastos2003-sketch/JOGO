@@ -4243,3 +4243,19 @@ body.game-active .arena-shell:-webkit-full-screen .canvas-wrap>.game-canvas{
   image-rendering:pixelated!important;
   image-rendering:crisp-edges!important;
 }
+
+
+/* O portal de modais acompanha a arena no top layer do modo tela cheia.
+   Assim, cartas de evolução e janelas de pausa continuam visíveis. */
+#modalRoot.fullscreen-modal-host{
+  position:fixed!important;
+  inset:0!important;
+  display:block!important;
+  width:100vw!important;
+  height:100dvh!important;
+  z-index:10000!important;
+  pointer-events:none!important;
+}
+#modalRoot.fullscreen-modal-host>.modal-backdrop{
+  pointer-events:auto!important;
+}
