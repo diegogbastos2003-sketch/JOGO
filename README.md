@@ -28,7 +28,7 @@ A progressão do jogo é salva no `localStorage` do navegador. Nesta versão, mo
 
 ## Arte integral do chão da Praia do Sossego
 
-Para substituir o chão repetitivo por uma composição única, adicione `beach-ground-full.png` na raiz do repositório. Use PNG com **5064 × 3736 px** (proporção aproximada de **1,3552:1**). O jogo posiciona essa imagem uma única vez no mundo, alinhada aos limites atuais da areia seca (`x: -2388`, `y: -1948`, largura `5064`, altura `3736`), e a câmera revela partes diferentes da mesma arte durante a partida. A imagem é recortada pelo contorno orgânico da praia; água, faixa úmida, espuma, objetos, sombras e personagens continuam sendo desenhados pelo jogo. Se o arquivo ainda não existir ou vier com proporção incompatível, o jogo usa automaticamente a textura antiga como alternativa.
+A arte completa atual está no arquivo `Gemini_Generated_Image_e64de10fcbf9f3b7.jpeg`, com **2342 × 1728 px** e proporção **1,3553:1**, compatível com a proporção do terreno. O jogo posiciona essa imagem uma única vez no mundo, alinhada aos limites atuais da areia seca (`x: -2388`, `y: -1948`, largura `5064`, altura `3736`), e a câmera revela partes diferentes da mesma arte durante a partida. A imagem é recortada pelo contorno orgânico da praia; água, faixa úmida, espuma, objetos, sombras e personagens continuam sendo desenhados pelo jogo. Para maior definição, uma futura versão pode ser exportada em **5064 × 3736 px** mantendo a mesma proporção.
 
 ## Publicação
 
