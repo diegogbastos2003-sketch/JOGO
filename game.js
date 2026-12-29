@@ -1988,12 +1988,15 @@
   function showWearableInventoryModal(){
     if(!game||!game.running)return;
     game.paused=true;
-    const available=getAvailableWearables();
-    const groups=Object.keys(wearableSlotLabels).map(function(slot){
-      const items=available.filter(function(item){return item.slot===slot;});
-      return '<section class="wearable-inventory-group"><h3>'+wearableSlotLabels[slot]+'</h3>'+(items.length?items.map(function(item){return wearableInventoryCard(item,item.id===game.equipment[slot]);}).join(""):'<p class="muted">Nenhum item descoberto neste slot.</p>')+'</section>';
-    }).join("");
-    showModal('<div class="modal wearable-inventory-modal"><div class="eyebrow">EQUIPAMENTO DA PARTIDA</div><h2>Itens vestíveis.</h2><p>Durante a partida, os itens não podem ser equipados ou trocados. Configure os quatro espaços na tela Preparar antes de iniciar.</p><div class="wearable-inventory-list">'+groups+'</div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="wearableInventoryClose">Continuar partida</button></div></div>');
+    // Mostrar exclusivamente os equipamentos fixados no loadout desta partida.
+    const equippedItems=Object.keys(wearableSlotLabels).map(function(slot){
+      const item=getWearable(game.equipment&&game.equipment[slot]);
+      return item&&item.slot===slot?item:null;
+    }).filter(Boolean);
+    const groups=equippedItems.map(function(item){
+      return '<section class="wearable-inventory-group"><h3>'+escapeHtml(wearableSlotLabels[item.slot])+'</h3>'+wearableInventoryCard(item,true)+'</section>';
+    }).join("")||'<p class="muted wearable-inventory-empty">Nenhum item está equipado nesta partida.</p>';
+    showModal('<div class="modal wearable-inventory-modal"><div class="eyebrow">EQUIPAMENTO DA PARTIDA</div><h2>Itens equipados.</h2><p>Estes são somente os equipamentos ativos nesta partida. A coleção e os itens descobertos não aparecem aqui.</p><div class="wearable-inventory-list">'+groups+'</div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="wearableInventoryClose">Continuar partida</button></div></div>');
     const close=modalRoot.querySelector("#wearableInventoryClose");
     if(close)close.addEventListener("click",function(){
       modalRoot.innerHTML="";
