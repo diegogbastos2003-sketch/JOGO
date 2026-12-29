@@ -4612,7 +4612,12 @@ function updateSkills(dt) {
       game.nextEarlyPack=t+(t<180?18:12);
     }
   }
+  const MAX_ACTIVE_PROFESSORS=3;
   function spawnEnemy(typeOverride) {
+    const activeProfessorCount=game.enemies.reduce(function(total,enemy){
+      return total+(!enemy.dead&&enemy.type==="professor"?1:0);
+    },0);
+    if(typeOverride==="professor"&&activeProfessorCount>=MAX_ACTIVE_PROFESSORS)return;
     const angle=Math.random()*Math.PI*2,radius=Math.max(game.width,game.height)*(game.elapsed<300?.54+Math.random()*.17:.86+Math.random()*.24);
     const t=game.elapsed,pool=["hand","onion","pickle","crowd"],uberUnlockAt=112,uberPoolChance=.12,uberSelectionWeight=1.05;
     const snakePoolChance=game.mapId==="farm"?1:.46;
@@ -4625,7 +4630,7 @@ function updateSkills(dt) {
     if(t>=256&&save.unlockedMonsters.includes("mathematician")&&Math.random()<.075)pool.push("mathematician");
     if(t>=uberUnlockAt&&save.unlockedMonsters.includes("uber")&&Math.random()<uberPoolChance)pool.push("uber");
     if(t>=208&&save.unlockedMonsters.includes("astigmatismo")&&Math.random()<.055)pool.push("astigmatismo");
-    if(t>=304&&save.unlockedMonsters.includes("professor"))pool.push("professor");
+    if(t>=304&&save.unlockedMonsters.includes("professor")&&activeProfessorCount<MAX_ACTIVE_PROFESSORS)pool.push("professor");
     if(game.mapId==="zoo")pool.push("zooLion","zooMonkey","zooElephant");
     if(game.mapId==="gym")pool.push("bodybuilder");
     const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.98:.462),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:uberSelectionWeight,astigmatismo:.4,professor:.2925,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
