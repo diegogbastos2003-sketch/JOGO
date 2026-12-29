@@ -1631,3 +1631,72 @@ body.adventure-themed-screen .loadout-choice:not(.is-selected):hover{
   border-color:#aaa8b2!important;
   background:linear-gradient(145deg,#60606a,#41414b)!important;
 }
+
+
+/* Cartas de evolução — prioridade de raridade no modal.
+   #modalRoot button define o fundo global dos botões; estas regras vêm depois
+   e têm especificidade maior para que a raridade controle a carta inteira. */
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-common{
+  background:linear-gradient(155deg,#747d8b 0%,#596270 52%,#3b4352 100%)!important;
+  border-color:#c4ccd7!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(28,34,45,.36),3px 5px 0 #202634!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-rare{
+  background:linear-gradient(155deg,#287b99 0%,#205d7a 52%,#163c59 100%)!important;
+  border-color:#83def3!important;
+  box-shadow:inset 0 2px 0 rgba(231,252,255,.22),inset 0 -5px 0 rgba(7,34,54,.38),3px 5px 0 #14283c!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-epic{
+  background:linear-gradient(155deg,#8050ad 0%,#603987 52%,#40275f 100%)!important;
+  border-color:#d9b1ff!important;
+  box-shadow:inset 0 2px 0 rgba(255,237,255,.23),inset 0 -5px 0 rgba(36,17,57,.4),3px 5px 0 #211633!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-legendary{
+  background:linear-gradient(155deg,#a87928 0%,#80591f 52%,#50391c 100%)!important;
+  border-color:#ffe39a!important;
+  box-shadow:inset 0 2px 0 rgba(255,250,218,.25),inset 0 -5px 0 rgba(50,31,8,.42),3px 5px 0 #2b2014!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-common:before{
+  background:linear-gradient(90deg,#e4e8ef,#aab4c4,#e4e8ef)!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-rare:before{
+  background:linear-gradient(90deg,#d5faff,#6ed9f2,#d5faff)!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-epic:before{
+  background:linear-gradient(90deg,#f4dcff,#c38aff,#f4dcff)!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-legendary:before{
+  background:linear-gradient(90deg,#fff4c1,#ffc84e,#fff4c1)!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-common .level-rarity{
+  background:#e0e5ed!important;color:#343d4b!important;border-color:#f4f6fa!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-rare .level-rarity{
+  background:#d3f6ff!important;color:#13435b!important;border-color:#a9edfb!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-epic .level-rarity{
+  background:#f0dcff!important;color:#542675!important;border-color:#e8cfff!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-legendary .level-rarity{
+  background:#fff0bd!important;color:#674410!important;border-color:#ffe7a1!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-common .skill-art{
+  border-color:#d4dce8!important;
+  background:radial-gradient(ellipse at 50% 44%,rgba(218,229,244,.32),transparent 68%),linear-gradient(145deg,#485464,#303b4a)!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-rare .skill-art{
+  border-color:#8de7f7!important;
+  background:radial-gradient(ellipse at 50% 44%,rgba(120,226,247,.34),transparent 68%),linear-gradient(145deg,#174f6e,#15364f)!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-epic .skill-art{
+  border-color:#dab0ff!important;
+  background:radial-gradient(ellipse at 50% 44%,rgba(206,157,255,.38),transparent 68%),linear-gradient(145deg,#4c2a6b,#302044)!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-legendary .skill-art{
+  border-color:#ffe49a!important;
+  background:radial-gradient(ellipse at 50% 44%,rgba(255,220,126,.34),transparent 68%),linear-gradient(145deg,#65471d,#3b2c1b)!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-common:hover{border-color:#f4f6fb!important;filter:brightness(1.08)}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-rare:hover{border-color:#d4f9ff!important;filter:brightness(1.08)}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-epic:hover{border-color:#f3e2ff!important;filter:brightness(1.08)}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-legendary:hover{border-color:#fff5c9!important;filter:brightness(1.08)}
