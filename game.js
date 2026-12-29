@@ -4697,6 +4697,7 @@ function updateSkills(dt) {
   }
 
   function updateEnemies(dt) {
+    const ENEMY_MOVE_SPEED_SCALE = 0.9;
     const p = game.player;
     game.enemies.forEach(function (enemy) {
       if (enemy.dead) return;
@@ -4711,7 +4712,7 @@ function updateSkills(dt) {
       const dx=targetX-enemy.x,dy=targetY-enemy.y;
       const dist=Math.max(1,Math.hypot(dx,dy));
       const playerDist=Math.hypot(p.x-enemy.x,p.y-enemy.y);
-      let speed = enemy.speed;
+      let speed = enemy.speed * ENEMY_MOVE_SPEED_SCALE;
       const rivotrilSlowActive=game.elapsed<(game.rivotrilSlowUntil||0);
       if(rivotrilSlowActive)speed*=.5;
       const calmLevel=game.skills.calmPatience||0;
@@ -4812,8 +4813,8 @@ function updateSkills(dt) {
           if (enemy.windup <= 0) {
             enemy.dashUntil = game.elapsed + config.dash;
             const angle = Math.atan2(enemy.dashTarget.y - enemy.y, enemy.dashTarget.x - enemy.x);
-            enemy.dashVx = Math.cos(angle) * config.dashSpeed;
-            enemy.dashVy = Math.sin(angle) * config.dashSpeed;
+            enemy.dashVx = Math.cos(angle) * config.dashSpeed * ENEMY_MOVE_SPEED_SCALE;
+            enemy.dashVy = Math.sin(angle) * config.dashSpeed * ENEMY_MOVE_SPEED_SCALE;
             if (enemy.type === "snakeQueenBoss") {
               const venomAngle = Math.atan2(p.y - enemy.y, p.x - enemy.x);
               game.projectiles.push({x:enemy.x+Math.cos(venomAngle)*42,y:enemy.y+Math.sin(venomAngle)*42,vx:Math.cos(venomAngle)*190,vy:Math.sin(venomAngle)*190,damage:enemy.damage*.62,radius:12,color:"#9cbf66",type:"venom",life:3.7,pierce:0,splash:0,fromEnemy:true,sourceEnemyType:enemy.type});
