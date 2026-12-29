@@ -735,7 +735,7 @@
     calmPatience: { name: "Calma e Paciência", icon:"", desc: "Uma aura 25% maior desacelera os inimigos próximos em 30% no nível 1 até 60% no nível 5. Cada nível amplia o alcance.", rarity: "Rara", color: "#a9cfc4", max: 5 },
     batmanCape: { name: "Capa do Batman", icon:"", desc: "Teletransporta Letilça imediatamente ao ser adquirida e, depois, a cada 45 segundos para um ponto seguro e aleatório, longe da multidão.", rarity: "Lendária", color: "#e7c36f", max: 1 },
     ansiedade: { name: "Ansiedade", icon:"", desc: "Acelera a recarga da habilidade especial: redução de 20% no nível 1, aumentando 10% por nível até 60% no nível 5.", rarity: "Rara", color: "#d9b4e8", max: 5 },
-    cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Mantém um feixe contínuo na direção do olhar e causa dano aos inimigos no caminho.", rarity: "Épica", color: "#d4b5e8", max: 5 },
+    cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Dispara um feixe rosa contínuo na direção do olhar. O dano aumenta bastante a cada nível.", rarity: "Épica", color: "#f0a3c7", max: 5 },
     rivotril: { name: "Rivotril", icon:"", desc: "A cada 30 segundos, reduz em 50% a velocidade de todos os monstros por 5 segundos.", rarity: "Lendária", color: "#d9c1f0", max: 1 }
   };
 
@@ -7286,7 +7286,7 @@ function updateSkills(dt) {
       }
       Object.assign(beam,{x:eyeX,y:eyeY,radius:range,life:.12,max:.12,angle:angle,length:range,attackAreaScale:game.stats.basicAttackArea||1});
       if(game.elapsed>=(game.cuteGazeDamageNextAt||0)){
-        const damage=(5.7+(cuteGaze-1)*1.2)*skillDamageScale("cuteGaze",cuteGaze);
+        const damage=(5.7+(cuteGaze-1)*1.2)*skillDamageScale("cuteGaze",cuteGaze)*(1.5+(cuteGaze-1)*.25);
         extDamageArc(angle,range,.12,damage,0);
         game.cuteGazeDamageNextAt=game.elapsed+.18;
       }
@@ -7595,12 +7595,16 @@ function updateSkills(dt) {
       const scale=e.attackAreaScale||1;
       ctx.globalAlpha=Math.max(.25,Math.min(1,e.life/.12));
       ctx.lineCap="round";
-      ctx.strokeStyle="rgba(226,238,235,.42)";
-      ctx.lineWidth=8*scale;
+      ctx.shadowColor="#f08ab8";
+      ctx.shadowBlur=16;
+      ctx.strokeStyle="rgba(239,112,174,.78)";
+      ctx.lineWidth=9.6*scale;
       ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
-      ctx.strokeStyle="rgba(255,248,225,.92)";
-      ctx.lineWidth=3.2*scale;
+      ctx.shadowBlur=8;
+      ctx.strokeStyle="rgba(255,220,238,.98)";
+      ctx.lineWidth=3.84*scale;
       ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
+      ctx.shadowBlur=0;
     }else if(e.type==="rageScream"){
       ctx.globalAlpha=1-progress;ctx.strokeStyle="#f3a5c3";ctx.lineWidth=12*(1-progress)+2;ctx.shadowColor="#ffd5e5";ctx.shadowBlur=24;
       ctx.beginPath();ctx.arc(0,0,e.radius*progress,0,Math.PI*2);ctx.stroke();
