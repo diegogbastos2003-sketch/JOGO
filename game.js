@@ -1796,6 +1796,32 @@ function cropPermanentUpgradeIconSheet(image) {
   const BEACH_SCALE = 1.15;
   const BEACH = { rx: BEACH_BASE.rx * BEACH_SCALE, ry: BEACH_BASE.ry * BEACH_SCALE };
 
+  // Arte única do terreno da Praia do Sossego, posicionada no mundo (sem mosaico).
+  // Os limites correspondem ao contorno seco atual gerado por traceBeachPixelIsland(..., 1).
+  // Arquivo esperado: beach-ground-full.png, 5064 x 3736 px, proporção 1.3552:1.
+  const BEACH_FULL_GROUND_BOUNDS = { x: -2388, y: -1948, width: 5064, height: 3736 };
+  const BEACH_FULL_GROUND_IMAGE = new Image();
+  let BEACH_FULL_GROUND_READY = false;
+  let BEACH_FULL_GROUND_REQUESTED = false;
+  BEACH_FULL_GROUND_IMAGE.decoding = "async";
+  BEACH_FULL_GROUND_IMAGE.onload = function(){
+    const width = BEACH_FULL_GROUND_IMAGE.naturalWidth || 0;
+    const height = BEACH_FULL_GROUND_IMAGE.naturalHeight || 0;
+    const expectedRatio = BEACH_FULL_GROUND_BOUNDS.width / BEACH_FULL_GROUND_BOUNDS.height;
+    const actualRatio = width / Math.max(1, height);
+    if (width < 512 || height < 512 || Math.abs(actualRatio - expectedRatio) > 0.015) {
+      BEACH_FULL_GROUND_READY = false;
+      console.warn("A arte beach-ground-full.png precisa respeitar a proporção 5064 × 3736. Usando textura antiga como alternativa.");
+      loadBeachLegacySandTexture();
+      return;
+    }
+    BEACH_FULL_GROUND_READY = true;
+  };
+  BEACH_FULL_GROUND_IMAGE.onerror = function(){
+    BEACH_FULL_GROUND_READY = false;
+    loadBeachLegacySandTexture();
+  };
+
   const BEACH_SAND_TEXTURE_IMAGE = new Image();
   let BEACH_SAND_TEXTURE_CANVAS = null;
   let BEACH_SAND_TEXTURE_READY = false;
@@ -1910,10 +1936,15 @@ function cropPermanentUpgradeIconSheet(image) {
     BEACH_SAND_TEXTURE_READY = false;
     BEACH_SAND_TEXTURE_CANVAS = null;
   };
-  function loadBeachSandTexture() {
+  function loadBeachLegacySandTexture() {
     if (BEACH_SAND_TEXTURE_REQUESTED) return;
     BEACH_SAND_TEXTURE_REQUESTED = true;
     BEACH_SAND_TEXTURE_IMAGE.src = "./Gemini_Generated_Image_f943c1fb72c63f4c.jpeg?v=20261228-sand-source-v1";
+  }
+  function loadBeachSandTexture() {
+    if (BEACH_FULL_GROUND_REQUESTED) return;
+    BEACH_FULL_GROUND_REQUESTED = true;
+    BEACH_FULL_GROUND_IMAGE.src = "./beach-ground-full.png?v=20261229-full-ground-v1";
   }
   function loadBeachArenaAssets() {
     loadBeachAtlas();
@@ -5871,7 +5902,26 @@ function updateSkills(dt) {
     // enquanto o tom úmido entra como uma película translúcida por cima.
     ctx.fillStyle="#c9aa82";
     ctx.fillRect(0,0,game.width,game.height);
-    if(BEACH_SAND_TEXTURE_READY&&BEACH_SAND_TEXTURE_CANVAS){
+    if(BEACH_FULL_GROUND_READY){
+      // Continua a arte integral sob a faixa úmida, levemente ampliada para
+      // acompanhar o contorno externo sem criar uma emenda com a areia seca.
+      const bounds=BEACH_FULL_GROUND_BOUNDS;
+      ctx.save();
+      ctx.translate(-camX,-camY);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(
+        BEACH_FULL_GROUND_IMAGE,
+        bounds.x-bounds.width*.0275,
+        bounds.y-bounds.height*.0275,
+        bounds.width*1.055,
+        bounds.height*1.055
+      );
+      ctx.globalCompositeOperation="multiply";
+      ctx.globalAlpha=.16;
+      ctx.fillStyle="#c5ad8d";
+      ctx.fillRect(camX,camY,game.width,game.height);
+      ctx.restore();
+    }else if(BEACH_SAND_TEXTURE_READY&&BEACH_SAND_TEXTURE_CANVAS){
       const sandPattern=ctx.createPattern(BEACH_SAND_TEXTURE_CANVAS,"repeat");
       if(sandPattern){
         ctx.save();
@@ -5880,7 +5930,6 @@ function updateSkills(dt) {
         ctx.globalAlpha=.76;
         ctx.fillStyle=sandPattern;
         ctx.fillRect(camX,camY,game.width,game.height);
-        // Um véu bege acinzentado tira o aspecto seco sem esconder o relevo.
         ctx.globalCompositeOperation="multiply";
         ctx.globalAlpha=.16;
         ctx.fillStyle="#c5ad8d";
@@ -5994,25 +6043,40 @@ function updateSkills(dt) {
     ctx.save();
     traceBeachPixelIsland(ctx,-camX,-camY,1.0);
     ctx.clip();
-    const pattern=BEACH_SAND_TEXTURE_READY&&BEACH_SAND_TEXTURE_CANVAS
-      ? (BEACH_SAND_PATTERN_CONTEXT===ctx&&BEACH_SAND_PATTERN
-        ? BEACH_SAND_PATTERN
-        : (BEACH_SAND_PATTERN_CONTEXT=ctx,BEACH_SAND_PATTERN=ctx.createPattern(BEACH_SAND_TEXTURE_CANVAS,"repeat")))
-      : null;
-
-    if(pattern){
-      // Mantém a textura fixa no mundo e suaviza apenas a escala final.
+    if(BEACH_FULL_GROUND_READY){
+      // A arte ocupa uma única área do mundo e não se repete conforme a câmera anda.
+      // 5064 x 3736 px correspondem exatamente aos limites do contorno seco atual.
+      const bounds=BEACH_FULL_GROUND_BOUNDS;
       ctx.save();
       ctx.translate(-camX,-camY);
-      ctx.imageSmoothingEnabled=true;
-      if("imageSmoothingQuality" in ctx)ctx.imageSmoothingQuality="high";
-      ctx.filter="blur(0.55px)";
-      ctx.fillStyle=pattern;
-      ctx.fillRect(camX,camY,w,h);
+      ctx.imageSmoothingEnabled=false;
+      ctx.filter="none";
+      ctx.drawImage(
+        BEACH_FULL_GROUND_IMAGE,
+        bounds.x,bounds.y,bounds.width,bounds.height
+      );
       ctx.restore();
     }else{
-      ctx.fillStyle="#f0ce96";
-      ctx.fillRect(0,0,w,h);
+      const pattern=BEACH_SAND_TEXTURE_READY&&BEACH_SAND_TEXTURE_CANVAS
+        ? (BEACH_SAND_PATTERN_CONTEXT===ctx&&BEACH_SAND_PATTERN
+          ? BEACH_SAND_PATTERN
+          : (BEACH_SAND_PATTERN_CONTEXT=ctx,BEACH_SAND_PATTERN=ctx.createPattern(BEACH_SAND_TEXTURE_CANVAS,"repeat")))
+        : null;
+
+      if(pattern){
+        // Fallback legado: mosaico da textura antiga enquanto a arte completa não existe.
+        ctx.save();
+        ctx.translate(-camX,-camY);
+        ctx.imageSmoothingEnabled=true;
+        if("imageSmoothingQuality" in ctx)ctx.imageSmoothingQuality="high";
+        ctx.filter="blur(0.55px)";
+        ctx.fillStyle=pattern;
+        ctx.fillRect(camX,camY,w,h);
+        ctx.restore();
+      }else{
+        ctx.fillStyle="#f0ce96";
+        ctx.fillRect(0,0,w,h);
+      }
     }
 
     // A areia clareia gradualmente para o interior e ganha pigmento âmbar
