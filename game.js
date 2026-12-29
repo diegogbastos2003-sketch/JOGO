@@ -1134,16 +1134,16 @@
 
 
   const monsterShopDefs = {
-    snake:{price:900,icon:"",desc:"Cobra veloz que cospe veneno. Pode aparecer a partir de 1 minuto e 20 segundos."},
-    soap:{price:1800,icon:"",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
-    migraine:{price:3900,icon:"",desc:"Persegue Letilça em zigue-zague. Ao encostar, causa dano e provoca distorção visual e enjoo."},
-    milk:{price:1300,icon:"",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
-    fart:{price:650,icon:"",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
-    mosquito:{price:2400,icon:"",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
-    mathematician:{price:3600,icon:"",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
-    uber:{price:3100,icon:"",desc:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem."},
-    astigmatismo:{price:4800,icon:"",desc:"Uma criatura visualmente distorcida e difícil de distinguir."},
-    professor:{price:4320,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
+    snake:{price:810,icon:"",desc:"Cobra veloz que cospe veneno. Pode aparecer a partir de 1 minuto e 20 segundos."},
+    soap:{price:1620,icon:"",desc:"Desliza pela areia, deixa espuma e reduz temporariamente o controle de movimento."},
+    migraine:{price:3510,icon:"",desc:"Persegue Letilça em zigue-zague. Ao encostar, causa dano e provoca distorção visual e enjoo."},
+    milk:{price:1170,icon:"",desc:"Ao encostar, provoca enjoo e reduz a velocidade de Letilça."},
+    fart:{price:585,icon:"",desc:"Nuvem veloz impossível de derrotar; desaparece sozinha após alguns segundos."},
+    mosquito:{price:2160,icon:"",desc:"Pequeno e difícil de acertar: desvia dos projéteis com arrancadas laterais."},
+    mathematician:{price:3240,icon:"",desc:"Inimigo raro e resistente. Ao encostar, exige resolver uma conta sob pressão."},
+    uber:{price:2790,icon:"",desc:"Carros atravessam uma faixa da arena em alta velocidade. A faixa é sinalizada antes da passagem."},
+    astigmatismo:{price:4320,icon:"",desc:"Uma criatura visualmente distorcida e difícil de distinguir."},
+    professor:{price:3888,icon:"",desc:"Professor raro de jaleco e rabo de cavalo branco. Dispara projéteis REPROVADA."}
   };
 
   const mapDefs=[
