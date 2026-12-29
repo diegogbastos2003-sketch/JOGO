@@ -766,6 +766,26 @@
     })
   });
 
+  // Âncoras visuais calculadas a partir da mesma escala e do recorte da sprite.
+  // Olhos, mãos e centro do corpo acompanham qualquer ajuste futuro no tamanho da personagem.
+  const PLAYER_VISUAL_SCALE = 0.9;
+  function playerSpriteAnchorOffsetY(sourceY){
+    return PLAYER_VISUAL_SCALE*(
+      27-92.367+
+      ((sourceY+LETILCA_SPRITE_GRID.framePadding)/LETILCA_SPRITE_GRID.frameHeight)*100.8
+    );
+  }
+  const PLAYER_BODY_CENTER_OFFSET_Y = playerSpriteAnchorOffsetY(47);
+  const PLAYER_HAND_ORIGIN_OFFSET_Y = playerSpriteAnchorOffsetY(54);
+  const PLAYER_EYE_ORIGIN_OFFSET_Y = playerSpriteAnchorOffsetY(31);
+  function getPlayerVisualPoint(angle,distance,offsetY){
+    const p=game&&game.player;
+    if(!p)return null;
+    const a=Number.isFinite(angle)?angle:0;
+    const reach=Number.isFinite(distance)?distance:0;
+    const baseY=Number.isFinite(offsetY)?offsetY:PLAYER_HAND_ORIGIN_OFFSET_Y;
+    return {x:p.x+Math.cos(a)*reach,y:p.y+baseY+Math.sin(a)*reach};
+  }
 
   // A mesma arte de referência é usada na gameplay e no vestiário.
   // O fundo preto é removido por flood-fill a partir das bordas, preservando
@@ -3711,7 +3731,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     function applyChoice(option) {
     if (option.type === "instant") {
       if (option.id === "chilique") {
-        game.effects.push({ type: "rageScream", x: game.player.x, y: game.player.y, radius: Math.max(BEACH.rx, BEACH.ry), life: 0.9, max: 0.9 });
+        const screamOrigin=getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y);
+        game.effects.push({ type: "rageScream", x: screamOrigin.x, y: screamOrigin.y, radius: Math.max(BEACH.rx, BEACH.ry), life: 0.9, max: 0.9 });
         triggerPlayerAction("rageScream", 0.72);
         const previousBoss = game.boss;
         game.boss = null;
@@ -3726,7 +3747,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       } else if (option.id === "medkit") {
         const healed = Math.min(85, game.player.maxHp - game.player.hp);
         game.player.hp += healed;
-        game.effects.push({ type: "medkit", x: game.player.x, y: game.player.y, radius: 58, life: 0.65, max: 0.65 });
+        const medkitOrigin=getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y);
+        game.effects.push({ type: "medkit", x: medkitOrigin.x, y: medkitOrigin.y, radius: 58, life: 0.65, max: 0.65 });
         burst(game.player.x, game.player.y, "#f09b9e", 16);
         toast("Kit médico: +" + healed + " de vida.");
       } else if (option.id === "fortune") {
@@ -4052,7 +4074,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     if (id === "zoltraak" && manual && game.shotTimer <= 0) {
       const angle = Math.atan2(game.aim.y, game.aim.x);
       const attackAreaScale=(game.stats.area||1)*(game.stats.basicAttackArea||1);
-      game.effects.push({ type: "zoltraakSeal", x: p.x + Math.cos(angle) * 30, y: p.y + Math.sin(angle) * 30, angle: angle, radius: 48*attackAreaScale, life: 0.46, max: 0.46 });
+      const sealOrigin=getPlayerVisualPoint(angle,30,PLAYER_HAND_ORIGIN_OFFSET_Y);
+      game.effects.push({ type: "zoltraakSeal", x: sealOrigin.x, y: sealOrigin.y, angle: angle, radius: 48*attackAreaScale, life: 0.46, max: 0.46 });
       fireProjectile("zoltraak", 205, 42, 18, "#b7a5ef", 7, 58, angle);
       if(game.skills.pepper)createPepperTrail(angle);
       game.shotTimer = 1.3 / game.stats.attackSpeed;
@@ -4060,8 +4083,9 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     if (id === "pingpong" && manual && game.shotTimer <= 0) {
       const angle = Math.atan2(game.aim.y, game.aim.x);
       const speed = 820;
+      const pingOrigin=getPlayerVisualPoint(angle,22,PLAYER_HAND_ORIGIN_OFFSET_Y);
       const pingShot={
-        x:p.x+Math.cos(angle)*22,y:p.y+Math.sin(angle)*22,
+        x:pingOrigin.x,y:pingOrigin.y,
         vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
         speed:speed,damage:8*game.stats.damage*stillWaterDamageMultiplier()*(1+(game.skills.piercing||0)*.05),radius:6*game.stats.area*(game.stats.basicAttackArea||1),
         color:"#e9f1a3",type:"pingpong",life:4.7*(game.stats.range||1),bounces:9,areaScale:(game.stats.area||1)*(game.stats.basicAttackArea||1),
@@ -4071,13 +4095,16 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       const mirrorLevel=game.skills.mirrorMakeup||0;
       const mirrorChance=Math.min(.80,.25+(mirrorLevel-1)*.1375)*skillDamageScale("mirrorMakeup",mirrorLevel);
       if(mirrorLevel>0&&Math.random()<mirrorChance){
+        const mirrorOrigin=getPlayerVisualPoint(angle+Math.PI,22,PLAYER_HAND_ORIGIN_OFFSET_Y);
         game.projectiles.push(Object.assign({},pingShot,{
-          x:p.x-Math.cos(angle)*22,y:p.y-Math.sin(angle)*22,
+          x:mirrorOrigin.x,y:mirrorOrigin.y,
           vx:-pingShot.vx,vy:-pingShot.vy,hitEnemies:[],mirrorEcho:true
         }));
-        game.effects.push({type:"pingpongServe",x:p.x,y:p.y,angle:angle+Math.PI,radius:30*(game.stats.area||1)*(game.stats.basicAttackArea||1),life:.25,max:.25});
+        const mirrorServeOrigin=getPlayerVisualPoint(angle+Math.PI,0,PLAYER_HAND_ORIGIN_OFFSET_Y);
+        game.effects.push({type:"pingpongServe",x:mirrorServeOrigin.x,y:mirrorServeOrigin.y,angle:angle+Math.PI,radius:30*(game.stats.area||1)*(game.stats.basicAttackArea||1),life:.25,max:.25});
       }
-      game.effects.push({ type: "pingpongServe", x: p.x, y: p.y, angle: angle, radius: 30*(game.stats.area||1)*(game.stats.basicAttackArea||1), life: 0.25, max: 0.25 });
+      const serveOrigin=getPlayerVisualPoint(angle,0,PLAYER_HAND_ORIGIN_OFFSET_Y);
+      game.effects.push({ type: "pingpongServe", x: serveOrigin.x, y: serveOrigin.y, angle: angle, radius: 30*(game.stats.area||1)*(game.stats.basicAttackArea||1), life: 0.25, max: 0.25 });
       triggerPlayerAction("singShot", 0.2, angle);
       playPingPongRacketSound();
       if (game.skills.pepper) createPepperTrail(angle);
@@ -4086,7 +4113,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     if (id === "water" && game.autoTimer <= 0) {
       triggerPlayerAction("waterSpin", 0.58);
       const radius = 105 * game.stats.area * (game.stats.range||1);
-      game.effects.push({ type: "waterRing", x: p.x, y: p.y, radius: radius, life: 0.48, max: 0.48 });
+      const ringOrigin=getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y);
+      game.effects.push({ type: "waterRing", x: ringOrigin.x, y: ringOrigin.y, radius: radius, life: 0.48, max: 0.48 });
       playSkillCue("water");
       game.enemies.forEach(function (enemy) {
         if (Math.hypot(enemy.x - p.x, enemy.y - p.y) < radius + enemy.r) damageEnemy(enemy, 15 * game.stats.damage, 70, false, "attack");
@@ -4110,7 +4138,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
               if(game.projectiles.length)game.projectiles[game.projectiles.length-1].basicAttack=true;
               if(game.skills.pepper)createPepperTrail(aim,clone);
             });
-            game.effects.push({ type: "cloneBurst", x: p.x, y: p.y, radius: 62, life: 0.46, max: 0.46 });
+            const cloneBurstOrigin=getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y);
+            game.effects.push({ type: "cloneBurst", x: cloneBurstOrigin.x, y: cloneBurstOrigin.y, radius: 62, life: 0.46, max: 0.46 });
             triggerPlayerAction("jutsuRelease", 0.34, baseAngle);
             playCloneAppearSound();
           }
@@ -4123,7 +4152,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
           const jutsuAngle = Math.atan2(target.y - p.y, target.x - p.x);
           game.cloneCast = { life: 0.72, maxLife: 0.72, angle: jutsuAngle };
           triggerPlayerAction("jutsu", 0.72, jutsuAngle);
-          game.effects.push({ type: "jutsu", x: p.x, y: p.y - 8, radius: 58, life: 0.72, max: 0.72 });
+          const jutsuOrigin=getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y);
+          game.effects.push({ type: "jutsu", x: jutsuOrigin.x, y: jutsuOrigin.y, radius: 58, life: 0.72, max: 0.72 });
           playJutsuSound();
         }
         game.autoTimer = 1.78 / game.stats.attackSpeed;
@@ -4149,7 +4179,8 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     const angle = typeof forcedAngle === "number" ? forcedAngle : Math.atan2(game.aim.y, game.aim.x);
     const origin = originPoint || game.player;
     game.projectiles.push({
-      x: origin.x + Math.cos(angle) * 23, y: origin.y + Math.sin(angle) * 23,
+      x: origin.x + Math.cos(angle) * 23,
+      y: origin.y + Math.sin(angle) * 23 + PLAYER_HAND_ORIGIN_OFFSET_Y,
       vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
       damage: damage * game.stats.damage, radius: radius * game.stats.area, color: color,
       type: type, life: (2.5 + (game.skills.piercing||0)*.62) * (game.stats.range||1), pierce: pierce + (game.skills.piercing||0), splash: splash * game.stats.area, areaScale: game.stats.area
@@ -4177,7 +4208,11 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   }
   function createPepperTrail(angle,originPoint,custom){
     const level=game.skills.pepper||0;if(!level||!canEmitPepperSpray())return;
-    const p=game.player,origin=originPoint||{x:p.x+Math.cos(angle)*16,y:p.y+Math.sin(angle)*16};
+    const p=game.player;
+    const origin=custom&&originPoint?originPoint:
+      originPoint
+        ? {x:originPoint.x+Math.cos(angle)*16,y:originPoint.y+Math.sin(angle)*16+PLAYER_HAND_ORIGIN_OFFSET_Y}
+        : getPlayerVisualPoint(angle,16,PLAYER_HAND_ORIGIN_OFFSET_Y);
     const options=custom||{},length=(options.length||175+level*33)*1.25,life=options.life||2.2+level*.28;
     game.effects.push({type:"pepperTrail",x:origin.x,y:origin.y,angle:angle,length:length,width:options.width||17+level*3,life:life,max:life,nextTick:game.elapsed+.12,style:options.style||null});
     if(!custom)game.effects.push({type:"pepperSprayBurst",x:origin.x,y:origin.y,angle:angle,radius:length,life:.38,max:.38});
@@ -4299,7 +4334,8 @@ function updateSkills(dt) {
           const wave=(game.rhinitisWaveId||0)+1;
           game.rhinitisWaveId=wave;
           candidates.slice(0,count).forEach(function(enemy){infectWithRhinitis(enemy,rhinitisLevel,wave);});
-          game.effects.push({type:"rhinitisBurst",x:p.x,y:p.y,angle:angle,radius:155+rhinitisLevel*20,life:.58,max:.58});
+          const sneezeOrigin=getPlayerVisualPoint(angle,3,PLAYER_EYE_ORIGIN_OFFSET_Y+3);
+          game.effects.push({type:"rhinitisBurst",x:sneezeOrigin.x,y:sneezeOrigin.y,angle:angle,radius:155+rhinitisLevel*20,life:.58,max:.58});
           triggerPlayerAction("rhinitisCast",.62,angle);
           playSkillCue("rhinitis");
         }
@@ -4314,7 +4350,8 @@ function updateSkills(dt) {
         const angle=Math.atan2(target.y-p.y,target.x-p.x);
         const reach=(205+dryerLevel*22)*game.stats.area;
         const halfAngle=.48+dryerLevel*.035;
-        game.effects.push({type:"dryerWind",x:p.x,y:p.y,angle:angle,radius:reach,life:.58,max:.58});
+        const dryerOrigin=getPlayerVisualPoint(angle,7,PLAYER_HAND_ORIGIN_OFFSET_Y);
+        game.effects.push({type:"dryerWind",x:dryerOrigin.x,y:dryerOrigin.y,angle:angle,radius:reach,life:.58,max:.58});
         game.enemies.forEach(function(enemy){
           const dx=enemy.x-p.x,dy=enemy.y-p.y,d=Math.hypot(dx,dy);
           const diff=Math.atan2(Math.sin(Math.atan2(dy,dx)-angle),Math.cos(Math.atan2(dy,dx)-angle));
@@ -4367,7 +4404,8 @@ function updateSkills(dt) {
         const speed=265+tennisLevel*13;
         const volleyAngles=tennisLevel>=5?[angle-.13,angle+.13]:[angle];
         volleyAngles.forEach(function(serveAngle){game.projectiles.push({
-          x:p.x+Math.cos(serveAngle)*20,y:p.y+Math.sin(serveAngle)*20,
+          x:getPlayerVisualPoint(serveAngle,20,PLAYER_HAND_ORIGIN_OFFSET_Y).x,
+          y:getPlayerVisualPoint(serveAngle,20,PLAYER_HAND_ORIGIN_OFFSET_Y).y,
           vx:Math.cos(serveAngle)*speed,vy:Math.sin(serveAngle)*speed,
           damage:(17+tennisLevel*6)*game.stats.damage*skillDamageScale("tennis",tennisLevel)*(hasWearable("tennis-shoes")?1.05:1),
           radius:8*game.stats.area,color:"#c9dc55",type:"tennis",skillId:"tennis",life:3.8*(game.stats.range||1),
@@ -4419,7 +4457,8 @@ function updateSkills(dt) {
       });
       p.hp=Math.min(p.maxHp,p.hp+Math.min(3,1+Math.floor(level*.42)));
       triggerPlayerAction("lilyBloom", 0.62);
-      game.effects.push({ type: "lily", x: p.x, y: p.y, life: 0.8, max: 0.8, radius: lilyRadius });
+      const lilyOrigin=getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y);
+      game.effects.push({ type: "lily", x: lilyOrigin.x, y: lilyOrigin.y, life: 0.8, max: 0.8, radius: lilyRadius });
       playSkillCue("lily");
       game.nextLily = game.elapsed + Math.max(2.1, 5.3 - level * 0.48);
     }
@@ -4455,7 +4494,8 @@ function updateSkills(dt) {
         const transformRadius=68+level*13;
         game.disguise={type:target.type,variant:target.variant||0,until:game.elapsed+duration,damageMultiplier:1,attackSpeedMultiplier:attackSpeedMultiplier};
         game.specialDamageBonus=1;
-        game.effects.push({type:"igualTransform",x:p.x,y:p.y,radius:transformRadius,life:.72,max:.72});
+        const transformOrigin=getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y);
+        game.effects.push({type:"igualTransform",x:transformOrigin.x,y:transformOrigin.y,radius:transformRadius,life:.72,max:.72});
         if(level>=3){game.enemies.forEach(function(enemy){if(!enemy.dead&&enemy.type!=="fart"&&enemy.type!=="uber"&&Math.hypot(enemy.x-p.x,enemy.y-p.y)<transformRadius+enemy.r)damageEnemy(enemy,(9+level*4)*game.stats.damage*skillDamageScale("igual",level),12,false,"igual");});}
         burst(p.x, p.y, "#c99adf", 20);
         playTransformSound();
@@ -4486,7 +4526,8 @@ function updateSkills(dt) {
           target.fairySlowUntil=Math.max(target.fairySlowUntil||0,game.elapsed+2.8+level*.38);
           target.fairySlowFactor=Math.min(target.fairySlowFactor||1,slowFactor);
           damageEnemy(target,(12+level*4)*skillDamageScale("fairy",level),12+level*2,false,"fairy");
-          game.effects.push({type:"fairyBeam",x:p.x,y:p.y,targetX:target.x,targetY:target.y,radius:25+level*3,life:.56,max:.56});
+          const fairyOrigin=getPlayerVisualPoint(Math.atan2(target.y-p.y,target.x-p.x),8,PLAYER_HAND_ORIGIN_OFFSET_Y);
+          game.effects.push({type:"fairyBeam",x:fairyOrigin.x,y:fairyOrigin.y,targetX:target.x,targetY:target.y,radius:25+level*3,life:.56,max:.56});
           game.effects.push({type:"fairySpark",x:target.x,y:target.y,radius:28+level*4,life:.56,max:.56});
           burst(target.x,target.y,"#d8ef9e",3+Math.floor(level/2));
         });
@@ -4499,7 +4540,8 @@ function updateSkills(dt) {
       const count=1+Math.floor((tsukiLevel-1)/2);
       for(let i=0;i<count;i++){
         const angle=[-.24,.12,.42][i%3]+(Math.random()-.5)*.18,length=760+tsukiLevel*45;
-        game.effects.push({type:"tsukiScratch",x:p.x,y:p.y,angle:angle,radius:length,life:.62,max:.62});
+        const scratchOrigin=getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y);
+        game.effects.push({type:"tsukiScratch",x:scratchOrigin.x,y:scratchOrigin.y,angle:angle,radius:length,life:.62,max:.62});
         game.enemies.forEach(function(enemy){
           if(enemy.dead)return;
           const dx=enemy.x-p.x,dy=enemy.y-p.y,along=dx*Math.cos(angle)+dy*Math.sin(angle),across=Math.abs(-dx*Math.sin(angle)+dy*Math.cos(angle));
@@ -5461,9 +5503,10 @@ function updateSkills(dt) {
     const calmAuraLevel=game.skills.calmPatience||0;
     if(calmAuraLevel){
       const auraRadius=(150+calmAuraLevel*18)*1.25*game.stats.area,pulse=1+Math.sin(game.elapsed*2.4)*.018;
-      ctx.save();ctx.globalAlpha=.075;ctx.fillStyle="#b8d9ce";ctx.beginPath();ctx.arc(w/2,h/2,auraRadius*pulse,0,Math.PI*2);ctx.fill();
-      ctx.globalAlpha=.56;ctx.strokeStyle="#c7e4dc";ctx.shadowColor="#c1e5dc";ctx.shadowBlur=12;ctx.lineWidth=2;ctx.setLineDash([13,9]);ctx.lineDashOffset=-game.elapsed*12;ctx.beginPath();ctx.arc(w/2,h/2,auraRadius*pulse,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-      ctx.globalAlpha=.28;ctx.strokeStyle="#e2f0df";ctx.lineWidth=1;ctx.beginPath();ctx.arc(w/2,h/2,auraRadius*.96,0,Math.PI*2);ctx.stroke();ctx.restore();
+      const auraCenterY=h/2+PLAYER_BODY_CENTER_OFFSET_Y;
+      ctx.save();ctx.globalAlpha=.075;ctx.fillStyle="#b8d9ce";ctx.beginPath();ctx.arc(w/2,auraCenterY,auraRadius*pulse,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=.56;ctx.strokeStyle="#c7e4dc";ctx.shadowColor="#c1e5dc";ctx.shadowBlur=12;ctx.lineWidth=2;ctx.setLineDash([13,9]);ctx.lineDashOffset=-game.elapsed*12;ctx.beginPath();ctx.arc(w/2,auraCenterY,auraRadius*pulse,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.globalAlpha=.28;ctx.strokeStyle="#e2f0df";ctx.lineWidth=1;ctx.beginPath();ctx.arc(w/2,auraCenterY,auraRadius*.96,0,Math.PI*2);ctx.stroke();ctx.restore();
     }
     game.pickups.forEach(function (item) { drawPickup(ctx, item, camX, camY); });
     game.effects.forEach(function (effect) { if(effect.type!=="wearableDinosaur")drawEffect(ctx, effect, camX, camY); });
@@ -5478,7 +5521,7 @@ function updateSkills(dt) {
     }
     ctx.save();if(game.specialActive&&game.specialActive.id==="invisibility"&&game.elapsed<game.specialActive.until)ctx.globalAlpha=.28;drawPlayer(ctx,w/2,h/2);ctx.restore();
     drawBeachPropsInPixelStyle(ctx, camX, camY, true);
-    drawSkills(ctx, w / 2, h / 2);
+    drawSkills(ctx, w / 2, h / 2 + PLAYER_BODY_CENTER_OFFSET_Y);
     game.particles.forEach(function (particle) {
       ctx.globalAlpha = Math.max(0, particle.life / particle.max);
       ctx.fillStyle = particle.color;
@@ -6675,7 +6718,7 @@ function updateSkills(dt) {
     if(game.disguise&&game.elapsed<game.disguise.until){drawDisguiseForm(ctx,p);ctx.restore();return;}
     // A escala visual de 90% é aplicada ao personagem e às poses/animações corporais.
     // A hitbox é independente e permanece em coordenadas do mundo: p.r=19.55 (+15%).
-    ctx.save();ctx.scale(.9,.9);
+    ctx.save();ctx.scale(PLAYER_VISUAL_SCALE,PLAYER_VISUAL_SCALE);
     if(drawLetilcaHeroArtwork(ctx,ghost,actionType,actionPulse,actionProgress,aimX)){ctx.restore();ctx.restore();return;}
 
     const hair=ctx.createLinearGradient(-12,-52,13,-7);
@@ -7296,12 +7339,13 @@ function updateSkills(dt) {
   function extEffect(type,x,y,radius,life,extra){game.effects.push(Object.assign({type,x,y,radius,life,max:life},extra||{}));}
   function extDamageArc(angle,range,halfAngle,damage,knockback,sourceId){const p=game.player,bonus=(save.selectedAttack==="water"||(game.skills.cuteGaze||0)>0)?stillWaterDamageMultiplier():1;game.enemies.forEach(e=>{if(e.dead||e.type==="fart"||e.type==="uber")return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<range+e.r&&Math.abs(extAngleDelta(a,angle))<=halfAngle){const hitDamage=damage*game.stats.damage*bonus;damageEnemy(e,hitDamage,knockback,false,sourceId||"attack");applyImpactWave(e,{vx:Math.cos(angle),vy:Math.sin(angle),damage:hitDamage});}});}
   function extDamageSweptArc(fromAngle,toAngle,range,halfAngle,damage,knockback,sourceId){
-    const p=game.player,bonus=(save.selectedAttack==="water"||(game.skills.cuteGaze||0)>0)?stillWaterDamageMultiplier():1;
+    const p=game.player,origin=getPlayerVisualPoint(0,0,PLAYER_EYE_ORIGIN_OFFSET_Y);
+    const bonus=(save.selectedAttack==="water"||(game.skills.cuteGaze||0)>0)?stillWaterDamageMultiplier():1;
     const sweep=extAngleDelta(toAngle,fromAngle);
     const lower=Math.min(0,sweep)-halfAngle,upper=Math.max(0,sweep)+halfAngle;
     game.enemies.forEach(function(e){
       if(e.dead||e.type==="fart"||e.type==="uber")return;
-      const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
+      const dx=e.x-origin.x,dy=e.y-origin.y,d=Math.hypot(dx,dy);
       if(d>=range+e.r)return;
       const bearing=Math.atan2(dy,dx);
       const offset=extAngleDelta(bearing,fromAngle);
@@ -7363,16 +7407,17 @@ function updateSkills(dt) {
       if(game.autoTimer<=0){
         const angle=Math.atan2(game.aim.y,game.aim.x);
         const range=215*game.stats.area*(game.stats.basicAttackArea||1)*(game.stats.range||1);
-        extEffect("waterSlash",p.x,p.y,range,.48,{angle:angle});
+        const slashOrigin=getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y);
+        extEffect("waterSlash",slashOrigin.x,slashOrigin.y,range,.48,{angle:angle});
         extDamageArc(angle,range,Math.PI/3,31,95);
-        if(game.skills.pepper)createPepperArc(p.x,p.y,range,angle,Math.PI*2/3);
+        if(game.skills.pepper){const pepperOrigin=getPlayerVisualPoint(angle,0,PLAYER_HAND_ORIGIN_OFFSET_Y);createPepperArc(pepperOrigin.x,pepperOrigin.y,range,angle,Math.PI*2/3);}
         const mirrorLevel=game.skills.mirrorMakeup||0;
         const mirrorChance=Math.min(.80,.25+(mirrorLevel-1)*.1375)*skillDamageScale("mirrorMakeup",mirrorLevel);
         if(mirrorLevel>0&&Math.random()<mirrorChance){
           const reverse=angle+Math.PI;
-          extEffect("waterSlash",p.x,p.y,range,.48,{angle:reverse,mirrorEcho:true});
+          extEffect("waterSlash",slashOrigin.x,slashOrigin.y,range,.48,{angle:reverse,mirrorEcho:true});
           extDamageArc(reverse,range,Math.PI/3,31,95);
-          if(game.skills.pepper)createPepperArc(p.x,p.y,range,reverse,Math.PI*2/3);
+          if(game.skills.pepper){const pepperOrigin=getPlayerVisualPoint(reverse,0,PLAYER_HAND_ORIGIN_OFFSET_Y);createPepperArc(pepperOrigin.x,pepperOrigin.y,range,reverse,Math.PI*2/3);}
         }
         triggerPlayerAction("waterSlashSwing",.48,angle);
         game.autoTimer=1.35/game.stats.attackSpeed;
@@ -7429,7 +7474,8 @@ function updateSkills(dt) {
       p.cuteGazeAngle+=angleDelta*(1-Math.exp(-dt*8));
       const angle=p.cuteGazeAngle;
       const range=430*.85*.90*game.stats.area*(game.stats.basicAttackArea||1)*(game.stats.range||1);
-      const eyeX=p.x+Math.cos(angle)*6,eyeY=p.y-55+Math.sin(angle)*6;
+      const eyeOrigin=getPlayerVisualPoint(angle,6,PLAYER_EYE_ORIGIN_OFFSET_Y);
+      const eyeX=eyeOrigin.x,eyeY=eyeOrigin.y;
       let beam=game.effects.find(function(effect){return effect.type==="cuteGaze"&&effect.playerBeam;});
       if(!beam){
         beam={type:"cuteGaze",x:eyeX,y:eyeY,radius:range,life:.12,max:.12,angle:angle,length:range,attackAreaScale:game.stats.basicAttackArea||1,playerBeam:true};
@@ -7450,12 +7496,12 @@ function updateSkills(dt) {
     const pequi=skills.pequi||0;game.pequiShots=game.pequiShots||[];
     if(pequi){
       if(!game.nextPequi)game.nextPequi=game.elapsed+1.4;
-      if(game.elapsed>=game.nextPequi){const t=extNearest(p.x,p.y);if(t){const flight=.48;game.pequiShots.push({x:p.x,y:p.y,startX:p.x,startY:p.y,targetX:t.x,targetY:t.y,life:flight,max:flight,radius:30+pequi*8});game.nextPequi=game.elapsed+Math.max(2,4.5-pequi*.5);playSkillCue("pequi");}}
+      if(game.elapsed>=game.nextPequi){const t=extNearest(p.x,p.y);if(t){const flight=.48,pequiAngle=Math.atan2(t.y-p.y,t.x-p.x),pequiOrigin=getPlayerVisualPoint(pequiAngle,8,PLAYER_HAND_ORIGIN_OFFSET_Y);game.pequiShots.push({x:pequiOrigin.x,y:pequiOrigin.y,startX:pequiOrigin.x,startY:pequiOrigin.y,targetX:t.x,targetY:t.y,life:flight,max:flight,radius:30+pequi*8});game.nextPequi=game.elapsed+Math.max(2,4.5-pequi*.5);playSkillCue("pequi");}}
       game.pequiShots.forEach(j=>{j.life-=dt;const pr=1-j.life/j.max;j.x=j.startX+(j.targetX-j.startX)*pr;j.y=j.startY+(j.targetY-j.startY)*pr;if(j.life<=0&&!j.broken){j.broken=true;const life=4.2+pequi*.55,radius=(80+pequi*14)*game.stats.area;game.effects.push({type:"pequiPuddle",x:j.targetX,y:j.targetY,radius,life,max:life,nextTick:game.elapsed});burst(j.targetX,j.targetY,"#b7bd55",15);}});
       game.pequiShots=game.pequiShots.filter(j=>!j.broken);
       game.effects.forEach(pool=>{if(pool.type!=="pequiPuddle"||game.elapsed<(pool.nextTick||0))return;game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-pool.x,e.y-pool.y)<pool.radius+e.r){damageEnemy(e,(7+pequi*3.4)*game.stats.damage*skillDamageScale("pequi",pequi),4,false,"pequi");e.pequiUntil=game.elapsed+1.2;}});pool.nextTick=game.elapsed+.48;});
     }
-    const dip=skills.dipirona||0;if(dip){if(!game.nextDipirona)game.nextDipirona=game.elapsed+1;if(game.elapsed>=game.nextDipirona){p.dipironaUntil=game.elapsed+(.72+dip*.1);game.nextDipirona=game.elapsed+Math.max(3.4,7.8-dip*.7);extEffect("dipironaShield",p.x,p.y,45,.8,{});}}
+    const dip=skills.dipirona||0;if(dip){if(!game.nextDipirona)game.nextDipirona=game.elapsed+1;if(game.elapsed>=game.nextDipirona){p.dipironaUntil=game.elapsed+(.72+dip*.1);game.nextDipirona=game.elapsed+Math.max(3.4,7.8-dip*.7);extEffect("dipironaShield",getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y).x,getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y).y,45,.8,{});}}
     const fofoca=skills.fofoca||0;
     if(fofoca&&game.elapsed>=(game.nextFofoca||1.2)){
       const target=randomEnemy();
@@ -7896,7 +7942,8 @@ function updateSkills(dt) {
       const angle=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(game.aim.y,game.aim.x);
       const speed=365+level*24;
       game.projectiles.push({
-        x:p.x+Math.cos(angle)*20,y:p.y+Math.sin(angle)*20,
+        x:getPlayerVisualPoint(angle,20,PLAYER_HAND_ORIGIN_OFFSET_Y).x,
+        y:getPlayerVisualPoint(angle,20,PLAYER_HAND_ORIGIN_OFFSET_Y).y,
         vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
         speed:speed,damage:(30+level*10)*game.stats.damage*skillDamageScale("boomerang",level),radius:9*game.stats.area,
         color:"#e6bb74",type:"boomerang",skillId:"boomerang",life:2.9,flightElapsed:0,outTime:.78+level*.08,
