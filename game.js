@@ -1798,7 +1798,7 @@ function cropPermanentUpgradeIconSheet(image) {
 
   // A areia é montada com três tiles seamless combinados; a faixa molhada usa arte própria.
   // Todos os arquivos são quadrados, repetíveis e independentes da dimensão do mapa.
-  const BEACH_SAND_TILE_SIZE = 768;
+  const BEACH_SAND_TILE_SIZE = 512;
   const BEACH_SAND_TILE_FILES = [
     "./assets/Gemini_Generated_Image_97cb1d800f505708.jpeg?v=20261229-sand-base-jpeg-v1",
     "./assets/Gemini_Generated_Image_97cb1d800f505708%20(1).jpeg?v=20261229-sand-variation-a-jpeg-v1",
@@ -5863,13 +5863,29 @@ function updateSkills(dt) {
     ctx.globalAlpha=1;
   }
 
+  function clipBeachPixelIslandBand(ctx,cx,cy,outerScale,innerScale){
+    // Recorte em anel: a textura molhada só pode aparecer junto à água,
+    // nunca no centro da ilha. A regra even-odd remove o miolo do contorno.
+    ctx.beginPath();
+    [outerScale,innerScale].forEach(function(scale){
+      const points=216,step=4;
+      for(let i=0;i<=points;i++){
+        const angle=i/points*Math.PI*2,f=coastFactor(angle)*scale;
+        const worldX=Math.round((Math.cos(angle)*BEACH.rx*f)/step)*step;
+        const worldY=Math.round((Math.sin(angle)*BEACH.ry*f)/step)*step;
+        const x=cx+worldX,y=cy+worldY;
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.closePath();
+    });
+    ctx.clip("evenodd");
+  }
+
   function drawBeachWetSandBand(ctx,camX,camY){
     ctx.save();
-    traceBeachPixelIsland(ctx,-camX,-camY,1.055);
-    ctx.clip();
+    // Faixa molhada entre o limite da areia seca e a linha de espuma.
+    clipBeachPixelIslandBand(ctx,-camX,-camY,1.055,1.0);
 
-    // O tile molhado é independente, repetido nas coordenadas do mundo e
-    // limitado à faixa costeira. Sem imagem gigante esticada sobre o mapa.
     if(BEACH_WET_SAND_TEXTURE_CANVAS){
       if(BEACH_WET_SAND_PATTERN_CONTEXT!==ctx||!BEACH_WET_SAND_PATTERN){
         BEACH_WET_SAND_PATTERN=ctx.createPattern(BEACH_WET_SAND_TEXTURE_CANVAS,"repeat");
@@ -5878,27 +5894,24 @@ function updateSkills(dt) {
       if(BEACH_WET_SAND_PATTERN){
         ctx.save();
         ctx.translate(-camX,-camY);
-        ctx.globalAlpha=.78;
+        ctx.globalAlpha=.92;
         ctx.fillStyle=BEACH_WET_SAND_PATTERN;
         ctx.fillRect(camX,camY,game.width,game.height);
         ctx.restore();
       }
     }else{
       ctx.globalCompositeOperation="multiply";
-      ctx.globalAlpha=.13;
+      ctx.globalAlpha=.10;
       ctx.fillStyle="#c5ad8d";
       ctx.fillRect(0,0,game.width,game.height);
-      ctx.globalCompositeOperation="source-over";
-      ctx.globalAlpha=1;
     }
 
-    // A umidade se dissipa suavemente até a areia seca, sem anéis castanhos.
+    // Transição curta e discreta: preserva a textura molhada sem criar
+    // uma faixa marrom ou um anel escuro artificial.
     const wetTransition=[
-      {width:164,color:"#e4cfaa",alpha:.09},
-      {width:126,color:"#d3bd98",alpha:.10},
-      {width:90,color:"#c2aa86",alpha:.095},
-      {width:58,color:"#ae9573",alpha:.075},
-      {width:28,color:"#927b61",alpha:.055}
+      {width:126,color:"#d8bf9d",alpha:.055},
+      {width:82,color:"#c3a581",alpha:.045},
+      {width:42,color:"#a98c6b",alpha:.025}
     ];
     ctx.save();
     ctx.lineJoin="miter";
@@ -5912,36 +5925,34 @@ function updateSkills(dt) {
     });
     ctx.restore();
 
-    // Grãos, conchas e pequenos veios permanecem nítidos na zona úmida.
-    const cell=38,unit=2;
+    // Pequenas marcas de água e grãos, em escala menor e com menor densidade.
+    const cell=52,unit=2;
     const startX=Math.floor(camX/cell)*cell-cell;
     const startY=Math.floor(camY/cell)*cell-cell;
     for(let wx=startX;wx<camX+game.width+cell;wx+=cell){
       for(let wy=startY;wy<camY+game.height+cell;wy+=cell){
         const n=beachPixelHash(wx,wy,51);
+        if(n<.24)continue;
         const x=wx-camX+beachPixelHash(wx,wy,52)*(cell-10);
         const y=wy-camY+beachPixelHash(wx,wy,53)*(cell-10);
-        const width=5+Math.floor(beachPixelHash(wx,wy,54)*11);
+        const width=3+Math.floor(beachPixelHash(wx,wy,54)*7);
         const px=Math.round(x/unit)*unit,py=Math.round(y/unit)*unit;
-        if(n>.34){
-          ctx.globalAlpha=.11+n*.09;
-          ctx.fillStyle=n>.78?"#f4d9ae":"#c99f70";
-          ctx.fillRect(px,py,width,unit*2);
-          ctx.fillRect(px+4,py-2,Math.max(4,width*.55),unit);
-          if(n>.74){
-            ctx.globalAlpha=.17;
+        if(n>.54){
+          ctx.globalAlpha=.075+n*.075;
+          ctx.fillStyle=n>.82?"#f4d9ae":"#c99f70";
+          ctx.fillRect(px,py,width,unit);
+          if(n>.78){
+            ctx.globalAlpha=.11;
             ctx.fillStyle="#f8e5c4";
-            ctx.fillRect(px+3,py-2,Math.max(3,width*.36),unit);
+            ctx.fillRect(px+2,py-2,Math.max(2,width*.34),unit);
           }
-        }else if(n<.12){
-          ctx.globalAlpha=.12;
+        }else if(n<.34){
+          ctx.globalAlpha=.08;
           ctx.fillStyle="#92785f";
-          ctx.fillRect(px+4,py+4,unit*2,unit);
-          ctx.fillRect(px+8,py+2,unit,unit);
+          ctx.fillRect(px+2,py+2,unit,unit);
         }
       }
     }
-    ctx.globalAlpha=1;
     ctx.restore();
   }
 
@@ -6023,12 +6034,10 @@ function updateSkills(dt) {
     // A areia clareia gradualmente para o interior e ganha pigmento âmbar
     // conforme se aproxima da água, sem uma linha seca/molhada abrupta.
     const transitionBands=[
-      {width:184,color:"#dca36b",alpha:.055},
-      {width:146,color:"#ca8d5a",alpha:.075},
-      {width:108,color:"#bd7f51",alpha:.10},
-      {width:76,color:"#b3754b",alpha:.13},
-      {width:46,color:"#a66b45",alpha:.16},
-      {width:22,color:"#925f40",alpha:.17}
+      {width:156,color:"#e5c397",alpha:.035},
+      {width:112,color:"#d7b084",alpha:.040},
+      {width:68,color:"#c49a70",alpha:.035},
+      {width:34,color:"#b98b64",alpha:.020}
     ];
     ctx.save();
     ctx.lineJoin="miter";
@@ -6043,7 +6052,7 @@ function updateSkills(dt) {
     ctx.restore();
 
     // Granulação de contato fina e esparsa, sem pedras ou conchas gigantes.
-    const grainCell=24;
+    const grainCell=32;
     const grainStartX=Math.floor(camX/grainCell)*grainCell-grainCell;
     const grainStartY=Math.floor(camY/grainCell)*grainCell-grainCell;
     for(let wx=grainStartX;wx<camX+w+grainCell;wx+=grainCell){
@@ -6103,9 +6112,13 @@ function updateSkills(dt) {
     drawBeachWaterSurface(ctx,w,h,camX,camY,71);
     drawBeachWaveField(ctx,w,h,camX,camY,97);
 
+    // Primeiro a areia seca ocupa o interior da praia.
+    drawBeachDrySand(ctx,w,h,camX,camY);
+
+    // Depois, a areia molhada aparece somente no anel junto à água.
     drawBeachWetSandBand(ctx,camX,camY);
 
-    // Linha costeira em degraus: sombra externa, filete claro e espuma pixelada.
+    // Linha costeira em degraus e espuma ficam por cima das duas texturas.
     ctx.save();
     traceBeachPixelIsland(ctx,-camX,-camY,1.061);
     ctx.strokeStyle="#2c7775";
@@ -6120,7 +6133,6 @@ function updateSkills(dt) {
     ctx.restore();
 
     drawBeachFoam(ctx,camX,camY);
-    drawBeachDrySand(ctx,w,h,camX,camY);
   }
 
   function drawBeachPropShadowPass(ctx,camX,camY){
