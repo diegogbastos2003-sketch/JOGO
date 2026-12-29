@@ -2748,6 +2748,10 @@ function cropPermanentUpgradeIconSheet(image) {
   }
 
   function skillArtwork(id){
+    if(id==="cuteGaze"){
+      const skill=skillDefs[id];
+      return '<div class="skill-art skill-art-sprite skill-art-cute-gaze"><img class="skill-card-sprite-image" src="./Gemini_Generated_Image_ebbbbd9f69f331ba.jpeg?v=20261229-cute-gaze-card-art-v1" alt="' + escapeHtml(skill?skill.name:"Olhar Fofo") + '" draggable="false" decoding="async"></div>';
+    }
     if(id==="ansiedade"){
       const skill=skillDefs[id];
       return '<div class="skill-art skill-art-sprite skill-art-ansiedade"><img class="skill-card-sprite-image" src="./Gemini_Generated_Image_8975b247db8437c2.jpeg?v=20261228-ansiedade-correct-art-v1" alt="' + escapeHtml(skill?skill.name:"Ansiedade") + '" draggable="false" decoding="async"></div>';
@@ -7421,7 +7425,7 @@ function updateSkills(dt) {
       // Rotação angular amortecida: acompanha a direção sem saltos bruscos.
       p.cuteGazeAngle+=angleDelta*(1-Math.exp(-dt*8));
       const angle=p.cuteGazeAngle;
-      const range=430*.85*game.stats.area*(game.stats.basicAttackArea||1)*(game.stats.range||1);
+      const range=430*.85*.90*game.stats.area*(game.stats.basicAttackArea||1)*(game.stats.range||1);
       const eyeX=p.x+Math.cos(angle)*6,eyeY=p.y-55+Math.sin(angle)*6;
       let beam=game.effects.find(function(effect){return effect.type==="cuteGaze"&&effect.playerBeam;});
       if(!beam){
