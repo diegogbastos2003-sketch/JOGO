@@ -4922,7 +4922,7 @@ function updateSkills(dt) {
       if(shot.type==="guacamoleAvocado"){
         if(!shot.hitEnemies)shot.hitEnemies=[];
         game.enemies.forEach(function(enemy){
-          if(enemy.dead||shot.hitEnemies.includes(enemy))return;
+          if(enemy.dead||enemy.type==="fart"||enemy.type==="uber"||shot.hitEnemies.includes(enemy))return;
           if(Math.hypot(enemy.x-shot.x,enemy.y-shot.y)<enemy.r+shot.radius){
             shot.hitEnemies.push(enemy);
             damageEnemy(enemy,shot.damage,10,false);
@@ -7677,7 +7677,7 @@ function updateSkills(dt) {
         shot.hitEnemies=shot.hitEnemies||[];
         let target=null,best=Infinity;
         game.enemies.forEach(function(enemy){
-          if(enemy.dead||shot.hitEnemies.includes(enemy))return;
+          if(enemy.dead||enemy.type==="fart"||enemy.type==="uber"||shot.hitEnemies.includes(enemy))return;
           const d=Math.hypot(enemy.x-shot.x,enemy.y-shot.y);
           if(d<enemy.r+shot.radius+2&&d<best){target=enemy;best=d;}
         });
@@ -7691,7 +7691,7 @@ function updateSkills(dt) {
           if(shot.bounces>=0&&shot.life>0){
             let next=null,nextDistance=Infinity;
             game.enemies.forEach(function(enemy){
-              if(enemy.dead||shot.hitEnemies.includes(enemy))return;
+              if(enemy.dead||enemy.type==="fart"||enemy.type==="uber"||shot.hitEnemies.includes(enemy))return;
               const d=Math.hypot(enemy.x-target.x,enemy.y-target.y);
               if(d<nextDistance){next=enemy;nextDistance=d;}
             });
@@ -7705,7 +7705,7 @@ function updateSkills(dt) {
       } else if(shot.type==="boomerang"){
         shot.hitEnemies=shot.hitEnemies||[];
         game.enemies.forEach(function(enemy){
-          if(enemy.dead||shot.dead||shot.hitEnemies.includes(enemy))return;
+          if(enemy.dead||enemy.type==="fart"||enemy.type==="uber"||shot.dead||shot.hitEnemies.includes(enemy))return;
           if(Math.hypot(enemy.x-shot.x,enemy.y-shot.y)<enemy.r+shot.radius){
             damageEnemy(enemy,shot.damage,14,false);
             shot.hitEnemies.push(enemy);
