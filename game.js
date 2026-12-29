@@ -2363,15 +2363,15 @@
       previous.remove();
     }
     const notice=document.createElement("div");
-    notice.className="wearable-drop-notice "+(alreadyOwned?"is-duplicate":"is-new");
+    notice.className="wearable-drop-notice rarity-"+wearableRarityClass(item.rarity)+" "+(alreadyOwned?"is-duplicate":"is-new");
     notice.setAttribute("role","status");
-    notice.innerHTML='<div class="wearable-drop-notice-art">'+renderItemIcon(item.id)+'</div><div class="wearable-drop-notice-copy"><small>'+(alreadyOwned?"ITEM REPETIDO":"NOVO ITEM DESCOBERTO")+'</small><strong>'+escapeHtml(item.name)+'</strong><span>'+(alreadyOwned?"Já está na coleção · sem efeito adicional":"Adicionado à coleção · equipe antes da próxima partida")+'</span></div><b>'+(alreadyOwned?"REPETIDO":"NOVO")+'</b>';
+    notice.innerHTML='<div class="wearable-drop-notice-top"><span>RECOMPENSA DO CHEFE</span><b>'+(alreadyOwned?"REPETIDO":"ITEM DESCOBERTO")+'</b></div><div class="wearable-drop-notice-main"><div class="wearable-drop-notice-art">'+renderItemIcon(item.id)+'</div><div class="wearable-drop-notice-copy"><small>'+escapeHtml(item.rarity.toUpperCase())+' · '+escapeHtml(wearableSlotLabels[item.slot]||"EQUIPAMENTO")+'</small><strong>'+escapeHtml(item.name)+'</strong><span>'+escapeHtml(item.description||"Novo equipamento descoberto.")+'</span></div></div><div class="wearable-drop-notice-foot">'+(alreadyOwned?"Você já possui este item. Ele foi registrado novamente na coleção.":"Item desbloqueado e adicionado à coleção. Equipe-o antes da próxima partida.")+'</div>';
     host.appendChild(notice);
     window.requestAnimationFrame(function(){notice.classList.add("is-visible");});
     notice._removeTimer=window.setTimeout(function(){
       notice.classList.remove("is-visible");
-      window.setTimeout(function(){notice.remove();},240);
-    },3600);
+      window.setTimeout(function(){notice.remove();},360);
+    },4600);
   }
   function getDayNightCycleDurations(cycleIndex){
     const sample=function(seed){const value=Math.sin((cycleIndex+1)*seed)*43758.5453;return value-Math.floor(value);};
@@ -3398,12 +3398,12 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       isBonusRun: isBonusRun,
       mapId: save.selectedMapId||"beach",mapIndex:getMapIndex(save.selectedMapId||"beach"),mapEnemyHp:mapEnemyHpMultiplier(save.selectedMapId||"beach"),mapEnemyDamage:mapEnemyDamageMultiplier(save.selectedMapId||"beach"),mapEnemySpawn:mapEnemySpawnMultiplier(save.selectedMapId||"beach"),mapUnlockRecorded:false,
       running: true, paused: false, canvas: canvas, ctx: ctx, width: 900, height: 590, dpr: 1,
-      lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMonsterSpeechAt:4+Math.random()*3, monsterSpeech:null, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, bossCount: 0, carPass: null,
+      lastFrame: 0, elapsed: 0, nightBlend: 0, nightBlendTarget: 0, nightTransition: null, nextSpawn: 1.4, nextHealDropAt: 65 + Math.random() * 25, spawnRate: 1.2, nextMonsterSpeechAt:4+Math.random()*3, monsterSpeech:null, nextMinute: 45, nextBoss: 240, nextNaturalRegen: 5, bossCount: 0, bossesDefeated: 0, carPass: null,
       player: { x: 0, y: 0, r: 17, hp: 100 + hpBonus, maxHp: 100 + hpBonus, hurtUntil: 0, invulnerable: false, walkTime: 0, walking: false, facingX: 0, facingY: 1 },
       equipment:{hand:null,footwear:null,clothing:null,head:null},wearableMultipliers:{damage:1,attackSpeed:1,move:1,magnet:1,range:1,maxHp:1},waterZones:makeMapWaterZones(save.selectedMapId||"beach"),climateZones:makeMapClimateZones(save.selectedMapId||"beach"),environment:{hot:false,night:false,cold:false,phase:0},nextColdDamageAt:5,nextFoodAt:14+Math.random()*5,nextDirtyFootTrail:0,nextWearableDinoAt:2.4,
       enemies: [], projectiles: [], clones: [], pickups: [], effects: [], particles: [], obstacles: makeMapProps(save.selectedMapId||"beach"),
       shotTimer: 0, autoTimer: 0, specialReadyAt: 0, specialActive: null, specialCooldownReduction: 0, specialLastUsedAt: null,
-      skills: {}, level: 1, xp: 0, xpNext: Math.round(Math.round(32*1.2)*.7225),xpNextBase:32, runCoins: 0, kills: 0, damageDealt: 0, damageReceived: {}, environmentalDamage: 0, pending: 0,
+      skills: {}, level: 1, xp: 0, xpNext: Math.round(Math.round(32*1.2)*.7225),xpNextBase:32, runCoins: 0, kills: 0, damageDealt: 0, damageBySkill: {}, damageReceived: {}, environmentalDamage: 0, pending: 0,
       aim: { x: 1, y: 0 }, mouseDown: false, keyboardFire: false, zoltraakQueued: false, cloneCast: null, singingUntil: 0, joystick: null, touchFire: false, pointerIds: {},
       keys: {}, discovered: [], uiTimer: 0, boss: null, bossWindup: 0,
       stats: {
@@ -3796,10 +3796,68 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   function recordEnvironmentalDamage(amount){if(!game||!Number.isFinite(amount)||amount<=0)return;game.environmentalDamage=(game.environmentalDamage||0)+amount;}
   function damageStatsMarkup(){
     const received=game.damageReceived||{};
-    const rows=Object.keys(received).filter(function(id){return received[id]>0;}).sort(function(a,b){return received[b]-received[a];}).map(function(id){const def=enemyDefs[id];return "<tr><td>"+escapeHtml(def?def.name:id)+"</td><td>"+Math.round(received[id])+"</td></tr>";}).join("");
-    const monsterRows=Object.keys(enemyDefs).map(function(id){const def=enemyDefs[id];return "<tr><td>"+escapeHtml(def.name)+(def.boss?" <small>(chefe)</small>":"")+"</td><td>"+(id==="handBoss"?4.2:def.damage)+"</td></tr>";}).join("");
-    const total=Object.keys(received).reduce(function(sum,id){return sum+received[id];},0);
-    return '<div class="run-damage-stats"><h3>Dano causado por Letilça</h3><div class="run-damage-total">'+Math.round(game.damageDealt||0)+'</div><h3>Dano recebido por monstro</h3><table><thead><tr><th>Monstro</th><th>Dano</th></tr></thead><tbody>'+(rows||'<tr><td colspan="2">Nenhum dano recebido de monstros.</td></tr>')+'</tbody><tfoot><tr><th>Total dos monstros</th><th>'+Math.round(total)+'</th></tr></tfoot></table><p>Dano ambiental: <strong>'+Math.round(game.environmentalDamage||0)+'</strong></p><details><summary>Dano-base de todos os monstros</summary><table><thead><tr><th>Monstro</th><th>Dano por golpe</th></tr></thead><tbody>'+monsterRows+'<p class="run-damage-note">Valores-base por golpe. Alguns chefes, mapas e efeitos podem aplicar multiplicadores.</p></tbody></table></details></div>';
+    const receivedRows=Object.keys(received).filter(function(id){return received[id]>0;}).map(function(id){
+      const def=enemyDefs[id],value=received[id];
+      return {id:id,name:def?def.name:id,value:value};
+    }).sort(function(a,b){return b.value-a.value;});
+    const monsterTotal=receivedRows.reduce(function(sum,row){return sum+row.value;},0);
+    const environmental=Math.max(0,Number(game.environmentalDamage)||0);
+    const totalReceived=monsterTotal+environmental;
+    const dealt=Math.max(0,Number(game.damageDealt)||0);
+    const formatNumber=function(value){return Math.round(Number(value)||0).toLocaleString("pt-BR");};
+    const damageBySkill=game.damageBySkill||{};
+    const sourceNames={attack:(attackDefs[save.selectedAttack||"taylor"]||attackDefs.taylor).name,impactWave:skillDefs.impactWave.name,tears:skillDefs.tears.name};
+    const sourceRows=Object.keys(damageBySkill).filter(function(id){return damageBySkill[id]>0;}).map(function(id){
+      return {id:id,name:sourceNames[id]||(skillDefs[id]&&skillDefs[id].name)||id,value:damageBySkill[id]};
+    }).sort(function(a,b){return b.value-a.value;});
+    const trackedTotal=sourceRows.reduce(function(sum,row){return sum+row.value;},0);
+    const otherDamage=Math.max(0,dealt-trackedTotal);
+    if(otherDamage>1)sourceRows.push({id:"other",name:"Outros poderes e efeitos",value:otherDamage});
+    sourceRows.sort(function(a,b){return b.value-a.value;});
+    const maxSource=sourceRows.length?sourceRows[0].value:1;
+    const sourceMarkup=sourceRows.length?sourceRows.map(function(row){
+      const width=Math.max(2,Math.min(100,row.value/maxSource*100));
+      return '<div class="run-report-bar-row"><div class="run-report-bar-label"><span>'+escapeHtml(row.name)+'</span><strong>'+formatNumber(row.value)+'</strong></div><div class="run-report-bar-track"><i style="width:'+width.toFixed(1)+'%"></i></div></div>';
+    }).join(""):'<p class="run-report-empty">Nenhuma habilidade causou dano contabilizado nesta partida.</p>';
+    const maxIncoming=Math.max(1,monsterTotal,environmental);
+    const incomingMarkup=receivedRows.map(function(row){
+      const width=Math.max(2,Math.min(100,row.value/maxIncoming*100));
+      const def=enemyDefs[row.id];
+      return '<div class="run-report-bar-row"><div class="run-report-bar-label"><span>'+escapeHtml(row.name)+(def&&def.boss?' <small>CHEFE</small>':'')+'</span><strong>'+formatNumber(row.value)+'</strong></div><div class="run-report-bar-track received"><i style="width:'+width.toFixed(1)+'%"></i></div></div>';
+    }).join("");
+    const environmentMarkup=environmental>0?'<div class="run-report-bar-row"><div class="run-report-bar-label"><span>Ambiente e perigos do mapa</span><strong>'+formatNumber(environmental)+'</strong></div><div class="run-report-bar-track environmental"><i style="width:'+Math.max(2,Math.min(100,environmental/maxIncoming*100)).toFixed(1)+'%"></i></div></div>':'';
+    const skillRows=Object.keys(game.skills||{}).filter(function(id){return game.skills[id]>0&&skillDefs[id];}).map(function(id){
+      return {id:id,name:skillDefs[id].name,level:game.skills[id]};
+    }).sort(function(a,b){return b.level-a.level||a.name.localeCompare(b.name);});
+    const skillMarkup=skillRows.length?skillRows.map(function(row){
+      return '<span class="run-report-chip">'+escapeHtml(row.name)+' <b>NV. '+row.level+'</b></span>';
+    }).join(""):'<span class="run-report-empty">Nenhuma carta de habilidade adquirida.</span>';
+    const equipped=Object.keys(wearableSlotLabels).map(function(slot){
+      const item=getWearable(game.equipment&&game.equipment[slot]);
+      return item?{slot:wearableSlotLabels[slot],name:item.name}:null;
+    }).filter(Boolean);
+    const equipmentMarkup=equipped.length?equipped.map(function(item){
+      return '<span class="run-report-chip">'+escapeHtml(item.slot)+': <b>'+escapeHtml(item.name)+'</b></span>';
+    }).join(""):'<span class="run-report-empty">Nenhum equipamento equipado.</span>';
+    const attack=(attackDefs[save.selectedAttack||"taylor"]||attackDefs.taylor).name;
+    const largestSource=receivedRows.length&&receivedRows[0].value>=environmental?receivedRows[0].name:(environmental>0?"Ambiente e perigos do mapa":"Nenhuma fonte de dano");
+    return '<section class="run-report-detail">'+
+      '<div class="run-report-section-head"><div><span class="eyebrow">BALANÇO DE COMBATE</span><h3>Como foi a batalha</h3></div><span class="run-report-mini-total">DANO RECEBIDO: '+formatNumber(totalReceived)+'</span></div>'+
+      '<div class="run-report-combat-cards">'+
+        '<article class="run-report-combat-card dealt"><small>DANO CAUSADO</small><strong>'+formatNumber(dealt)+'</strong><span>Todo o dano efetivamente aplicado aos inimigos.</span></article>'+
+        '<article class="run-report-combat-card taken"><small>DANO RECEBIDO</small><strong>'+formatNumber(totalReceived)+'</strong><span>Monstros: '+formatNumber(monsterTotal)+' · Ambiente: '+formatNumber(environmental)+'</span></article>'+
+        '<article class="run-report-combat-card threat"><small>MAIOR AMEAÇA</small><strong>'+escapeHtml(largestSource)+'</strong><span>Maior origem de dano recebido nesta partida.</span></article>'+
+      '</div>'+
+      '<div class="run-report-columns">'+
+        '<article class="run-report-panel"><div class="run-report-panel-heading"><h4>Dano causado por habilidade</h4><small>Valores reais registrados durante a partida</small></div>'+sourceMarkup+'</article>'+
+        '<article class="run-report-panel"><div class="run-report-panel-heading"><h4>De onde veio o dano recebido</h4><small>Distribuição por inimigo e ambiente</small></div>'+(incomingMarkup+environmentMarkup||'<p class="run-report-empty">Letilça não recebeu dano nesta partida.</p>')+'</article>'+
+      '</div>'+
+      '<div class="run-report-build-grid">'+
+        '<article class="run-report-panel"><div class="run-report-panel-heading"><h4>Habilidades escolhidas</h4><small>Ataque equipado: '+escapeHtml(attack)+'</small></div><div class="run-report-chips">'+skillMarkup+'</div></article>'+
+        '<article class="run-report-panel"><div class="run-report-panel-heading"><h4>Equipamentos usados</h4><small>Itens ativos durante a partida</small></div><div class="run-report-chips">'+equipmentMarkup+'</div></article>'+
+      '</div>'+
+      '<p class="run-report-footnote">O dano causado inclui ataques e efeitos rastreados. “Outros poderes e efeitos” reúne fontes não classificadas individualmente. O dano recebido considera o valor efetivamente descontado da vida.</p>'+
+    '</section>';
   }
 
   function finishGame() {
@@ -3842,9 +3900,9 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     persist();
     const result = {
       time: formatTime(game.elapsed), kills: game.kills, coins: earned,
-      level: game.level
+      level: game.level, bosses: game.bossesDefeated||0
     };
-    showModal('<div class="modal"><div class="eyebrow">Fim de partida</div><h2>Letilça foi vencida pelo caos.</h2><p>O importante é que ela voltou com mais experiência e algumas moedas para a próxima tentativa.</p><div class="run-summary"><div><small>Tempo sobrevivido</small><strong>' + result.time + '</strong></div><div><small>Monstros derrotados</small><strong>' + result.kills + '</strong></div><div><small>Moedas conquistadas</small><strong>' + result.coins + ' ✦</strong></div></div><p class="muted">Nível alcançado: ' + result.level + ' · Recorde: ' + formatTime(save.bestTime) + '</p>'+damageStatsMarkup()+'<div class="modal-actions"><button class="btn btn-secondary" data-modal-action="quit">Voltar ao início</button><button class="btn btn-primary" data-modal-action="retry">Jogar novamente</button></div></div>');
+    showModal('<div class="modal run-result-modal"><div class="run-result-heading"><div class="eyebrow">RELATÓRIO DA PARTIDA</div><h2>Uma aventura e tanto.</h2><p>Veja os resultados, as ameaças enfrentadas e o desempenho de cada habilidade.</p></div><div class="run-summary run-summary-extended"><div><small>Tempo sobrevivido</small><strong>' + result.time + '</strong></div><div><small>Nível alcançado</small><strong>' + result.level + '</strong></div><div><small>Monstros derrotados</small><strong>' + result.kills + '</strong></div><div><small>Chefes derrotados</small><strong>' + result.bosses + '</strong></div><div><small>Moedas conquistadas</small><strong>' + result.coins + ' ✦</strong></div></div><p class="run-result-record">Melhor tempo registrado: <strong>' + formatTime(save.bestTime) + '</strong></p>'+damageStatsMarkup()+'<div class="modal-actions"><button class="btn btn-secondary" data-modal-action="quit">Voltar ao início</button><button class="btn btn-primary" data-modal-action="retry">Jogar novamente</button></div></div>');
      const resultBackdrop=modalRoot.querySelector(".modal-backdrop");
      if(resultBackdrop)resultBackdrop.classList.add("run-result-backdrop");
     modalRoot.querySelectorAll("[data-modal-action]").forEach(function (button) {
@@ -4017,7 +4075,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       game.effects.push({ type: "waterRing", x: p.x, y: p.y, radius: radius, life: 0.48, max: 0.48 });
       playSkillCue("water");
       game.enemies.forEach(function (enemy) {
-        if (Math.hypot(enemy.x - p.x, enemy.y - p.y) < radius + enemy.r) damageEnemy(enemy, 15 * game.stats.damage, 70);
+        if (Math.hypot(enemy.x - p.x, enemy.y - p.y) < radius + enemy.r) damageEnemy(enemy, 15 * game.stats.damage, 70, false, "attack");
       });
       if(game.skills.pepper)createPepperTrail(Math.atan2(game.aim.y,game.aim.x));
       game.autoTimer = 1.45 / game.stats.attackSpeed;
@@ -4177,7 +4235,7 @@ function updateSkills(dt) {
           game.enemies.forEach(function(enemy){
             if(!enemy.dead&&Math.hypot(enemy.x-trail.x,enemy.y-trail.y)<trail.radius+enemy.r&&game.elapsed-(enemy.perfumeTrailHit||-99)>.42){
               enemy.perfumeTrailHit=game.elapsed;
-              damageEnemy(enemy,(7+perfumeLevel*2.6)*2*game.stats.damage*skillDamageScale("perfume",perfumeLevel),5);
+              damageEnemy(enemy,(7+perfumeLevel*2.6)*2*game.stats.damage*skillDamageScale("perfume",perfumeLevel),5,false,"perfume");
               enemy.perfumeSlowUntil=Math.max(enemy.perfumeSlowUntil||0,game.elapsed+.65+perfumeLevel*.1);
               enemy.perfumeSlowFactor=Math.min(enemy.perfumeSlowFactor||1,.30);
             }
@@ -4194,7 +4252,7 @@ function updateSkills(dt) {
         if(enemy.dead||game.elapsed>=(enemy.rhinitisUntil||0))return;
         const level=enemy.rhinitisLevel||rhinitisLevel;
         if(game.elapsed>=(enemy.rhinitisNextTick||0)){
-          damageEnemy(enemy,(5+level*2.35)*1.25*game.stats.damage*skillDamageScale("rhinitis",level),2);
+          damageEnemy(enemy,(5+level*2.35)*1.25*game.stats.damage*skillDamageScale("rhinitis",level),2,false,"rhinitis");
           enemy.rhinitisNextTick=game.elapsed+.56;
           burst(enemy.x,enemy.y,"#b4d58f",3);
         }
@@ -4247,7 +4305,7 @@ function updateSkills(dt) {
           const dx=enemy.x-p.x,dy=enemy.y-p.y,d=Math.hypot(dx,dy);
           const diff=Math.atan2(Math.sin(Math.atan2(dy,dx)-angle),Math.cos(Math.atan2(dy,dx)-angle));
           if(d<reach+enemy.r&&Math.abs(diff)<halfAngle){
-            damageEnemy(enemy,(15+dryerLevel*5)*.25*game.stats.damage*skillDamageScale("dryer",dryerLevel),35);
+            damageEnemy(enemy,(15+dryerLevel*5)*.25*game.stats.damage*skillDamageScale("dryer",dryerLevel),35,false,"dryer");
             const push=(54+dryerLevel*12)*(1-diff*diff*.18);
             enemy.x+=Math.cos(angle)*push;enemy.y+=Math.sin(angle)*push;
             enemy.stunUntil=Math.max(enemy.stunUntil||0,game.elapsed+.12);
@@ -4280,7 +4338,7 @@ function updateSkills(dt) {
         const d=Math.hypot(enemy.x-p.x,enemy.y-p.y);
         if(d<enemy.r+p.r+13&&game.elapsed>(enemy.skateHitAt||0)){
           enemy.skateHitAt=game.elapsed+.58;
-          damageEnemy(enemy,(19+skateLevel*7)*game.stats.damage*skillDamageScale("skateboard",skateLevel),58);
+          damageEnemy(enemy,(19+skateLevel*7)*game.stats.damage*skillDamageScale("skateboard",skateLevel),58,false,"skateboard");
           enemy.stunUntil=Math.max(enemy.stunUntil||0,game.elapsed+.24);
           burst(enemy.x,enemy.y,"#e9cb82",5);
         }
@@ -4298,7 +4356,7 @@ function updateSkills(dt) {
           x:p.x+Math.cos(serveAngle)*20,y:p.y+Math.sin(serveAngle)*20,
           vx:Math.cos(serveAngle)*speed,vy:Math.sin(serveAngle)*speed,
           damage:(17+tennisLevel*6)*game.stats.damage*skillDamageScale("tennis",tennisLevel)*(hasWearable("tennis-shoes")?1.05:1),
-          radius:8*game.stats.area,color:"#c9dc55",type:"tennis",life:3.8*(game.stats.range||1),
+          radius:8*game.stats.area,color:"#c9dc55",type:"tennis",skillId:"tennis",life:3.8*(game.stats.range||1),
           bounces:2+tennisLevel,hitEnemies:[],hopPhase:0,level:tennisLevel,areaScale:game.stats.area
         });});
         triggerPlayerAction("tennisServe",.42,angle);playTennisRacketSound();
@@ -4316,7 +4374,7 @@ function updateSkills(dt) {
         const dist = Math.hypot(enemy.x - p.x, enemy.y - p.y);
         if (dist < (105 + peony * 14) * 1.2 * game.stats.area && dist > 24 && game.elapsed - (enemy.peonyHit || -99) > Math.max(.17,.72-peony*.065)*1.25) {
           enemy.peonyHit = game.elapsed;
-          damageEnemy(enemy, (5 + peony * 2.8) * game.stats.damage * skillDamageScale("peony",peony) * .9, 28 + peony * 5);
+          damageEnemy(enemy, (5 + peony * 2.8) * game.stats.damage * skillDamageScale("peony",peony) * .9, 28 + peony * 5, false, "peony");
           if(game.elapsed>(game.peonySoundAt||0)){playSkillCue("peony");game.peonySoundAt=game.elapsed+.34;}
           burst(enemy.x, enemy.y, "#f2a4ca", 3);
         }
@@ -4333,7 +4391,7 @@ function updateSkills(dt) {
       game.effects.push({type:"sunbeam",x:x,y:y,life:.68,max:.68,radius:radius});
       game.enemies.forEach(function(enemy){
         if(!enemy.dead&&Math.hypot(enemy.x-x,enemy.y-y)<radius+enemy.r){
-          damageEnemy(enemy,(35+level*12)*2*game.stats.damage*skillDamageScale("sunflower",level),48+level*5);
+          damageEnemy(enemy,(35+level*12)*2*game.stats.damage*skillDamageScale("sunflower",level),48+level*5,false,"sunflower");
         }
       });
       burst(x,y,"#ffdf77",16+level*2);
@@ -4365,7 +4423,7 @@ function updateSkills(dt) {
           game.effects.push({type:"rose",x:x,y:y,life:.68,max:.68,radius:radius});
           game.enemies.forEach(function(enemy){
             if(!enemy.dead&&Math.hypot(enemy.x-x,enemy.y-y)<radius+enemy.r){
-              damageEnemy(enemy,(21+level*6)*game.stats.damage*skillDamageScale("rose",level),22+level*3);
+              damageEnemy(enemy,(21+level*6)*game.stats.damage*skillDamageScale("rose",level),22+level*3,false,"rose");
               enemy.rootedUntil=Math.max(enemy.rootedUntil||0,game.elapsed+.58+level*.12);
               enemy.bleedUntil=game.elapsed+2.5+level*.35;
             }
@@ -4384,7 +4442,7 @@ function updateSkills(dt) {
         game.disguise={type:target.type,variant:target.variant||0,until:game.elapsed+duration,damageMultiplier:1,attackSpeedMultiplier:attackSpeedMultiplier};
         game.specialDamageBonus=1;
         game.effects.push({type:"igualTransform",x:p.x,y:p.y,radius:transformRadius,life:.72,max:.72});
-        if(level>=3){game.enemies.forEach(function(enemy){if(!enemy.dead&&enemy.type!=="fart"&&enemy.type!=="uber"&&Math.hypot(enemy.x-p.x,enemy.y-p.y)<transformRadius+enemy.r)damageEnemy(enemy,(9+level*4)*game.stats.damage*skillDamageScale("igual",level),12);});}
+        if(level>=3){game.enemies.forEach(function(enemy){if(!enemy.dead&&enemy.type!=="fart"&&enemy.type!=="uber"&&Math.hypot(enemy.x-p.x,enemy.y-p.y)<transformRadius+enemy.r)damageEnemy(enemy,(9+level*4)*game.stats.damage*skillDamageScale("igual",level),12,false,"igual");});}
         burst(p.x, p.y, "#c99adf", 20);
         playTransformSound();
         toast("IGUAL TU! · +"+Math.round((attackSpeedMultiplier-1)*100)+"% de velocidade de ataque.");
@@ -4398,7 +4456,7 @@ function updateSkills(dt) {
         const level=game.skills.sushi;
         const count=1+Math.min(2,level-1)+(level>=5?1:0);
         const sushiPierce=[0,6,10,14,17,21][Math.max(1,Math.min(5,level))];
-        for(let i=0;i<count;i++) fireProjectile("sushi",235+level*8,(12+level*2)*1.3*1.25*skillDamageScale("sushi",level),8,"#f5a77d",sushiPierce,level>=5?28:0,angle+(i-(count-1)/2)*.18);
+        for(let i=0;i<count;i++){const before=game.projectiles.length;fireProjectile("sushi",235+level*8,(12+level*2)*1.3*1.25*skillDamageScale("sushi",level),8,"#f5a77d",sushiPierce,level>=5?28:0,angle+(i-(count-1)/2)*.18);if(game.projectiles.length>before)game.projectiles[game.projectiles.length-1].skillId="sushi";}
       }
       game.nextSushi=game.elapsed+Math.max(1.05,1.8-(game.skills.sushi-1)*.13);
     }
@@ -4413,7 +4471,7 @@ function updateSkills(dt) {
         targets.forEach(function(target){
           target.fairySlowUntil=Math.max(target.fairySlowUntil||0,game.elapsed+2.8+level*.38);
           target.fairySlowFactor=Math.min(target.fairySlowFactor||1,slowFactor);
-          damageEnemy(target,(12+level*4)*skillDamageScale("fairy",level),12+level*2);
+          damageEnemy(target,(12+level*4)*skillDamageScale("fairy",level),12+level*2,false,"fairy");
           game.effects.push({type:"fairyBeam",x:p.x,y:p.y,targetX:target.x,targetY:target.y,radius:25+level*3,life:.56,max:.56});
           game.effects.push({type:"fairySpark",x:target.x,y:target.y,radius:28+level*4,life:.56,max:.56});
           burst(target.x,target.y,"#d8ef9e",3+Math.floor(level/2));
@@ -4431,7 +4489,7 @@ function updateSkills(dt) {
         game.enemies.forEach(function(enemy){
           if(enemy.dead)return;
           const dx=enemy.x-p.x,dy=enemy.y-p.y,along=dx*Math.cos(angle)+dy*Math.sin(angle),across=Math.abs(-dx*Math.sin(angle)+dy*Math.cos(angle));
-          if(Math.abs(along)<length/2&&across<20+tsukiLevel*5)damageEnemy(enemy,(20+tsukiLevel*7)*game.stats.damage*skillDamageScale("tsukiClaws",tsukiLevel),16);
+          if(Math.abs(along)<length/2&&across<20+tsukiLevel*5)damageEnemy(enemy,(20+tsukiLevel*7)*game.stats.damage*skillDamageScale("tsukiClaws",tsukiLevel),16,false,"tsukiClaws");
         });
       }
       burst(p.x,p.y,"#c9bfd9",8+tsukiLevel*2);playSkillCue("tsukiClaws");
@@ -4447,7 +4505,7 @@ function updateSkills(dt) {
             const dx=enemy.x-trail.x,dy=enemy.y-trail.y;
             const along=dx*Math.cos(trail.angle)+dy*Math.sin(trail.angle);
             const across=Math.abs(-dx*Math.sin(trail.angle)+dy*Math.cos(trail.angle));
-            if(along>=0&&along<=trail.length&&across<=trail.width+enemy.r)damageEnemy(enemy,(8+pepperLevel*3)*game.stats.damage*skillDamageScale("pepper",pepperLevel),2);
+            if(along>=0&&along<=trail.length&&across<=trail.width+enemy.r)damageEnemy(enemy,(8+pepperLevel*3)*game.stats.damage*skillDamageScale("pepper",pepperLevel),2,false,"pepper");
           });
           trail.nextTick=game.elapsed+.42;
         }else if(trail.type==="pepperArc"){
@@ -4456,7 +4514,7 @@ function updateSkills(dt) {
             const dx=enemy.x-trail.x,dy=enemy.y-trail.y,dist=Math.hypot(dx,dy);
             const delta=Math.atan2(Math.sin(Math.atan2(dy,dx)-trail.angle),Math.cos(Math.atan2(dy,dx)-trail.angle));
             const edge=(trail.arc||Math.PI/2)/2+Math.min(.28,Math.asin(Math.min(1,enemy.r/Math.max(1,dist))));
-            if(dist<=trail.radius+enemy.r&&Math.abs(delta)<=edge)damageEnemy(enemy,(8+pepperLevel*3)*game.stats.damage*skillDamageScale("pepper",pepperLevel),2);
+            if(dist<=trail.radius+enemy.r&&Math.abs(delta)<=edge)damageEnemy(enemy,(8+pepperLevel*3)*game.stats.damage*skillDamageScale("pepper",pepperLevel),2,false,"pepper");
           });
           trail.nextTick=game.elapsed+.42;
         }
@@ -4979,13 +5037,13 @@ function updateSkills(dt) {
           if(Math.hypot(enemy.x-shot.x,enemy.y-shot.y)<enemy.r+shot.radius+2){hitEnemy=enemy;break;}
         }
         if(hitEnemy){
-          damageEnemy(hitEnemy,shot.damage,38);
+          damageEnemy(hitEnemy,shot.damage,38,false,shot.skillId||"tennis");
           if(!shot.hitEnemies)shot.hitEnemies=[];
           shot.hitEnemies.push(hitEnemy);
           const splashRadius=(44+(shot.level||1)*7)*game.stats.area;
           game.enemies.forEach(function(other){
             if(!other.dead&&other!==hitEnemy&&Math.hypot(other.x-hitEnemy.x,other.y-hitEnemy.y)<splashRadius+other.r){
-              damageEnemy(other,shot.damage*.42,18);
+              damageEnemy(other,shot.damage*.42,18,false,shot.skillId||"tennis");
             }
           });
           game.effects.push({type:"tennisSplash",x:hitEnemy.x,y:hitEnemy.y,radius:splashRadius,life:.42,max:.42});
@@ -5015,7 +5073,7 @@ function updateSkills(dt) {
           if(enemy.dead||enemy.type==="fart"||enemy.type==="uber"||shot.hitEnemies.includes(enemy))return;
           if(Math.hypot(enemy.x-shot.x,enemy.y-shot.y)<enemy.r+shot.radius){
             shot.hitEnemies.push(enemy);
-            damageEnemy(enemy,shot.damage,10,false);
+            damageEnemy(enemy,shot.damage,10,false,shot.skillId||"guacamole");
             game.effects.push({type:"avocadoHit",x:enemy.x,y:enemy.y,radius:25,life:.32,max:.32});
             burst(enemy.x,enemy.y,"#a6c96c",5);
           }
@@ -5028,7 +5086,7 @@ function updateSkills(dt) {
       game.enemies.forEach(function (enemy) {
         if (enemy.dead || shot.dead) return;
         if (Math.hypot(enemy.x - shot.x, enemy.y - shot.y) < enemy.r + shot.radius) {
-          damageEnemy(enemy, shot.damage, 24, !!shot.basicAttack);
+          damageEnemy(enemy, shot.damage, 24, !!shot.basicAttack, shot.skillId||"");
           if (shot.basicAttack) applyImpactWave(enemy, shot);
           if (shot.type === "note") {
             game.effects.push({type:"noteBurst",x:shot.x,y:shot.y,life:.34,max:.34,radius:34});
@@ -5036,7 +5094,7 @@ function updateSkills(dt) {
           }
           if (shot.splash > 0) {
             game.enemies.forEach(function (other) {
-              if (!other.dead && other !== enemy && Math.hypot(other.x - enemy.x, other.y - enemy.y) < shot.splash) damageEnemy(other, shot.damage * 0.55, 12);
+              if (!other.dead && other !== enemy && Math.hypot(other.x - enemy.x, other.y - enemy.y) < shot.splash) damageEnemy(other, shot.damage * 0.55, 12, false, shot.skillId||"");
             });
             game.effects.push({ type: "impact", x: shot.x, y: shot.y, radius: shot.splash, life: 0.32, max: 0.32 });
           }
@@ -5078,6 +5136,7 @@ function updateSkills(dt) {
       }
       playEnemyDeathSound(!!enemy.boss);
       if(enemy.boss){
+        game.bossesDefeated=(game.bossesDefeated||0)+1;
         if(!save.defeatedBossTypes.includes(enemy.type)){save.defeatedBossTypes.push(enemy.type);persist();}
         checkVoucherUnlocks();
         toast("Chefe derrotado! +"+reward+" moedas.");
@@ -7198,8 +7257,8 @@ function updateSkills(dt) {
   function extAngleDelta(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
   function extNearest(x,y){let t=null,best=Infinity;game.enemies.forEach(e=>{if(e.dead||e.type==="fart"||e.type==="uber")return;const d=Math.hypot(e.x-x,e.y-y);if(d<best){best=d;t=e;}});return t;}
   function extEffect(type,x,y,radius,life,extra){game.effects.push(Object.assign({type,x,y,radius,life,max:life},extra||{}));}
-  function extDamageArc(angle,range,halfAngle,damage,knockback){const p=game.player,bonus=(save.selectedAttack==="water"||(game.skills.cuteGaze||0)>0)?stillWaterDamageMultiplier():1;game.enemies.forEach(e=>{if(e.dead||e.type==="fart"||e.type==="uber")return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<range+e.r&&Math.abs(extAngleDelta(a,angle))<=halfAngle){const hitDamage=damage*game.stats.damage*bonus;damageEnemy(e,hitDamage,knockback,true);applyImpactWave(e,{vx:Math.cos(angle),vy:Math.sin(angle),damage:hitDamage});}});}
-  function extDamageSweptArc(fromAngle,toAngle,range,halfAngle,damage,knockback){
+  function extDamageArc(angle,range,halfAngle,damage,knockback,sourceId){const p=game.player,bonus=(save.selectedAttack==="water"||(game.skills.cuteGaze||0)>0)?stillWaterDamageMultiplier():1;game.enemies.forEach(e=>{if(e.dead||e.type==="fart"||e.type==="uber")return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<range+e.r&&Math.abs(extAngleDelta(a,angle))<=halfAngle){const hitDamage=damage*game.stats.damage*bonus;damageEnemy(e,hitDamage,knockback,false,sourceId||"attack");applyImpactWave(e,{vx:Math.cos(angle),vy:Math.sin(angle),damage:hitDamage});}});}
+  function extDamageSweptArc(fromAngle,toAngle,range,halfAngle,damage,knockback,sourceId){
     const p=game.player,bonus=(save.selectedAttack==="water"||(game.skills.cuteGaze||0)>0)?stillWaterDamageMultiplier():1;
     const sweep=extAngleDelta(toAngle,fromAngle);
     const lower=Math.min(0,sweep)-halfAngle,upper=Math.max(0,sweep)+halfAngle;
@@ -7212,7 +7271,7 @@ function updateSkills(dt) {
       const enemyAngularRadius=d>e.r?Math.asin(Math.min(1,e.r/d)):Math.PI;
       if(offset<lower-enemyAngularRadius||offset>upper+enemyAngularRadius)return;
       const hitDamage=damage*game.stats.damage*bonus;
-      damageEnemy(e,hitDamage,knockback,true);
+      damageEnemy(e,hitDamage,knockback,false,sourceId||"cuteGaze");
       applyImpactWave(e,{vx:Math.cos(toAngle),vy:Math.sin(toAngle),damage:hitDamage});
     });
   }
@@ -7345,19 +7404,19 @@ function updateSkills(dt) {
         const previousDamageAngle=Number.isFinite(game.cuteGazeDamageAngle)?game.cuteGazeDamageAngle:angle;
         // Considera toda a faixa percorrida pelo feixe desde a última verificação.
         // Isso evita perder monstros quando o jogador varre a mira rapidamente.
-        extDamageSweptArc(previousDamageAngle,angle,range,.12,damage,0);
+        extDamageSweptArc(previousDamageAngle,angle,range,.12,damage,0,"cuteGaze");
         game.cuteGazeDamageAngle=angle;
         game.cuteGazeDamageNextAt=game.elapsed+.18;
       }
     }
-    if(bite){if(!game.nextBite)game.nextBite=game.elapsed+.4;if(game.elapsed>=game.nextBite){const visible=game.enemies.filter(e=>!e.dead&&e.type!=="fart"&&e.type!=="uber"&&Math.abs(e.x-p.x)<=game.width*.5+e.r&&Math.abs(e.y-p.y)<=game.height*.5+e.r);const target=visible.length?visible[Math.floor(Math.random()*visible.length)]:null;const a=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.facingY,p.facingX);const bx=target?target.x:p.x+Math.cos(a)*Math.min(game.width,game.height)*.25,by=target?target.y:p.y+Math.sin(a)*Math.min(game.width,game.height)*.25;if(target)damageEnemy(target,(28+bite*13)*game.stats.damage*skillDamageScale("bite",bite),80);extEffect("biteMouth",bx,by,52,.42,{angle:a});triggerPlayerAction("bite",.32,a);game.nextBite=game.elapsed+Math.max(1.8,3.925-bite*.425);}}
+    if(bite){if(!game.nextBite)game.nextBite=game.elapsed+.4;if(game.elapsed>=game.nextBite){const visible=game.enemies.filter(e=>!e.dead&&e.type!=="fart"&&e.type!=="uber"&&Math.abs(e.x-p.x)<=game.width*.5+e.r&&Math.abs(e.y-p.y)<=game.height*.5+e.r);const target=visible.length?visible[Math.floor(Math.random()*visible.length)]:null;const a=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.facingY,p.facingX);const bx=target?target.x:p.x+Math.cos(a)*Math.min(game.width,game.height)*.25,by=target?target.y:p.y+Math.sin(a)*Math.min(game.width,game.height)*.25;if(target)damageEnemy(target,(28+bite*13)*game.stats.damage*skillDamageScale("bite",bite),80,false,"bite");extEffect("biteMouth",bx,by,52,.42,{angle:a});triggerPlayerAction("bite",.32,a);game.nextBite=game.elapsed+Math.max(1.8,3.925-bite*.425);}}
     const pequi=skills.pequi||0;game.pequiShots=game.pequiShots||[];
     if(pequi){
       if(!game.nextPequi)game.nextPequi=game.elapsed+1.4;
       if(game.elapsed>=game.nextPequi){const t=extNearest(p.x,p.y);if(t){const flight=.48;game.pequiShots.push({x:p.x,y:p.y,startX:p.x,startY:p.y,targetX:t.x,targetY:t.y,life:flight,max:flight,radius:30+pequi*8});game.nextPequi=game.elapsed+Math.max(2,4.5-pequi*.5);playSkillCue("pequi");}}
       game.pequiShots.forEach(j=>{j.life-=dt;const pr=1-j.life/j.max;j.x=j.startX+(j.targetX-j.startX)*pr;j.y=j.startY+(j.targetY-j.startY)*pr;if(j.life<=0&&!j.broken){j.broken=true;const life=4.2+pequi*.55,radius=(80+pequi*14)*game.stats.area;game.effects.push({type:"pequiPuddle",x:j.targetX,y:j.targetY,radius,life,max:life,nextTick:game.elapsed});burst(j.targetX,j.targetY,"#b7bd55",15);}});
       game.pequiShots=game.pequiShots.filter(j=>!j.broken);
-      game.effects.forEach(pool=>{if(pool.type!=="pequiPuddle"||game.elapsed<(pool.nextTick||0))return;game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-pool.x,e.y-pool.y)<pool.radius+e.r){damageEnemy(e,(7+pequi*3.4)*game.stats.damage*skillDamageScale("pequi",pequi),4);e.pequiUntil=game.elapsed+1.2;}});pool.nextTick=game.elapsed+.48;});
+      game.effects.forEach(pool=>{if(pool.type!=="pequiPuddle"||game.elapsed<(pool.nextTick||0))return;game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-pool.x,e.y-pool.y)<pool.radius+e.r){damageEnemy(e,(7+pequi*3.4)*game.stats.damage*skillDamageScale("pequi",pequi),4,false,"pequi");e.pequiUntil=game.elapsed+1.2;}});pool.nextTick=game.elapsed+.48;});
     }
     const dip=skills.dipirona||0;if(dip){if(!game.nextDipirona)game.nextDipirona=game.elapsed+1;if(game.elapsed>=game.nextDipirona){p.dipironaUntil=game.elapsed+(.72+dip*.1);game.nextDipirona=game.elapsed+Math.max(3.4,7.8-dip*.7);extEffect("dipironaShield",p.x,p.y,45,.8,{});}}
     const fofoca=skills.fofoca||0;
@@ -7366,9 +7425,9 @@ function updateSkills(dt) {
       if(target){
         const radius=(88+fofoca*9)*game.stats.area;
         target.markedUntil=game.elapsed+2.6+fofoca*.25;
-        damageEnemy(target,(12+fofoca*4)*game.stats.damage*skillDamageScale("fofoca",fofoca),8);
+        damageEnemy(target,(12+fofoca*4)*game.stats.damage*skillDamageScale("fofoca",fofoca),8,false,"fofoca");
         game.enemies.forEach(function(other){
-          if(!other.dead&&other!==target&&Math.hypot(other.x-target.x,other.y-target.y)<radius+other.r)damageEnemy(other,(5+fofoca*2)*game.stats.damage*skillDamageScale("fofoca",fofoca),4);
+          if(!other.dead&&other!==target&&Math.hypot(other.x-target.x,other.y-target.y)<radius+other.r)damageEnemy(other,(5+fofoca*2)*game.stats.damage*skillDamageScale("fofoca",fofoca),4,false,"fofoca");
         });
         extEffect("special_xoxo",target.x,target.y,radius,.55,{});
         triggerPlayerAction("special_xoxo",.35,Math.atan2(target.y-p.y,target.x-p.x));
@@ -7748,21 +7807,21 @@ function updateSkills(dt) {
       if(along>0&&along<range+other.r&&across<width+other.r)hits.push({enemy:other,along:along});
     });
     hits.sort(function(a,b){return a.along-b.along;}).slice(0,2+level).forEach(function(item){
-      damageEnemy(item.enemy,shot.damage*(.18+level*.09)*skillDamageScale("impactWave",level),10,false);
+      damageEnemy(item.enemy,shot.damage*(.18+level*.09)*skillDamageScale("impactWave",level),10,false,"impactWave");
     });
     if(hits.length)game.effects.push({type:"impactWave",x:target.x,y:target.y,angle:angle,radius:range,width:width,life:.32,max:.32});
   }
 
   const previousDamageWithCards=damageEnemy;
-  damageEnemy=function(enemy,amount,knockback,basicAttack){
+  damageEnemy=function(enemy,amount,knockback,basicAttack,sourceId){
     const alive=!!enemy&&!enemy.dead,x=enemy?enemy.x:0,y=enemy?enemy.y:0,hpBefore=enemy?enemy.hp:0;
     previousDamageWithCards(enemy,amount,knockback);
-    if(alive&&enemy&&game&&enemy.hp<hpBefore){game.damageDealt=(game.damageDealt||0)+Math.min(hpBefore,Math.max(0,hpBefore-enemy.hp));enemy.hitFlashUntil=game.elapsed+.2;}
+    if(alive&&enemy&&game&&enemy.hp<hpBefore){const actualDamage=Math.min(hpBefore,Math.max(0,hpBefore-enemy.hp));game.damageDealt=(game.damageDealt||0)+actualDamage;const source=sourceId||(basicAttack?"attack":"");if(source){game.damageBySkill=game.damageBySkill||{};game.damageBySkill[source]=(game.damageBySkill[source]||0)+actualDamage;}enemy.hitFlashUntil=game.elapsed+.2;}
     if(alive&&enemy.dead&&basicAttack&&game&&(game.skills.tears||0)>0){
       const level=game.skills.tears,radius=(62+level*14)*game.stats.area,damage=(10+level*7)*game.stats.damage*skillDamageScale("tears",level);
       game.effects.push({type:"tearsBurst",x:x,y:y,radius:radius,life:.48,max:.48});
       game.enemies.forEach(function(other){
-        if(!other.dead&&other!==enemy&&Math.hypot(other.x-x,other.y-y)<radius+other.r)damageEnemy(other,damage,16,false);
+        if(!other.dead&&other!==enemy&&Math.hypot(other.x-x,other.y-y)<radius+other.r)damageEnemy(other,damage,16,false,"tears");
       });
       burst(x,y,"#9ed8ef",10+level*3);
     }
@@ -7781,7 +7840,7 @@ function updateSkills(dt) {
         x:p.x+Math.cos(angle)*20,y:p.y+Math.sin(angle)*20,
         vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
         speed:speed,damage:(30+level*10)*game.stats.damage*skillDamageScale("boomerang",level),radius:9*game.stats.area,
-        color:"#e6bb74",type:"boomerang",life:2.9,flightElapsed:0,outTime:.78+level*.08,
+        color:"#e6bb74",type:"boomerang",skillId:"boomerang",life:2.9,flightElapsed:0,outTime:.78+level*.08,
         returning:false,hitEnemies:[]
       });
       triggerPlayerAction("boomerangThrow",.34,angle);
@@ -7855,7 +7914,7 @@ function updateSkills(dt) {
         game.enemies.forEach(function(enemy){
           if(enemy.dead||enemy.type==="fart"||enemy.type==="uber"||shot.dead||shot.hitEnemies.includes(enemy))return;
           if(Math.hypot(enemy.x-shot.x,enemy.y-shot.y)<enemy.r+shot.radius){
-            damageEnemy(enemy,shot.damage,14,false);
+            damageEnemy(enemy,shot.damage,14,false,shot.skillId||"boomerang");
             shot.hitEnemies.push(enemy);
             game.effects.push({type:"boomerangHit",x:enemy.x,y:enemy.y,radius:24,life:.24,max:.24});
             burst(enemy.x,enemy.y,"#e6bb74",4);
