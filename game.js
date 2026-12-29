@@ -3241,6 +3241,14 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     return !!active&&active.classList&&active.classList.contains("arena-shell");
   }
 
+  function syncModalRootFullscreenHost(){
+    const active=document.fullscreenElement||document.webkitFullscreenElement||null;
+    const fullscreenArena=!!active&&active.classList&&active.classList.contains("arena-shell");
+    const host=fullscreenArena?active:document.body;
+    if(modalRoot.parentElement!==host)host.appendChild(modalRoot);
+    modalRoot.classList.toggle("fullscreen-modal-host",fullscreenArena);
+  }
+
   function updateFullscreenButton(){
     const button=document.getElementById("fullscreenButton");
     if(!button)return;
@@ -3540,6 +3548,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   }
 
   function showModal(html) {
+    syncModalRootFullscreenHost();
     modalRoot.innerHTML = '<div class="modal-backdrop">' + html + '</div>';
     modalRoot.querySelectorAll("button").forEach(function(button){button.classList.add("in-game-btn");});
     modalRoot.querySelectorAll("[data-modal-action]").forEach(function (button) {
@@ -8008,10 +8017,12 @@ function updateSkills(dt) {
   });
 
   document.addEventListener("fullscreenchange", function(){
+    syncModalRootFullscreenHost();
     updateFullscreenButton();
     if(game&&game.running)resizeGame();
   });
   document.addEventListener("webkitfullscreenchange", function(){
+    syncModalRootFullscreenHost();
     updateFullscreenButton();
     if(game&&game.running)resizeGame();
   });
