@@ -4259,3 +4259,177 @@ body.game-active .arena-shell:-webkit-full-screen .canvas-wrap>.game-canvas{
 #modalRoot.fullscreen-modal-host>.modal-backdrop{
   pointer-events:auto!important;
 }
+
+
+/* Relatório final: painel de desempenho da partida */
+.run-result-modal{
+  width:min(940px,100%)!important;
+  border:1px solid rgba(241,194,215,.22)!important;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(224,146,184,.13),transparent 34%),
+    linear-gradient(150deg,#243b48 0%,#172a37 58%,#192633 100%)!important;
+  box-shadow:0 32px 100px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.08)!important;
+}
+.run-result-heading{position:relative;padding:4px 2px 2px}
+.run-result-heading h2{font-size:clamp(27px,4vw,36px)!important;color:#fff0e8}
+.run-result-heading>p{max-width:620px;margin:6px 0 0;color:#b9c8cb;font-size:12px}
+.run-summary-extended{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:18px 0 9px}
+.run-summary-extended>div{
+  min-width:0;padding:12px 11px;border:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  border-radius:13px;box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.run-summary-extended small{font-size:9px;letter-spacing:.04em;line-height:1.35}
+.run-summary-extended strong{font-size:clamp(18px,2.4vw,24px);overflow-wrap:anywhere;color:#fff0e5}
+.run-result-record{margin:9px 2px 0;color:#9fb2b9!important;font-size:10px!important}
+.run-result-record strong{color:#f2d39b}
+.run-report-detail{margin:20px 0 8px;text-align:left;color:#eaf0ed}
+.run-report-section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:0 0 12px}
+.run-report-section-head h3{margin:5px 0 0!important;color:#f5d3aa!important;font:700 19px Georgia,serif!important}
+.run-report-mini-total{flex:none;padding:7px 10px;border:1px solid rgba(240,177,204,.2);border-radius:9px;background:rgba(220,133,172,.09);color:#f0bfd2;font-size:8px;font-weight:900;letter-spacing:.08em}
+.run-report-combat-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.run-report-combat-card{
+  min-width:0;display:flex;flex-direction:column;gap:5px;padding:13px 14px;
+  border:1px solid rgba(255,255,255,.1);border-radius:13px;
+  background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));
+}
+.run-report-combat-card small{color:#9fb1b7;font-size:8px;font-weight:900;letter-spacing:.12em}
+.run-report-combat-card strong{color:#f3e6dc;font:700 clamp(20px,3vw,28px) Georgia,serif;line-height:1.15;overflow-wrap:anywhere}
+.run-report-combat-card span{color:#9eafb5;font-size:9px;line-height:1.45}
+.run-report-combat-card.dealt{border-color:rgba(144,215,194,.22)}
+.run-report-combat-card.dealt strong{color:#a9e4d2}
+.run-report-combat-card.taken{border-color:rgba(239,145,158,.22)}
+.run-report-combat-card.taken strong{color:#f2aab2}
+.run-report-combat-card.threat{border-color:rgba(239,201,135,.22)}
+.run-report-combat-card.threat strong{color:#f0d09b;font-size:clamp(15px,2vw,20px)}
+.run-report-columns,.run-report-build-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.run-report-panel{
+  min-width:0;padding:14px 14px 12px;border:1px solid rgba(230,237,229,.095);
+  border-radius:14px;background:linear-gradient(145deg,rgba(9,21,29,.38),rgba(10,23,31,.2));
+}
+.run-report-panel-heading{margin:0 0 11px}
+.run-report-panel-heading h4{margin:0;color:#f1d4b5;font:700 13px Georgia,serif}
+.run-report-panel-heading small{display:block;margin-top:4px;color:#8fa4ad;font-size:9px;line-height:1.4}
+.run-report-bar-row{margin:9px 0 11px}
+.run-report-bar-label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
+.run-report-bar-label span{min-width:0;color:#dce5e2;font-size:10px;line-height:1.35}
+.run-report-bar-label span small{margin-left:4px;color:#edc986;font-size:7px;font-weight:900;letter-spacing:.1em}
+.run-report-bar-label>strong{flex:none;color:#f1d9bb;font-size:10px;font-variant-numeric:tabular-nums}
+.run-report-bar-track{height:6px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.09)}
+.run-report-bar-track i{display:block;height:100%;min-width:2px;border-radius:99px;background:linear-gradient(90deg,#b979a3,#f0b4cf);box-shadow:0 0 10px rgba(233,151,191,.23)}
+.run-report-bar-track.received i{background:linear-gradient(90deg,#b76678,#ef9b9b);box-shadow:0 0 9px rgba(229,123,139,.2)}
+.run-report-bar-track.environmental i{background:linear-gradient(90deg,#a78357,#e7ca91);box-shadow:0 0 9px rgba(224,188,126,.16)}
+.run-report-empty{display:block;margin:6px 0;color:#95a9af;font-size:10px;line-height:1.5}
+.run-report-build-grid{margin-top:10px}
+.run-report-chips{display:flex;flex-wrap:wrap;gap:6px}
+.run-report-chip{
+  display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:6px 8px;
+  border:1px solid rgba(211,191,211,.14);border-radius:8px;
+  background:rgba(255,255,255,.045);color:#d9d6df;font-size:9px;line-height:1.3;
+}
+.run-report-chip b{color:#eec5d8;font-size:8px;white-space:nowrap}
+.run-report-footnote{margin:10px 2px 0!important;color:#82989f!important;font-size:9px!important;line-height:1.55!important}
+@media(max-width:760px){
+  .run-summary-extended{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .run-report-columns,.run-report-build-grid{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+  .run-summary-extended{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .run-summary-extended>div{padding:10px}
+  .run-report-section-head{align-items:flex-start;flex-direction:column;gap:8px}
+  .run-report-combat-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .run-report-combat-card{padding:10px}
+  .run-report-combat-card.threat{grid-column:1/-1}
+  .run-report-panel{padding:12px 10px}
+  .run-report-bar-label span{font-size:9px}
+}
+
+/* Revelação animada do item deixado pelo chefe: sem baú e sem pausar a arena. */
+.wearable-drop-notice{
+  position:absolute!important;z-index:42!important;top:50%!important;left:50%!important;right:auto!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
+  width:min(430px,calc(100% - 28px))!important;min-height:0!important;padding:14px 17px 12px!important;
+  overflow:hidden!important;border:2px solid rgba(236,205,151,.8)!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(242,199,139,.2),transparent 56%),
+    linear-gradient(145deg,rgba(47,39,55,.98),rgba(24,31,43,.98))!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.07),0 18px 52px rgba(0,0,0,.58),0 0 34px rgba(230,184,121,.18)!important;
+  color:#fff2de!important;text-align:left!important;opacity:0;
+  transform:translate(-50%,-38%) scale(.72)!important;
+  transition:opacity .28s ease,transform .58s cubic-bezier(.18,.86,.25,1.18)!important;
+  pointer-events:none!important;
+}
+.wearable-drop-notice::before{
+  content:"";position:absolute;inset:-55%;pointer-events:none;opacity:.22;
+  background:repeating-conic-gradient(from 0deg,rgba(255,231,180,.22) 0deg 2deg,transparent 2deg 18deg);
+  animation:wearableLootRays 14s linear infinite;
+}
+.wearable-drop-notice::after{
+  content:"✦     ✧     ✦";position:absolute;right:13px;top:76px;color:#ffe9b9;
+  font-size:17px;letter-spacing:3px;text-shadow:0 0 12px rgba(255,224,158,.8);
+  animation:wearableLootSparkle 1.25s ease-in-out infinite alternate;
+}
+.wearable-drop-notice.is-visible{
+  opacity:1!important;transform:translate(-50%,-50%) scale(1)!important;
+  animation:wearableLootReveal .78s cubic-bezier(.18,.86,.25,1.18) both;
+}
+.wearable-drop-notice-top{
+  position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding-bottom:8px;border-bottom:1px solid rgba(255,235,198,.15);
+}
+.wearable-drop-notice-top span{color:#f5d7a9;font-size:8px;font-weight:950;letter-spacing:.16em}
+.wearable-drop-notice-top b{color:#fff1d4;font-size:7px;letter-spacing:.12em}
+.wearable-drop-notice-main{position:relative;z-index:1;display:flex;align-items:center;gap:14px;padding:15px 2px 12px}
+.wearable-drop-notice-art{
+  position:relative;display:grid!important;place-items:center;flex:0 0 82px!important;width:82px!important;height:82px!important;
+  margin:0!important;border:1px solid rgba(255,234,190,.42)!important;border-radius:21px!important;
+  background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.2),rgba(224,180,113,.12) 55%,rgba(255,255,255,.035))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.18),0 0 22px rgba(240,196,130,.22)!important;
+  animation:wearableLootIconFloat 2.1s ease-in-out infinite;
+}
+.wearable-drop-notice-art::before{
+  content:"";position:absolute;inset:-8px;border:1px solid rgba(255,232,191,.24);border-radius:25px;
+  animation:wearableLootRing 2.4s ease-out infinite;
+}
+.wearable-drop-notice-art>.pixel-item-art{width:61px!important;height:61px!important;max-width:100%;max-height:100%}
+.wearable-drop-notice-copy{position:relative;z-index:1;display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.wearable-drop-notice-copy small{color:#e7c58f!important;font-size:8px!important;font-weight:950!important;letter-spacing:.13em!important}
+.wearable-drop-notice-copy strong{display:block;overflow-wrap:anywhere;color:#fff5e6!important;font:700 21px Georgia,serif!important;line-height:1.13}
+.wearable-drop-notice-copy span{display:block;color:#d0c5c0!important;font-size:10px!important;line-height:1.45!important}
+.wearable-drop-notice-foot{
+  position:relative;z-index:1;padding-top:9px;border-top:1px solid rgba(255,235,198,.13);
+  color:#bdaea8;font-size:8px;line-height:1.5;text-align:center;
+}
+.wearable-drop-notice.rarity-rare{border-color:rgba(139,195,235,.88)!important;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 18px 52px rgba(0,0,0,.58),0 0 34px rgba(120,177,224,.2)!important}
+.wearable-drop-notice.rarity-epic{border-color:rgba(196,158,246,.92)!important;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 18px 52px rgba(0,0,0,.58),0 0 36px rgba(166,119,237,.28)!important}
+.wearable-drop-notice.rarity-legendary{border-color:rgba(255,218,132,.98)!important;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 18px 52px rgba(0,0,0,.58),0 0 42px rgba(255,204,101,.38)!important}
+.wearable-drop-notice.rarity-rare .wearable-drop-notice-top span,
+.wearable-drop-notice.rarity-rare .wearable-drop-notice-copy small{color:#b5dcf8!important}
+.wearable-drop-notice.rarity-epic .wearable-drop-notice-top span,
+.wearable-drop-notice.rarity-epic .wearable-drop-notice-copy small{color:#d5b8ff!important}
+.wearable-drop-notice.rarity-legendary .wearable-drop-notice-top span,
+.wearable-drop-notice.rarity-legendary .wearable-drop-notice-copy small{color:#ffe39a!important}
+.wearable-drop-notice.is-duplicate{border-color:rgba(180,170,190,.8)!important}
+@keyframes wearableLootReveal{
+  0%{opacity:0;transform:translate(-50%,-38%) scale(.68) rotate(-2deg)}
+  58%{opacity:1;transform:translate(-50%,-52%) scale(1.045) rotate(.5deg)}
+  78%{transform:translate(-50%,-49%) scale(.985)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes wearableLootRays{to{transform:rotate(360deg)}}
+@keyframes wearableLootSparkle{from{opacity:.35;transform:translateY(2px) scale(.9)}to{opacity:1;transform:translateY(-3px) scale(1.08)}}
+@keyframes wearableLootIconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes wearableLootRing{0%{opacity:.65;transform:scale(.9)}100%{opacity:0;transform:scale(1.2)}}
+@media(max-width:560px){
+  .wearable-drop-notice{top:50%!important;left:50%!important;width:min(390px,calc(100% - 18px))!important;padding:11px 12px 10px!important}
+  .wearable-drop-notice-main{gap:10px;padding:12px 1px 10px}
+  .wearable-drop-notice-art{width:66px!important;height:66px!important;flex-basis:66px!important;border-radius:17px!important}
+  .wearable-drop-notice-art>.pixel-item-art{width:50px!important;height:50px!important}
+  .wearable-drop-notice-copy strong{font-size:18px!important}
+  .wearable-drop-notice-copy span{font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .wearable-drop-notice,.wearable-drop-notice::before,.wearable-drop-notice::after,
+  .wearable-drop-notice-art,.wearable-drop-notice-art::before{animation:none!important;transition:none!important}
+  .wearable-drop-notice.is-visible{opacity:1!important;transform:translate(-50%,-50%) scale(1)!important}
+}
