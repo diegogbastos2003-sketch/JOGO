@@ -924,11 +924,12 @@
         sourceContext.drawImage(sourceSheet,column*sourceWidth,row*sourceHeight,sourceWidth,sourceHeight,0,0,sourceWidth,sourceHeight);
         const source=sourceContext.getImageData(0,0,sourceWidth,sourceHeight).data;
         const padded=outputContext.createImageData(frameWidth,frameHeight);
-        for(let y=-padding;y<sourceHeight+padding;y++){
-          const sy=Math.max(0,Math.min(sourceHeight-1,y));
-          for(let x=-padding;x<sourceWidth+padding;x++){
-            const sx=Math.max(0,Math.min(sourceWidth-1,x));
-            const sourceOffset=(sy*sourceWidth+sx)*4;
+        // Mantém a margem externa realmente transparente.
+        // Replicar o pixel da borda esticava a última coluna/linha da capa,
+        // deixando a ponta com aparência de recortada durante a animação.
+        for(let y=0;y<sourceHeight;y++){
+          for(let x=0;x<sourceWidth;x++){
+            const sourceOffset=(y*sourceWidth+x)*4;
             const targetOffset=((y+padding)*frameWidth+(x+padding))*4;
             padded.data[targetOffset]=source[sourceOffset];
             padded.data[targetOffset+1]=source[sourceOffset+1];
