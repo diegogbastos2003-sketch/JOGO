@@ -1772,3 +1772,11 @@ body.game-active .level-modal .reroll-offer #rerollWearableFree:active{
     min-height:40px!important;
   }
 }
+
+
+/* Desafio do relógio durante a partida: mesmo acabamento pixel-art dos menus. */
+body.game-active .reroll-clock-overlay{
+  padding:14px!important;
+  background:rgba(20,6,18,.88)!important;
+  backdrop-filter:blur(3px)!important;
+}
