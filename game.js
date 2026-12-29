@@ -8090,3 +8090,4 @@ function updateSkills(dt) {
   updateWallet();
   render();
 })();
+// Relatorio detalhado da partida e revelacao visual das recompensas de chefes.
