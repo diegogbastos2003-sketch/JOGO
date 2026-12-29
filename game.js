@@ -955,55 +955,6 @@
     return true;
   }
 
-
-  // Atlas complementares do pacote de animações: quatro quadros por sequência.
-  const LETILCA_EXTRA_ATLAS_CONFIG = Object.freeze({
-    actions:Object.freeze({url:"./assets/letilca-actions-atlas.webp?v=20261229-actions-v1",frameWidth:128,frameHeight:160,columns:4,rows:12}),
-    specialAttacks:Object.freeze({url:"./assets/letilca-special-attacks-atlas.webp?v=20261229-special-attacks-v1",frameWidth:320,frameHeight:220,columns:4,rows:3}),
-    skate:Object.freeze({url:"./assets/letilca-skate-layer.webp?v=20261229-skate-layer-v1",frameWidth:300,frameHeight:100,columns:4,rows:2}),
-    face:Object.freeze({url:"./assets/letilca-face-overlays.webp?v=20261229-face-overlays-v1",frameWidth:200,frameHeight:190,columns:4,rows:3}),
-    magic:Object.freeze({url:"./assets/letilca-magic-attacks-atlas.webp?v=20261229-magic-attacks-v1",frameWidth:168,frameHeight:240,columns:4,rows:3}),
-    poses:Object.freeze({url:"./assets/letilca-special-poses-atlas.webp?v=20261229-special-poses-v1",frameWidth:168,frameHeight:240,columns:4,rows:3})
-  });
-  const letilcaExtraSpriteSheets=Object.create(null);
-  let letilcaExtraSpriteSheetsRequested=false;
-
-  function preloadLetilcaExtraSpriteSheets(){
-    if(letilcaExtraSpriteSheetsRequested)return;
-    letilcaExtraSpriteSheetsRequested=true;
-    Object.keys(LETILCA_EXTRA_ATLAS_CONFIG).forEach(function(key){
-      const config=LETILCA_EXTRA_ATLAS_CONFIG[key],image=new Image();
-      image.decoding="async";
-      image.onload=function(){
-        const expectedWidth=config.frameWidth*config.columns;
-        const expectedHeight=config.frameHeight*config.rows;
-        if(image.naturalWidth!==expectedWidth||image.naturalHeight!==expectedHeight){
-          console.error("Atlas de animações de Letilça com dimensões inesperadas:",key,image.naturalWidth+"×"+image.naturalHeight);
-          return;
-        }
-        letilcaExtraSpriteSheets[key]=image;
-        if(key==="poses"&&mainView.querySelector("#wardrobeCharacterCanvas"))renderWearableCharacterPreview();
-        if(game&&game.ctx)drawGame();
-      };
-      image.onerror=function(){console.error("Não foi possível carregar o atlas complementar de Letilça:",config.url);};
-      image.src=config.url;
-    });
-  }
-
-  function drawLetilcaExtraAtlasFrame(ctx,key,row,elapsed,fps,loop,destination){
-    const config=LETILCA_EXTRA_ATLAS_CONFIG[key],image=letilcaExtraSpriteSheets[key];
-    if(!config||!image||!destination||row<0||row>=config.rows)return false;
-    let frame=Math.floor(Math.max(0,elapsed)*fps);
-    frame=loop?frame%config.columns:Math.min(config.columns-1,frame);
-    ctx.drawImage(
-      image,
-      frame*config.frameWidth,row*config.frameHeight,
-      config.frameWidth,config.frameHeight,
-      destination.x,destination.y,destination.width,destination.height
-    );
-    return true;
-  }
-
   function drawLetilcaHeroArtwork(ctx,ghost,actionType,actionPulse,actionProgress,aimX){
     if(!letilcaSpriteSheetImage){
       preloadLetilcaSpriteSheet();
@@ -1011,7 +962,8 @@
       // Aguarda os quadros reais da boneca; nunca desenha a personagem genérica.
       if(!letilcaHeroArtwork)return true;
     }
-    const p=game.player,now=game.elapsed;
+    const p=game.player;
+    const now=game.elapsed;
     const motion=!ghost&&p.actionMotion&&now-p.actionMotion.started<p.actionMotion.duration?p.actionMotion:null;
     let state="idle",stateElapsed=now;
     if(!ghost&&((motion&&motion.type==="hurt")||now<(p.hurtUntil||0))){
@@ -1029,66 +981,14 @@
     const facing=p.walking?(p.facingX||aimX||1):(aimX||p.facingX||1);
     const flip=facing<-.08;
     const walkWave=p.walking?Math.sin(p.walkTime):0;
-    const isMoving=state==="walk",isDamage=state==="damage",isCast=state==="cast",isVictory=state==="victory";
+    const isMoving=state==="walk";
+    const isDamage=state==="damage";
+    const isCast=state==="cast";
+    const isVictory=state==="victory";
     const bob=isMoving?-Math.abs(walkWave)*.8:(!isDamage&&!isCast?Math.sin(now*1.7)*.12:0);
     const recoil=isDamage?-2.2:0;
     const celebration=isVictory?Math.sin(Math.min(1,stateElapsed*4)*Math.PI)*1.6:0;
     const tilt=(isMoving?(p.facingX||0)*.028:0)+(isDamage?-.035:0);
-
-    // Prioridade: dano/vitória, ações especializadas, especial ativo, Owala, skate e movimento básico.
-    let visual=null,visualElapsed=stateElapsed;
-    if(!isDamage&&!isVictory&&motion){
-      const actionRows={
-        skatePush:{key:"actions",row:0,fps:12,loop:false},
-        skateSlide:{key:"actions",row:1,fps:12,loop:true},
-        waterSlashSwing:{key:"actions",row:2,fps:11,loop:false},
-        katana:{key:"actions",row:2,fps:11,loop:false},
-        tennisServe:{key:"actions",row:3,fps:11,loop:false},
-        sauceToss:{key:"actions",row:4,fps:11,loop:false},
-        sushiToss:{key:"actions",row:5,fps:11,loop:false},
-        dryerCast:{key:"actions",row:6,fps:11,loop:false},
-        owalaDrink:{key:"actions",row:7,fps:6,loop:false},
-        rageScream:{key:"actions",row:8,fps:10,loop:false},
-        crying:{key:"actions",row:9,fps:9,loop:false},
-        anxiety:{key:"actions",row:10,fps:9,loop:false},
-        rivotrilTake:{key:"actions",row:11,fps:8,loop:false},
-        special_bench:{key:"poses",row:1,fps:5,loop:false},
-        special_invisibility:{key:"poses",row:0,fps:5,loop:false},
-        special_batman:{key:"poses",row:2,fps:7,loop:false},
-        batmanCape:{key:"poses",row:2,fps:7,loop:false},
-        cuteGaze:{key:"specialAttacks",row:0,fps:11,loop:false},
-        arcaneShot:{key:"magic",row:1,fps:10,loop:false},
-        jutsu:{key:"magic",row:2,fps:10,loop:false},
-        jutsuRelease:{key:"magic",row:2,fps:10,loop:false}
-      };
-      visual=actionRows[motion.type]||null;
-      if(motion.type==="singShot"){
-        const selectedAttack=save.selectedAttack||"taylor";
-        if(selectedAttack==="pingpong")visual={key:"specialAttacks",row:1,fps:12,loop:false};
-        else if(selectedAttack==="hairShotgun")visual={key:"specialAttacks",row:2,fps:11,loop:false};
-        else visual={key:"magic",row:0,fps:11,loop:false};
-      }
-      visualElapsed=now-motion.started;
-    }
-    if(!visual&&!isDamage&&!isVictory&&p.onStool&&game.specialActive&&game.specialActive.id==="bench"){
-      visual={key:"poses",row:1,fps:5,loop:false};
-      visualElapsed=game.elapsed-game.specialActive.started;
-    }
-    if(!visual&&!isDamage&&!isVictory&&!p.walking&&hasWearable("owala")){
-      visual={key:"actions",row:7,fps:5.5,loop:true};
-      visualElapsed=now;
-    }
-    if(!visual&&!isDamage&&!isVictory&&!p.walking&&(game.skills.ansiedade||0)>0){
-      visual={key:"actions",row:10,fps:5.5,loop:true};
-      visualElapsed=now;
-    }else if(!visual&&!isDamage&&!isVictory&&!p.walking&&(game.skills.tears||0)>0){
-      visual={key:"actions",row:9,fps:5.5,loop:true};
-      visualElapsed=now;
-    }
-    if(!visual&&!isDamage&&!isVictory&&p.walking&&(game.skills.skateboard||0)>0){
-      visual={key:"actions",row:1,fps:12,loop:true};
-      visualElapsed=p.walkTime/12.5;
-    }
 
     ctx.save();
     ctx.imageSmoothingEnabled=false;
@@ -1096,58 +996,36 @@
     ctx.rotate(tilt);
     ctx.scale(flip?-1:1,1);
 
-    // O skate isolado fica sob o corpo; as sequências específicas de skate já incluem a prancha.
-    const specializedSkateBody=visual&&visual.key==="actions"&&(visual.row===0||visual.row===1);
-    const benchPose=visual&&visual.key==="poses"&&visual.row===1;
-    if((game.skills.skateboard||0)>0&&!specializedSkateBody&&!benchPose){
-      drawLetilcaExtraAtlasFrame(ctx,"skate",p.walking?1:0,p.walking?p.walkTime/12:now*.18,p.walking?11:4,true,
-        {x:-44,y:7,width:88,height:29});
-    }
-
-    let drewSprite=false;
-    if(isDamage||isVictory){
-      drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,{x:-39,y:-98.72,width:78,height:104});
-    }else if(visual){
-      let destination;
-      if(visual.key==="actions")destination={x:-42,y:-104,width:84,height:105};
-      else if(visual.key==="specialAttacks")destination={x:-82,y:-105,width:164,height:113};
-      else destination={x:-37,y:-104,width:74,height:106};
-      drewSprite=drawLetilcaExtraAtlasFrame(ctx,visual.key,visual.row,visualElapsed,visual.fps,visual.loop,destination);
-    }
-    if(!drewSprite){
-      // O cast genérico fica limitado aos dois primeiros frames: só o gesto da mão, sem VFX rosa embutido.
-      const baseElapsed=state==="cast"&&motion?Math.min(stateElapsed,.14):stateElapsed;
-      if(!letilcaSpriteSheetImage&&letilcaHeroArtwork){
-        const ratio=letilcaHeroArtwork.naturalWidth/letilcaHeroArtwork.naturalHeight;
-        const height=92,width=height*ratio;
-        ctx.drawImage(letilcaHeroArtwork,-width/2,-height,width,height);
-      }else{
-        drawLetilcaSpriteSheetFrame(ctx,state,state==="cast"&&motion?baseElapsed:stateElapsed,{x:-39,y:-98.72,width:78,height:104});
-      }
+    // A folha tem células de 80×107; a âncora da sola fica sempre em y=0.
+    const destination={x:-39,y:-98.72,width:78,height:104};
+    const drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination);
+    if(!drewSprite&&letilcaHeroArtwork){
+      // Fallback apenas para falha de rede: mantém a arte aprovada, sem boneco genérico.
+      const ratio=letilcaHeroArtwork.naturalWidth/letilcaHeroArtwork.naturalHeight;
+      const height=92,width=height*ratio;
+      ctx.drawImage(letilcaHeroArtwork,-width/2,-height,width,height);
     }
     if(isDamage){
-      ctx.save();ctx.globalCompositeOperation="source-atop";ctx.globalAlpha=.82;
-      ctx.fillStyle="#fff4ef";ctx.fillRect(-42,-107,84,110);ctx.restore();
+      ctx.save();
+      ctx.globalCompositeOperation="source-atop";
+      ctx.globalAlpha=.82;
+      ctx.fillStyle="#fff4ef";
+      ctx.fillRect(-42,-107,84,110);
+      ctx.restore();
     }else if(isVictory){
-      ctx.save();ctx.globalAlpha=.9;ctx.fillStyle="#f6d58f";
-      ctx.font="bold 9px Georgia,serif";ctx.textAlign="center";
-      ctx.fillText("✦",flip?-31:31,-70-Math.sin(now*12)*2);ctx.restore();
-    }
-
-    // Expressões ficam em uma camada independente e acompanham o corpo.
-    let faceRow=-1;
-    if(motion&&motion.type==="rageScream")faceRow=2;
-    else if((game.skills.ansiedade||0)>0)faceRow=1;
-    else if((game.skills.tears||0)>0)faceRow=0;
-    if(faceRow>=0){
-      drawLetilcaExtraAtlasFrame(ctx,"face",faceRow,now,5,true,{x:-16,y:-96,width:32,height:30});
+      ctx.save();
+      ctx.globalAlpha=.9;
+      ctx.fillStyle="#f6d58f";
+      ctx.font="bold 9px Georgia,serif";
+      ctx.textAlign="center";
+      ctx.fillText("✦",flip?-31:31,-70-Math.sin(now*12)*2);
+      ctx.restore();
     }
     ctx.restore();
     return true;
   }
 
   preloadLetilcaSpriteSheet();
-  preloadLetilcaExtraSpriteSheets();
 
   let skillIconSheetReady = null;
   function loadSkillIconSheet() {
@@ -3946,7 +3824,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
         game.effects.push({type:"pingpongServe",x:p.x,y:p.y,angle:angle+Math.PI,radius:30*(game.stats.area||1)*(game.stats.basicAttackArea||1),life:.25,max:.25});
       }
       game.effects.push({ type: "pingpongServe", x: p.x, y: p.y, angle: angle, radius: 30*(game.stats.area||1)*(game.stats.basicAttackArea||1), life: 0.25, max: 0.25 });
-      triggerPlayerAction("singShot", 0.34, angle);
+      triggerPlayerAction("singShot", 0.2, angle);
       playPingPongRacketSound();
       if (game.skills.pepper) createPepperTrail(angle);
       game.shotTimer = 0.5 / game.stats.attackSpeed;
@@ -4024,7 +3902,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     });
     if (!originPoint && type === "note") {
       game.singingUntil = game.elapsed + 0.24;
-      triggerPlayerAction("singShot", 0.34, angle);
+      triggerPlayerAction("singShot", 0.28, angle);
       playTaylorSongHit();
     } else if (!originPoint && type === "zoltraak") {
       triggerPlayerAction("arcaneShot", 0.66, angle);
@@ -4058,7 +3936,6 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
 
     function triggerBatmanCapeTeleport(){
     if(!game||!game.player)return;
-    triggerPlayerAction("batmanCape",.86);
     const p=game.player,ox=p.x,oy=p.y;let dest=null;
     for(let tries=0;tries<48&&!dest;tries++){
       const a=Math.random()*Math.PI*2,d=300+Math.random()*220;let x=ox+Math.cos(a)*d,y=oy+Math.sin(a)*d;
@@ -4078,7 +3955,6 @@ function updateSkills(dt) {
       if(game.elapsed>=game.nextRivotrilAt){
         game.rivotrilSlowUntil=game.elapsed+5;
         game.nextRivotrilAt=game.elapsed+30;
-        triggerPlayerAction("rivotrilTake",.62);
         toast("RIVOTRIL! Todos os monstros estão 50% mais lentos por 5 segundos.");
         burst(p.x,p.y,"#cbb5e8",18);
       }
@@ -5334,14 +5210,11 @@ function updateSkills(dt) {
     game.effects.forEach(function (effect) { if(effect.type==="wearableDinosaur")drawEffect(ctx, effect, camX, camY); });
     if(game.carPass)drawFiat500(ctx,game.carPass,camX,camY);
     game.clones.forEach(function(clone){ctx.save();ctx.globalAlpha=clone.alpha;drawPlayer(ctx,clone.x-camX,clone.y-camY,true);ctx.restore();});
-    if(p.onStool&&game.specialActive&&game.specialActive.id==="bench"&&!letilcaExtraSpriteSheets.poses){
+    if(p.onStool&&game.specialActive&&game.specialActive.id==="bench"){
       const mount=Math.max(0,Math.min(1,(game.elapsed-game.specialActive.started)/.52));
       drawStool(ctx,w/2,h/2,mount);
     }
-    ctx.save();
-    const invisibilityMotion=p.actionMotion&&p.actionMotion.type==="special_invisibility"&&game.elapsed-p.actionMotion.started<p.actionMotion.duration;
-    if(game.specialActive&&game.specialActive.id==="invisibility"&&game.elapsed<game.specialActive.until&&(!letilcaExtraSpriteSheets.poses||!invisibilityMotion))ctx.globalAlpha=.28;
-    drawPlayer(ctx,w/2,h/2);ctx.restore();
+    ctx.save();if(game.specialActive&&game.specialActive.id==="invisibility"&&game.elapsed<game.specialActive.until)ctx.globalAlpha=.28;drawPlayer(ctx,w/2,h/2);ctx.restore();
     drawBeachPropsInPixelStyle(ctx, camX, camY, true);
     drawSkills(ctx, w / 2, h / 2);
     game.particles.forEach(function (particle) {
@@ -7200,7 +7073,7 @@ function updateSkills(dt) {
     }
     if(id==="hairShotgun"){
       const manual=game.mouseDown||game.keyboardFire||game.touchFire;
-      if(manual&&game.shotTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x),pellets=11,spread=.58;playHairShotSound();for(let i=0;i<pellets;i++){const angle=a-spread/2+spread*i/(pellets-1);fireProjectile("hairPellet",340,31,5,"#d9b7a5",0,0,angle);}if(game.skills.pepper)createPepperTrail(a);game.shotTimer=.86/game.stats.attackSpeed;triggerPlayerAction("singShot",.34,a);}return;
+      if(manual&&game.shotTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x),pellets=11,spread=.58;playHairShotSound();for(let i=0;i<pellets;i++){const angle=a-spread/2+spread*i/(pellets-1);fireProjectile("hairPellet",340,31,5,"#d9b7a5",0,0,angle);}if(game.skills.pepper)createPepperTrail(a);game.shotTimer=.86/game.stats.attackSpeed;triggerPlayerAction("singShot",.22,a);}return;
     }
     if(id==="cuteGaze"){
       const level=game.skills.cuteGaze||0;
@@ -7209,10 +7082,6 @@ function updateSkills(dt) {
         const gazeX=p.walking?(p.facingX||game.aim.x):game.aim.x;
         const gazeY=p.walking?(p.facingY||game.aim.y):game.aim.y;
         const angle=Math.atan2(gazeY,gazeX),range=430*game.stats.area*(game.stats.basicAttackArea||1);
-        if(game.elapsed>=(game.cuteGazeMotionUntil||0)){
-          triggerPlayerAction("cuteGaze",.34,angle);
-          game.cuteGazeMotionUntil=game.elapsed+.34;
-        }
         const eyeX=p.x+Math.cos(angle)*8;
         const eyeY=p.y-39+Math.sin(angle)*8;
         extDamageArc(angle,range,.12,2.8+level*1.2,0);
