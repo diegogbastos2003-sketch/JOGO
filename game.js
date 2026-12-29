@@ -752,7 +752,261 @@
     rivotril:[0,5]
   });
   const SKILL_ICON_SPRITES = Object.create(null);
-  const SHARED_GEMINI_ART_URL = "./Gemini_Generated_Image.png?v=20261228-shared-art-v1";
+  const SHARED_GEMINI_ART_URL = "./Gemini_Generated_Image%20(1).jpeg?v=20261229-letilca-hero-reference-v1";
+  const LETILCA_SPRITE_SHEET_URL = "./assets/letilca-spritesheet.png?v=20261229-modular-sprite-grid-v1";
+  const LETILCA_SPRITE_GRID = Object.freeze({
+    frameWidth:192,frameHeight:256,columns:6,rows:5,
+    animations:Object.freeze({
+      idle:Object.freeze({row:0,frames:6,fps:5,loop:true}),
+      walk:Object.freeze({row:1,frames:6,fps:10,loop:true}),
+      cast:Object.freeze({row:2,frames:4,fps:12,loop:false}),
+      damage:Object.freeze({row:3,frames:3,fps:12,loop:false}),
+      victory:Object.freeze({row:4,frames:4,fps:8,loop:false})
+    })
+  });
+  let let ilcaUnusedGuard = 0;
+
+  // A mesma arte de referência é usada na gameplay e no vestiário.
+  // O fundo preto é removido por flood-fill a partir das bordas, preservando
+  // o contorno escuro que não está conectado ao fundo.
+  let let ilcaHeroArtwork = null;
+  let let ilcaHeroArtworkLoading = false;
+  let let ilcaSpriteSheetImage = null;
+
+  function createLetilcaAlphaArtwork(sourceImage){
+    const width=sourceImage.naturalWidth||sourceImage.width;
+    const height=sourceImage.naturalHeight||sourceImage.height;
+    if(!width||!height)throw new Error("A arte de Letilça não possui dimensões válidas.");
+    const sourceCanvas=document.createElement("canvas");
+    sourceCanvas.width=width;sourceCanvas.height=height;
+    const sourceContext=sourceCanvas.getContext("2d",{willReadFrequently:true});
+    if(!sourceContext)throw new Error("Canvas indisponível para remover o fundo da personagem.");
+    sourceContext.drawImage(sourceImage,0,0,width,height);
+    const imageData=sourceContext.getImageData(0,0,width,height);
+    const pixels=imageData.data;
+    const count=width*height;
+    const background=new Uint8Array(count);
+    const queue=new Int32Array(count);
+    let head=0,tail=0;
+
+    function isConnectedBlackBackground(index){
+      const offset=index*4;
+      const red=pixels[offset],green=pixels[offset+1],blue=pixels[offset+2];
+      const maximum=Math.max(red,green,blue);
+      return maximum<=27&&maximum-Math.min(red,green,blue)<=19;
+    }
+    function seed(index){
+      if(index<0||index>=count||background[index]||!isConnectedBlackBackground(index))return;
+      background[index]=1;queue[tail++]=index;
+    }
+    for(let x=0;x<width;x++){seed(x);seed((height-1)*width+x);}
+    for(let y=1;y<height-1;y++){seed(y*width);seed(y*width+width-1);}
+    while(head<tail){
+      const index=queue[head++];
+      const x=index%width;
+      if(x>0)seed(index-1);
+      if(x<width-1)seed(index+1);
+      if(index>=width)seed(index-width);
+      if(index<count-width)seed(index+width);
+    }
+
+    let minX=width,minY=height,maxX=-1,maxY=-1;
+    for(let y=0;y<height;y++){
+      for(let x=0;x<width;x++){
+        const index=y*width+x,offset=index*4;
+        if(background[index]){
+          pixels[offset+3]=0;
+          continue;
+        }
+        const red=pixels[offset],green=pixels[offset+1],blue=pixels[offset+2];
+        const maximum=Math.max(red,green,blue);
+        let touchesBackground=false;
+        for(let oy=-1;oy<=1&&!touchesBackground;oy++){
+          for(let ox=-1;ox<=1;ox++){
+            if(!ox&&!oy)continue;
+            const nx=x+ox,ny=y+oy;
+            if(nx>=0&&nx<width&&ny>=0&&ny<height&&background[ny*width+nx]){
+              touchesBackground=true;break;
+            }
+          }
+        }
+        // Descontamina a franja antialias escura sem apagar a linha marrom.
+        if(touchesBackground&&maximum<70){
+          const alpha=Math.max(.26,Math.min(1,(maximum-7)/52));
+          pixels[offset]=Math.min(255,Math.round(red/alpha));
+          pixels[offset+1]=Math.min(255,Math.round(green/alpha));
+          pixels[offset+2]=Math.min(255,Math.round(blue/alpha));
+          pixels[offset+3]=Math.round(pixels[offset+3]*alpha);
+        }
+        if(pixels[offset+3]>8){
+          if(x<minX)minX=x;if(x>maxX)maxX=x;
+          if(y<minY)minY=y;if(y>maxY)maxY=y;
+        }
+      }
+    }
+    if(maxX<minX||maxY<minY)throw new Error("Não foi possível localizar a silhueta da personagem.");
+    const padding=5;
+    minX=Math.max(0,minX-padding);minY=Math.max(0,minY-padding);
+    maxX=Math.min(width-1,maxX+padding);maxY=Math.min(height-1,maxY+padding);
+    const cutCanvas=document.createElement("canvas");
+    cutCanvas.width=maxX-minX+1;cutCanvas.height=maxY-minY+1;
+    const cutContext=cutCanvas.getContext("2d");
+    if(!cutContext)throw new Error("Canvas indisponível para concluir o recorte transparente.");
+    cutContext.putImageData(imageData,-minX,-minY);
+    let output=cutCanvas.toDataURL("image/webp",.96);
+    if(!output.startsWith("data:image/webp"))output=cutCanvas.toDataURL("image/png");
+    return output;
+  }
+
+  function preloadLetilcaHeroArtwork(){
+    if(letilcaHeroArtwork||letilcaHeroArtworkLoading)return;
+    letilcaHeroArtworkLoading=true;
+    const source=new Image();
+    source.decoding="async";
+    source.onload=function(){
+      try{
+        const alphaDataUrl=createLetilcaAlphaArtwork(source);
+        const processed=new Image();
+        processed.decoding="async";
+        processed.onload=function(){
+          letilcaHeroArtwork=processed;
+          letilcaHeroArtworkLoading=false;
+          renderWearableCharacterPreview();
+          if(game&&game.ctx)drawGame();
+        };
+        processed.onerror=function(){
+          letilcaHeroArtworkLoading=false;
+          console.error("Não foi possível abrir a versão transparente da arte de Letilça.");
+        };
+        processed.src=alphaDataUrl;
+      }catch(error){
+        letilcaHeroArtworkLoading=false;
+        console.error("Falha ao recortar o fundo preto da arte de Letilça:",error);
+      }
+    };
+    source.onerror=function(){
+      letilcaHeroArtworkLoading=false;
+      console.error("Não foi possível carregar a arte de referência de Letilça:",SHARED_GEMINI_ART_URL);
+    };
+    source.src=SHARED_GEMINI_ART_URL;
+  }
+
+  // Carregador opcional de spritesheet. A folha futura usa 6 colunas × 5 linhas,
+  // células de 192×256 px, fundo transparente e pés alinhados em y=244.
+  function loadLetilcaSpriteSheet(url){
+    return new Promise(function(resolve,reject){
+      const sheet=new Image();
+      sheet.decoding="async";
+      sheet.onload=function(){
+        const expectedWidth=LETILCA_SPRITE_GRID.frameWidth*LETILCA_SPRITE_GRID.columns;
+        const expectedHeight=LETILCA_SPRITE_GRID.frameHeight*LETILCA_SPRITE_GRID.rows;
+        if(sheet.naturalWidth!==expectedWidth||sheet.naturalHeight!==expectedHeight){
+          reject(new Error("Spritesheet inválida. Esperado "+expectedWidth+"×"+expectedHeight+" px; recebido "+sheet.naturalWidth+"×"+sheet.naturalHeight+" px."));
+          return;
+        }
+        letilcaSpriteSheetImage=sheet;
+        if(game&&game.ctx)drawGame();
+        resolve(sheet);
+      };
+      sheet.onerror=function(){reject(new Error("Não foi possível carregar a spritesheet opcional de Letilça."));};
+      sheet.src=url||LETILCA_SPRITE_SHEET_URL;
+    });
+  }
+
+  function drawLetilcaSpriteSheetFrame(ctx,state,elapsedInState,destination){
+    if(!letilcaSpriteSheetImage)return false;
+    const animation=LETILCA_SPRITE_GRID.animations[state];
+    if(!animation)return false;
+    let frame=Math.floor(Math.max(0,elapsedInState)*animation.fps);
+    frame=animation.loop?frame%animation.frames:Math.min(animation.frames-1,frame);
+    ctx.drawImage(
+      letilcaSpriteSheetImage,
+      frame*LETILCA_SPRITE_GRID.frameWidth,
+      animation.row*LETILCA_SPRITE_GRID.frameHeight,
+      LETILCA_SPRITE_GRID.frameWidth,
+      LETILCA_SPRITE_GRID.frameHeight,
+      destination.x,destination.y,destination.width,destination.height
+    );
+    return true;
+  }
+
+  function drawLetilcaHeroArtwork(ctx,ghost,actionType,actionPulse,actionProgress,aimX){
+    if(!letilcaHeroArtwork){
+      preloadLetilcaHeroArtwork();
+      return false;
+    }
+    const p=game.player;
+    const now=game.elapsed;
+    const motion=!ghost&&p.actionMotion&&now-p.actionMotion.started<p.actionMotion.duration?p.actionMotion:null;
+    let state="idle",stateElapsed=now;
+    if(!ghost&&motion&&motion.type==="hurt"){
+      state="damage";stateElapsed=now-motion.started;
+    }else if(!ghost&&now<(p.hurtUntil||0)){
+      state="damage";stateElapsed=Math.max(0,now-(p.hurtUntil-.82));
+    }else if(!ghost&&now<(p.levelUpUntil||0)){
+      state="victory";stateElapsed=now-(p.levelUpStarted||now);
+    }else if(!ghost&&motion){
+      state="cast";stateElapsed=now-motion.started;
+    }else if(p.walking){
+      state="walk";stateElapsed=p.walkTime/12.5;
+    }
+
+    const facing=Math.abs(p.facingX||0)>.08?p.facingX:(aimX||1);
+    const flip=facing<-.08;
+    const walkWave=p.walking?Math.sin(p.walkTime):0;
+    const idleWave=Math.sin(now*2.05);
+    const isMoving=state==="walk";
+    const isDamage=state==="damage";
+    const isCast=state==="cast";
+    const isVictory=state==="victory";
+    const bob=isMoving?-Math.abs(walkWave)*1.15:(!isDamage&&!isCast?Math.sin(now*1.7)*.22:0);
+    const lunge=isCast?Math.sin(Math.PI*Math.max(0,Math.min(1,actionProgress))):0;
+    const recoil=isDamage?-2.2:0;
+    const celebration=isVictory?Math.sin(Math.min(1,stateElapsed*4)*Math.PI)*2.2:0;
+    const breath=isMoving?1:1+Math.sin(now*2.1)*.004;
+    const tilt=(isMoving?(p.facingX||0)*.035:0)+(isCast?Math.sign(aimX||1)*lunge*.055:0)+(isDamage?-.045:0);
+
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
+    ctx.translate((isMoving?walkWave*.65:0)+recoil,27+bob+celebration);
+    ctx.rotate(tilt);
+    ctx.scale(flip?-1:1,breath);
+    const frameWidth=letilcaHeroArtwork.naturalWidth/letilcaHeroArtwork.naturalHeight*92;
+    const frameHeight=92;
+    const destination={x:-36,y:-frameHeight,width:72,height:frameHeight};
+    if(!drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination)){
+      const baseWidth=frameWidth;
+      const baseHeight=frameHeight;
+      const scaleX=isMoving?1+Math.sin(p.walkTime*2)*.012:1;
+      const scaleY=isMoving?1-Math.abs(walkWave)*.012:(isVictory?1.035:1);
+      ctx.save();
+      ctx.translate(0,isCast?-lunge*1.7:0);
+      ctx.scale(scaleX,scaleY);
+      ctx.drawImage(letilcaHeroArtwork,-baseWidth/2,-baseHeight,baseWidth,baseHeight);
+      ctx.restore();
+    }
+    if(isDamage){
+      ctx.save();
+      ctx.globalCompositeOperation="source-atop";
+      ctx.globalAlpha=.78;
+      ctx.fillStyle="#fff4ef";
+      ctx.fillRect(-42,-frameHeight-3,84,frameHeight+34);
+      ctx.restore();
+    }else if(isVictory){
+      ctx.save();
+      ctx.globalAlpha=.82;
+      ctx.fillStyle="#f6d58f";
+      ctx.font="bold 9px Georgia,serif";
+      ctx.textAlign="center";
+      ctx.fillText("✦",flip?-31:31,-70-Math.sin(now*12)*2);
+      ctx.restore();
+    }
+    ctx.restore();
+    return true;
+  }
+
+  preloadLetilcaHeroArtwork();
+
   let skillIconSheetReady = null;
   function loadSkillIconSheet() {
     if (skillIconSheetReady) return skillIconSheetReady;
@@ -2177,32 +2431,23 @@
     });
     return total;
   }
-  let wardrobeCharacterPortraitImage=null;
   function renderWearableCharacterPreview(){
     const canvas=mainView.querySelector("#wardrobeCharacterCanvas");
     if(!canvas)return;
     const ctx=canvas.getContext("2d");
     if(!ctx)return;
-    if(!wardrobeCharacterPortraitImage){
-      wardrobeCharacterPortraitImage=new Image();
-      wardrobeCharacterPortraitImage.onload=function(){
-        renderWearableCharacterPreview();
-      };
-      wardrobeCharacterPortraitImage.onerror=function(){
-        console.error("Não foi possível carregar o retrato da personagem na tela de vestuário.");
-      };
-      wardrobeCharacterPortraitImage.src=SHARED_GEMINI_ART_URL;
+    if(!letilcaHeroArtwork){
+      preloadLetilcaHeroArtwork();
       return;
     }
-    if(!wardrobeCharacterPortraitImage.complete||!wardrobeCharacterPortraitImage.naturalWidth)return;
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    ctx.imageSmoothingEnabled=true;
-    const imageWidth=wardrobeCharacterPortraitImage.naturalWidth;
-    const imageHeight=wardrobeCharacterPortraitImage.naturalHeight;
+    ctx.imageSmoothingEnabled=false;
+    const imageWidth=letilcaHeroArtwork.naturalWidth;
+    const imageHeight=letilcaHeroArtwork.naturalHeight;
     const scale=Math.min(canvas.width/imageWidth,canvas.height/imageHeight);
     const drawWidth=imageWidth*scale;
     const drawHeight=imageHeight*scale;
-    ctx.drawImage(wardrobeCharacterPortraitImage,(canvas.width-drawWidth)/2,(canvas.height-drawHeight)/2,drawWidth,drawHeight);
+    ctx.drawImage(letilcaHeroArtwork,(canvas.width-drawWidth)/2,(canvas.height-drawHeight)/2,drawWidth,drawHeight);
   }
   function renderWearablesScreen(){
     preloadWearableIconSheet();
@@ -3058,6 +3303,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     if (game) stopGame();
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled=false;
     const hpBonus = (save.activeUpgrades.hp ? save.upgrades.hp : 0) * 12;
     if (!Number.isFinite(save.nextBonusRunAt) || save.nextBonusRunAt < save.runs + 1) {
       save.nextBonusRunAt = save.runs + 8 + Math.floor(Math.random() * 8);
@@ -4721,7 +4967,7 @@ function updateSkills(dt) {
           if(healed>0){burst(item.x,item.y,item.type==="food"?"#a8c77b":"#ef8798",item.type==="food"?6:12);if(item.type==="heal")toast("Vida +"+healed);}
         }else{
           game.xp+=Math.round(item.value*mapXpRewardMultiplier(game.mapId));playXpSound();
-          while(game.xp>=game.xpNext){game.xp-=game.xpNext;game.level+=1;game.xpNextBase=Math.round((game.xpNextBase||32)*1.28+8);game.xpNext=Math.round(Math.round(game.xpNextBase*1.2)*.7225);queueChoice();}
+          while(game.xp>=game.xpNext){game.xp-=game.xpNext;game.level+=1;game.player.levelUpStarted=game.elapsed;game.player.levelUpUntil=game.elapsed+.95;game.xpNextBase=Math.round((game.xpNextBase||32)*1.28+8);game.xpNext=Math.round(Math.round(game.xpNextBase*1.2)*.7225);queueChoice();}
         }
         item.dead = true;
       }
@@ -4910,6 +5156,7 @@ function updateSkills(dt) {
   function drawGame() {
     if (!game) return;
     const ctx = game.ctx, w = game.width, h = game.height, p = game.player;
+    ctx.imageSmoothingEnabled=false;
     const zoom=GAME_RENDER_ZOOM,camX=p.x-w/(2*zoom),camY=p.y-h/(2*zoom);
     ctx.clearRect(0,0,w,h);
     ctx.save();ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-w/2,-h/2);
@@ -6105,6 +6352,8 @@ function updateSkills(dt) {
     }
 
     if(game.disguise&&game.elapsed<game.disguise.until){drawDisguiseForm(ctx,p);ctx.restore();return;}
+    // Hitbox permanece p.r=17; a capa e o balanço visual não participam da colisão.
+    if(drawLetilcaHeroArtwork(ctx,ghost,actionType,actionPulse,actionProgress,aimX)){ctx.restore();return;}
 
     const hair=ctx.createLinearGradient(-12,-52,13,-7);
     hair.addColorStop(0,"#76513c");hair.addColorStop(.48,"#50392e");hair.addColorStop(1,"#302922");
