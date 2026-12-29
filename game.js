@@ -7451,11 +7451,11 @@ function updateSkills(dt) {
       if(e.type==="astigmatismo")e.distortionPhase=Math.random()*6.28;
     });
   };
-  const CLAUSTRO_WALL_INTERVAL=20/1.5;
+  const CLAUSTRO_WALL_INTERVAL=20;
   function addClaustrophobiaWall(){
     if(!game||!game.claustroBounds||!game.boss||game.boss.dead)return false;
-    const p=game.player,b=game.claustroBounds,count=game.claustroWallCount||0,stage=Math.floor(count/4);
-    const gapX=Math.max(120,380-stage*70),gapY=Math.max(90,230-stage*40),minOpposite=80;
+    const p=game.player,b=game.claustroBounds,count=game.claustroWallCount||0,stage=Math.floor(count/6);
+    const gapX=Math.max(150,380-stage*45),gapY=Math.max(115,230-stage*28),minOpposite=80;
     const candidates=[
       {side:"left",orientation:"vertical",distance:p.x-b.left,opposite:b.right-p.x,gap:gapX},
       {side:"right",orientation:"vertical",distance:b.right-p.x,opposite:p.x-b.left,gap:gapX},
@@ -7524,11 +7524,18 @@ function updateSkills(dt) {
         if(e.attackTimer<=0&&d<504){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=308;game.projectiles.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:e.damage*.85,radius:12,color:"#e8dce7",type:"professorFail",life:2.7,fromEnemy:true,sourceEnemyType:e.type});e.attackTimer=3+Math.random()*.625;}
       }
     });
+    let activeSoapBubbleTrails=game.effects.reduce(function(total,effect){
+      return total+(effect.type==="soapBubbleTrail"&&effect.life>0?1:0);
+    },0);
+    const maxSoapBubbleTrails=14;
     game.enemies.forEach(function(e){
       if(e.dead||e.type!=="soap")return;
       if(game.elapsed>=(e.nextSoapBubbleAt||0)){
-        game.effects.push({type:"soapBubbleTrail",x:e.x,y:e.y,radius:48.3,life:4.66,max:4.66,phase:game.elapsed});
-        e.nextSoapBubbleAt=game.elapsed+.38;
+        if(activeSoapBubbleTrails<maxSoapBubbleTrails){
+          game.effects.push({type:"soapBubbleTrail",x:e.x,y:e.y,radius:48.3,life:3.3,max:3.3,phase:game.elapsed});
+          activeSoapBubbleTrails++;
+        }
+        e.nextSoapBubbleAt=game.elapsed+.85;
       }
     });
     if(game.boss&&game.boss.type==="claustrophobiaBoss"&&!game.boss.dead){
