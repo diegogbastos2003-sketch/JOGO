@@ -769,9 +769,9 @@
   // A mesma arte de referência é usada na gameplay e no vestiário.
   // O fundo preto é removido por flood-fill a partir das bordas, preservando
   // o contorno escuro que não está conectado ao fundo.
-  let let ilcaHeroArtwork = null;
-  let let ilcaHeroArtworkLoading = false;
-  let let ilcaSpriteSheetImage = null;
+  let letilcaHeroArtwork = null;
+  let letilcaHeroArtworkLoading = false;
+  let letilcaSpriteSheetImage = null;
 
   function createLetilcaAlphaArtwork(sourceImage){
     const width=sourceImage.naturalWidth||sourceImage.width;
