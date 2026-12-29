@@ -4165,7 +4165,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     const level=game.skills.pepper||0;if(!level||!canEmitPepperSpray())return;
     const p=game.player,origin=originPoint||{x:p.x+Math.cos(angle)*16,y:p.y+Math.sin(angle)*16};
     const options=custom||{},length=(options.length||175+level*33)*1.25,life=options.life||2.2+level*.28;
-    game.effects.push({type:"pepperTrail",x:origin.x,y:origin.y,angle:angle,length:length,width:options.width||17+level*3,life:life,max:life,nextTick:game.elapsed+.12});
+    game.effects.push({type:"pepperTrail",x:origin.x,y:origin.y,angle:angle,length:length,width:options.width||17+level*3,life:life,max:life,nextTick:game.elapsed+.12,style:options.style||null});
     if(!custom)game.effects.push({type:"pepperSprayBurst",x:origin.x,y:origin.y,angle:angle,radius:length,life:.38,max:.38});
   }
   function createPepperArc(x,y,radius,angle,arc){
@@ -7355,7 +7355,7 @@ function updateSkills(dt) {
         const a=game.elapsed*orbitSpeed+i*Math.PI,bx=p.x+Math.cos(a)*radius,by=p.y+Math.sin(a)*radius;
         extEffect("paintTrail",bx,by,12*paintAreaScale,.16,{hue:i});
         if(game.skills.pepper&&game.elapsed>=(game.paintPepperNext[i]||0)){
-          createPepperTrail(a+Math.PI/2,{x:bx,y:by},{length:86,width:20+(game.skills.pepper||0)*3,life:1.1});
+          createPepperTrail(a+Math.PI/2,{x:bx,y:by},{length:86,width:20+(game.skills.pepper||0)*3,life:1.1,style:"paintOrbit"});
           game.paintPepperNext[i]=game.elapsed+.13;
         }
         game.enemies.forEach(e=>{
@@ -7758,10 +7758,25 @@ function updateSkills(dt) {
     
     else if(e.type==="dipironaShield"){ctx.globalAlpha=.52;ctx.strokeStyle="#c5ebf7";ctx.lineWidth=4;ctx.shadowColor="#dff9ff";ctx.shadowBlur=15;ctx.beginPath();ctx.arc(0,0,45,0,Math.PI*2);ctx.stroke();}
     else if(e.type==="pepperTrail"){
-      ctx.rotate(e.angle||0);ctx.globalAlpha=.82*(1-progress*.65);ctx.lineCap="round";ctx.shadowColor="#ff694b";ctx.shadowBlur=13;
-      ctx.strokeStyle="#d84d36";ctx.lineWidth=e.width*.72;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(e.length*.48,-e.width*.28,e.length,0);ctx.stroke();
-      ctx.strokeStyle="rgba(255,214,143,.9)";ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(0,-2);ctx.quadraticCurveTo(e.length*.48,-e.width*.28-2,e.length,0);ctx.stroke();
-      for(let i=0;i<8;i++){const t=(i/7)*e.length;ctx.fillStyle=i%2?"#f3bd58":"#a6c96b";ctx.beginPath();ctx.ellipse(t,-Math.sin(i*1.8)*e.width*.23,2.4,1.5,i*.24,0,Math.PI*2);ctx.fill();}
+      ctx.rotate(e.angle||0);
+      if(e.style==="paintOrbit"){
+        const fade=(1-progress)*.52,reach=24+progress*13,spread=5+progress*4;
+        ctx.globalAlpha=fade;ctx.fillStyle="rgba(218,91,54,.16)";
+        ctx.beginPath();ctx.moveTo(1,0);ctx.quadraticCurveTo(reach*.48,-spread*1.35,reach,-spread*.72);
+        ctx.quadraticCurveTo(reach+3,0,reach,spread*.72);ctx.quadraticCurveTo(reach*.48,spread*1.35,1,0);ctx.fill();
+        ctx.globalAlpha=fade*.9;ctx.strokeStyle="rgba(224,105,63,.62)";ctx.lineWidth=1.8;ctx.lineCap="round";
+        ctx.beginPath();ctx.moveTo(2,0);ctx.quadraticCurveTo(reach*.55,-1.5,reach,0);ctx.stroke();
+        for(let i=0;i<7;i++){
+          const t=.22+(i%4)*.2,side=Math.sin(i*2.17+progress*3)*(spread*.7),px=5+reach*t;
+          ctx.globalAlpha=fade*(.52+(i%3)*.12);ctx.fillStyle=i%2?"#e6a454":"#b7c978";
+          ctx.beginPath();ctx.arc(px,side,1.35+(i%2)*.55,0,Math.PI*2);ctx.fill();
+        }
+      }else{
+        ctx.globalAlpha=.82*(1-progress*.65);ctx.lineCap="round";ctx.shadowColor="#ff694b";ctx.shadowBlur=13;
+        ctx.strokeStyle="#d84d36";ctx.lineWidth=e.width*.72;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(e.length*.48,-e.width*.28,e.length,0);ctx.stroke();
+        ctx.strokeStyle="rgba(255,214,143,.9)";ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(0,-2);ctx.quadraticCurveTo(e.length*.48,-e.width*.28-2,e.length,0);ctx.stroke();
+        for(let i=0;i<8;i++){const t=(i/7)*e.length;ctx.fillStyle=i%2?"#f3bd58":"#a6c96b";ctx.beginPath();ctx.ellipse(t,-Math.sin(i*1.8)*e.width*.23,2.4,1.5,i*.24,0,Math.PI*2);ctx.fill();}
+      }
     }else if(e.type==="pepperArc"){
       ctx.rotate(e.angle||0);const half=(e.arc||Math.PI/2)/2,r=e.radius*(.94+.06*progress);
       ctx.globalAlpha=.78*(1-progress*.55);ctx.fillStyle="rgba(223,87,55,.18)";ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,-half,half);ctx.closePath();ctx.fill();
