@@ -4857,7 +4857,7 @@ function updateSkills(dt) {
             game.effects.push({type:"snakeSpit",x:sx,y:sy,angle:angle,radius:12,life:.24,max:.24});
             playSnakeSpitSound();
           }
-        } else if (dist < 470 && enemy.attackTimer <= 0) {
+        } else if (dist < 517 && enemy.attackTimer <= 0) {
           enemy.spitWindup = 0.48; enemy.spitTarget = { x:p.x, y:p.y }; enemy.mouthOpenUntil = game.elapsed + 0.52;
           enemy.attackTimer = 4.5 + Math.random() * 1.8;
         }
