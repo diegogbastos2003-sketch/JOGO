@@ -754,9 +754,9 @@
   const SKILL_ICON_SPRITES = Object.create(null);
   const SHARED_GEMINI_ART_URL = "./Gemini_Generated_Image%20(1).jpeg?v=20261229-letilca-hero-reference-v1";
   const LETILCA_HERO_ARTWORK_URL = "./assets/letilca-hero-character.webp?v=20261229-hero-alpha-cutout-v1";
-  const LETILCA_SPRITE_SHEET_URL = "./assets/letilca-spritesheet.webp?v=20261229-actual-animation-frames-v1";
+  const LETILCA_SPRITE_SHEET_URL = "./assets/letilca-spritesheet.png?v=20261229-actual-animation-frames-v2";
   const LETILCA_SPRITE_GRID = Object.freeze({
-    frameWidth:96,frameHeight:128,columns:7,rows:5,
+    frameWidth:80,frameHeight:107,columns:7,rows:5,
     animations:Object.freeze({
       idle:Object.freeze({row:0,frames:6,fps:6,loop:true}),
       walk:Object.freeze({row:1,frames:7,fps:10,loop:true}),
