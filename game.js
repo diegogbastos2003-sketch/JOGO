@@ -764,7 +764,7 @@
       victory:Object.freeze({row:4,frames:4,fps:8,loop:false})
     })
   });
-  let let ilcaUnusedGuard = 0;
+
 
   // A mesma arte de referência é usada na gameplay e no vestiário.
   // O fundo preto é removido por flood-fill a partir das bordas, preservando
