@@ -4129,3 +4129,43 @@ body.game-active .arena-shell:-webkit-full-screen .arena-hud .hud-track{
     padding:2px 3px!important;
   }
 }
+
+
+/* A arena deve ocupar toda a moldura: não deixar faixa de fundo abaixo do canvas. */
+body.game-active .canvas-wrap{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+body.game-active .canvas-wrap>.game-canvas{
+  display:block!important;
+  flex:1 1 0!important;
+  align-self:stretch!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  touch-action:none!important;
+}
+body.game-active .arena-shell:fullscreen .canvas-wrap,
+body.game-active .arena-shell:-webkit-full-screen .canvas-wrap{
+  height:100%!important;
+  min-height:0!important;
+}
+body.game-active .arena-shell:fullscreen .canvas-wrap>.game-canvas,
+body.game-active .arena-shell:-webkit-full-screen .canvas-wrap>.game-canvas{
+  flex:1 1 0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+}
