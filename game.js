@@ -7322,7 +7322,7 @@ function updateSkills(dt) {
       // Rotação angular amortecida: acompanha a direção sem saltos bruscos.
       p.cuteGazeAngle+=angleDelta*(1-Math.exp(-dt*8));
       const angle=p.cuteGazeAngle;
-      const range=430*game.stats.area*(game.stats.basicAttackArea||1)*(game.stats.range||1);
+      const range=430*.85*game.stats.area*(game.stats.basicAttackArea||1)*(game.stats.range||1);
       const eyeX=p.x+Math.cos(angle)*6,eyeY=p.y-55+Math.sin(angle)*6;
       let beam=game.effects.find(function(effect){return effect.type==="cuteGaze"&&effect.playerBeam;});
       if(!beam){
