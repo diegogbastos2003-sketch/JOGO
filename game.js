@@ -3595,10 +3595,15 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
         rarity:skill.rarity,color:skill.color
       };
     });
+    const glassesLevel=Math.max(0,Math.min(5,Number(game.basicAttackAreaLevel)||0));
+    const nextGlassesLevel=glassesLevel+1;
+    const glassesTotalBonus=20+(nextGlassesLevel-1)*13.75;
+    const glassesBonusText=Number(glassesTotalBonus.toFixed(2)).toString().replace(".",",");
+    const glassesOption=glassesLevel<5?[{id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"Nível "+nextGlassesLevel+": +"+glassesBonusText+"% no tamanho e alcance dos ataques básicos.",rarity:"Comum"}]:[];
     const stats=[
       {id:"damage",type:"stat",name:"Treino de Pilates",icon:"",desc:"+20% de dano.",rarity:"Comum"},
       {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"",desc:"+20% de velocidade de ataque.",rarity:"Comum"},
-      {id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"+12% no tamanho e alcance dos ataques básicos.",rarity:"Comum"},
+      ...glassesOption,
       {id:"hp",type:"stat",name:"Guaraná Zero",icon:"",desc:"+40 de vida máxima.",rarity:"Comum"},
       {id:"resistance",type:"stat",name:"Cobertor",icon:"",desc:"-22% de dano recebido.",rarity:"Comum"},
       {id:"magnet",type:"stat",name:"Encomenda da Shein",icon:"",desc:"+75 de alcance de coleta.",rarity:"Comum"}
@@ -3635,15 +3640,15 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     const options=getChoiceOptions();
     if(!options.length){pendingChoices=0;game.paused=false;return;}
     const cards=options.map(function(option,index){
-      const isSkill=option.type==="skill",isInstant=option.type==="instant";
-      const level=isSkill?(game.skills[option.id]||0)+1:null;
+      const isSkill=option.type==="skill",isInstant=option.type==="instant",isGlasses=option.id==="area";
+      const level=isSkill?(game.skills[option.id]||0)+1:isGlasses?(game.basicAttackAreaLevel||0)+1:null;
       const rarityClass=option.rarity==="Lendária"?"legendary":option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common";
       return '<button class="level-choice-card in-game-btn rarity-'+rarityClass+'" data-choice="'+index+'">'+
         '<div class="level-card-top"><span class="level-rarity '+rarityClass+'">'+option.rarity+'</span>'+
         '<span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+
         choiceArtwork(option)+'<div class="level-card-copy"><strong class="'+(option.id==="peony"?"peony-choice-name":"")+'">'+
         option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+
-        (isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+
+        (isInstant?"USO IMEDIATO":(isSkill||isGlasses)?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+
         '</span><b>ESCOLHER</b></div></button>';
     }).join("");
     const testModeNote=save.testMode?'<p>Modo teste: escolha livremente entre todas as cartas disponíveis.</p>':'<p>Selecione uma melhoria para continuar a partida.</p>';
@@ -3716,7 +3721,10 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     }
     if (option.id === "damage") game.stats.damage *= 1.2;
     if (option.id === "attackSpeed") {game.stats.baseAttackSpeed=(game.stats.baseAttackSpeed||1)*1.2;game.stats.attackSpeed=game.stats.baseAttackSpeed;}
-    if (option.id === "area") game.stats.basicAttackArea = (game.stats.basicAttackArea||1) * 1.12;
+    if (option.id === "area") {
+      game.basicAttackAreaLevel=Math.min(5,(game.basicAttackAreaLevel||0)+1);
+      game.stats.basicAttackArea=1+.20+(game.basicAttackAreaLevel-1)*.1375;
+    }
     if (option.id === "move") game.stats.move *= 1.07;
     if (option.id === "hp") { const hpBonus=40*((game.wearableMultipliers&&game.wearableMultipliers.maxHp)||1); game.player.maxHp += hpBonus; game.player.hp = Math.min(game.player.maxHp, game.player.hp + hpBonus); }
     if (option.id === "resistance") game.stats.resistance *= 0.78;
@@ -4525,7 +4533,7 @@ function updateSkills(dt) {
     if(t>=304&&save.unlockedMonsters.includes("professor"))pool.push("professor");
     if(game.mapId==="zoo")pool.push("zooLion","zooMonkey","zooElephant");
     if(game.mapId==="gym")pool.push("bodybuilder");
-    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:uberSelectionWeight,astigmatismo:.4,professor:.2925,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
+    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.98:.462),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:uberSelectionWeight,astigmatismo:.4,professor:.2925,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
     if(pool.includes("soap")){const otherSpawnWeight=pool.reduce(function(total,id){return total+(id==="soap"?0:(weights[id]||1));},0);weights.soap=(.66*otherSpawnWeight)/(otherSpawnWeight-.11);}
     let type=typeOverride;
     if(!type){
@@ -4850,6 +4858,7 @@ function updateSkills(dt) {
           if(enemy.type==="soap")p.soapSlowUntil=game.elapsed+2.0;
           if(enemy.type==="milk")p.nauseaUntil=game.elapsed+2.4;
           if(enemy.type==="migraine"){p.blurUntil=game.elapsed+1.15;p.nauseaUntil=game.elapsed+.9;}
+          if(enemy.type==="uber")enemy.lastContactDamageAt=game.elapsed;
           recordIncomingDamage(enemy.type,incomingDamage*game.stats.resistance);
           p.hp-=incomingDamage*game.stats.resistance;
           if(!enemy.boss){p.hurtUntil=game.elapsed+.82;p.invulnerable=true;}
@@ -7377,7 +7386,20 @@ function updateSkills(dt) {
       if(e.dead)return;
       if(e.type==="uber"){
         if(game.elapsed<e.uberWarnUntil)return;const auraFactor=calmSlowFactor(e);e.x+=e.uberVx*dt*baduFactor*auraFactor;e.y+=e.uberVy*dt*baduFactor*auraFactor;
-        if(!e.uberHit&&Math.hypot(e.x-p.x,e.y-p.y)<p.r+e.r+30){e.uberHit=true;if(game.elapsed>p.hurtUntil&&game.elapsed>=(p.dipironaUntil||0)){p.hp-=e.damage*game.stats.resistance;p.hurtUntil=game.elapsed+.9;p.invulnerable=true;triggerPlayerAction("hurt",.36,e.uberAngle);burst(p.x,p.y,"#e8d5aa",13);}}
+        if(!e.uberHit&&Math.hypot(e.x-p.x,e.y-p.y)<p.r+e.r+30){
+          e.uberHit=true;
+          const shielded=game.elapsed<(p.dipironaUntil||0);
+          const alreadyDamagedByBaseContact=e.lastContactDamageAt===game.elapsed;
+          if(!shielded&&!alreadyDamagedByBaseContact){
+            const incoming=e.damage*game.stats.resistance;
+            recordIncomingDamage("uber",incoming);
+            p.hp-=incoming;
+            p.hurtUntil=Math.max(p.hurtUntil||0,game.elapsed+.9);
+            p.invulnerable=true;
+            triggerPlayerAction("hurt",.36,e.uberAngle);
+            burst(p.x,p.y,"#e8d5aa",13);
+          }
+        }
         if(Math.hypot(e.x-p.x,e.y-p.y)>Math.max(game.width,game.height)*1.7)e.dead=true;
       }else if(e.type==="professor"){
         e.attackTimer-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<230){const a=Math.atan2(e.y-p.y,e.x-p.x),auraFactor=calmSlowFactor(e);e.x+=Math.cos(a)*e.speed*.6*dt*baduFactor*auraFactor;e.y+=Math.sin(a)*e.speed*.6*dt*baduFactor*auraFactor;}
