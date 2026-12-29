@@ -711,7 +711,7 @@
     rose: { name: "Rosa — Jardim de Espinhos", icon:"", desc: "Espinhos emergem da areia, causam dano e prendem os inimigos por alguns instantes.", rarity: "Épica", color: "#ed829c", max: 5 },
     igual: { name: "IGUAL TU!", icon:"", desc: "Copia a aparência de um inimigo e aumenta a velocidade dos ataques em 30% enquanto o efeito estiver ativo.", rarity: "Épica", color: "#bd9bea", max: 4 },
     fofoca: { name: "Fofoca — Língua Afiada", icon:"", desc: "Marca um inimigo; a fofoca se espalha para os próximos e causa dano leve em grupo.", rarity: "Rara", color: "#c6a8c4", max: 5 },
-    sushi: { name: "Festival de Sushi", icon:"", desc: "Peças de sushi procuram inimigos próximos. Cada nível aumenta em 25% o dano-base das peças.", rarity: "Comum", color: "#f5a77d", max: 5 },
+    sushi: { name: "Festival de Sushi", icon:"", desc: "Peças de sushi procuram inimigos próximos, atravessam mais adversários a cada nível e aumentam o dano-base em 25% por nível. Perfuram até 4 inimigos no nível 1 e até 7 no nível 5.", rarity: "Comum", color: "#f5a77d", max: 5 },
     espresso: { name: "Espresso — Sabrina", icon:"", desc: "Cada nível concede +10% de velocidade de movimento durante toda a partida.", rarity: "Rara", color: "#cfa77d", max: 5 },
     fairy: { name: "Pó de Fada — Tinker Bell", icon:"", desc: "Envia pó mágico contra vários inimigos e reduz bastante a velocidade deles. Os níveis aumentam a lentidão e o número de alvos.", rarity: "Rara", color: "#b9d88b", max: 5 },
     perfume: { name: "Perfume da Destruição", icon:"", desc: "Deixa uma névoa perfumada no caminho. O dano por aplicação é dobrado e os inimigos ficam 70% mais lentos pelo mesmo tempo.", rarity: "Rara", color: "#e6a4cf", max: 5 },
@@ -2420,7 +2420,7 @@
   function skillArtwork(id){
     if(id==="ansiedade"){
       const skill=skillDefs[id];
-      return '<div class="skill-art skill-art-sprite skill-art-ansiedade"><img class="skill-card-sprite-image" src="'+SHARED_GEMINI_ART_URL+'" alt="' + escapeHtml(skill?skill.name:"Ansiedade") + '" draggable="false" decoding="async"></div>';
+      return '<div class="skill-art skill-art-sprite skill-art-ansiedade"><img class="skill-card-sprite-image" src="./Gemini_Generated_Image_8975b247db8437c2.jpeg?v=20261228-ansiedade-correct-art-v1" alt="' + escapeHtml(skill?skill.name:"Ansiedade") + '" draggable="false" decoding="async"></div>';
     }
     const sprite=SKILL_ICON_SPRITES[id];
     if(sprite){
@@ -3440,6 +3440,11 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     if (game.joystick) { mx += game.joystick.x; my += game.joystick.y; }
     if(game.specialActive&&game.specialActive.id==="barbie"&&game.elapsed<game.specialActive.until){mx=Math.cos(game.specialActive.angle);my=Math.sin(game.specialActive.angle);}
     const moving = Math.hypot(mx, my) > 0.08;
+    if (moving && game.specialActive && game.specialActive.id === "bench") {
+      game.specialActive = null;
+      player.onStool = false;
+      game.effects = game.effects.filter(function(effect){ return effect.type !== "special_bench"; });
+    }
     const immobilized = (player.onStool && game.specialActive && game.specialActive.id === "bench" && game.elapsed < game.specialActive.until) || game.elapsed < (player.stunnedUntil || 0);
     if (moving && !immobilized) {
       const len = Math.hypot(mx, my) || 1;
@@ -3925,7 +3930,8 @@ function updateSkills(dt) {
         const angle = Math.atan2(target.y - p.y, target.x - p.x);
         const level=game.skills.sushi;
         const count=1+Math.min(2,level-1)+(level>=5?1:0);
-        for(let i=0;i<count;i++) fireProjectile("sushi",235+level*8,(12+level*2)*1.3*1.25*skillDamageScale("sushi",level),8,"#f5a77d",level>=4?3:2,level>=5?28:0,angle+(i-(count-1)/2)*.18);
+        const sushiPierce=3+Math.floor((level-1)*.75);
+        for(let i=0;i<count;i++) fireProjectile("sushi",235+level*8,(12+level*2)*1.3*1.25*skillDamageScale("sushi",level),8,"#f5a77d",sushiPierce,level>=5?28:0,angle+(i-(count-1)/2)*.18);
       }
       game.nextSushi=game.elapsed+Math.max(1.05,1.8-(game.skills.sushi-1)*.13);
     }
