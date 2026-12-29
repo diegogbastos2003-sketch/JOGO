@@ -1797,15 +1797,15 @@ function cropPermanentUpgradeIconSheet(image) {
   const BEACH_SCALE = 1.15;
   const BEACH = { rx: BEACH_BASE.rx * BEACH_SCALE, ry: BEACH_BASE.ry * BEACH_SCALE };
 
-  // A areia é montada com três tiles seamless combinados; a faixa molhada usa arte própria.
-  // Todos os arquivos são quadrados, repetíveis e independentes da dimensão do mapa.
-  const BEACH_SAND_TILE_SIZE = 512;
+  // Areia seca clara no interior; areia mais escura na faixa junto à água.
+  // As texturas originais são reduzidas em alta qualidade para manter as marcas discretas.
+  const BEACH_SAND_TILE_SIZE = 128;
   const BEACH_SAND_TILE_FILES = [
-    "./assets/Gemini_Generated_Image_97cb1d800f505708.jpeg?v=20261229-sand-base-jpeg-v1",
-    "./assets/Gemini_Generated_Image_97cb1d800f505708%20(1).jpeg?v=20261229-sand-variation-a-jpeg-v1",
-    "./assets/Gemini_Generated_Image_97cb1d800f505708%20(2).jpeg?v=20261229-sand-variation-b-jpeg-v1"
+    "./assets/Gemini_Generated_Image_97cb1d800f505708%20(1).jpeg?v=20261229-sand-center-light-v2",
+    "./assets/Gemini_Generated_Image_97cb1d800f505708%20(3).jpeg?v=20261229-sand-detail-v2",
+    "./assets/Gemini_Generated_Image_97cb1d800f505708%20(2).jpeg?v=20261229-sand-subtle-variation-v2"
   ];
-  const BEACH_WET_SAND_TILE_FILE = "./assets/Gemini_Generated_Image_97cb1d800f505708%20(3).jpeg?v=20261229-wet-sand-jpeg-v1";
+  const BEACH_WET_SAND_TILE_FILE = "./assets/Gemini_Generated_Image_97cb1d800f505708.jpeg?v=20261229-wet-sand-dark-edge-v2";
   let BEACH_SAND_TEXTURE_CANVAS = null;
   let BEACH_SAND_TEXTURE_READY = false;
   let BEACH_SAND_TEXTURE_REQUESTED = false;
@@ -1867,8 +1867,9 @@ function cropPermanentUpgradeIconSheet(image) {
   });
 
   function rebuildBeachSandComposite(){
-    const available=BEACH_SAND_TILE_IMAGES.filter(function(image,index){return BEACH_SAND_TILE_LOADED[index];});
-    if(!available.length)return;
+    // Aguarda a textura clara principal; a ordem de carregamento das imagens
+    // não pode escolher acidentalmente uma variação escura como base.
+    if(!BEACH_SAND_TILE_LOADED[0])return;
     const tile=document.createElement("canvas");
     tile.width=BEACH_SAND_TILE_SIZE;
     tile.height=BEACH_SAND_TILE_SIZE;
@@ -1876,16 +1877,15 @@ function cropPermanentUpgradeIconSheet(image) {
     if(!c)return;
     c.imageSmoothingEnabled=true;
     if("imageSmoothingQuality" in c)c.imageSmoothingQuality="high";
-    // A primeira imagem é a base; as demais entram com baixa opacidade para
-    // quebrar a repetição sem criar manchas, emendas ou mudança brusca de cor.
-    c.drawImage(available[0],0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
-    if(available.length>1){
-      c.globalAlpha=.16;
-      c.drawImage(available[1],0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
+    c.drawImage(BEACH_SAND_TILE_IMAGES[0],0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
+    // As outras imagens entram apenas como detalhe, sem escurecer o interior.
+    if(BEACH_SAND_TILE_LOADED[1]){
+      c.globalAlpha=.055;
+      c.drawImage(BEACH_SAND_TILE_IMAGES[1],0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
     }
-    if(available.length>2){
-      c.globalAlpha=.11;
-      c.drawImage(available[2],0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
+    if(BEACH_SAND_TILE_LOADED[2]){
+      c.globalAlpha=.065;
+      c.drawImage(BEACH_SAND_TILE_IMAGES[2],0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
     }
     c.globalAlpha=1;
     setBeachSandTile(tile);
@@ -5931,7 +5931,7 @@ function updateSkills(dt) {
     ctx.restore();
 
     // Pequenas marcas de água e grãos, em escala menor e com menor densidade.
-    const cell=52,unit=2;
+    const cell=36,unit=1;
     const startX=Math.floor(camX/cell)*cell-cell;
     const startY=Math.floor(camY/cell)*cell-cell;
     for(let wx=startX;wx<camX+game.width+cell;wx+=cell){
@@ -5940,7 +5940,7 @@ function updateSkills(dt) {
         if(n<.24)continue;
         const x=wx-camX+beachPixelHash(wx,wy,52)*(cell-10);
         const y=wy-camY+beachPixelHash(wx,wy,53)*(cell-10);
-        const width=3+Math.floor(beachPixelHash(wx,wy,54)*7);
+        const width=2+Math.floor(beachPixelHash(wx,wy,54)*4);
         const px=Math.round(x/unit)*unit,py=Math.round(y/unit)*unit;
         if(n>.54){
           ctx.globalAlpha=.075+n*.075;
@@ -5949,12 +5949,12 @@ function updateSkills(dt) {
           if(n>.78){
             ctx.globalAlpha=.11;
             ctx.fillStyle="#f8e5c4";
-            ctx.fillRect(px+2,py-2,Math.max(2,width*.34),unit);
+            ctx.fillRect(px+1,py-1,Math.max(1,width*.34),unit);
           }
         }else if(n<.34){
           ctx.globalAlpha=.08;
           ctx.fillStyle="#92785f";
-          ctx.fillRect(px+2,py+2,unit,unit);
+          ctx.fillRect(px+1,py+1,unit,unit);
         }
       }
     }
@@ -6057,7 +6057,7 @@ function updateSkills(dt) {
     ctx.restore();
 
     // Granulação de contato fina e esparsa, sem pedras ou conchas gigantes.
-    const grainCell=32;
+    const grainCell=24;
     const grainStartX=Math.floor(camX/grainCell)*grainCell-grainCell;
     const grainStartY=Math.floor(camY/grainCell)*grainCell-grainCell;
     for(let wx=grainStartX;wx<camX+w+grainCell;wx+=grainCell){
@@ -6074,7 +6074,7 @@ function updateSkills(dt) {
         const py=Math.round((wy-camY)/2)*2;
         ctx.globalAlpha=(.025+(1-inward/112)*.065)*(n>.82?1:.72);
         ctx.fillStyle=n>.82?"#f2c98d":"#a9704c";
-        const size=n>.86?2:1;
+        const size=1;
         ctx.fillRect(px,py,size,1);
         if(n>.76)ctx.fillRect(px+2,py+1,1,1);
       }
