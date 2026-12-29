@@ -753,6 +753,7 @@
   });
   const SKILL_ICON_SPRITES = Object.create(null);
   const SHARED_GEMINI_ART_URL = "./Gemini_Generated_Image%20(1).jpeg?v=20261229-letilca-hero-reference-v1";
+  const LETILCA_HERO_ARTWORK_URL = "./assets/letilca-hero-character.webp?v=20261229-hero-alpha-cutout-v1";
   const LETILCA_SPRITE_SHEET_URL = "./assets/letilca-spritesheet.png?v=20261229-modular-sprite-grid-v1";
   const LETILCA_SPRITE_GRID = Object.freeze({
     frameWidth:192,frameHeight:256,columns:6,rows:5,
@@ -861,34 +862,42 @@
   function preloadLetilcaHeroArtwork(){
     if(letilcaHeroArtwork||letilcaHeroArtworkLoading)return;
     letilcaHeroArtworkLoading=true;
-    const source=new Image();
-    source.decoding="async";
-    source.onload=function(){
-      try{
-        const alphaDataUrl=createLetilcaAlphaArtwork(source);
-        const processed=new Image();
-        processed.decoding="async";
-        processed.onload=function(){
-          letilcaHeroArtwork=processed;
-          letilcaHeroArtworkLoading=false;
-          renderWearableCharacterPreview();
-          if(game&&game.ctx)drawGame();
-        };
-        processed.onerror=function(){
-          letilcaHeroArtworkLoading=false;
-          console.error("Não foi possível abrir a versão transparente da arte de Letilça.");
-        };
-        processed.src=alphaDataUrl;
-      }catch(error){
-        letilcaHeroArtworkLoading=false;
-        console.error("Falha ao recortar o fundo preto da arte de Letilça:",error);
-      }
-    };
-    source.onerror=function(){
+    function activate(image){
+      letilcaHeroArtwork=image;
       letilcaHeroArtworkLoading=false;
-      console.error("Não foi possível carregar a arte de referência de Letilça:",SHARED_GEMINI_ART_URL);
-    };
-    source.src=SHARED_GEMINI_ART_URL;
+      renderWearableCharacterPreview();
+      if(game&&game.ctx)drawGame();
+    }
+    function useReferenceFallback(){
+      const source=new Image();
+      source.decoding="async";
+      source.onload=function(){
+        try{
+          const alphaDataUrl=createLetilcaAlphaArtwork(source);
+          const processed=new Image();
+          processed.decoding="async";
+          processed.onload=function(){activate(processed);};
+          processed.onerror=function(){
+            letilcaHeroArtworkLoading=false;
+            console.error("Não foi possível abrir a versão transparente da arte de Letilça.");
+          };
+          processed.src=alphaDataUrl;
+        }catch(error){
+          letilcaHeroArtworkLoading=false;
+          console.error("Falha ao recortar o fundo preto da arte de Letilça:",error);
+        }
+      };
+      source.onerror=function(){
+        letilcaHeroArtworkLoading=false;
+        console.error("Não foi possível carregar a arte de referência de Letilça:",SHARED_GEMINI_ART_URL);
+      };
+      source.src=SHARED_GEMINI_ART_URL;
+    }
+    const processed=new Image();
+    processed.decoding="async";
+    processed.onload=function(){activate(processed);};
+    processed.onerror=useReferenceFallback;
+    processed.src=LETILCA_HERO_ARTWORK_URL;
   }
 
   // Carregador opcional de spritesheet. A folha futura usa 6 colunas × 5 linhas,
