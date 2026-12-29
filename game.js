@@ -7182,6 +7182,23 @@ function updateSkills(dt) {
   function extNearest(x,y){let t=null,best=Infinity;game.enemies.forEach(e=>{if(e.dead||e.type==="fart"||e.type==="uber")return;const d=Math.hypot(e.x-x,e.y-y);if(d<best){best=d;t=e;}});return t;}
   function extEffect(type,x,y,radius,life,extra){game.effects.push(Object.assign({type,x,y,radius,life,max:life},extra||{}));}
   function extDamageArc(angle,range,halfAngle,damage,knockback){const p=game.player,bonus=(save.selectedAttack==="water"||(game.skills.cuteGaze||0)>0)?stillWaterDamageMultiplier():1;game.enemies.forEach(e=>{if(e.dead||e.type==="fart"||e.type==="uber")return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<range+e.r&&Math.abs(extAngleDelta(a,angle))<=halfAngle){const hitDamage=damage*game.stats.damage*bonus;damageEnemy(e,hitDamage,knockback,true);applyImpactWave(e,{vx:Math.cos(angle),vy:Math.sin(angle),damage:hitDamage});}});}
+  function extDamageSweptArc(fromAngle,toAngle,range,halfAngle,damage,knockback){
+    const p=game.player,bonus=(save.selectedAttack==="water"||(game.skills.cuteGaze||0)>0)?stillWaterDamageMultiplier():1;
+    const sweep=extAngleDelta(toAngle,fromAngle);
+    const lower=Math.min(0,sweep)-halfAngle,upper=Math.max(0,sweep)+halfAngle;
+    game.enemies.forEach(function(e){
+      if(e.dead||e.type==="fart"||e.type==="uber")return;
+      const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
+      if(d>=range+e.r)return;
+      const bearing=Math.atan2(dy,dx);
+      const offset=extAngleDelta(bearing,fromAngle);
+      const enemyAngularRadius=d>e.r?Math.asin(Math.min(1,e.r/d)):Math.PI;
+      if(offset<lower-enemyAngularRadius||offset>upper+enemyAngularRadius)return;
+      const hitDamage=damage*game.stats.damage*bonus;
+      damageEnemy(e,hitDamage,knockback,true);
+      applyImpactWave(e,{vx:Math.cos(toAngle),vy:Math.sin(toAngle),damage:hitDamage});
+    });
+  }
 
   fireProjectile=function(type,speed,damage,radius,color,pierce,splash,forcedAngle,originPoint){
     const attackId=save.selectedAttack||"taylor";
@@ -7308,7 +7325,11 @@ function updateSkills(dt) {
       Object.assign(beam,{x:eyeX,y:eyeY,radius:range,life:.12,max:.12,angle:angle,length:range,attackAreaScale:game.stats.basicAttackArea||1});
       if(game.elapsed>=(game.cuteGazeDamageNextAt||0)){
         const damage=(5.7+(cuteGaze-1)*1.2)*skillDamageScale("cuteGaze",cuteGaze)*(1.5+(cuteGaze-1)*.25);
-        extDamageArc(angle,range,.12,damage,0);
+        const previousDamageAngle=Number.isFinite(game.cuteGazeDamageAngle)?game.cuteGazeDamageAngle:angle;
+        // Considera toda a faixa percorrida pelo feixe desde a última verificação.
+        // Isso evita perder monstros quando o jogador varre a mira rapidamente.
+        extDamageSweptArc(previousDamageAngle,angle,range,.12,damage,0);
+        game.cuteGazeDamageAngle=angle;
         game.cuteGazeDamageNextAt=game.elapsed+.18;
       }
     }
