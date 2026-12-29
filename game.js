@@ -1796,157 +1796,86 @@ function cropPermanentUpgradeIconSheet(image) {
   const BEACH_SCALE = 1.15;
   const BEACH = { rx: BEACH_BASE.rx * BEACH_SCALE, ry: BEACH_BASE.ry * BEACH_SCALE };
 
-  // Arte única do terreno da Praia do Sossego, posicionada no mundo (sem mosaico).
-  // Os limites correspondem ao contorno seco atual gerado por traceBeachPixelIsland(..., 1).
-  // Arquivo esperado: Gemini_Generated_Image_4e43df17aeefc9ba.png, 4768 x 3518 px, proporção 1.3553:1.
-  const BEACH_FULL_GROUND_BOUNDS = { x: -2388, y: -1948, width: 5064, height: 3736 };
-  const BEACH_FULL_GROUND_IMAGE = new Image();
-  let BEACH_FULL_GROUND_READY = false;
-  let BEACH_FULL_GROUND_REQUESTED = false;
-  BEACH_FULL_GROUND_IMAGE.decoding = "async";
-  BEACH_FULL_GROUND_IMAGE.onload = function(){
-    const width = BEACH_FULL_GROUND_IMAGE.naturalWidth || 0;
-    const height = BEACH_FULL_GROUND_IMAGE.naturalHeight || 0;
-    const expectedRatio = BEACH_FULL_GROUND_BOUNDS.width / BEACH_FULL_GROUND_BOUNDS.height;
-    const actualRatio = width / Math.max(1, height);
-    if (width < 512 || height < 512 || Math.abs(actualRatio - expectedRatio) > 0.015) {
-      BEACH_FULL_GROUND_READY = false;
-      console.warn("A arte do chão da praia precisa respeitar a proporção 5064 × 3736. Usando textura antiga como alternativa.");
-      loadBeachLegacySandTexture();
-      return;
-    }
-    BEACH_FULL_GROUND_READY = true;
-  };
-  BEACH_FULL_GROUND_IMAGE.onerror = function(){
-    BEACH_FULL_GROUND_READY = false;
-    loadBeachLegacySandTexture();
-  };
-
-  const BEACH_SAND_TEXTURE_IMAGE = new Image();
+  // A areia da Praia do Sossego usa uma textura quadrada repetível, independente do tamanho do mapa.
+  // Arquivo de arte esperado: assets/beach-sand-tile.png (tile seamless, sem conchas ou objetos).
+  const BEACH_SAND_TILE_SIZE = 768;
+  const BEACH_SAND_TILE_URL = "./assets/beach-sand-tile.png?v=20261229-seamless-sand-v1";
   let BEACH_SAND_TEXTURE_CANVAS = null;
   let BEACH_SAND_TEXTURE_READY = false;
   let BEACH_SAND_TEXTURE_REQUESTED = false;
   let BEACH_SAND_PATTERN = null;
   let BEACH_SAND_PATTERN_CONTEXT = null;
-  BEACH_SAND_TEXTURE_IMAGE.decoding = "async";
-  BEACH_SAND_TEXTURE_IMAGE.onload = function(){
-    const sourceWidth = BEACH_SAND_TEXTURE_IMAGE.naturalWidth || 0;
-    const sourceHeight = BEACH_SAND_TEXTURE_IMAGE.naturalHeight || 0;
-    if (sourceWidth < 512 || sourceHeight < 512) {
-      BEACH_SAND_TEXTURE_READY = false;
-      return;
-    }
 
-    const sourceX = 0;
-    const sourceY = 0;
-    const sourceCropWidth = sourceWidth;
-    const sourceCropHeight = sourceHeight;
-
-    // Monta um mosaico amplo com recortes sobrepostos, orientações variadas e
-    // bordas em crossfade. Assim, a textura não repete em espelhos nem forma losangos.
-    const columns = 6;
-    const rows = 6;
-    const cellW = Math.max(1, Math.round(sourceCropWidth * 0.16));
-    const cellH = Math.max(1, Math.round(sourceCropHeight * 0.16));
-    const overlapX = Math.max(8, Math.round(cellW * 0.28));
-    const overlapY = Math.max(8, Math.round(cellH * 0.28));
-    const patchW = cellW + overlapX * 2;
-    const patchH = cellH + overlapY * 2;
-    const tile = document.createElement("canvas");
-    tile.width = cellW * columns;
-    tile.height = cellH * rows;
-    const tileContext = tile.getContext("2d");
-    if (!tileContext) {
-      BEACH_SAND_TEXTURE_READY = false;
-      return;
-    }
-    tileContext.imageSmoothingEnabled = true;
-    if ("imageSmoothingQuality" in tileContext) tileContext.imageSmoothingQuality = "high";
-
-    function sandSeed(col, row, salt) {
-      const value = Math.sin((col + 1) * 127.1 + (row + 1) * 311.7 + salt * 74.7) * 43758.5453123;
-      return value - Math.floor(value);
-    }
-    function makeSandPatch(col, row) {
-      // A primeira e a última linha/coluna usam a mesma orientação para
-      // manter o padrão contínuo quando o canvas inteiro for repetido.
-      const seedCol = ((col % columns) + columns) % columns;
-      const seedRow = ((row % rows) + rows) % rows;
-      const patch = document.createElement("canvas");
-      patch.width = patchW;
-      patch.height = patchH;
-      const patchContext = patch.getContext("2d");
-      if (!patchContext) return null;
-      patchContext.imageSmoothingEnabled = true;
-      if ("imageSmoothingQuality" in patchContext) patchContext.imageSmoothingQuality = "high";
-
-      const rotation = Math.floor(sandSeed(seedCol, seedRow, 1) * 4) * Math.PI / 2;
-      const flipX = sandSeed(seedCol, seedRow, 2) > 0.5 ? -1 : 1;
-      const flipY = sandSeed(seedCol, seedRow, 3) > 0.5 ? -1 : 1;
-      patchContext.save();
-      patchContext.translate(patchW / 2, patchH / 2);
-      patchContext.rotate(rotation);
-      patchContext.scale(flipX, flipY);
-      patchContext.drawImage(
-        BEACH_SAND_TEXTURE_IMAGE,
-        sourceX, sourceY, sourceCropWidth, sourceCropHeight,
-        -patchW / 2, -patchH / 2, patchW, patchH
-      );
-      patchContext.restore();
-
-      // Máscaras cruzadas misturam as bordas de cada recorte com o vizinho.
-      patchContext.globalCompositeOperation = "destination-in";
-      const fadeX = patchContext.createLinearGradient(0, 0, patchW, 0);
-      fadeX.addColorStop(0, "rgba(0,0,0,0)");
-      fadeX.addColorStop(overlapX / patchW, "rgba(0,0,0,1)");
-      fadeX.addColorStop(1 - overlapX / patchW, "rgba(0,0,0,1)");
-      fadeX.addColorStop(1, "rgba(0,0,0,0)");
-      patchContext.fillStyle = fadeX;
-      patchContext.fillRect(0, 0, patchW, patchH);
-
-      const fadeY = patchContext.createLinearGradient(0, 0, 0, patchH);
-      fadeY.addColorStop(0, "rgba(0,0,0,0)");
-      fadeY.addColorStop(overlapY / patchH, "rgba(0,0,0,1)");
-      fadeY.addColorStop(1 - overlapY / patchH, "rgba(0,0,0,1)");
-      fadeY.addColorStop(1, "rgba(0,0,0,0)");
-      patchContext.fillStyle = fadeY;
-      patchContext.fillRect(0, 0, patchW, patchH);
-      patchContext.globalCompositeOperation = "source-over";
-      return patch;
-    }
-
-    for (let row = 0; row <= rows; row++) {
-      for (let col = 0; col <= columns; col++) {
-        const patch = makeSandPatch(col, row);
-        if (!patch) continue;
-        tileContext.drawImage(
-          patch,
-          col * cellW - overlapX,
-          row * cellH - overlapY
-        );
+  function createBeachSandFallbackTile(){
+    const size=BEACH_SAND_TILE_SIZE;
+    const tile=document.createElement("canvas");
+    tile.width=size;
+    tile.height=size;
+    const tileContext=tile.getContext("2d");
+    if(!tileContext)return null;
+    const pixels=tileContext.createImageData(size,size);
+    for(let y=0;y<size;y++){
+      for(let x=0;x<size;x++){
+        const offset=(y*size+x)*4;
+        const broad=
+          Math.sin((x/size)*Math.PI*6)*1.5+
+          Math.cos((y/size)*Math.PI*8)*1.35+
+          Math.sin(((x+y)/size)*Math.PI*4)*.9;
+        const random=Math.sin((x+1)*127.1+(y+1)*311.7)*43758.5453123;
+        const fine=(random-Math.floor(random)-.5)*3.2;
+        const tone=Math.round(broad+fine);
+        pixels.data[offset]=235+tone;
+        pixels.data[offset+1]=204+tone;
+        pixels.data[offset+2]=153+Math.round(tone*.72);
+        pixels.data[offset+3]=255;
       }
     }
+    tileContext.putImageData(pixels,0,0);
+    return tile;
+  }
 
-    BEACH_SAND_TEXTURE_CANVAS = tile;
-    BEACH_SAND_TEXTURE_READY = true;
-    BEACH_SAND_PATTERN = null;
-    BEACH_SAND_PATTERN_CONTEXT = null;
+  function setBeachSandTile(tile){
+    if(!tile)return;
+    BEACH_SAND_TEXTURE_CANVAS=tile;
+    BEACH_SAND_TEXTURE_READY=true;
+    BEACH_SAND_PATTERN=null;
+    BEACH_SAND_PATTERN_CONTEXT=null;
+  }
+
+  // Um fallback procedural muito discreto evita que a praia fique sem chão
+  // enquanto a nova arte ainda não foi enviada para assets/.
+  setBeachSandTile(createBeachSandFallbackTile());
+
+  const BEACH_SAND_TEXTURE_IMAGE = new Image();
+  BEACH_SAND_TEXTURE_IMAGE.decoding = "async";
+  BEACH_SAND_TEXTURE_IMAGE.onload = function(){
+    const width=BEACH_SAND_TEXTURE_IMAGE.naturalWidth||0;
+    const height=BEACH_SAND_TEXTURE_IMAGE.naturalHeight||0;
+    const ratio=width/Math.max(1,height);
+    if(width<512||height<512||Math.abs(ratio-1)>.01){
+      console.warn("A textura repetível da areia precisa ser quadrada e ter pelo menos 512 × 512 px.");
+      return;
+    }
+    const tile=document.createElement("canvas");
+    tile.width=BEACH_SAND_TILE_SIZE;
+    tile.height=BEACH_SAND_TILE_SIZE;
+    const tileContext=tile.getContext("2d");
+    if(!tileContext)return;
+    tileContext.imageSmoothingEnabled=true;
+    if("imageSmoothingQuality" in tileContext)tileContext.imageSmoothingQuality="high";
+    tileContext.drawImage(BEACH_SAND_TEXTURE_IMAGE,0,0,width,height,0,0,BEACH_SAND_TILE_SIZE,BEACH_SAND_TILE_SIZE);
+    setBeachSandTile(tile);
   };
   BEACH_SAND_TEXTURE_IMAGE.onerror = function(){
-    BEACH_SAND_TEXTURE_READY = false;
-    BEACH_SAND_TEXTURE_CANVAS = null;
+    console.info("Textura assets/beach-sand-tile.png ainda não encontrada; usando areia procedural temporária.");
   };
-  function loadBeachLegacySandTexture() {
-    if (BEACH_SAND_TEXTURE_REQUESTED) return;
-    BEACH_SAND_TEXTURE_REQUESTED = true;
-    BEACH_SAND_TEXTURE_IMAGE.src = "./Gemini_Generated_Image_f943c1fb72c63f4c.jpeg?v=20261228-sand-source-v1";
+
+  function loadBeachSandTexture(){
+    if(BEACH_SAND_TEXTURE_REQUESTED)return;
+    BEACH_SAND_TEXTURE_REQUESTED=true;
+    BEACH_SAND_TEXTURE_IMAGE.src=BEACH_SAND_TILE_URL;
   }
-  function loadBeachSandTexture() {
-    if (BEACH_FULL_GROUND_REQUESTED) return;
-    BEACH_FULL_GROUND_REQUESTED = true;
-    BEACH_FULL_GROUND_IMAGE.src = "./Gemini_Generated_Image_4e43df17aeefc9ba.png?v=20261229-beach-ground-4e43df17-v1";
-  }
-  function loadBeachArenaAssets() {
+  function loadBeachArenaAssets(){
     loadBeachAtlas();
     loadBeachSandTexture();
   }
@@ -6012,53 +5941,27 @@ function updateSkills(dt) {
     ctx.save();
     traceBeachPixelIsland(ctx,-camX,-camY,1.0);
     ctx.clip();
-    if(BEACH_FULL_GROUND_READY){
-      // Desenha somente o recorte visível da textura, evitando processar
-      // os 18,9 milhões de pixels do mapa inteiro em todos os quadros.
-      const bounds=BEACH_FULL_GROUND_BOUNDS;
-      const left=Math.max(bounds.x,camX);
-      const top=Math.max(bounds.y,camY);
-      const right=Math.min(bounds.x+bounds.width,camX+w);
-      const bottom=Math.min(bounds.y+bounds.height,camY+h);
-      if(right>left&&bottom>top){
-        const sourceWidth=BEACH_FULL_GROUND_IMAGE.naturalWidth||1;
-        const sourceHeight=BEACH_FULL_GROUND_IMAGE.naturalHeight||1;
-        const sx=(left-bounds.x)/bounds.width*sourceWidth;
-        const sy=(top-bounds.y)/bounds.height*sourceHeight;
-        const sw=(right-left)/bounds.width*sourceWidth;
-        const sh=(bottom-top)/bounds.height*sourceHeight;
-        ctx.save();
-        ctx.imageSmoothingEnabled=true;
-        if("imageSmoothingQuality" in ctx)ctx.imageSmoothingQuality="high";
-        ctx.filter="none";
-        ctx.drawImage(
-          BEACH_FULL_GROUND_IMAGE,
-          sx,sy,sw,sh,
-          left-camX,top-camY,right-left,bottom-top
-        );
-        ctx.restore();
-      }
-    }else{
-      const pattern=BEACH_SAND_TEXTURE_READY&&BEACH_SAND_TEXTURE_CANVAS
-        ? (BEACH_SAND_PATTERN_CONTEXT===ctx&&BEACH_SAND_PATTERN
-          ? BEACH_SAND_PATTERN
-          : (BEACH_SAND_PATTERN_CONTEXT=ctx,BEACH_SAND_PATTERN=ctx.createPattern(BEACH_SAND_TEXTURE_CANVAS,"repeat")))
-        : null;
 
-      if(pattern){
-        // Fallback legado: mosaico da textura antiga enquanto a arte completa não existe.
+    // Preenche o terreno com a mesma textura repetível, ancorada nas coordenadas do mundo.
+    // A câmera apenas revela outra parte do padrão; não estica uma imagem sobre o mapa inteiro.
+    if(BEACH_SAND_TEXTURE_READY&&BEACH_SAND_TEXTURE_CANVAS){
+      if(BEACH_SAND_PATTERN_CONTEXT!==ctx||!BEACH_SAND_PATTERN){
+        BEACH_SAND_PATTERN=ctx.createPattern(BEACH_SAND_TEXTURE_CANVAS,"repeat");
+        BEACH_SAND_PATTERN_CONTEXT=ctx;
+      }
+      if(BEACH_SAND_PATTERN){
         ctx.save();
         ctx.translate(-camX,-camY);
-        ctx.imageSmoothingEnabled=true;
-        if("imageSmoothingQuality" in ctx)ctx.imageSmoothingQuality="high";
-        ctx.filter="blur(0.55px)";
-        ctx.fillStyle=pattern;
+        ctx.fillStyle=BEACH_SAND_PATTERN;
         ctx.fillRect(camX,camY,w,h);
         ctx.restore();
       }else{
-        ctx.fillStyle="#f0ce96";
+        ctx.fillStyle="#ebcc9b";
         ctx.fillRect(0,0,w,h);
       }
+    }else{
+      ctx.fillStyle="#ebcc9b";
+      ctx.fillRect(0,0,w,h);
     }
 
     // A areia clareia gradualmente para o interior e ganha pigmento âmbar
@@ -6083,8 +5986,7 @@ function updateSkills(dt) {
     });
     ctx.restore();
 
-    // Dithering muito discreto na faixa de contato: mistura os tons sem
-    // desenhar um contorno geométrico perfeito entre areia seca e molhada.
+    // Granulação de contato fina e esparsa, sem pedras ou conchas gigantes.
     const grainCell=24;
     const grainStartX=Math.floor(camX/grainCell)*grainCell-grainCell;
     const grainStartY=Math.floor(camY/grainCell)*grainCell-grainCell;
@@ -6097,14 +5999,14 @@ function updateSkills(dt) {
         const inward=(coastFactor(angle)-distance)*Math.min(BEACH.rx,BEACH.ry);
         if(inward<=0||inward>112)continue;
         const n=beachPixelHash(wx,wy,83);
-        if(n<.48)continue;
+        if(n<.34)continue;
         const px=Math.round((wx-camX)/2)*2;
         const py=Math.round((wy-camY)/2)*2;
-        ctx.globalAlpha=(.045+(1-inward/112)*.09)*(n>.82?1:.72);
+        ctx.globalAlpha=(.025+(1-inward/112)*.065)*(n>.82?1:.72);
         ctx.fillStyle=n>.82?"#f2c98d":"#a9704c";
-        const size=n>.86?4:2;
-        ctx.fillRect(px,py,size,2);
-        if(n>.76)ctx.fillRect(px+4,py+2,2,2);
+        const size=n>.86?2:1;
+        ctx.fillRect(px,py,size,1);
+        if(n>.76)ctx.fillRect(px+2,py+1,1,1);
       }
     }
     ctx.restore();
