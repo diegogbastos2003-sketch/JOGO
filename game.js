@@ -2775,14 +2775,15 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   }
 
   function renderCollection() {
-    preloadAttackIconSheet();
-    preloadSpecialIconSheet();
-    preloadMonsterIconSheet();
-    preloadZooLionIcon();
-    preloadEliteEnemyIconSheet();
-    preloadWearableIconSheet();
-    preloadPermanentUpgradeIconSheet();
-    loadSkillIconSheet();
+    if (collectionTab === "wearables") preloadWearableIconSheet();
+    else if (collectionTab === "attacks") preloadAttackIconSheet();
+    else if (collectionTab === "specials") preloadSpecialIconSheet();
+    else if (collectionTab === "skills") loadSkillIconSheet();
+    else if (collectionTab === "monsters") {
+      preloadMonsterIconSheet();
+      preloadZooLionIcon();
+      preloadEliteEnemyIconSheet();
+    }
     const collectionEntries=[];
     function catalogCard(group,id,icon,name,description,tag,unknown,artwork,rarity){
       const art=artwork||('<div class="catalog-art">'+icon+'</div>');
