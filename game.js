@@ -1798,7 +1798,7 @@ function cropPermanentUpgradeIconSheet(image) {
 
   // Arte única do terreno da Praia do Sossego, posicionada no mundo (sem mosaico).
   // Os limites correspondem ao contorno seco atual gerado por traceBeachPixelIsland(..., 1).
-  // Arquivo esperado: Gemini_Generated_Image_e38277673b84f5a0.jpeg, 2342 x 1728 px (proporção correspondente ao terreno), proporção 1.3553:1.
+  // Arquivo esperado: Gemini_Generated_Image_4e43df17aeefc9ba.png, 4768 x 3518 px, proporção 1.3553:1.
   const BEACH_FULL_GROUND_BOUNDS = { x: -2388, y: -1948, width: 5064, height: 3736 };
   const BEACH_FULL_GROUND_IMAGE = new Image();
   let BEACH_FULL_GROUND_READY = false;
@@ -1944,7 +1944,7 @@ function cropPermanentUpgradeIconSheet(image) {
   function loadBeachSandTexture() {
     if (BEACH_FULL_GROUND_REQUESTED) return;
     BEACH_FULL_GROUND_REQUESTED = true;
-    BEACH_FULL_GROUND_IMAGE.src = "./Gemini_Generated_Image_e38277673b84f5a0.jpeg?v=20261229-beach-ground-e382-v1";
+    BEACH_FULL_GROUND_IMAGE.src = "./Gemini_Generated_Image_4e43df17aeefc9ba.png?v=20261229-beach-ground-4e43df17-v1";
   }
   function loadBeachArenaAssets() {
     loadBeachAtlas();
