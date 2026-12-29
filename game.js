@@ -4089,7 +4089,7 @@ function updateSkills(dt) {
   }
   function spawnEnemy(typeOverride) {
     const angle=Math.random()*Math.PI*2,radius=Math.max(game.width,game.height)*(game.elapsed<300?.54+Math.random()*.17:.86+Math.random()*.24);
-    const t=game.elapsed,pool=["hand","onion","pickle","crowd"];
+    const t=game.elapsed,pool=["hand","onion","pickle","crowd"],uberUnlockAt=112,uberPoolChance=.15,uberSelectionWeight=1.05;
     const snakePoolChance=game.mapId==="farm"?1:.46;
     if(t>=40&&save.unlockedMonsters.includes("snake")&&Math.random()<snakePoolChance)pool.push("snake");
     if(t>=40&&save.unlockedMonsters.includes("soap"))pool.push("soap");
@@ -4098,12 +4098,12 @@ function updateSkills(dt) {
     if(t>=160&&save.unlockedMonsters.includes("milk"))pool.push("milk");
     if(t>=184&&save.unlockedMonsters.includes("mosquito"))pool.push("mosquito");
     if(t>=256&&save.unlockedMonsters.includes("mathematician")&&Math.random()<.075)pool.push("mathematician");
-    if(t>=112&&save.unlockedMonsters.includes("uber")&&Math.random()<.15)pool.push("uber");
+    if(t>=uberUnlockAt&&save.unlockedMonsters.includes("uber")&&Math.random()<uberPoolChance)pool.push("uber");
     if(t>=208&&save.unlockedMonsters.includes("astigmatismo")&&Math.random()<.055)pool.push("astigmatismo");
     if(t>=304&&save.unlockedMonsters.includes("professor"))pool.push("professor");
     if(game.mapId==="zoo")pool.push("zooLion","zooMonkey","zooElephant");
     if(game.mapId==="gym")pool.push("bodybuilder");
-    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:1.05,astigmatismo:.4,professor:.325,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
+    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:uberSelectionWeight,astigmatismo:.4,professor:.325,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
     if(pool.includes("soap")){const otherSpawnWeight=pool.reduce(function(total,id){return total+(id==="soap"?0:(weights[id]||1));},0);weights.soap=(.66*otherSpawnWeight)/(otherSpawnWeight-.11);}
     let type=typeOverride;
     if(!type){
