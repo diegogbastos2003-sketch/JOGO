@@ -902,7 +902,7 @@
     processed.src=LETILCA_HERO_ARTWORK_URL;
   }
 
-  // Spritesheet real em grade 7×5: células 96×128 px após recorte e redução,
+  // Spritesheet real em grade 7×5: células 80×107 px após recorte e redução,
   // com os pés alinhados na mesma âncora inferior em todas as poses.
   function loadLetilcaSpriteSheet(url){
     return new Promise(function(resolve,reject){
@@ -997,7 +997,7 @@
     ctx.rotate(tilt);
     ctx.scale(flip?-1:1,1);
 
-    // A folha tem células de 96×128; a âncora da sola fica sempre em y=0.
+    // A folha tem células de 80×107; a âncora da sola fica sempre em y=0.
     const destination={x:-39,y:-98.72,width:78,height:104};
     const drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination);
     if(!drewSprite&&letilcaHeroArtwork){
