@@ -117,14 +117,13 @@
     water: { name: "Respiração da Água", icon:"", desc: "Cortes circulares automáticos que protegem quem chega perto.", price: 3800, mode: "area" },
     clones: { name: "Kage Bunshin", icon: "影", desc: "Letilça executa os selos de mão do Jutsu e invoca clones que disparam contra os inimigos.", price: 2600, mode: "auto" },
     hairShotgun: { name: "Cabeleira — Rajada Selvagem", icon:"", desc: "Dispara fios de cabelo visíveis em um cone curto: dano muito alto de perto e queda rápida de dano à distância.", price: 8500, mode: "manual" },
-    cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Dispara raios fofos quase contínuos pelos olhos, em linha reta e a uma distância maior.", price: 800, mode: "auto" },
     paintOrbit: { name: "Órbitas de Tinta", icon:"", desc: "Dois pincéis orbitam Letilça, deixam rastros coloridos e ferem inimigos.", price: 6800, mode: "area" }
   };
 
 
   const ATTACK_ICON_SHEET = "./Gemini_Generated_Image_921ff2496b6422b3.jpeg";
-  const ATTACK_ICON_ORDER = ["taylor","pingpong","zoltraak","water","clones","hairShotgun","cuteGaze","paintOrbit"];
-  const ATTACK_ICON_GRID_INDEX = [0,1,2,3,4,5,7,8];
+  const ATTACK_ICON_ORDER = ["taylor","pingpong","zoltraak","water","clones","hairShotgun","paintOrbit"];
+  const ATTACK_ICON_GRID_INDEX = [0,1,2,3,4,5,8];
   const attackIconSprites = Object.create(null);
   let attackIconSheetRequested = false;
 
@@ -696,7 +695,7 @@
   const specialDefs = {
     bench: { name: "Banquinho da Superioridade", icon:"", desc: "Letilça fica imóvel por alguns segundos e libera ondas de impacto ao redor.", price: 0, cooldown: 30 },
     badu: { name: "Badu — Preguiça Contagiante", icon:"", desc: "Badu se deita e deixa todos os monstros 35% mais lentos por 15 segundos.", price: 5200, cooldown: 58 },
-    letisla: { name: "Fúria da Letilsa", icon:"", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 3600, cooldown: 40 },
+    letisla: { name: "Fúria da Letilsa", icon:"", desc: "A indignação aumenta muito o dano e a velocidade dos ataques.", price: 3600, cooldown: 28 },
     pasta: { name: "Macarronada da Família", icon:"", desc: "Uma travessa aparece na areia e atrai os monstros por alguns segundos.", price: 7800, cooldown: 42 },
     barbie: { name: "Desfile da Barbie", icon:"", desc: "Letilça desfila por uma passarela móvel e pisa nos inimigos pelo caminho.", price: 1020, cooldown: 42 },
     fiat500: { name: "Fiat 500 — Atropelo de Luxo", icon:"", desc: "Um Fiat 500 atravessa a arena, volta e cruza novamente, atropelando os monstros três vezes.", price: 2040, cooldown: 42 },
@@ -736,6 +735,7 @@
     calmPatience: { name: "Calma e Paciência", icon:"", desc: "Uma aura 25% maior desacelera os inimigos próximos em 30% no nível 1 até 60% no nível 5. Cada nível amplia o alcance.", rarity: "Rara", color: "#a9cfc4", max: 5 },
     batmanCape: { name: "Capa do Batman", icon:"", desc: "Teletransporta Letilça imediatamente ao ser adquirida e, depois, a cada 45 segundos para um ponto seguro e aleatório, longe da multidão.", rarity: "Lendária", color: "#e7c36f", max: 1 },
     ansiedade: { name: "Ansiedade", icon:"", desc: "Acelera a recarga da habilidade especial: redução de 20% no nível 1, aumentando 10% por nível até 60% no nível 5.", rarity: "Rara", color: "#d9b4e8", max: 5 },
+    cuteGaze: { name: "Olhar Fofo", icon:"", desc: "Mantém um feixe contínuo na direção do olhar e causa dano aos inimigos no caminho.", rarity: "Épica", color: "#d4b5e8", max: 5 },
     rivotril: { name: "Rivotril", icon:"", desc: "A cada 30 segundos, reduz em 50% a velocidade de todos os monstros por 5 segundos.", rarity: "Lendária", color: "#d9c1f0", max: 1 }
   };
 
@@ -973,7 +973,7 @@
       state="victory";
       stateElapsed=now-(p.levelUpStarted||now);
     }else if(!ghost&&motion){
-      state="cast";stateElapsed=now-motion.started;
+      state=p.walking?"walk":"idle";stateElapsed=p.walking?p.walkTime/12.5:now;
     }else if(p.walking){
       state="walk";stateElapsed=p.walkTime/12.5;
     }
@@ -983,12 +983,12 @@
     const walkWave=p.walking?Math.sin(p.walkTime):0;
     const isMoving=state==="walk";
     const isDamage=state==="damage";
-    const isCast=state==="cast";
     const isVictory=state==="victory";
-    const bob=isMoving?-Math.abs(walkWave)*.8:(!isDamage&&!isCast?Math.sin(now*1.7)*.12:0);
+    const castPulse=motion?Math.sin(Math.PI*Math.max(0,Math.min(1,(now-motion.started)/Math.max(.12,motion.duration)))):0;
+    const bob=isMoving?-Math.abs(walkWave)*.8:(!isDamage?Math.sin(now*1.7)*.12:0)-castPulse*.8;
     const recoil=isDamage?-2.2:0;
     const celebration=isVictory?Math.sin(Math.min(1,stateElapsed*4)*Math.PI)*1.6:0;
-    const tilt=(isMoving?(p.facingX||0)*.028:0)+(isDamage?-.035:0);
+    const tilt=(isMoving?(p.facingX||0)*.028:0)+(isDamage?-.035:0)+(motion?(aimX>=0?-1:1)*castPulse*.025:0);
 
     ctx.save();
     ctx.imageSmoothingEnabled=false;
@@ -1005,14 +1005,7 @@
       const height=92,width=height*ratio;
       ctx.drawImage(letilcaHeroArtwork,-width/2,-height,width,height);
     }
-    if(isDamage){
-      ctx.save();
-      ctx.globalCompositeOperation="source-atop";
-      ctx.globalAlpha=.82;
-      ctx.fillStyle="#fff4ef";
-      ctx.fillRect(-42,-107,84,110);
-      ctx.restore();
-    }else if(isVictory){
+    if(isVictory){
       ctx.save();
       ctx.globalAlpha=.9;
       ctx.fillStyle="#f6d58f";
@@ -1039,7 +1032,7 @@
           throw new Error("Dimensão inesperada na grade de cartas: "+sheet.naturalWidth+"×"+sheet.naturalHeight+".");
         }
         const skillIds = Object.keys(skillDefs);
-        const atlasSkillIds = skillIds.filter(function(id){return id !== "ansiedade";});
+        const atlasSkillIds = skillIds.filter(function(id){return id !== "ansiedade" && id !== "cuteGaze";});
         const mappedIds = Object.keys(SKILL_ICON_GRID_POSITION);
         if(atlasSkillIds.length !== 31 || mappedIds.length !== 31 || atlasSkillIds.some(function(id){return !SKILL_ICON_GRID_POSITION[id];})) {
           throw new Error("O mapeamento do atlas não corresponde às 31 cartas com sprites em grade.");
@@ -2952,7 +2945,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   }
 
   const shopItems = {
-    attacks: sortCatalogIdsByPrice(["pingpong", "zoltraak", "water", "clones", "hairShotgun", "cuteGaze", "paintOrbit"],attackDefs),
+    attacks: sortCatalogIdsByPrice(["pingpong", "zoltraak", "water", "clones", "hairShotgun", "paintOrbit"],attackDefs),
     specials: sortCatalogIdsByPrice(["bench", "barbie", "fiat500", "letisla", "badu", "pasta", "ciciSkates", "invisibility"],specialDefs),
     monsters: sortCatalogIdsByPrice(["snake", "soap", "milk", "mathematician", "fart", "mosquito", "uber", "migraine", "astigmatismo", "professor"],monsterShopDefs),
     upgrades: ["hp", "speed", "damage", "magnet", "xp"]
@@ -3085,17 +3078,17 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
         catalogCard("wearables","unknown-wearable-"+item.id,"?","???","Encontre este item durante uma partida.","NÃO DESCOBERTO",true,null,"Comum");
     }).join("");
     const attacks=sortCatalogIdsByPrice(Object.keys(attackDefs),attackDefs).map(function(id){
-      const item=attackDefs[id],owned=save.unlockedAttacks.includes(id);
+      const item=attackDefs[id],owned=save.testMode||save.unlockedAttacks.includes(id);
       return owned?catalogCard("attacks","attack-"+id,"",item.name,item.desc,"DESBLOQUEADO",false,renderItemIcon(id,true),item.rarity||"Comum"):
         catalogCard("attacks","unknown-attack-"+id,"?","???","Desbloqueie este ataque na loja.","NÃO DESCOBERTO",true,null,"Comum");
     }).join("");
     const specials=sortCatalogIdsByPrice(Object.keys(specialDefs),specialDefs).map(function(id){
-      const item=specialDefs[id],owned=save.unlockedSpecials.includes(id);
+      const item=specialDefs[id],owned=save.testMode||save.unlockedSpecials.includes(id);
       return owned?catalogCard("specials","special-"+id,"",item.name,item.desc,"DESBLOQUEADO",false,renderItemIcon(id,true),item.rarity||"Comum"):
         catalogCard("specials","unknown-special-"+id,"?","???","Desbloqueie este poder na loja.","NÃO DESCOBERTO",true,null,"Comum");
     }).join("");
     const skills=Object.keys(skillDefs).map(function(id){
-      const item=skillDefs[id],seen=save.discoveries.includes(id);
+      const item=skillDefs[id],seen=save.testMode||save.discoveries.includes(id);
       return seen?catalogCard("skills","skill-"+id,"",item.name,item.desc,item.rarity.toUpperCase(),false,skillArtwork(id),item.rarity):
         catalogCard("skills","unknown-skill-"+id,"?","???","Descubra esta carta durante uma partida.","NÃO DESCOBERTO",true,null,"Comum");
     }).join("");
@@ -3128,7 +3121,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     };
     const monsters=sortCatalogIdsByPrice(monsterIds,monsterShopDefs).map(function(id){
       const item=enemyDefs[id];if(!item)return "";
-      const discovered=save.encounteredMonsters.includes(id);
+      const discovered=save.testMode||save.encounteredMonsters.includes(id);
       if(!discovered)return catalogCard("monsters","unknown-monster-"+id,"?","???","Encontre este monstro visualmente em uma partida para revelar seu registro.","NÃO DESCOBERTO",true,null,"Comum");
       const description=monsterDescriptions[id]||(monsterShopDefs[id]&&monsterShopDefs[id].desc)||"Criatura encontrada durante uma partida.";
       const rarity=(monsterShopDefs[id]&&monsterShopDefs[id].rarity)||item.rarity||"Comum";
@@ -3136,10 +3129,10 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     }).join("");
     const groups={
       wearables:{label:"Equipamentos",description:"Equipamentos e acessórios encontrados nas partidas.",cards:wearables,count:wearableDefs.filter(function(item){return save.allWearablesMode||(save.discoveredWearables||[]).includes(item.id);}).length,total:wearableDefs.length,icon:"stat-wearable"},
-      attacks:{label:"Ataques básicos",description:"Técnicas de combate que podem ser equipadas antes da partida.",cards:attacks,count:save.unlockedAttacks.length,total:Object.keys(attackDefs).length,icon:"stat-attack"},
-      specials:{label:"Poderes especiais",description:"Habilidades ativáveis disponíveis no arsenal.",cards:specials,count:save.unlockedSpecials.length,total:Object.keys(specialDefs).length,icon:"stat-special"},
-      skills:{label:"Cartas de habilidade",description:"Cartas descobertas durante as partidas. Cada ilustração representa o efeito que você pode evoluir.",cards:skills,count:Object.keys(skillDefs).filter(function(id){return save.discoveries.includes(id);}).length,total:Object.keys(skillDefs).length,icon:"stat-skill"},
-      monsters:{label:"Monstros",description:"Inimigos, criaturas de mapa e chefes encontrados nas partidas.",cards:monsters,count:save.encounteredMonsters.filter(function(id){return !!enemyDefs[id];}).length,total:Object.keys(enemyDefs).length,icon:"stat-monster"}
+      attacks:{label:"Ataques básicos",description:"Técnicas de combate que podem ser equipadas antes da partida.",cards:attacks,count:save.testMode?Object.keys(attackDefs).length:save.unlockedAttacks.length,total:Object.keys(attackDefs).length,icon:"stat-attack"},
+      specials:{label:"Poderes especiais",description:"Habilidades ativáveis disponíveis no arsenal.",cards:specials,count:save.testMode?Object.keys(specialDefs).length:save.unlockedSpecials.length,total:Object.keys(specialDefs).length,icon:"stat-special"},
+      skills:{label:"Cartas de habilidade",description:"Cartas descobertas durante as partidas. Cada ilustração representa o efeito que você pode evoluir.",cards:skills,count:save.testMode?Object.keys(skillDefs).length:Object.keys(skillDefs).filter(function(id){return save.discoveries.includes(id);}).length,total:Object.keys(skillDefs).length,icon:"stat-skill"},
+      monsters:{label:"Monstros",description:"Inimigos, criaturas de mapa e chefes encontrados nas partidas.",cards:monsters,count:save.testMode?monsterIds.length:save.encounteredMonsters.filter(function(id){return !!enemyDefs[id];}).length,total:Object.keys(enemyDefs).length,icon:"stat-monster"}
     };
     const tabs=[["wearables","Equipamentos"],["attacks","Ataques"],["specials","Poderes"],["skills","Cartas"],["monsters","Monstros"]];
     const nav=tabs.map(function(tab){
@@ -3506,35 +3499,72 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   }
 
   function getChoiceOptions() {
-    const options = [];
-    const pct = function(value,base){return Math.round((value/Math.max(.0001,base))*1000)/10;};
-    const baseDamage=1+save.upgrades.damage*.03;
-    const baseMove=(225+save.upgrades.speed*11)*.616;
-    const damageNow=pct(game.stats.damage,baseDamage);
-    const attackSpeedNow=pct(game.stats.baseAttackSpeed||1,1);
-    const areaNow=pct(game.stats.basicAttackArea||1,1);
-    const moveNow=pct(game.stats.move,baseMove);
-    const damageTakenNow=pct(game.stats.resistance||1,1);
-    const skills=Object.keys(skillDefs).filter(function(id){return (game.skills[id]||0)<skillDefs[id].max;}).map(function(id){
-      const skill=skillDefs[id],current=game.skills[id]||0,nextLevel=current+1;
-      const description=id==="ansiedade"?"Reduz a recarga da habilidade especial em "+(10+nextLevel*10)+"% no nível "+nextLevel+".":(current?skill.desc+" Nível atual: "+current+" → após escolher: "+nextLevel+".":skill.desc);
-      return {id:id,type:"skill",name:skill.name,icon:skill.icon,desc:description,rarity:skill.rarity,color:skill.color};
+    const shortSkillDescriptions={
+      peony:"Pétalas orbitam Letilça e ferem inimigos próximos.",
+      sunflower:"Um raio explode em uma área aleatória.",
+      lily:"Desacelera inimigos próximos e recupera vida.",
+      rose:"Espinhos causam dano e prendem inimigos.",
+      igual:"Copia um inimigo e aumenta a velocidade de ataque em 30%.",
+      fofoca:"Marca um inimigo e espalha dano aos próximos.",
+      sushi:"Mais dano e perfuração para os sushis.",
+      espresso:"+10% de velocidade de movimento.",
+      fairy:"Pó mágico atinge inimigos e reduz sua velocidade.",
+      perfume:"Névoa causa dano e desacelera inimigos.",
+      rhinitis:"Espirro infecta inimigos e causa dano contínuo.",
+      dryer:"Rajada de ar em cone com recarga mais rápida.",
+      skateboard:"Aumenta a velocidade e derruba inimigos nas arrancadas.",
+      tennis:"Bolinhas ricocheteiam e atingem vários inimigos.",
+      sal:"Chance de causar dano crítico.",
+      piercing:"+5% de dano dos projéteis e mais perfuração.",
+      tears:"Inimigos derrotados explodem em lágrimas.",
+      impactWave:"Ataques básicos geram uma onda que atinge inimigos alinhados.",
+      boomerang:"Bumerangue atravessa inimigos e retorna.",
+      stillWater:"Mais dano nos ataques básicos enquanto Letilça fica parada.",
+      pepper:"Ataques básicos deixam rastros de pimenta.",
+      tsukiClaws:"Arranhões de Tsuki atingem inimigos em linha.",
+      mirrorMakeup:"Chance de duplicar ataques direcionais.",
+      bite:"Uma mordida automática atinge inimigos periodicamente.",
+      pequi:"Molho causa dano e deixa uma poça venenosa.",
+      dipirona:"Escudo bloqueia golpes periodicamente.",
+      guardianSpirit:"Chance de refletir projéteis inimigos.",
+      guacamole:"Abacate atravessa e atinge inimigos.",
+      calmPatience:"Inimigos próximos ficam mais lentos.",
+      batmanCape:"Teletransporta Letilça para um local seguro.",
+      ansiedade:"Reduz a recarga do poder especial.",
+      rivotril:"Deixa os monstros 50% mais lentos por 5 segundos.",
+      cuteGaze:"Feixe contínuo na direção do olhar, causando dano no caminho."
+    };
+    const skills=Object.keys(skillDefs).filter(function(id){
+      return (game.skills[id]||0)<skillDefs[id].max;
+    }).map(function(id){
+      const skill=skillDefs[id];
+      return {
+        id:id,type:"skill",name:skill.name,icon:skill.icon,
+        desc:shortSkillDescriptions[id]||skill.desc,
+        rarity:skill.rarity,color:skill.color
+      };
     });
     const stats=[
-      {id:"damage",type:"stat",name:"Treino de Pilates",icon:"",desc:"Dano: "+damageNow+"% → "+pct(game.stats.damage*1.2,baseDamage)+"% do valor inicial (+20% sobre o dano atual).",rarity:"Comum"},
-      {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"",desc:"Velocidade de ataque: "+attackSpeedNow+"% → "+pct((game.stats.baseAttackSpeed||1)*1.2,1)+"% do valor inicial (+20% sobre a velocidade atual).",rarity:"Comum"},
-      {id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"Tamanho e alcance dos ataques básicos: "+areaNow+"% → "+pct((game.stats.basicAttackArea||1)*1.12,1)+"% do valor inicial (+12% por escolha).",rarity:"Comum"},
-      {id:"hp",type:"stat",name:"Guaraná Zero",icon:"",desc:"Vida máxima: "+game.player.maxHp+" → "+(game.player.maxHp+40)+" pontos (+40).",rarity:"Comum"},
-      {id:"resistance",type:"stat",name:"Cobertor",icon:"",desc:"Dano recebido: "+damageTakenNow+"% → "+pct((game.stats.resistance||1)*.78,1)+"% do normal (-22% sobre o valor atual).",rarity:"Comum"},
-      {id:"magnet",type:"stat",name:"Encomenda da Shein",icon:"",desc:"Alcance de coleta: "+Math.round(game.stats.magnet)+" → "+Math.round(game.stats.magnet+75)+" unidades (+75).",rarity:"Comum"}
+      {id:"damage",type:"stat",name:"Treino de Pilates",icon:"",desc:"+20% de dano.",rarity:"Comum"},
+      {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"",desc:"+20% de velocidade de ataque.",rarity:"Comum"},
+      {id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"+12% no tamanho e alcance dos ataques básicos.",rarity:"Comum"},
+      {id:"hp",type:"stat",name:"Guaraná Zero",icon:"",desc:"+40 de vida máxima.",rarity:"Comum"},
+      {id:"resistance",type:"stat",name:"Cobertor",icon:"",desc:"-22% de dano recebido.",rarity:"Comum"},
+      {id:"magnet",type:"stat",name:"Encomenda da Shein",icon:"",desc:"+75 de alcance de coleta.",rarity:"Comum"}
     ];
     const instant=[
-      {id:"chilique",type:"instant",name:"Chilique",icon:"",desc:"Um grito elimina todos os monstros presentes no mapa. Uso único.",rarity:"Épica",color:"#e99aa6"},
-      {id:"fortune",type:"instant",name:"Sorte ou Azar",icon:"",desc:"50% de chance de ganhar +30% de dano ou ficar 15% mais lento pelo resto da partida.",rarity:"Épica",color:"#a8c98b"}
+      {id:"chilique",type:"instant",name:"Chilique",icon:"",desc:"Elimina todos os monstros presentes no mapa.",rarity:"Épica",color:"#e99aa6"},
+      {id:"fortune",type:"instant",name:"Sorte ou Azar",icon:"",desc:"50% de chance de ganhar +30% de dano ou perder 15% de velocidade.",rarity:"Épica",color:"#a8c98b"}
     ];
-    if(game.player.hp<game.player.maxHp)instant.push({id:"medkit",type:"instant",name:"Kit Médico",icon:"",desc:"Recupera até 85 pontos de vida imediatamente. Não deixa efeito permanente.",rarity:"Comum",color:"#ef9c9c"});
+    if(game.player.hp<game.player.maxHp)instant.push({id:"medkit",type:"instant",name:"Kit Médico",icon:"",desc:"Recupera até 85 pontos de vida.",rarity:"Comum",color:"#ef9c9c"});
     const copy=skills.concat(stats,instant);
-    const weight=function(option){let value=option.rarity==="Lendária"?.20:option.rarity==="Comum"?8:option.rarity==="Rara"?3.8:.85;if(hasWearable("olivia-pillow")&&(option.rarity==="Épica"||option.rarity==="Lendária"))value*=1.7;return value;};
+    if(save.testMode)return copy;
+    const options=[];
+    const weight=function(option){
+      let value=option.rarity==="Lendária"?.20:option.rarity==="Comum"?8:option.rarity==="Rara"?3.8:.85;
+      if(hasWearable("olivia-pillow")&&(option.rarity==="Épica"||option.rarity==="Lendária"))value*=1.7;
+      return value;
+    };
     while(options.length<3&&copy.length){
       const total=copy.reduce(function(sum,item){return sum+weight(item);},0);
       let draw=Math.random()*total,index=0;
@@ -3544,7 +3574,47 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     return options;
   }
 
-  async function showNextChoice(){if(!game||!game.running||game.paused||pendingChoices<=0)return;const activeGame=game;activeGame.paused=true;await Promise.all([loadSkillIconSheet(),loadChoiceArtworkSheet()]);if(game!==activeGame||!activeGame.running||!activeGame.paused)return;if(pendingChoices<=0){activeGame.paused=false;return;}const options=getChoiceOptions();if(!options.length){pendingChoices=0;game.paused=false;return;}const cards=options.map(function(option,index){const isSkill=option.type==="skill",isInstant=option.type==="instant",level=isSkill?(game.skills[option.id]||0)+1:null,rarityClass=option.rarity==="Lendária"?"legendary":option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common";return '<button class="level-choice-card in-game-btn rarity-'+rarityClass+'" data-choice="'+index+'"><div class="level-card-top"><span class="level-rarity '+rarityClass+'">'+option.rarity+'</span><span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+choiceArtwork(option)+'<div class="level-card-copy"><strong class="'+(option.id==="peony"?"peony-choice-name":"")+'">'+option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+(isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+'</span><b>ESCOLHER</b></div></button>';}).join("");showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2><p>Selecione uma melhoria para continuar a partida.</p></div><div class="level-medallion"><span>✦</span><small>UP</small></div></div><div class="level-choice-grid">'+cards+'</div></div>');const choiceBackdrop=modalRoot.querySelector(".modal-backdrop");if(choiceBackdrop)choiceBackdrop.classList.add("level-choice-backdrop");modalRoot.querySelectorAll("[data-choice]").forEach(function(button){button.addEventListener("click",function(){const chosen=options[Number(button.dataset.choice)];applyChoice(chosen);pendingChoices=Math.max(0,pendingChoices-1);modalRoot.innerHTML="";game.paused=false;if(chosen.id!=="fortune"&&chosen.id!=="batmanCape")toast(chosen.name+" adquirido!");if(pendingChoices>0)setTimeout(showNextChoice,180);});});}
+  async function showNextChoice(){
+    if(!game||!game.running||game.paused||pendingChoices<=0)return;
+    const activeGame=game;
+    activeGame.paused=true;
+    await Promise.all([loadSkillIconSheet(),loadChoiceArtworkSheet()]);
+    if(game!==activeGame||!activeGame.running||!activeGame.paused)return;
+    if(pendingChoices<=0){activeGame.paused=false;return;}
+    const options=getChoiceOptions();
+    if(!options.length){pendingChoices=0;game.paused=false;return;}
+    const cards=options.map(function(option,index){
+      const isSkill=option.type==="skill",isInstant=option.type==="instant";
+      const level=isSkill?(game.skills[option.id]||0)+1:null;
+      const rarityClass=option.rarity==="Lendária"?"legendary":option.rarity==="Épica"?"epic":option.rarity==="Rara"?"rare":"common";
+      return '<button class="level-choice-card in-game-btn rarity-'+rarityClass+'" data-choice="'+index+'">'+
+        '<div class="level-card-top"><span class="level-rarity '+rarityClass+'">'+option.rarity+'</span>'+
+        '<span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+
+        choiceArtwork(option)+'<div class="level-card-copy"><strong class="'+(option.id==="peony"?"peony-choice-name":"")+'">'+
+        option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+
+        (isInstant?"USO IMEDIATO":isSkill?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+
+        '</span><b>ESCOLHER</b></div></button>';
+    }).join("");
+    const testModeNote=save.testMode?'<p>Modo teste: escolha livremente entre todas as cartas disponíveis.</p>':'<p>Selecione uma melhoria para continuar a partida.</p>';
+    const gridStyle=save.testMode?' style="max-height:62vh;overflow-y:auto;overscroll-behavior:contain;padding-right:8px;"':'';
+    showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+
+      game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2>'+testModeNote+
+      '</div><div class="level-medallion"><span>✦</span><small>UP</small></div></div>'+
+      '<div class="level-choice-grid"'+gridStyle+'>'+cards+'</div></div>');
+    const choiceBackdrop=modalRoot.querySelector(".modal-backdrop");
+    if(choiceBackdrop)choiceBackdrop.classList.add("level-choice-backdrop");
+    modalRoot.querySelectorAll("[data-choice]").forEach(function(button){
+      button.addEventListener("click",function(){
+        const chosen=options[Number(button.dataset.choice)];
+        applyChoice(chosen);
+        pendingChoices=Math.max(0,pendingChoices-1);
+        modalRoot.innerHTML="";
+        game.paused=false;
+        if(chosen.id!=="fortune"&&chosen.id!=="batmanCape")toast(chosen.name+" adquirido!");
+        if(pendingChoices>0)setTimeout(showNextChoice,180);
+      });
+    });
+  }
 
     function applyChoice(option) {
     if (option.type === "instant") {
@@ -3653,6 +3723,30 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
 
   function finishGame() {
     if (!game || !game.running) return;
+    if(save.testMode&&!game.testReviveDisabled){
+      game.paused=true;
+      stopBackgroundMusic();
+      showModal('<div class="modal"><div class="eyebrow">MODO TESTE</div><h2>Letilça caiu, mas o teste continua.</h2><p>Renasça com a vida completa ou encerre esta partida.</p><div class="modal-actions"><button class="btn btn-secondary" data-test-action="end">Encerrar partida</button><button class="btn btn-primary" data-test-action="revive">Renascer</button></div></div>');
+      const reviveButton=modalRoot.querySelector('[data-test-action="revive"]');
+      const endButton=modalRoot.querySelector('[data-test-action="end"]');
+      if(reviveButton)reviveButton.addEventListener("click",function(){
+        if(!game||!game.running)return;
+        game.player.hp=game.player.maxHp;
+        game.player.hurtUntil=game.elapsed+2;
+        game.player.invulnerable=true;
+        modalRoot.innerHTML="";
+        game.paused=false;
+        toast("Letilça renasceu com a vida completa.");
+      });
+      if(endButton)endButton.addEventListener("click",function(){
+        if(!game||!game.running)return;
+        game.testReviveDisabled=true;
+        modalRoot.innerHTML="";
+        game.paused=false;
+        finishGame();
+      });
+      return;
+    }
     game.running = false;
     game.paused = true;
     stopBackgroundMusic();
@@ -3852,7 +3946,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
               const clone = { x: p.x + Math.cos(sideAngle) * 31, y: p.y + Math.sin(sideAngle) * 31, side: side, angle: sideAngle, life: 0.92, maxLife: 0.92, alpha: 0.72 };
               game.clones.push(clone);
               const aim = Math.atan2(target.y - clone.y, target.x - clone.x);
-              fireProjectile("kunai", 345, 30, 8, "#b9a5e8", 4, 0, aim, { x: clone.x, y: clone.y });
+              fireProjectile("kunai", 345, 30, 8, "#b9a5e8", 6, 0, aim, { x: clone.x, y: clone.y });
               if(game.projectiles.length)game.projectiles[game.projectiles.length-1].basicAttack=true;
               if(game.skills.pepper)createPepperTrail(aim,clone);
             });
@@ -4366,7 +4460,7 @@ function updateSkills(dt) {
   }
   function spawnEnemy(typeOverride) {
     const angle=Math.random()*Math.PI*2,radius=Math.max(game.width,game.height)*(game.elapsed<300?.54+Math.random()*.17:.86+Math.random()*.24);
-    const t=game.elapsed,pool=["hand","onion","pickle","crowd"],uberUnlockAt=112,uberPoolChance=.15,uberSelectionWeight=1.05;
+    const t=game.elapsed,pool=["hand","onion","pickle","crowd"],uberUnlockAt=112,uberPoolChance=.12,uberSelectionWeight=1.05;
     const snakePoolChance=game.mapId==="farm"?1:.46;
     if(t>=40&&save.unlockedMonsters.includes("snake")&&Math.random()<snakePoolChance)pool.push("snake");
     if(t>=40&&save.unlockedMonsters.includes("soap"))pool.push("soap");
@@ -4544,7 +4638,7 @@ function updateSkills(dt) {
       else if(game.elapsed<enemy.slowUntil) speed*=.43;
       if (game.elapsed < enemy.stunUntil || game.elapsed < (enemy.rootedUntil||0)) speed = 0;
       if(enemy.type==="bananinhaBoss"){
-        if(dist<350){enemy.x-=dx/dist*speed*.95*dt;enemy.y-=dy/dist*speed*.95*dt;}else if(dist>485){enemy.x+=dx/dist*speed*.55*dt;enemy.y+=dy/dist*speed*.55*dt;}
+        if(dist<245){enemy.x-=dx/dist*speed*.95*dt;enemy.y-=dy/dist*speed*.95*dt;}else if(dist>339.5){enemy.x+=dx/dist*speed*.55*dt;enemy.y+=dy/dist*speed*.55*dt;}
         enemy.attackTimer-=dt;
         if(enemy.bottleWindup>0){enemy.bottleWindup-=dt;if(enemy.bottleWindup<=0){const target=enemy.bottleTarget||{x:p.x,y:p.y},vx=target.x-enemy.x,vy=target.y-enemy.y,flight=Math.max(.42,Math.hypot(vx,vy)/560);game.projectiles.push({x:enemy.x,y:enemy.y,vx:vx/flight,vy:vy/flight,targetX:target.x,targetY:target.y,damage:enemy.damage*(5/30.6),radius:12,color:"#d68c55",type:"bananinhaBottle",life:flight,impactRadius:78,fromEnemy:true,sourceEnemyType:enemy.type});}}
         else if(enemy.attackTimer<=0){enemy.bottleWindup=.72;enemy.bottleTarget={x:p.x,y:p.y};enemy.attackTimer=2.35;game.effects.push({type:"bananinhaWarning",x:p.x,y:p.y,radius:83,life:.72,max:.72});}
@@ -4559,7 +4653,7 @@ function updateSkills(dt) {
       } else if(enemy.type==="soap"){
         if(game.elapsed>=(enemy.wanderUntil||0)){
           enemy.wanderAngle=Math.random()*Math.PI*2;
-          enemy.wanderUntil=game.elapsed+1.25+Math.random()*2.6;
+          enemy.wanderUntil=game.elapsed+1.875+Math.random()*3.9;
         }
         let wanderAngle=enemy.wanderAngle||0;
         const edge=Math.hypot(enemy.x/Math.max(1,BEACH.rx-110),enemy.y/Math.max(1,BEACH.ry-110));
@@ -4865,7 +4959,7 @@ function updateSkills(dt) {
   }
 
   function damageEnemy(enemy, amount, knockback) {
-    if (!enemy || enemy.dead || enemy.type==="fart") return;
+    if (!enemy || enemy.dead || enemy.type==="fart" || enemy.type==="uber") return;
     amount *= wearableDamageMultiplier();
     if (game.disguise && game.elapsed < game.disguise.until) amount *= game.disguise.damageMultiplier || 1;
     const saltLevel=game.skills.sal||0,critical=saltLevel>0&&Math.random()<(.15+(saltLevel-1)*.0625)*skillDamageScale("sal",saltLevel);
@@ -5027,14 +5121,14 @@ function updateSkills(dt) {
   function nearestEnemy() {
     let best = null, bestDist = Infinity;
     game.enemies.forEach(function (enemy) {
-      if (enemy.dead) return;
+      if (enemy.dead || enemy.type==="fart" || enemy.type==="uber") return;
       const d = Math.hypot(enemy.x - game.player.x, enemy.y - game.player.y);
       if (d < bestDist) { bestDist = d; best = enemy; }
     });
     return best;
   }
   function randomEnemy() {
-    const list = game.enemies.filter(function (enemy) { return !enemy.dead; });
+    const list = game.enemies.filter(function (enemy) { return !enemy.dead && enemy.type!=="fart" && enemy.type!=="uber"; });
     return list.length ? list[Math.floor(Math.random() * list.length)] : null;
   }
   function infectWithRhinitis(enemy,level,wave){
@@ -7000,9 +7094,9 @@ function updateSkills(dt) {
   let clockRerollReplacementPrompt=false;
   function stillWaterDamageMultiplier(){const level=game&&game.skills?game.skills.stillWater||0:0;return level&&game.player&&!game.player.walking?(2+(level-1)*.5)*skillDamageScale("stillWater",level):1;}
   function extAngleDelta(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
-  function extNearest(x,y){let t=null,best=Infinity;game.enemies.forEach(e=>{if(e.dead)return;const d=Math.hypot(e.x-x,e.y-y);if(d<best){best=d;t=e;}});return t;}
+  function extNearest(x,y){let t=null,best=Infinity;game.enemies.forEach(e=>{if(e.dead||e.type==="fart"||e.type==="uber")return;const d=Math.hypot(e.x-x,e.y-y);if(d<best){best=d;t=e;}});return t;}
   function extEffect(type,x,y,radius,life,extra){game.effects.push(Object.assign({type,x,y,radius,life,max:life},extra||{}));}
-  function extDamageArc(angle,range,halfAngle,damage,knockback){const p=game.player,bonus=(save.selectedAttack==="water"||save.selectedAttack==="cuteGaze")?stillWaterDamageMultiplier():1;game.enemies.forEach(e=>{if(e.dead)return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<range+e.r&&Math.abs(extAngleDelta(a,angle))<=halfAngle){const hitDamage=damage*game.stats.damage*bonus;damageEnemy(e,hitDamage,knockback,true);applyImpactWave(e,{vx:Math.cos(angle),vy:Math.sin(angle),damage:hitDamage});}});}
+  function extDamageArc(angle,range,halfAngle,damage,knockback){const p=game.player,bonus=(save.selectedAttack==="water"||(game.skills.cuteGaze||0)>0)?stillWaterDamageMultiplier():1;game.enemies.forEach(e=>{if(e.dead)return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<range+e.r&&Math.abs(extAngleDelta(a,angle))<=halfAngle){const hitDamage=damage*game.stats.damage*bonus;damageEnemy(e,hitDamage,knockback,true);applyImpactWave(e,{vx:Math.cos(angle),vy:Math.sin(angle),damage:hitDamage});}});}
 
   fireProjectile=function(type,speed,damage,radius,color,pierce,splash,forcedAngle,originPoint){
     const attackId=save.selectedAttack||"taylor";
@@ -7075,31 +7169,6 @@ function updateSkills(dt) {
       const manual=game.mouseDown||game.keyboardFire||game.touchFire;
       if(manual&&game.shotTimer<=0){const a=Math.atan2(game.aim.y,game.aim.x),pellets=11,spread=.58;playHairShotSound();for(let i=0;i<pellets;i++){const angle=a-spread/2+spread*i/(pellets-1);fireProjectile("hairPellet",340,31,5,"#d9b7a5",0,0,angle);}if(game.skills.pepper)createPepperTrail(a);game.shotTimer=.86/game.stats.attackSpeed;triggerPlayerAction("singShot",.22,a);}return;
     }
-    if(id==="cuteGaze"){
-      const level=game.skills.cuteGaze||0;
-      if(!game.gazeNext)game.gazeNext=game.elapsed+.25;
-      if(game.elapsed>=game.gazeNext){
-        const gazeX=p.walking?(p.facingX||game.aim.x):game.aim.x;
-        const gazeY=p.walking?(p.facingY||game.aim.y):game.aim.y;
-        const angle=Math.atan2(gazeY,gazeX),range=430*game.stats.area*(game.stats.basicAttackArea||1);
-        const eyeX=p.x+Math.cos(angle)*8;
-        const eyeY=p.y-39+Math.sin(angle)*8;
-        extDamageArc(angle,range,.12,2.8+level*1.2,0);
-        extEffect("cuteGaze",eyeX,eyeY,range,.22,{angle:angle,length:range,attackAreaScale:game.stats.basicAttackArea||1});
-        if(game.elapsed>=(game.gazeSoundNextAt||0)){playCuteGazeSound();game.gazeSoundNextAt=game.elapsed+.24;}
-        if(game.skills.pepper)createPepperTrail(angle);
-        const mirrorLevel=game.skills.mirrorMakeup||0;
-        const mirrorChance=Math.min(.80,.25+(mirrorLevel-1)*.1375)*skillDamageScale("mirrorMakeup",mirrorLevel);
-        if(mirrorLevel>0&&Math.random()<mirrorChance){
-          const reverse=angle+Math.PI;
-          extDamageArc(reverse,range,.12,2.8+level*1.2,0);
-          extEffect("cuteGaze",p.x+Math.cos(reverse)*8,p.y-39+Math.sin(reverse)*8,range,.22,{angle:reverse,length:range,mirrorEcho:true,attackAreaScale:game.stats.basicAttackArea||1});
-          if(game.skills.pepper)createPepperTrail(reverse);
-        }
-        game.gazeNext=game.elapsed+.12/game.stats.attackSpeed;
-      }
-      return;
-    }
     if(id==="paintOrbit"){
       const level=game.skills.paintOrbit||0;game.paintHitTimers=game.paintHitTimers||new WeakMap();
       const paintAreaScale=(game.stats.area||1)*(game.stats.basicAttackArea||1),radius=124*paintAreaScale,orbitSpeed=1.9*game.stats.attackSpeed;
@@ -7131,7 +7200,26 @@ function updateSkills(dt) {
 
   updateSkills=function(dt){
     oldUpdateSkills(dt);if(!game)return;const p=game.player,skills=game.skills,bite=skills.bite||0;
-    if(bite){if(!game.nextBite)game.nextBite=game.elapsed+.4;if(game.elapsed>=game.nextBite){const visible=game.enemies.filter(e=>!e.dead&&Math.abs(e.x-p.x)<=game.width*.5+e.r&&Math.abs(e.y-p.y)<=game.height*.5+e.r);const target=visible.length?visible[Math.floor(Math.random()*visible.length)]:null;const a=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.facingY,p.facingX);const bx=target?target.x:p.x+Math.cos(a)*Math.min(game.width,game.height)*.25,by=target?target.y:p.y+Math.sin(a)*Math.min(game.width,game.height)*.25;if(target)damageEnemy(target,(28+bite*13)*game.stats.damage*skillDamageScale("bite",bite),80);extEffect("biteMouth",bx,by,52,.42,{angle:a});triggerPlayerAction("bite",.32,a);game.nextBite=game.elapsed+Math.max(1.8,3.925-bite*.425);}}
+    const cuteGaze=skills.cuteGaze||0;
+    if(cuteGaze){
+      const gazeX=p.walking?(p.facingX||game.aim.x):game.aim.x;
+      const gazeY=p.walking?(p.facingY||game.aim.y):game.aim.y;
+      const angle=Math.atan2(gazeY,gazeX);
+      const range=430*game.stats.area*(game.stats.basicAttackArea||1)*(game.stats.range||1);
+      const eyeX=p.x+Math.cos(angle)*8,eyeY=p.y-39+Math.sin(angle)*8;
+      let beam=game.effects.find(function(effect){return effect.type==="cuteGaze"&&effect.playerBeam;});
+      if(!beam){
+        beam={type:"cuteGaze",x:eyeX,y:eyeY,radius:range,life:.12,max:.12,angle:angle,length:range,attackAreaScale:game.stats.basicAttackArea||1,playerBeam:true};
+        game.effects.push(beam);
+      }
+      Object.assign(beam,{x:eyeX,y:eyeY,radius:range,life:.12,max:.12,angle:angle,length:range,attackAreaScale:game.stats.basicAttackArea||1});
+      if(game.elapsed>=(game.cuteGazeDamageNextAt||0)){
+        const damage=(5.7+(cuteGaze-1)*1.2)*skillDamageScale("cuteGaze",cuteGaze);
+        extDamageArc(angle,range,.12,damage,0);
+        game.cuteGazeDamageNextAt=game.elapsed+.18;
+      }
+    }
+    if(bite){if(!game.nextBite)game.nextBite=game.elapsed+.4;if(game.elapsed>=game.nextBite){const visible=game.enemies.filter(e=>!e.dead&&e.type!=="fart"&&e.type!=="uber"&&Math.abs(e.x-p.x)<=game.width*.5+e.r&&Math.abs(e.y-p.y)<=game.height*.5+e.r);const target=visible.length?visible[Math.floor(Math.random()*visible.length)]:null;const a=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.facingY,p.facingX);const bx=target?target.x:p.x+Math.cos(a)*Math.min(game.width,game.height)*.25,by=target?target.y:p.y+Math.sin(a)*Math.min(game.width,game.height)*.25;if(target)damageEnemy(target,(28+bite*13)*game.stats.damage*skillDamageScale("bite",bite),80);extEffect("biteMouth",bx,by,52,.42,{angle:a});triggerPlayerAction("bite",.32,a);game.nextBite=game.elapsed+Math.max(1.8,3.925-bite*.425);}}
     const pequi=skills.pequi||0;game.pequiShots=game.pequiShots||[];
     if(pequi){
       if(!game.nextPequi)game.nextPequi=game.elapsed+1.4;
@@ -7169,7 +7257,7 @@ function updateSkills(dt) {
     const before=game?game.enemies.length:0;oldSpawnEnemy(typeOverride);if(!game||game.enemies.length<=before)return;
     game.enemies.slice(before).forEach(e=>{
       if(e.type==="uber"){const a=Math.random()*Math.PI*2,dx=Math.cos(a),dy=Math.sin(a),span=Math.max(game.width,game.height)*1.25;e.x=game.player.x-dx*span;e.y=game.player.y-dy*span;e.uberVx=dx*920;e.uberVy=dy*920;e.uberWarnUntil=game.elapsed+1.08;e.uberHit=false;e.uberAngle=a;extEffect("uberWarning",game.player.x,game.player.y,0,1.08,{angle:a,length:span*2.2});}
-      if(e.type==="professor"){e.speed=26;e.attackTimer=1.2+Math.random()*.5;}
+      if(e.type==="professor"){e.speed=26;e.attackTimer=1.5+Math.random()*.625;}
       if(e.type==="astigmatismo")e.distortionPhase=Math.random()*6.28;
     });
   };
@@ -7230,7 +7318,7 @@ function updateSkills(dt) {
         if(Math.hypot(e.x-p.x,e.y-p.y)>Math.max(game.width,game.height)*1.7)e.dead=true;
       }else if(e.type==="professor"){
         e.attackTimer-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<230){const a=Math.atan2(e.y-p.y,e.x-p.x),auraFactor=calmSlowFactor(e);e.x+=Math.cos(a)*e.speed*.6*dt*baduFactor*auraFactor;e.y+=Math.sin(a)*e.speed*.6*dt*baduFactor*auraFactor;}
-        if(e.attackTimer<=0&&d<720){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=308;game.projectiles.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:e.damage*.85,radius:12,color:"#e8dce7",type:"professorFail",life:2.7,fromEnemy:true,sourceEnemyType:e.type});e.attackTimer=2.4+Math.random()*.5;}
+        if(e.attackTimer<=0&&d<504){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=308;game.projectiles.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:e.damage*.85,radius:12,color:"#e8dce7",type:"professorFail",life:2.7,fromEnemy:true,sourceEnemyType:e.type});e.attackTimer=3+Math.random()*.625;}
       }
     });
     game.enemies.forEach(function(e){
@@ -7419,73 +7507,15 @@ function updateSkills(dt) {
     }else if(e.type==="cuteGaze"){
       ctx.rotate(e.angle||0);
       const length=e.length||e.radius||430;
-      const fade=Math.min(1,e.life/.22)*Math.min(1,(1-progress)*5+.22);
-      const pulse=.88+.12*Math.sin(game.elapsed*34);
-      ctx.globalAlpha=fade*pulse;
+      const scale=e.attackAreaScale||1;
+      ctx.globalAlpha=Math.max(.25,Math.min(1,e.life/.12));
       ctx.lineCap="round";
-      ctx.lineJoin="round";
-
-      // Cone luminoso que acompanha a área real atingida pelo olhar.
-      const beam=ctx.createLinearGradient(0,0,length,0);
-      beam.addColorStop(0,"rgba(255,235,250,.34)");
-      beam.addColorStop(.18,"rgba(255,153,218,.36)");
-      beam.addColorStop(.72,"rgba(255,92,191,.22)");
-      beam.addColorStop(1,"rgba(245,135,255,.04)");
-      ctx.fillStyle=beam;
-      ctx.beginPath();
-      ctx.moveTo(0,-8);
-      ctx.quadraticCurveTo(length*.42,-12,length,-Math.max(22,length*.17));
-      ctx.lineTo(length,Math.max(22,length*.17));
-      ctx.quadraticCurveTo(length*.42,12,0,8);
-      ctx.closePath();
-      ctx.fill();
-
-      // Três camadas de luz para o raio continuar visível na areia e no mar.
-      ctx.shadowColor="#ff3fa9";
-      ctx.shadowBlur=34;
-      ctx.strokeStyle="rgba(255,65,166,.96)";
-      ctx.lineWidth=27*(e.attackAreaScale||1);
+      ctx.strokeStyle="rgba(226,238,235,.42)";
+      ctx.lineWidth=8*scale;
       ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
-
-      ctx.shadowColor="#ff72bf";
-      ctx.shadowBlur=25;
-      ctx.strokeStyle="rgba(255,112,194,.99)";
-      ctx.lineWidth=16*(e.attackAreaScale||1);
+      ctx.strokeStyle="rgba(255,248,225,.92)";
+      ctx.lineWidth=3.2*scale;
       ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
-
-      ctx.shadowColor="#ffd2ed";
-      ctx.shadowBlur=15;
-      ctx.strokeStyle="rgba(255,220,241,.99)";
-      ctx.lineWidth=6*(e.attackAreaScale||1);
-      ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(length,0);ctx.stroke();
-
-      // Brilhos móveis percorrem o feixe e destacam o sentido do disparo.
-      ctx.shadowBlur=13;
-      for(let i=0;i<8;i++){
-        const travel=(progress*1.7+i/8)%1;
-        const px=length*(.08+travel*.88);
-        const py=Math.sin(game.elapsed*13+i*2.1)*(4+i*.35);
-        const size=2.2+(i%3)*.7;
-        ctx.globalAlpha=fade*(.55+.35*Math.sin(game.elapsed*17+i));
-        ctx.fillStyle=i%2?"#fff0fa":"#ffb5dc";
-        ctx.beginPath();
-        ctx.moveTo(px,py-size*2.2);
-        ctx.lineTo(px+size*.72,py);
-        ctx.lineTo(px,py+size*2.2);
-        ctx.lineTo(px-size*.72,py);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // Clarão na origem, junto aos olhos da personagem.
-      ctx.globalAlpha=fade;
-      ctx.shadowColor="#ff6fc5";
-      ctx.shadowBlur=22;
-      ctx.fillStyle="#fff8fd";
-      ctx.beginPath();ctx.arc(0,0,5.5,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle="#ff9bd7";
-      ctx.lineWidth=2;
-      ctx.beginPath();ctx.arc(0,0,10+Math.sin(game.elapsed*28)*2,0,Math.PI*2);ctx.stroke();
     }else if(e.type==="rageScream"){
       ctx.globalAlpha=1-progress;ctx.strokeStyle="#f3a5c3";ctx.lineWidth=12*(1-progress)+2;ctx.shadowColor="#ffd5e5";ctx.shadowBlur=24;
       ctx.beginPath();ctx.arc(0,0,e.radius*progress,0,Math.PI*2);ctx.stroke();
@@ -7796,7 +7826,7 @@ function updateSkills(dt) {
         }
       }
       persist();renderPrep();
-      toast(active?"Modo teste infinito ativado: moedas, itens e mapas liberados.":"Modo normal ativado. A progressão foi restaurada.");
+      toast(active?"Modo teste ativado: moedas, itens, mapas, coleção e escolhas de cartas liberados.":"Modo normal ativado. A progressão foi restaurada.");
     }
     if(action==="select-map"){const id=button.dataset.id;if(mapDefs.some(function(item){return item.id===id;})&&(save.allMapsMode||save.unlockedMaps.includes(id))){save.selectedMapId=id;persist();renderPrep();}}
     if (action === "start-game") { screen = "game"; render(); }
