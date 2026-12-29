@@ -4103,7 +4103,7 @@ function updateSkills(dt) {
     if(t>=304&&save.unlockedMonsters.includes("professor"))pool.push("professor");
     if(game.mapId==="zoo")pool.push("zooLion","zooMonkey","zooElephant");
     if(game.mapId==="gym")pool.push("bodybuilder");
-    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:uberSelectionWeight,astigmatismo:.4,professor:.325,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
+    const weights={hand:Math.max(.45,1-t/800),onion:Math.max(.45,1-t/800),pickle:Math.max(.45,1-t/800),crowd:Math.max(.55,1.05-t/1000)*.8,snake:(game.mapId==="farm"?1.8:.42),soap:.55,fart:.7875,migraine:1.2,milk:1.1,mosquito:1.1,mathematician:.35,uber:uberSelectionWeight,astigmatismo:.4,professor:.2925,zooLion:.85,zooMonkey:1.15,zooElephant:.42,bodybuilder:1};
     if(pool.includes("soap")){const otherSpawnWeight=pool.reduce(function(total,id){return total+(id==="soap"?0:(weights[id]||1));},0);weights.soap=(.66*otherSpawnWeight)/(otherSpawnWeight-.11);}
     let type=typeOverride;
     if(!type){
@@ -4188,9 +4188,29 @@ function updateSkills(dt) {
     for(let i=wrongAnswers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wrongAnswers[i],wrongAnswers[j]]=[wrongAnswers[j],wrongAnswers[i]];}
     const choices=[answer].concat(wrongAnswers.slice(0,3));
     for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
-    showModal('<div class="modal math-challenge"><div class="eyebrow">DESAFIO DO MATEMÁTICO</div><h2>Resolva para escapar.</h2><p>Responda antes do tempo acabar. Uma resposta errada ou o tempo esgotado custa 50 pontos de vida.</p><div class="math-question">'+a+' '+op+' '+b+' = ?</div><div class="math-countdown">Tempo restante: <strong id="mathCountdown">7.0</strong>s</div><div class="math-answers">'+choices.map(function(v){return '<button class="btn btn-primary" data-math-answer="'+v+'">'+v+'</button>';}).join("")+'</div></div>');
+    showModal('<div class="modal math-challenge"><div class="eyebrow">DESAFIO DO MATEMÁTICO</div><h2>Resolva para derrotar o Matemático.</h2><p>Responda antes do tempo acabar. Uma resposta errada ou o tempo esgotado custa 50 pontos de vida.</p><div class="math-question">'+a+' '+op+' '+b+' = ?</div><div class="math-countdown">Tempo restante: <strong id="mathCountdown">7.0</strong>s</div><div class="math-answers">'+choices.map(function(v){return '<button class="btn btn-primary" data-math-answer="'+v+'">'+v+'</button>';}).join("")+'</div></div>');
     let left=7;const timer=window.setInterval(function(){left=Math.max(0,left-.1);const node=modalRoot.querySelector("#mathCountdown");if(node)node.textContent=left.toFixed(1);if(left<=0)finish(false);},100);
-    function finish(correct){if(!game.mathChallengeOpen)return;window.clearInterval(timer);game.mathChallengeOpen=false;modalRoot.innerHTML="";if(!correct){recordEnvironmentalDamage(50);game.player.hp=Math.max(0,game.player.hp-50);burst(game.player.x,game.player.y,"#9c83bf",18);toast("Resposta errada! -50 de vida.");}else toast("Resposta correta. Você escapou!");enemy.stunUntil=game.elapsed+1.25;enemy.mathReadyAt=game.elapsed+2.5;game.paused=false;updateGameHud();}
+    function finish(correct){
+      if(!game.mathChallengeOpen)return;
+      window.clearInterval(timer);
+      game.mathChallengeOpen=false;
+      modalRoot.innerHTML="";
+      if(!correct){
+        recordEnvironmentalDamage(50);
+        game.player.hp=Math.max(0,game.player.hp-50);
+        burst(game.player.x,game.player.y,"#9c83bf",18);
+        toast("Resposta errada! -50 de vida.");
+        enemy.stunUntil=game.elapsed+1.25;
+        enemy.mathReadyAt=game.elapsed+2.5;
+      }else{
+        const defeatX=enemy.x,defeatY=enemy.y;
+        damageEnemy(enemy,Math.max(1,enemy.hp+1),0);
+        burst(defeatX,defeatY,"#9c83bf",24);
+        toast("Resposta correta! Matemático derrotado.");
+      }
+      game.paused=false;
+      updateGameHud();
+    }
     modalRoot.querySelectorAll("[data-math-answer]").forEach(function(button){button.addEventListener("click",function(){finish(Number(button.dataset.mathAnswer)===answer);});});
   }
 
