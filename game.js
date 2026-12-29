@@ -875,7 +875,7 @@
     mosquito: { name: "Pernilongo", hp: 16.25, speed: 106, damage: 7, coins: 7, coinChance: 0.43, coinMin: 5, coinMax: 8, xp: 12, r: 9 },
     mathematician: { name: "Matemático", hp: 2880, speed: 74, damage: 18, coins: 163, coinChance: 1, coinMin: 125, coinMax: 200, xp: 70, r: 25 },
     bananinhaBoss: { name: "Cachaça Bananinha", hp: 2730, speed: 46, damage: 30.6, coins: 325, coinChance: 1, coinMin: 275, coinMax: 375, xp: 280, r: 54, boss: true },
-    handBoss: { name: "Mão Gigante da Cosquinha", hp: 2100, speed: 58, damage: 24, coins: 238, coinChance: 1, coinMin: 200, coinMax: 275, xp: 150, r: 57, boss: true },
+    handBoss: { name: "Mão Gigante da Cosquinha", hp: 2100, speed: 58, damage: 16.8, coins: 238, coinChance: 1, coinMin: 200, coinMax: 275, xp: 150, r: 57, boss: true },
     tsukiBoss: { name: "Tsuki Furiosa", hp: 3400, speed: 58, damage: 27, coins: 288, coinChance: 1, coinMin: 250, coinMax: 325, xp: 190, r: 46, boss: true, zooAnimal:true },
     snakeQueenBoss: { name: "Rainha das Cobras", hp: 4400, speed: 68, damage: 30.6, coins: 350, coinChance: 1, coinMin: 300, coinMax: 400, xp: 230, r: 58, boss: true, zooAnimal:true },
     claustrophobiaBoss: { name: "Claustrofobia", hp: 3552.5, speed: 23.5, damage: 25, coins: 413, coinChance: 1, coinMin: 350, coinMax: 475, xp: 250, r: 58, boss: true },
@@ -3361,7 +3361,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
   function damageStatsMarkup(){
     const received=game.damageReceived||{};
     const rows=Object.keys(received).filter(function(id){return received[id]>0;}).sort(function(a,b){return received[b]-received[a];}).map(function(id){const def=enemyDefs[id];return "<tr><td>"+escapeHtml(def?def.name:id)+"</td><td>"+Math.round(received[id])+"</td></tr>";}).join("");
-    const monsterRows=Object.keys(enemyDefs).map(function(id){const def=enemyDefs[id];return "<tr><td>"+escapeHtml(def.name)+(def.boss?" <small>(chefe)</small>":"")+"</td><td>"+(id==="handBoss"?6:def.damage)+"</td></tr>";}).join("");
+    const monsterRows=Object.keys(enemyDefs).map(function(id){const def=enemyDefs[id];return "<tr><td>"+escapeHtml(def.name)+(def.boss?" <small>(chefe)</small>":"")+"</td><td>"+(id==="handBoss"?4.2:def.damage)+"</td></tr>";}).join("");
     const total=Object.keys(received).reduce(function(sum,id){return sum+received[id];},0);
     return '<div class="run-damage-stats"><h3>Dano causado por Letilça</h3><div class="run-damage-total">'+Math.round(game.damageDealt||0)+'</div><h3>Dano recebido por monstro</h3><table><thead><tr><th>Monstro</th><th>Dano</th></tr></thead><tbody>'+(rows||'<tr><td colspan="2">Nenhum dano recebido de monstros.</td></tr>')+'</tbody><tfoot><tr><th>Total dos monstros</th><th>'+Math.round(total)+'</th></tr></tfoot></table><p>Dano ambiental: <strong>'+Math.round(game.environmentalDamage||0)+'</strong></p><details><summary>Dano-base de todos os monstros</summary><table><thead><tr><th>Monstro</th><th>Dano por golpe</th></tr></thead><tbody>'+monsterRows+'<p class="run-damage-note">Valores-base por golpe. Alguns chefes, mapas e efeitos podem aplicar multiplicadores.</p></tbody></table></details></div>';
   }
@@ -4393,7 +4393,7 @@ function updateSkills(dt) {
           const cooldowns={handBoss:{contact:1.5,dash:2.8},tsukiBoss:{contact:1.5,dash:1.6},snakeQueenBoss:{contact:1.6,dash:1.85},bananinhaBoss:{contact:1.65,dash:1.85},claustrophobiaBoss:{contact:1.5,dash:1.8},ignoradorBoss:{contact:1.5,dash:1.8}};
           const attackType=dashing?"dash":"contact";
           const cooldown=(cooldowns[enemy.type]||{})[attackType]||1.5;
-          const rawDamage=enemy.type==="handBoss"?6:enemy.damage;
+          const rawDamage=enemy.type==="handBoss"?4.2:enemy.damage;
           incomingDamage=takeBossHit(enemy.type,attackType,rawDamage,cooldown);
         }else if(game.elapsed>p.hurtUntil)incomingDamage=enemy.damage;
         if(incomingDamage!==null){
