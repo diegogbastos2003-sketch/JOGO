@@ -7648,24 +7648,81 @@ function updateSkills(dt) {
   function drawProjectile(ctx,shot,camX,camY){
     const x=shot.x-camX,y=shot.y-camY-(shot.type==="tennis"?Math.abs(Math.sin(shot.hopPhase||0))*15:0);ctx.save();ctx.translate(x,y);ctx.scale(shot.areaScale||1,shot.areaScale||1);ctx.rotate(Math.atan2(shot.vy,shot.vx));
     if(typeof shot.prevX==="number"){const trail=Math.min(48,Math.hypot(shot.prevX-shot.x,shot.prevY-shot.y)*3+15),color=shot.type==="note"?"rgba(211,128,151,.34)":shot.type==="venom"?"rgba(133,174,103,.4)":"rgba(177,166,220,.4)",g=ctx.createLinearGradient(-trail,0,4,0);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.62,color);g.addColorStop(1,"rgba(255,255,255,.84)");ctx.strokeStyle=g;ctx.lineWidth=shot.type==="note"?5:8;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-trail,0);ctx.lineTo(2,0);ctx.stroke();}
-    if(shot.type==="note"){ctx.shadowColor="#d889a4";ctx.shadowBlur=20;ctx.lineJoin="round";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 36px Georgia, 'Times New Roman', serif";ctx.lineWidth=2.2;ctx.strokeStyle="#78506b";ctx.strokeText("♫",1,1);const ink=ctx.createLinearGradient(0,-18,0,18);ink.addColorStop(0,"#fff0dc");ink.addColorStop(.45,"#f2b3c5");ink.addColorStop(1,"#c46e8d");ctx.fillStyle=ink;ctx.fillText("♫",0,0);ctx.shadowBlur=0;ctx.fillStyle="#fff5e7";ctx.beginPath();ctx.arc(-14,-14,2,0,Math.PI*2);ctx.arc(17,10,1.7,0,Math.PI*2);ctx.fill();}
+    if(shot.type==="note"){
+      // Nota musical em blocos, com contorno vinho e brilho rosado.
+      ctx.shadowColor="#d889a4";ctx.shadowBlur=7;
+      ctx.fillStyle="#68465e";
+      ctx.fillRect(-2,-10,4,17);ctx.fillRect(3,-10,3,13);
+      ctx.fillRect(-6,4,8,4);ctx.fillRect(1,1,8,4);
+      ctx.fillStyle="#f2b3c5";
+      ctx.fillRect(-1,-9,2,14);ctx.fillRect(4,-9,1,10);
+      ctx.fillRect(-5,5,6,2);ctx.fillRect(2,2,6,2);
+      ctx.fillStyle="#fff0dc";ctx.fillRect(-3,6,2,1);ctx.fillRect(5,3,2,1);
+      ctx.shadowBlur=0;ctx.fillStyle="#fff5e7";
+      ctx.fillRect(-10,-12,2,2);ctx.fillRect(12,8,2,2);
+    }
     else if(shot.type==="zoltraak"){
       ctx.shadowColor="#a99af0";ctx.shadowBlur=24;const glow=ctx.createRadialGradient(0,0,1,0,0,21);glow.addColorStop(0,"#fffdf5");glow.addColorStop(.28,"#e9dbff");glow.addColorStop(.68,"#a99be9");glow.addColorStop(1,"rgba(112,93,173,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle="#eee7ff";ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#7d70b9";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,23,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="rgba(255,255,255,.88)";ctx.lineWidth=1.3;
       for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*15,Math.sin(a)*15);ctx.lineTo(Math.cos(a)*23,Math.sin(a)*23);ctx.stroke();}
       ctx.rotate(Math.PI/8);ctx.strokeStyle="#d8c9fa";ctx.lineWidth=1.45;ctx.beginPath();ctx.moveTo(0,-21);ctx.lineTo(10,0);ctx.lineTo(0,21);ctx.lineTo(-10,0);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(7,0);ctx.lineTo(0,12);ctx.lineTo(-7,0);ctx.closePath();ctx.stroke();ctx.fillStyle="#fff9ed";ctx.beginPath();ctx.arc(0,0,3.2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    }else if(shot.type==="pingpong"){
+      // Bolinha de pingue-pongue pequena e legível, com seam de pixel claro.
+      ctx.shadowColor="#d7e9a5";ctx.shadowBlur=5;
+      ctx.fillStyle="#61733f";ctx.beginPath();ctx.arc(0,0,7.2,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#e9f1a3";ctx.beginPath();ctx.arc(-1,-1,5.8,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#f8ffd8";ctx.fillRect(-4,-4,3,2);ctx.fillRect(1,3,3,1);
+      ctx.strokeStyle="#f8ffdf";ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(-1,0,5.2,-1.12,.9);ctx.stroke();
+      ctx.shadowBlur=0;
+    }else if(shot.type==="boomerang"){
+      // Bumerangue de madeira dourada: ponta facetada, faixa e filete de luz.
+      ctx.shadowColor="#dfb66d";ctx.shadowBlur=5;
+      ctx.fillStyle="#4c3b36";ctx.strokeStyle="#332a2e";ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.moveTo(-13,8);ctx.lineTo(-8,1);ctx.lineTo(-2,-2);ctx.lineTo(9,-13);ctx.lineTo(15,-13);ctx.lineTo(12,-6);ctx.lineTo(3,3);ctx.lineTo(-2,11);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#d5a765";ctx.beginPath();ctx.moveTo(-10,6);ctx.lineTo(-6,1);ctx.lineTo(-1,-2);ctx.lineTo(9,-10);ctx.lineTo(11,-9);ctx.lineTo(1,1);ctx.lineTo(-4,8);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#f7d99b";ctx.fillRect(-7,2,4,2);ctx.fillRect(3,-4,5,2);
+      ctx.shadowBlur=0;
+    }else if(shot.type==="guacamoleAvocado"){
+      // Abacate oval com casca escura, polpa verde e caroço central.
+      ctx.shadowColor="#9fc875";ctx.shadowBlur=6;
+      ctx.fillStyle="#344f3b";ctx.strokeStyle="#273d32";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(0,-13);ctx.quadraticCurveTo(13,-11,12,1);ctx.quadraticCurveTo(10,13,0,15);ctx.quadraticCurveTo(-11,12,-12,1);ctx.quadraticCurveTo(-13,-10,0,-13);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#8caf55";ctx.beginPath();ctx.moveTo(0,-10);ctx.quadraticCurveTo(9,-9,9,1);ctx.quadraticCurveTo(8,10,0,12);ctx.quadraticCurveTo(-8,9,-9,1);ctx.quadraticCurveTo(-9,-8,0,-10);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#b1c96b";ctx.fillRect(-5,-6,3,3);ctx.fillRect(3,6,3,2);
+      ctx.fillStyle="#8b5b3e";ctx.strokeStyle="#593c36";ctx.lineWidth=1;
+      ctx.beginPath();ctx.ellipse(1,2,4.2,5.1,-.12,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#e2bb7d";ctx.fillRect(0,0,2,2);
+      ctx.shadowBlur=0;
+    }else if(shot.type==="hairPellet"){
+      // Rajada de fios: mechas finas, escuras e com brilho castanho.
+      ctx.shadowColor="#9c7562";ctx.shadowBlur=3;ctx.lineCap="round";
+      ctx.strokeStyle="#30252d";ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(-12,2);ctx.quadraticCurveTo(-2,-5,12,0);ctx.stroke();
+      ctx.strokeStyle="#78513f";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-10,1);ctx.quadraticCurveTo(0,-3,10,0);ctx.stroke();
+      ctx.strokeStyle="#c09570";ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(-5,-1);ctx.lineTo(6,-1);ctx.stroke();
+      ctx.shadowBlur=0;
     }else if(shot.type==="tennis"){
-      ctx.shadowColor="#c9dc55";ctx.shadowBlur=14;
-      const ball=ctx.createRadialGradient(-3,-4,1,0,0,11);ball.addColorStop(0,"#f4ffd0");ball.addColorStop(.42,"#c9dc55");ball.addColorStop(1,"#81963e");
-      ctx.fillStyle=ball;ctx.strokeStyle="#718339";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.strokeStyle="#fffce8";ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(-1,0,7,-1.05,.95);ctx.stroke();ctx.beginPath();ctx.arc(1,0,7,Math.PI-.95,Math.PI+1.05);ctx.stroke();
-      ctx.fillStyle="rgba(255,255,228,.7)";ctx.beginPath();ctx.arc(-3,-4,1.6,0,Math.PI*2);ctx.fill();
+      ctx.shadowColor="#c9dc55";ctx.shadowBlur=6;
+      ctx.fillStyle="#667538";ctx.strokeStyle="#43502f";ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#c9dc55";ctx.beginPath();ctx.arc(-1,-1,7.3,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#e8f3a3";ctx.fillRect(-4,-5,3,2);ctx.fillRect(2,3,3,2);
+      ctx.strokeStyle="#fffce8";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(-1,0,6.5,-1.05,.95);ctx.stroke();ctx.beginPath();ctx.arc(1,0,6.5,Math.PI-.95,Math.PI+1.05);ctx.stroke();
+      ctx.fillStyle="#fbffe0";ctx.fillRect(-4,-4,2,1);
     }else if(shot.type==="venom"){ctx.shadowColor="#9fc875";ctx.shadowBlur=17;const g=ctx.createRadialGradient(-3,-3,1,0,0,11);g.addColorStop(0,"#eef5bd");g.addColorStop(.38,"#a8c879");g.addColorStop(1,"#557d4c");ctx.fillStyle=g;ctx.strokeStyle="#426b47";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(11,0);ctx.quadraticCurveTo(1,-12,-8,-5);ctx.quadraticCurveTo(-13,1,-5,8);ctx.quadraticCurveTo(4,12,11,0);ctx.fill();ctx.stroke();}
     else if(shot.type==="kunai"){ctx.shadowColor="#b6a3e8";ctx.shadowBlur=15;ctx.fillStyle="#d7d9e8";ctx.strokeStyle="#6e6d86";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-5,-5);ctx.lineTo(-12,0);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.stroke();}
     else if(shot.type==="bananinhaBottle"){ctx.shadowColor="#e2a66c";ctx.shadowBlur=15;ctx.fillStyle="#a85d39";ctx.strokeStyle="#f1d6ae";ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(-7,-13,14,26,4);ctx.fill();ctx.stroke();ctx.fillStyle="#e8c477";ctx.fillRect(-4,-17,8,5);}
     else if(shot.type==="migraineWave"){ctx.shadowColor="#b69add";ctx.shadowBlur=17;ctx.strokeStyle="#c2a8e3";ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,6,0,Math.PI*2);ctx.stroke();}
     else if(shot.type==="clone"){ctx.shadowColor="#b6a3e8";ctx.shadowBlur=16;ctx.strokeStyle="#e8dcff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#ad98dc";ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(0,-6);ctx.lineTo(-7,0);ctx.lineTo(0,6);ctx.closePath();ctx.fill();}
-    else if(shot.type==="sushi"){ctx.shadowColor="#e9a58d";ctx.shadowBlur=13;ctx.fillStyle="#f6eee0";ctx.strokeStyle="#7f7160";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-10,-7,20,14,5);ctx.fill();ctx.stroke();ctx.fillStyle="#cb786e";ctx.beginPath();ctx.roundRect(-5,-5,10,10,3);ctx.fill();ctx.fillStyle="#344b45";ctx.fillRect(-10,-7,4,14);}
+    else if(shot.type==="sushi"){
+      ctx.shadowColor="#e9a58d";ctx.shadowBlur=6;
+      ctx.fillStyle="#3e4941";ctx.strokeStyle="#314139";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.roundRect(-11,-8,22,16,3);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#f3eadb";ctx.fillRect(-7,-6,14,12);
+      ctx.fillStyle="#c77b73";ctx.fillRect(-4,-4,8,8);
+      ctx.fillStyle="#f4c6a2";ctx.fillRect(-2,-3,4,6);
+      ctx.fillStyle="#fff7e9";ctx.fillRect(-6,-5,3,2);ctx.fillRect(3,3,3,2);
+      ctx.fillStyle="#344b45";ctx.fillRect(-11,-8,3,16);
+      ctx.shadowBlur=0;
+    }
     else{ctx.shadowColor=shot.color;ctx.shadowBlur=15;ctx.fillStyle=shot.color;ctx.beginPath();ctx.arc(0,0,shot.radius/(shot.areaScale||1),0,Math.PI*2);ctx.fill();}
     ctx.restore();
   }
