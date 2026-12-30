@@ -1359,22 +1359,22 @@
   }
 
   function drawLetilcaBenchSeat(ctx){
-    // Banco mais largo e elevado: o assento cruza a parte superior das pernas,
-    // enquanto os pés ficam pendurados abaixo, dando leitura de postura sentada.
+    // Assento alto de madeira e vinho atravessando as coxas; as pernas e botas
+    // permanecem aparentes abaixo do banco para sugerir a postura sentada.
     ctx.save();
     ctx.fillStyle="rgba(28,24,31,.22)";
-    ctx.beginPath();ctx.ellipse(0,15,25,4,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#4d342f";ctx.strokeStyle="#2e2932";ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.roundRect(-23,-11,46,8,2);ctx.fill();ctx.stroke();
-    ctx.fillStyle="#8f5262";ctx.fillRect(-19,-9,38,4);
-    ctx.fillStyle="#d9b773";ctx.fillRect(-21,-10,42,1);
-    ctx.strokeStyle="#754d3c";ctx.lineWidth=2.6;
+    ctx.beginPath();ctx.ellipse(0,15,27,4,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#4d342f";ctx.strokeStyle="#2e2932";ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.roundRect(-25,-19,50,8,2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#8f5262";ctx.fillRect(-21,-17,42,4);
+    ctx.fillStyle="#d9b773";ctx.fillRect(-23,-18,46,1);
+    ctx.strokeStyle="#754d3c";ctx.lineWidth=2.7;
     ctx.beginPath();
-    ctx.moveTo(-18,-3);ctx.lineTo(-20,13);
-    ctx.moveTo(18,-3);ctx.lineTo(20,13);
-    ctx.moveTo(-18,7);ctx.lineTo(18,7);
+    ctx.moveTo(-19,-11);ctx.lineTo(-21,13);
+    ctx.moveTo(19,-11);ctx.lineTo(21,13);
+    ctx.moveTo(-19,5);ctx.lineTo(19,5);
     ctx.stroke();
-    ctx.fillStyle="#d9b773";ctx.fillRect(-21,12,4,1);ctx.fillRect(17,12,4,1);
+    ctx.fillStyle="#d9b773";ctx.fillRect(-22,12,4,1);ctx.fillRect(18,12,4,1);
     ctx.restore();
   }
 
