@@ -762,7 +762,7 @@
       idle:Object.freeze({row:0,frames:6,fps:6,loop:true}),
       walk:Object.freeze({row:1,frames:7,fps:10,loop:true}),
       cast:Object.freeze({row:2,frames:4,fps:12,loop:false}),
-      action:Object.freeze({row:2,frames:2,fps:6,loop:false}),
+      action:Object.freeze({row:2,frames:4,fps:12,loop:false}),
       damage:Object.freeze({row:3,frames:3,fps:13,loop:false}),
       victory:Object.freeze({row:4,frames:4,fps:8,loop:false})
     })
@@ -1044,13 +1044,18 @@
     return letilcaSpriteSheetLoading;
   }
 
-  function drawLetilcaSpriteSheetFrame(ctx,state,elapsedInState,destination){
+  function drawLetilcaSpriteSheetFrame(ctx,state,elapsedInState,destination,actionType){
     if(!letilcaSpriteSheetImage)return false;
-    const animation=LETILCA_SPRITE_GRID.animations[state];
-    if(!animation)return false;
+    const baseAnimation=LETILCA_SPRITE_GRID.animations[state];
+    if(!baseAnimation)return false;
+    const spellGestures=["arcaneShot","jutsu","jutsuRelease","fairyPoint","sunflowerCast","igualCast","perfumeCast","special_barbie","special_letisla","special_xoxo","special_invisibility","batTeleport","rivotril"];
+    const isExtendedCast=state==="action"&&spellGestures.includes(actionType);
+    const animation=state==="action"
+      ?{row:2,frames:isExtendedCast?4:2,fps:isExtendedCast?10:12,loop:false}
+      :baseAnimation;
     let frame=Math.floor(Math.max(0,elapsedInState)*animation.fps);
     frame=animation.loop?frame%animation.frames:Math.min(animation.frames-1,frame);
-    const animationRow=state==="action"?2:animation.row;
+    const animationRow=animation.row;
     ctx.drawImage(
       letilcaSpriteSheetImage,
       frame*LETILCA_SPRITE_GRID.frameWidth,
@@ -1330,6 +1335,29 @@
     }
   }
 
+
+  // Renderiza os objetos das mãos em resolução reduzida e amplia por nearest-neighbour.
+  // Assim, microfone, espada, raquete e objetos mágicos usam blocos compatíveis
+  // com os pixels do spritesheet, sem alterar escala ou posição final.
+  const drawLetilcaActionPropRaw=drawLetilcaActionProp;
+  const LETILCA_ACTION_PROP_CANVAS=document.createElement("canvas");
+  LETILCA_ACTION_PROP_CANVAS.width=128;
+  LETILCA_ACTION_PROP_CANVAS.height=128;
+  function drawLetilcaActionProp(ctx,motion,aimX,aimY,progress){
+    if(!motion)return;
+    const actionCtx=LETILCA_ACTION_PROP_CANVAS.getContext("2d");
+    actionCtx.setTransform(1,0,0,1,0,0);
+    actionCtx.globalAlpha=1;
+    actionCtx.clearRect(0,0,LETILCA_ACTION_PROP_CANVAS.width,LETILCA_ACTION_PROP_CANVAS.height);
+    actionCtx.imageSmoothingEnabled=false;
+    actionCtx.setTransform(.75,0,0,.75,64,64);
+    drawLetilcaActionPropRaw(actionCtx,motion,aimX,aimY,progress);
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(LETILCA_ACTION_PROP_CANVAS,-64/.75,-64/.75,128/.75,128/.75);
+    ctx.restore();
+  }
+
   function drawLetilcaRollerSkates(ctx){
     const active=game&&game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until;
     if(!active)return;
@@ -1436,7 +1464,7 @@
         destination.x+12,destination.y+10,80,107);
       drewSprite=true;
     }else{
-      drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination);
+      drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination,actionType);
     }
     if(!drewSprite&&letilcaHeroArtwork){
       // Fallback apenas para falha de rede: mantém a arte aprovada, sem boneco genérico.
