@@ -2396,6 +2396,10 @@ function cropPermanentUpgradeIconSheet(image) {
       return '<section class="wearable-inventory-group"><h3>'+escapeHtml(wearableSlotLabels[item.slot])+'</h3>'+wearableInventoryCard(item,true)+'</section>';
     }).join("")||'<p class="muted wearable-inventory-empty">Nenhum item está equipado nesta partida.</p>';
     showModal('<div class="modal wearable-inventory-modal"><div class="eyebrow">EQUIPAMENTO DA PARTIDA</div><h2>Itens equipados.</h2><p>Estes são somente os equipamentos ativos nesta partida. A coleção e os itens descobertos não aparecem aqui.</p><div class="wearable-inventory-list">'+groups+'</div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="wearableInventoryClose">Continuar partida</button></div></div>');
+    // Carrega e injeta os sprites dos equipamentos também quando a partida
+    // é iniciada diretamente, sem passar pela tela de seleção de itens.
+    preloadWearableIconSheet();
+    fillWearableIconNodes();
     const close=modalRoot.querySelector("#wearableInventoryClose");
     if(close)close.addEventListener("click",function(){
       modalRoot.innerHTML="";
