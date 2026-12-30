@@ -1343,26 +1343,6 @@
     ctx.restore();
   }
 
-  function drawPaintOrbitBrushes(ctx,camX,camY){
-    if(!game||save.selectedAttack!=="paintOrbit")return;
-    const p=game.player;
-    const radius=124*(game.stats.area||1)*(game.stats.basicAttackArea||1);
-    const orbitSpeed=1.9*(game.stats.attackSpeed||1);
-    for(let i=0;i<2;i++){
-      const angle=game.elapsed*orbitSpeed+i*Math.PI;
-      const px=p.x+Math.cos(angle)*radius-camX;
-      const py=p.y+Math.sin(angle)*radius-camY;
-      ctx.save();ctx.translate(px,py);ctx.rotate(angle+Math.PI/2);
-      ctx.fillStyle="rgba(34,27,37,.22)";ctx.beginPath();ctx.ellipse(0,4,14,3,0,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle="#4d3942";ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-8,7);ctx.lineTo(6,-5);ctx.stroke();
-      ctx.strokeStyle="#d5b37a";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-8,6);ctx.lineTo(6,-5);ctx.stroke();
-      ctx.fillStyle=i?"#ef8db5":"#68b5ce";ctx.strokeStyle="#4e4653";ctx.lineWidth=1.2;
-      ctx.beginPath();ctx.moveTo(3,-5);ctx.lineTo(8,-15);ctx.lineTo(14,-17);ctx.lineTo(10,-7);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle="#fff0df";ctx.fillRect(8,-14,2,3);
-      ctx.restore();
-    }
-  }
-
   function drawLetilcaSkateboard(ctx){
     if(!game||!(game.skills.skateboard||0))return;
     if(game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until)return;
@@ -1408,6 +1388,9 @@
     }else if(!ghost&&now<(p.levelUpUntil||0)){
       state="victory";
       stateElapsed=now-(p.levelUpStarted||now);
+    }else if(!ghost&&motion&&(motion.type==="special_ciciSkates"||(motion.type==="skatePush"&&p.walking))){
+      // Patins e arrancada usam os quadros de caminhada, não a pose de conjuração.
+      state=p.walking?"walk":"idle";stateElapsed=p.walking?p.walkTime/12.5:now;
     }else if(!ghost&&motion){
       // Ação ativa tem prioridade sobre o ciclo de caminhada, para que o golpe
       // e o arremesso não sejam substituídos por um quadro neutro.
@@ -5952,7 +5935,6 @@ function updateSkills(dt) {
       drawStool(ctx,w/2,h/2,mount);
     }
     ctx.save();if(game.specialActive&&game.specialActive.id==="invisibility"&&game.elapsed<game.specialActive.until)ctx.globalAlpha=.28;drawPlayer(ctx,w/2,h/2);ctx.restore();
-    drawPaintOrbitBrushes(ctx,camX,camY);
     drawBeachPropsInPixelStyle(ctx, camX, camY, true);
     drawSkills(ctx, w / 2, h / 2 + PLAYER_BODY_CENTER_OFFSET_Y);
     game.particles.forEach(function (particle) {
