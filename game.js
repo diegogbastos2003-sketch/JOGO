@@ -1057,34 +1057,7 @@
     ctx.rotate(tilt);
     ctx.scale(flip?-1:1,1);
 
-    // Extensão de tecido independente dos quadros: a ponta da capa não some
-    // nas poses intermediárias da caminhada. É desenhada atrás da personagem.
-    const capeFlutter=(isMoving?Math.sin(p.walkTime*1.05)*4.2:Math.sin(now*1.55)*1.1);
-    ctx.save();
-    ctx.globalAlpha=.94;
-    const capeFill=ctx.createLinearGradient(-38,-25,-15,-20);
-    capeFill.addColorStop(0,"#64172d");
-    capeFill.addColorStop(.48,"#8e203b");
-    capeFill.addColorStop(1,"#b33b50");
-    ctx.fillStyle=capeFill;
-    ctx.strokeStyle="#4c1728";
-    ctx.lineWidth=1.4;
-    ctx.beginPath();
-    ctx.moveTo(-12,-37);
-    ctx.quadraticCurveTo(-22,-32,-25,-18+capeFlutter*.16);
-    ctx.quadraticCurveTo(-29,-7+capeFlutter*.48,-39,5+capeFlutter);
-    ctx.quadraticCurveTo(-29,10+capeFlutter*.82,-20,3+capeFlutter*.28);
-    ctx.quadraticCurveTo(-13,-10,-12,-37);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.strokeStyle="#d5a35f";
-    ctx.lineWidth=1.15;
-    ctx.beginPath();
-    ctx.moveTo(-15,-31);
-    ctx.quadraticCurveTo(-25,-12,-37,5+capeFlutter);
-    ctx.stroke();
-    ctx.restore();
+    // A capa é desenhada somente pelos quadros originais do spritesheet.
 
     // A folha tem células de 80×107; a âncora da sola fica sempre em y=0.
     const destination={x:-38.7,y:-92.367,width:77.4,height:100.8};
