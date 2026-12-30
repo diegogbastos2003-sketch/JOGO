@@ -1359,18 +1359,22 @@
   }
 
   function drawLetilcaBenchSeat(ctx){
-    // Banco baixo com assento estofado em vinho e detalhes em madeira/dourado.
-    // Desenhado à frente das pernas para sugerir que Letilça está sentada.
+    // Banco mais largo e elevado: o assento cruza a parte superior das pernas,
+    // enquanto os pés ficam pendurados abaixo, dando leitura de postura sentada.
     ctx.save();
-    ctx.fillStyle="rgba(28,24,31,.20)";
-    ctx.beginPath();ctx.ellipse(0,15,22,4,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#5c3c36";ctx.strokeStyle="#2e2932";ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.roundRect(-18,2,36,5,2);ctx.fill();ctx.stroke();
-    ctx.fillStyle="#8f5262";ctx.fillRect(-15,3,30,2);
-    ctx.fillStyle="#d9b773";ctx.fillRect(-16,2,32,1);
-    ctx.strokeStyle="#754d3c";ctx.lineWidth=2.4;
-    ctx.beginPath();ctx.moveTo(-13,7);ctx.lineTo(-15,15);ctx.moveTo(13,7);ctx.lineTo(15,15);ctx.stroke();
-    ctx.fillStyle="#d9b773";ctx.fillRect(-16,14,4,1);ctx.fillRect(12,14,4,1);
+    ctx.fillStyle="rgba(28,24,31,.22)";
+    ctx.beginPath();ctx.ellipse(0,15,25,4,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#4d342f";ctx.strokeStyle="#2e2932";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.roundRect(-23,-11,46,8,2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#8f5262";ctx.fillRect(-19,-9,38,4);
+    ctx.fillStyle="#d9b773";ctx.fillRect(-21,-10,42,1);
+    ctx.strokeStyle="#754d3c";ctx.lineWidth=2.6;
+    ctx.beginPath();
+    ctx.moveTo(-18,-3);ctx.lineTo(-20,13);
+    ctx.moveTo(18,-3);ctx.lineTo(20,13);
+    ctx.moveTo(-18,7);ctx.lineTo(18,7);
+    ctx.stroke();
+    ctx.fillStyle="#d9b773";ctx.fillRect(-21,12,4,1);ctx.fillRect(17,12,4,1);
     ctx.restore();
   }
 
