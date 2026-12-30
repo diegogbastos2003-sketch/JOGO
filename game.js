@@ -1335,9 +1335,10 @@
     if(!active)return;
     ctx.save();ctx.strokeStyle="#a864a6";ctx.fillStyle="#f1d8e9";ctx.lineWidth=1.4;
     [-10,10].forEach(function(x){
-      ctx.beginPath();ctx.roundRect(x-5,24,10,5,2);ctx.fill();ctx.stroke();
+      // A base do patim encosta na sola; os rodízios ficam logo abaixo.
+      ctx.beginPath();ctx.roundRect(x-5,1,10,4,2);ctx.fill();ctx.stroke();
       ctx.fillStyle="#2e3440";
-      for(let i=0;i<2;i++){ctx.beginPath();ctx.arc(x-3+i*6,31,2,0,Math.PI*2);ctx.fill();}
+      for(let i=0;i<2;i++){ctx.beginPath();ctx.arc(x-3+i*6,7,2,0,Math.PI*2);ctx.fill();}
       ctx.fillStyle="#f1d8e9";
     });
     ctx.restore();
@@ -1350,7 +1351,7 @@
     const boost=game.elapsed<(game.skateBoostUntil||0);
     const roll=p.walking?Math.sin(p.walkTime*1.3):Math.sin(game.elapsed*4)*.03;
     const lift=boost?Math.sin(game.elapsed*22)*.7:0;
-    ctx.save();ctx.translate(0,8+lift);ctx.rotate(roll*.045);
+    ctx.save();ctx.translate(0,3+lift);ctx.rotate(roll*.045);
     ctx.fillStyle="rgba(32,25,29,.22)";ctx.beginPath();ctx.ellipse(0,10,25,5,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#3b2735";ctx.strokeStyle="#241f2a";ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(-22,0);ctx.quadraticCurveTo(-23,-4,-17,-4);ctx.lineTo(17,-4);ctx.quadraticCurveTo(23,-4,22,0);ctx.quadraticCurveTo(21,4,16,4);ctx.lineTo(-16,4);ctx.quadraticCurveTo(-22,4,-22,0);ctx.closePath();ctx.fill();ctx.stroke();
