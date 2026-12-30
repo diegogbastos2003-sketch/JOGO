@@ -4256,7 +4256,8 @@ function updateSkills(dt) {
       if(game.elapsed>=game.nextRivotrilAt){
         game.rivotrilSlowUntil=game.elapsed+5;
         game.nextRivotrilAt=game.elapsed+30;
-        toast("RIVOTRIL! Todos os monstros estão 50% mais lentos por 5 segundos.");
+        playerSay("RIVOTRIL!");
+        toast("Todos os monstros estão 50% mais lentos por 5 segundos.");
         burst(p.x,p.y,"#cbb5e8",18);
       }
     }
