@@ -1818,8 +1818,8 @@ function cropPermanentUpgradeIconSheet(image) {
   const BEACH = { rx: BEACH_BASE.rx * BEACH_SCALE, ry: BEACH_BASE.ry * BEACH_SCALE };
 
   // Areia seca clara no interior; areia mais escura na faixa junto à água.
-  // As texturas originais são reduzidas em alta qualidade para manter as marcas discretas.
-  const BEACH_SAND_TILE_SIZE = 128;
+  // Escala 15% maior que a versão anterior, sem alterar personagem ou hitbox.
+  const BEACH_SAND_TILE_SIZE = 147;
   const BEACH_SAND_TILE_FILES = [
     "./assets/Gemini_Generated_Image_97cb1d800f505708%20(1).jpeg?v=20261229-sand-center-light-v2",
     "./assets/Gemini_Generated_Image_97cb1d800f505708%20(3).jpeg?v=20261229-sand-detail-v2",
@@ -5974,7 +5974,7 @@ function updateSkills(dt) {
     ctx.restore();
 
     // Pequenas marcas de água e grãos, em escala menor e com menor densidade.
-    const cell=36,unit=1;
+    const cell=41,unit=1;
     const startX=Math.floor(camX/cell)*cell-cell;
     const startY=Math.floor(camY/cell)*cell-cell;
     for(let wx=startX;wx<camX+game.width+cell;wx+=cell){
@@ -5983,7 +5983,7 @@ function updateSkills(dt) {
         if(n<.24)continue;
         const x=wx-camX+beachPixelHash(wx,wy,52)*(cell-10);
         const y=wy-camY+beachPixelHash(wx,wy,53)*(cell-10);
-        const width=2+Math.floor(beachPixelHash(wx,wy,54)*4);
+        const width=(2+Math.floor(beachPixelHash(wx,wy,54)*4))*1.15;
         const px=Math.round(x/unit)*unit,py=Math.round(y/unit)*unit;
         if(n>.54){
           ctx.globalAlpha=.075+n*.075;
