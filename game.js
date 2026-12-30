@@ -762,6 +762,7 @@
       idle:Object.freeze({row:0,frames:6,fps:6,loop:true}),
       walk:Object.freeze({row:1,frames:7,fps:10,loop:true}),
       cast:Object.freeze({row:2,frames:4,fps:12,loop:false}),
+      action:Object.freeze({row:2,frames:2,fps:6,loop:false}),
       damage:Object.freeze({row:3,frames:3,fps:13,loop:false}),
       victory:Object.freeze({row:4,frames:4,fps:8,loop:false})
     })
@@ -1049,15 +1050,111 @@
     if(!animation)return false;
     let frame=Math.floor(Math.max(0,elapsedInState)*animation.fps);
     frame=animation.loop?frame%animation.frames:Math.min(animation.frames-1,frame);
+    const animationRow=state==="action"?2:animation.row;
     ctx.drawImage(
       letilcaSpriteSheetImage,
       frame*LETILCA_SPRITE_GRID.frameWidth,
-      animation.row*LETILCA_SPRITE_GRID.frameHeight,
+      animationRow*LETILCA_SPRITE_GRID.frameHeight,
       LETILCA_SPRITE_GRID.frameWidth,
       LETILCA_SPRITE_GRID.frameHeight,
       destination.x,destination.y,destination.width,destination.height
     );
     return true;
+  }
+
+  function drawLetilcaActionProp(ctx,motion,aimX,aimY,progress){
+    if(!motion)return;
+    const type=motion.type;
+    const selected=save.selectedAttack||"taylor";
+    const handX=18,handY=-22;
+    const localAngle=Math.atan2(aimY||0,Math.max(.18,Math.abs(aimX||1)));
+    const p=Math.max(0,Math.min(1,progress||0));
+    const pulse=Math.sin(Math.PI*p);
+    function drawMicrophone(){
+      ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle-.12);
+      ctx.strokeStyle="#453c49";ctx.lineWidth=4.2;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(-8,4);ctx.lineTo(4,-1);ctx.stroke();
+      ctx.fillStyle="#a85c7e";ctx.strokeStyle="#52394b";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.roundRect(1,-7,10,13,4);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#eac3ce";ctx.beginPath();ctx.roundRect(3,-10,7,7,3);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#fff0dc";ctx.fillRect(5,-8,2,2);
+      ctx.fillStyle="#c89a61";ctx.fillRect(3,4,7,2);
+      ctx.restore();
+    }
+    function drawRacket(pingPong){
+      ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle+(pingPong?-.28:-.12)+Math.sin(p*Math.PI)*.25);
+      ctx.strokeStyle="#453b3d";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-10,7);ctx.lineTo(2,0);ctx.stroke();
+      ctx.strokeStyle="#bd9867";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-9,7);ctx.lineTo(1,1);ctx.stroke();
+      ctx.fillStyle=pingPong?"#c45b58":"#b6d0c7";ctx.strokeStyle="#473e49";ctx.lineWidth=1.7;
+      ctx.beginPath();ctx.ellipse(9,-3,pingPong?7.5:9,pingPong?5.5:7.2,-.22,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.strokeStyle=pingPong?"#f5c1a2":"#e8efe1";ctx.lineWidth=1.3;
+      ctx.beginPath();ctx.ellipse(9,-3,pingPong?4.3:6.2,pingPong?3.1:4.8,-.22,0,Math.PI*2);ctx.stroke();
+      if(!pingPong){ctx.fillStyle="#f0e5d1";ctx.beginPath();ctx.arc(9,-3,2.4,0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+    }
+    if(type==="waterSlashSwing"||type==="waterSpin"){
+      const windup=p<.26?1-p/.26:0;
+      const follow=p<.26?0:Math.max(0,Math.min(1,(p-.26)/.74));
+      const swingAngle=localAngle-.88+windup*.55+follow*1.32;
+      ctx.save();ctx.translate(handX,handY+windup*2);ctx.rotate(swingAngle);
+      ctx.fillStyle="#5d473b";ctx.strokeStyle="#302f39";ctx.lineWidth=1.3;
+      ctx.beginPath();ctx.roundRect(-10,-2,12,4,1.5);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#d9b66f";ctx.strokeStyle="#6d503a";ctx.lineWidth=1;
+      ctx.beginPath();ctx.roundRect(-1,-7,4,14,1.5);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#315f78";ctx.strokeStyle="#263e54";ctx.lineWidth=1.3;
+      ctx.beginPath();ctx.moveTo(2,-3.8);ctx.lineTo(26,-3.1);ctx.lineTo(35,0);ctx.lineTo(26,3.1);ctx.lineTo(2,3.8);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#83d8e8";ctx.beginPath();ctx.moveTo(3,-2.4);ctx.lineTo(25,-2);ctx.lineTo(32,0);ctx.lineTo(25,1.2);ctx.lineTo(3,2);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#f0ffff";ctx.fillRect(7,-1,21,1.3);ctx.fillRect(28,-1,4,1);
+      ctx.fillStyle="#d7bd82";ctx.fillRect(0,-5,2,10);
+      ctx.globalAlpha=.45+.5*pulse;ctx.fillStyle="#a8edf2";
+      ctx.fillRect(19,-8,3,2);ctx.fillRect(27,6,2,2);ctx.fillRect(34,-4,2,2);
+      ctx.restore();
+      return;
+    }
+    if(type==="singShot"&&selected==="taylor"){drawMicrophone();return;}
+    if(type==="singShot"&&selected==="pingpong"){drawRacket(true);return;}
+    if(type==="singShot"&&selected==="hairShotgun"){
+      ctx.save();ctx.translate(10,-48);ctx.rotate(localAngle*.22);
+      ctx.strokeStyle="#30252a";ctx.lineCap="round";ctx.lineWidth=4;
+      for(let i=0;i<3;i++){
+        const yy=(i-1)*4;
+        ctx.beginPath();ctx.moveTo(0,yy);ctx.quadraticCurveTo(10,yy-7,20+pulse*5,yy-3+i*2);ctx.stroke();
+      }
+      ctx.strokeStyle="#8d5d4a";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(2,-2);ctx.quadraticCurveTo(11,-8,22,-4);ctx.stroke();
+      ctx.restore();return;
+    }
+    if(type==="arcaneShot"){
+      ctx.save();ctx.translate(handX+Math.cos(localAngle)*5,handY+Math.sin(localAngle)*5);ctx.rotate(p*1.4);
+      ctx.fillStyle="rgba(181,157,238,.24)";ctx.strokeStyle="#8f7ac5";ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.arc(0,0,7+pulse*2,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#f7f1ff";ctx.beginPath();ctx.arc(0,0,3.1,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="#d8c9fb";ctx.beginPath();ctx.moveTo(-11,0);ctx.lineTo(-5,0);ctx.moveTo(5,0);ctx.lineTo(11,0);ctx.moveTo(0,-11);ctx.lineTo(0,-5);ctx.moveTo(0,5);ctx.lineTo(0,11);ctx.stroke();
+      ctx.restore();return;
+    }
+    if(type==="sushiToss"){
+      ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle-.28+p*.85);
+      ctx.fillStyle="#3e4941";ctx.strokeStyle="#314139";ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(-7,-6,17,12,3);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#f0e9d8";ctx.beginPath();ctx.roundRect(-4,-5,11,10,3);ctx.fill();
+      ctx.fillStyle="#c77b73";ctx.beginPath();ctx.arc(2,0,3.2,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#f5cfa2";ctx.fillRect(-5,-3,2,6);
+      ctx.restore();return;
+    }
+    if(type==="tennisServe"){drawRacket(false);return;}
+    if(type==="boomerangThrow"){
+      ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle-.25+p*.9);
+      ctx.strokeStyle="#4e3d3b";ctx.lineWidth=6;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-7,6);ctx.lineTo(1,0);ctx.lineTo(11,-8);ctx.stroke();
+      ctx.strokeStyle="#d9b36d";ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-7,6);ctx.lineTo(1,0);ctx.lineTo(11,-8);ctx.stroke();
+      ctx.restore();return;
+    }
+    if(type==="jutsu"||type==="jutsuRelease"){
+      ctx.save();ctx.translate(0,-22);ctx.rotate((p-.5)*.45);
+      ctx.strokeStyle="rgba(193,173,237,.9)";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(-13,-3);ctx.lineTo(-4,4);ctx.lineTo(0,-4);ctx.lineTo(4,4);ctx.lineTo(13,-3);ctx.stroke();
+      ctx.fillStyle="#e4d8ff";ctx.fillRect(-2,-2,4,4);
+      ctx.strokeStyle="rgba(211,190,244,.6)";ctx.beginPath();ctx.arc(0,0,13+pulse*3,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+    }
   }
 
   function drawLetilcaHeroArtwork(ctx,ghost,actionType,actionPulse,actionProgress,aimX){
@@ -1078,7 +1175,9 @@
       state="victory";
       stateElapsed=now-(p.levelUpStarted||now);
     }else if(!ghost&&motion){
-      state=p.walking?"walk":"idle";stateElapsed=p.walking?p.walkTime/12.5:now;
+      // Ação ativa tem prioridade sobre o ciclo de caminhada, para que o golpe
+      // e o arremesso não sejam substituídos por um quadro neutro.
+      state="action";stateElapsed=now-motion.started;
     }else if(p.walking){
       state="walk";stateElapsed=p.walkTime/12.5;
     }
@@ -1122,6 +1221,9 @@
       const ratio=letilcaHeroArtwork.naturalWidth/letilcaHeroArtwork.naturalHeight;
       const height=82.8,width=height*ratio;
       ctx.drawImage(letilcaHeroArtwork,-width/2,-height,width,height);
+    }
+    if(!ghost&&motion&&!isDamage&&!isVictory){
+      drawLetilcaActionProp(ctx,motion,aimX,motion.aimY||0,(now-motion.started)/Math.max(.12,motion.duration));
     }
     if(isVictory){
       ctx.save();
