@@ -3752,7 +3752,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     const gridStyle=save.testMode?' style="max-height:62vh;overflow-y:auto;overscroll-behavior:contain;padding-right:8px;"':'';
     showModal('<div class="modal level-modal"><div class="level-modal-heading"><div><div class="eyebrow">NÍVEL '+
       game.level+' · EVOLUÇÃO</div><h2>Escolha uma habilidade.</h2>'+testModeNote+
-      '</div><div class="level-medallion"><span>✦</span><small>UP</small></div></div>'+
+      '</div></div>'+
       '<div class="level-choice-grid"'+gridStyle+'>'+cards+'</div></div>');
     const choiceBackdrop=modalRoot.querySelector(".modal-backdrop");
     if(choiceBackdrop)choiceBackdrop.classList.add("level-choice-backdrop");
