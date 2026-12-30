@@ -1057,6 +1057,35 @@
     ctx.rotate(tilt);
     ctx.scale(flip?-1:1,1);
 
+    // Extensão de tecido independente dos quadros: a ponta da capa não some
+    // nas poses intermediárias da caminhada. É desenhada atrás da personagem.
+    const capeFlutter=(isMoving?Math.sin(p.walkTime*1.05)*4.2:Math.sin(now*1.55)*1.1);
+    ctx.save();
+    ctx.globalAlpha=.94;
+    const capeFill=ctx.createLinearGradient(-38,-25,-15,-20);
+    capeFill.addColorStop(0,"#64172d");
+    capeFill.addColorStop(.48,"#8e203b");
+    capeFill.addColorStop(1,"#b33b50");
+    ctx.fillStyle=capeFill;
+    ctx.strokeStyle="#4c1728";
+    ctx.lineWidth=1.4;
+    ctx.beginPath();
+    ctx.moveTo(-12,-37);
+    ctx.quadraticCurveTo(-22,-32,-25,-18+capeFlutter*.16);
+    ctx.quadraticCurveTo(-29,-7+capeFlutter*.48,-39,5+capeFlutter);
+    ctx.quadraticCurveTo(-29,10+capeFlutter*.82,-20,3+capeFlutter*.28);
+    ctx.quadraticCurveTo(-13,-10,-12,-37);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle="#d5a35f";
+    ctx.lineWidth=1.15;
+    ctx.beginPath();
+    ctx.moveTo(-15,-31);
+    ctx.quadraticCurveTo(-25,-12,-37,5+capeFlutter);
+    ctx.stroke();
+    ctx.restore();
+
     // A folha tem células de 80×107; a âncora da sola fica sempre em y=0.
     const destination={x:-38.7,y:-92.367,width:77.4,height:100.8};
     const drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination);
@@ -5731,14 +5760,14 @@ function updateSkills(dt) {
         const bright=n>.58;
         let center,mid;
         if(depth<1.58){
-          center=bright?"rgba(145,198,184,.19)":"rgba(24,112,117,.18)";
-          mid=bright?"rgba(105,175,161,.10)":"rgba(33,128,137,.09)";
+          center=bright?"rgba(78,145,143,.12)":"rgba(13,83,103,.15)";
+          mid=bright?"rgba(55,125,132,.07)":"rgba(20,92,112,.08)";
         }else if(depth<2.45){
-          center=bright?"rgba(108,171,172,.15)":"rgba(8,65,104,.18)";
-          mid=bright?"rgba(73,143,158,.09)":"rgba(20,91,128,.10)";
+          center=bright?"rgba(55,119,145,.11)":"rgba(6,47,82,.16)";
+          mid=bright?"rgba(37,93,124,.07)":"rgba(12,65,99,.08)";
         }else{
-          center=bright?"rgba(75,129,158,.12)":"rgba(4,30,60,.21)";
-          mid=bright?"rgba(48,99,139,.08)":"rgba(5,38,69,.12)";
+          center=bright?"rgba(37,87,120,.10)":"rgba(3,25,52,.18)";
+          mid=bright?"rgba(22,64,99,.06)":"rgba(4,34,68,.10)";
         }
         ctx.save();
         ctx.translate(x,y);
@@ -5774,10 +5803,10 @@ function updateSkills(dt) {
         const segments=3+Math.floor(beachPixelHash(wx,wy,salt+21)*3);
         const shimmer=.91+.09*Math.sin(phase+n*6.28);
         const near=depth<1.58;
-        const color=near?(n>.66?"#9bc9bd":"#519f9d"):
-          depth<2.5?(n>.66?"#71aeb3":"#3c829a"):
-          (n>.66?"#578ba4":"#2b6388");
-        const shadow=depth<1.7?"#205a63":depth<2.6?"#123f60":"#062744";
+        const color=near?(n>.66?"#6eaaa7":"#397f89"):
+          depth<2.5?(n>.66?"#4c8e9f":"#2c6a85"):
+          (n>.66?"#376f91":"#205476");
+        const shadow=depth<1.7?"#174d5b":depth<2.6?"#103950":"#05233f";
         for(let k=0;k<segments;k++){
           const t=(k/(segments-1)-.5)*length;
           const bend=Math.round(Math.sin(k*.75+n*5.1)*2)*2;
@@ -5792,7 +5821,7 @@ function updateSkills(dt) {
           ctx.fillRect(px,py,dash,2);
           if(k%2===0){
             ctx.globalAlpha=(.07+n*.08)*shimmer;
-            ctx.fillStyle=near?"#c5dfd2":"#8fbfc3";
+            ctx.fillStyle=near?"#8bbdb4":"#5f9baa";
             ctx.fillRect(px+3,py-2,Math.max(4,dash*.48),2);
           }
         }
@@ -5830,8 +5859,8 @@ function updateSkills(dt) {
         const pulse=.92+.08*Math.sin(phase+n*6.28);
         const near=depth<1.62;
         const mid=depth<2.5;
-        const crestColor=near?"#78b7aa":mid?"#559aa7":"#3f7899";
-        const shadeColor=near?"#2b6869":mid?"#20576f":"#123d5d";
+        const crestColor=near?"#579b99":mid?"#397f97":"#2c6487";
+        const shadeColor=near?"#1b5963":mid?"#16465f":"#0c304e";
         const opacity=(near?.17:mid?.14:.11)*pulse*(.78+n*.28);
         const bendAmount=2+beachPixelHash(wx,wy,salt+5)*2;
         ctx.save();
@@ -5861,7 +5890,7 @@ function updateSkills(dt) {
         }
         if(near&&n>.78){
           ctx.globalAlpha=opacity*.62;
-          ctx.fillStyle="#b9d6ca";
+          ctx.fillStyle="#7fb6b3";
           const px=Math.round((worldX-camX)/2)*2;
           const py=Math.round((worldY-camY)/2)*2;
           ctx.fillRect(px-4,py-4,8,2);
@@ -6173,21 +6202,20 @@ function updateSkills(dt) {
     const centerY=-camY;
     const verticalScale=BEACH.rx/BEACH.ry;
     const shallowRadius=BEACH.rx*1.055;
-    const deepRadius=BEACH.rx*4.8;
+    // A profundidade agora se distribui no mar visível, não só muito além da costa.
+    const deepRadius=BEACH.rx*2.35;
     ctx.save();
     ctx.translate(centerX,centerY);
     ctx.scale(1,verticalScale);
     const ocean=ctx.createRadialGradient(0,0,shallowRadius,0,0,deepRadius);
-    ocean.addColorStop(0.00,"#78bfb1");
-    ocean.addColorStop(0.08,"#5daf9f");
-    ocean.addColorStop(0.18,"#459f99");
-    ocean.addColorStop(0.31,"#348a99");
-    ocean.addColorStop(0.45,"#2b7891");
-    ocean.addColorStop(0.60,"#236781");
-    ocean.addColorStop(0.74,"#1b5774");
-    ocean.addColorStop(0.87,"#154767");
-    ocean.addColorStop(0.96,"#103956");
-    ocean.addColorStop(1.00,"#092a41");
+    ocean.addColorStop(0.00,"#287e83");
+    ocean.addColorStop(0.06,"#226f7c");
+    ocean.addColorStop(0.14,"#1b6177");
+    ocean.addColorStop(0.25,"#15536e");
+    ocean.addColorStop(0.42,"#104563");
+    ocean.addColorStop(0.60,"#0c3957");
+    ocean.addColorStop(0.80,"#082b47");
+    ocean.addColorStop(1.00,"#061f36");
     ctx.fillStyle=ocean;
     ctx.fillRect(-centerX,-centerY/verticalScale,w,h/verticalScale);
     ctx.restore();
