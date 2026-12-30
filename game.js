@@ -1067,7 +1067,7 @@
     return true;
   }
 
-  function drawLetilcaActionProp(ctx,motion,aimX,aimY,progress){
+  function drawLetilcaActionPropRaw(ctx,motion,aimX,aimY,progress){
     if(!motion)return;
     const type=motion.type;
     const selected=save.selectedAttack||"taylor";
@@ -1339,7 +1339,6 @@
   // Renderiza os objetos das mãos em resolução reduzida e amplia por nearest-neighbour.
   // Assim, microfone, espada, raquete e objetos mágicos usam blocos compatíveis
   // com os pixels do spritesheet, sem alterar escala ou posição final.
-  const drawLetilcaActionPropRaw=drawLetilcaActionProp;
   const LETILCA_ACTION_PROP_CANVAS=document.createElement("canvas");
   LETILCA_ACTION_PROP_CANVAS.width=128;
   LETILCA_ACTION_PROP_CANVAS.height=128;
