@@ -1140,6 +1140,50 @@
       ctx.fillStyle="#f5cfa2";ctx.fillRect(-5,-3,2,6);
       ctx.restore();return;
     }
+    if(type==="pequiToss"){
+      ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle-.18+p*.5);
+      ctx.fillStyle="#4d5730";ctx.strokeStyle="#32432c";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.ellipse(3,0,9,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#b8bd63";ctx.beginPath();ctx.ellipse(3,-1,6,3.7,-.18,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#e6d58b";ctx.fillRect(-3,-2,2,2);ctx.fillRect(7,1,2,2);
+      ctx.restore();return;
+    }
+    if(type==="fairyPoint"){
+      ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle-.12);
+      ctx.strokeStyle="#5d493c";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-7,5);ctx.lineTo(11,-5);ctx.stroke();
+      ctx.strokeStyle="#d6b87a";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-7,4);ctx.lineTo(11,-5);ctx.stroke();
+      ctx.fillStyle="#e5e9a7";ctx.strokeStyle="#748254";ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(12,-12);ctx.lineTo(15,-7);ctx.lineTo(21,-6);ctx.lineTo(16,-2);ctx.lineTo(17,4);ctx.lineTo(12,1);ctx.lineTo(7,4);ctx.lineTo(8,-2);ctx.lineTo(4,-6);ctx.lineTo(10,-7);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.restore();return;
+    }
+    if(type==="sunflowerCast"){
+      ctx.save();ctx.translate(handX,handY);ctx.rotate(p*1.5);
+      ctx.strokeStyle="#b68a4d";ctx.fillStyle="#f5d77f";ctx.lineWidth=1.2;
+      for(let i=0;i<8;i++){ctx.save();ctx.rotate(i*Math.PI/4);ctx.beginPath();ctx.ellipse(0,-9,2.5,5,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
+      ctx.fillStyle="#8f663c";ctx.beginPath();ctx.arc(0,0,4.4,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#fff1bd";ctx.fillRect(-1,-1,2,2);
+      ctx.restore();return;
+    }
+    if(type==="dryerCast"){
+      ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle);
+      ctx.fillStyle="#9bc8d2";ctx.strokeStyle="#527e8b";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.roundRect(-7,-5,12,10,3);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#e9f6f4";ctx.beginPath();ctx.roundRect(3,-4,9,8,3);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#6e909b";ctx.fillRect(-3,5,5,9);
+      ctx.fillStyle="#f7e8cc";ctx.fillRect(5,-2,3,4);
+      ctx.restore();return;
+    }
+    if(type==="rhinitisCast"){
+      ctx.save();ctx.translate(0,-39);
+      ctx.globalAlpha=.35+.5*pulse;ctx.fillStyle="#e4f0d7";
+      ctx.beginPath();ctx.arc(0,-4,5+pulse*2,0,Math.PI*2);ctx.arc(7,-7,3+pulse,0,Math.PI*2);ctx.arc(-6,-8,3+pulse,0,Math.PI*2);ctx.fill();
+      ctx.restore();return;
+    }
+    if(type==="skatePush"){
+      ctx.save();ctx.fillStyle="#f1d18b";ctx.globalAlpha=.6+.35*pulse;
+      ctx.fillRect(-28,9,4,2);ctx.fillRect(-34,4,3,2);ctx.fillRect(27,6,3,2);
+      ctx.restore();return;
+    }
     if(type==="tennisServe"){drawRacket(false);return;}
     if(type==="boomerangThrow"){
       ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle-.25+p*.9);
@@ -1155,6 +1199,33 @@
       ctx.strokeStyle="rgba(211,190,244,.6)";ctx.beginPath();ctx.arc(0,0,13+pulse*3,0,Math.PI*2);ctx.stroke();
       ctx.restore();
     }
+  }
+
+  function drawLetilcaSkateboard(ctx){
+    if(!game||!(game.skills.skateboard||0))return;
+    const p=game.player;
+    const boost=game.elapsed<(game.skateBoostUntil||0);
+    const roll=p.walking?Math.sin(p.walkTime*1.3):Math.sin(game.elapsed*4)*.03;
+    const lift=boost?Math.sin(game.elapsed*22)*.7:0;
+    ctx.save();ctx.translate(0,8+lift);ctx.rotate(roll*.045);
+    ctx.fillStyle="rgba(32,25,29,.22)";ctx.beginPath();ctx.ellipse(0,10,25,5,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#3b2735";ctx.strokeStyle="#241f2a";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(-22,0);ctx.quadraticCurveTo(-23,-4,-17,-4);ctx.lineTo(17,-4);ctx.quadraticCurveTo(23,-4,22,0);ctx.quadraticCurveTo(21,4,16,4);ctx.lineTo(-16,4);ctx.quadraticCurveTo(-22,4,-22,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle="#a94d70";ctx.fillRect(-16,-2,32,2);
+    ctx.fillStyle="#e4bd79";ctx.fillRect(-15,-3,30,1);ctx.fillRect(-15,3,30,1);
+    ctx.fillStyle="#f2c9d8";ctx.beginPath();ctx.arc(0,0,2.3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#d58caa";ctx.fillRect(-1,-2,2,4);
+    [-13,13].forEach(function(x){
+      ctx.fillStyle="#4e515b";ctx.fillRect(x-3,3,6,3);
+      ctx.fillStyle="#252c35";ctx.beginPath();ctx.arc(x,8,3.4,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#d7d3c8";ctx.beginPath();ctx.arc(x,8,1.4,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#bd8e62";ctx.fillRect(x-1,6,2,1);
+    });
+    if(boost){
+      ctx.globalAlpha=.72;ctx.fillStyle="#eac67e";ctx.fillRect(-31,5,5,2);ctx.fillRect(-38,2,3,2);
+      ctx.fillStyle="#f4d89a";ctx.fillRect(29,1,4,2);
+    }
+    ctx.restore();
   }
 
   function drawLetilcaHeroArtwork(ctx,ghost,actionType,actionPulse,actionProgress,aimX){
@@ -1206,6 +1277,7 @@
     // A ponta da capa e os calcanhares ficam afastados do limite efetivo de desenho.
     const destination=PLAYER_SPRITE_DESTINATION;
     let drewSprite=false;
+    if(!ghost)drawLetilcaSkateboard(ctx);
     if(state==="walk"&&letilcaWalkSpriteSheetImage){
       const walkFrame=Math.floor(Math.max(0,stateElapsed)*10)%7;
       // A célula original é 80×107; o deslocamento interno preserva a margem
@@ -7737,7 +7809,7 @@ function updateSkills(dt) {
     const pequi=skills.pequi||0;game.pequiShots=game.pequiShots||[];
     if(pequi){
       if(!game.nextPequi)game.nextPequi=game.elapsed+1.4;
-      if(game.elapsed>=game.nextPequi){const t=extNearest(p.x,p.y);if(t){const flight=.48,pequiAngle=Math.atan2(t.y-p.y,t.x-p.x),pequiOrigin=getPlayerVisualPoint(pequiAngle,8,PLAYER_HAND_ORIGIN_OFFSET_Y);game.pequiShots.push({x:pequiOrigin.x,y:pequiOrigin.y,startX:pequiOrigin.x,startY:pequiOrigin.y,targetX:t.x,targetY:t.y,life:flight,max:flight,radius:30+pequi*8});game.nextPequi=game.elapsed+Math.max(2,4.5-pequi*.5);playSkillCue("pequi");}}
+      if(game.elapsed>=game.nextPequi){const t=extNearest(p.x,p.y);if(t){const flight=.48,pequiAngle=Math.atan2(t.y-p.y,t.x-p.x),pequiOrigin=getPlayerVisualPoint(pequiAngle,8,PLAYER_HAND_ORIGIN_OFFSET_Y);game.pequiShots.push({x:pequiOrigin.x,y:pequiOrigin.y,startX:pequiOrigin.x,startY:pequiOrigin.y,targetX:t.x,targetY:t.y,life:flight,max:flight,radius:30+pequi*8});triggerPlayerAction("pequiToss",.36,pequiAngle);game.nextPequi=game.elapsed+Math.max(2,4.5-pequi*.5);playSkillCue("pequi");}}
       game.pequiShots.forEach(j=>{j.life-=dt;const pr=1-j.life/j.max;j.x=j.startX+(j.targetX-j.startX)*pr;j.y=j.startY+(j.targetY-j.startY)*pr;if(j.life<=0&&!j.broken){j.broken=true;const life=4.2+pequi*.55,radius=(80+pequi*14)*game.stats.area;game.effects.push({type:"pequiPuddle",x:j.targetX,y:j.targetY,radius,life,max:life,nextTick:game.elapsed});burst(j.targetX,j.targetY,"#b7bd55",15);}});
       game.pequiShots=game.pequiShots.filter(j=>!j.broken);
       game.effects.forEach(pool=>{if(pool.type!=="pequiPuddle"||game.elapsed<(pool.nextTick||0))return;game.enemies.forEach(e=>{if(!e.dead&&Math.hypot(e.x-pool.x,e.y-pool.y)<pool.radius+e.r){damageEnemy(e,(7+pequi*3.4)*game.stats.damage*skillDamageScale("pequi",pequi),4,false,"pequi");e.pequiUntil=game.elapsed+1.2;}});pool.nextTick=game.elapsed+.48;});
