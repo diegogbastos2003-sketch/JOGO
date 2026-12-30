@@ -755,6 +755,7 @@
   const SHARED_GEMINI_ART_URL = "./Gemini_Generated_Image%20(1).jpeg?v=20261229-letilca-hero-reference-v1";
   const LETILCA_HERO_ARTWORK_URL = "./assets/letilca-hero-character.webp?v=20261229-hero-alpha-cutout-v1";
   const LETILCA_SPRITE_SHEET_URL = "./assets/letilca-spritesheet.png?v=20261230-walk-frames-margin-12-v1";
+  const LETILCA_WALK_SPRITE_SHEET_URL = "./assets/letilca-walk-7frames.webp?v=20261230-walk-7frames-art-v1";
   const LETILCA_SPRITE_GRID = Object.freeze({
     sourceFrameWidth:80,sourceFrameHeight:107,framePadding:12,frameWidth:104,frameHeight:131,columns:7,rows:5,
     animations:Object.freeze({
@@ -807,6 +808,8 @@
   let letilcaHeroArtworkLoading = false;
   let letilcaSpriteSheetImage = null;
   let letilcaSpriteSheetLoading = null;
+  let letilcaWalkSpriteSheetImage = null;
+  let letilcaWalkSpriteSheetLoading = null;
   let wardrobeCharacterPreviewRaf = 0;
 
   function createLetilcaAlphaArtwork(sourceImage){
@@ -935,6 +938,33 @@
     processed.src=LETILCA_HERO_ARTWORK_URL;
   }
 
+  // Sequência de caminhada redesenhada em sete quadros completos e alinhados.
+  // Mantém a capa e os calcanhares presentes em todas as poses, sem remendos sobrepostos.
+  function preloadLetilcaWalkSpriteSheet(){
+    if(letilcaWalkSpriteSheetImage)return Promise.resolve(letilcaWalkSpriteSheetImage);
+    if(!letilcaWalkSpriteSheetLoading){
+      letilcaWalkSpriteSheetLoading=new Promise(function(resolve){
+        const sheet=new Image();
+        sheet.decoding="async";
+        sheet.onload=function(){
+          if(sheet.naturalWidth!==560||sheet.naturalHeight!==107){
+            console.error("Spritesheet de caminhada inválida. Esperado 560×107 px; recebido "+sheet.naturalWidth+"×"+sheet.naturalHeight+" px.");
+            resolve(null);return;
+          }
+          letilcaWalkSpriteSheetImage=sheet;
+          if(game&&game.ctx)drawGame();
+          resolve(sheet);
+        };
+        sheet.onerror=function(){
+          console.error("Não foi possível carregar a nova sequência de caminhada de Letilça.");
+          resolve(null);
+        };
+        sheet.src=LETILCA_WALK_SPRITE_SHEET_URL;
+      });
+    }
+    return letilcaWalkSpriteSheetLoading;
+  }
+
   // Cada quadro recebe uma margem transparente de 12 px nas bordas.
   // Isso evita que capas e mãos encostadas no limite da célula pareçam serradas.
   function padLetilcaSpriteSheet(sourceSheet){
@@ -1000,6 +1030,7 @@
   }
 
   function preloadLetilcaSpriteSheet(){
+    preloadLetilcaWalkSpriteSheet();
     if(letilcaSpriteSheetImage)return Promise.resolve(letilcaSpriteSheetImage);
     if(!letilcaSpriteSheetLoading){
       letilcaSpriteSheetLoading=loadLetilcaSpriteSheet().catch(function(error){
@@ -1075,7 +1106,17 @@
     // Desenha a célula completa na proporção original; só a escala global de 90% reduz a arte.
     // A ponta da capa e os calcanhares ficam afastados do limite efetivo de desenho.
     const destination=PLAYER_SPRITE_DESTINATION;
-    const drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination);
+    let drewSprite=false;
+    if(state==="walk"&&letilcaWalkSpriteSheetImage){
+      const walkFrame=Math.floor(Math.max(0,stateElapsed)*10)%7;
+      // A célula original é 80×107; o deslocamento interno preserva a margem
+      // transparente e mantém a sola na âncora comum usada pelo restante da boneca.
+      ctx.drawImage(letilcaWalkSpriteSheetImage,walkFrame*80,0,80,107,
+        destination.x+12,destination.y+10,80,107);
+      drewSprite=true;
+    }else{
+      drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination);
+    }
     if(!drewSprite&&letilcaHeroArtwork){
       // Fallback apenas para falha de rede: mantém a arte aprovada, sem boneco genérico.
       const ratio=letilcaHeroArtwork.naturalWidth/letilcaHeroArtwork.naturalHeight;
