@@ -2883,8 +2883,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     if(option.type==="skill")return skillArtwork(option.id);
     const choiceSprite=CHOICE_ARTWORK_SPRITES[option.id];
     if(choiceSprite){
-      const kind=option.type==="instant"?"USO ÚNICO":"APRIMORAMENTO";
-      return '<div class="skill-art skill-art-stat skill-art-'+option.id+' skill-art-sprite"><img class="skill-card-sprite-image" src="'+choiceSprite+'" alt="'+escapeHtml(option.name)+'" draggable="false" decoding="async"><small>'+kind+'</small><i>✦</i></div>';
+      return '<div class="skill-art skill-art-stat skill-art-'+option.id+' skill-art-sprite"><img class="skill-card-sprite-image" src="'+choiceSprite+'" alt="'+escapeHtml(option.name)+'" draggable="false" decoding="async"><i>✦</i></div>';
     }
     const art={
       damage:'<svg viewBox="0 0 240 150"><path d="M48 54h28v42H48zm116 0h28v42h-28z" fill="#d6a57d" stroke="#704b46" stroke-width="6"/><path d="M76 69h88v12H76z" fill="#f1d49a" stroke="#704b46" stroke-width="5"/><path d="M120 30v22m0 46v22M86 43l15 15m38 38 15 15m0-68-15 15m-38 38-15 15" stroke="#f5ca83" stroke-width="5"/></svg>',
@@ -2899,8 +2898,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       medkit:'<svg viewBox="0 0 240 150"><path d="M51 47h138v76H51z" fill="#e7d9cf" stroke="#815d62" stroke-width="6"/><path d="M89 47V31h62v16" fill="none" stroke="#815d62" stroke-width="6"/><path d="M120 62v47m-23-24h46" stroke="#cf6679" stroke-width="13"/><path d="M64 112h112" stroke="#fff5df" stroke-width="4"/></svg>'
     };
     const visual=art[option.id]||'<svg viewBox="0 0 240 150"><path d="M120 18l24 42 48 15-48 15-24 42-24-42-48-15 48-15z" fill="#f0d08d" stroke="#8c5b55" stroke-width="6"/></svg>';
-    const kind=option.type==="instant"?"USO ÚNICO":"APRIMORAMENTO";
-    return '<div class="skill-art skill-art-stat skill-art-'+option.id+'">'+visual+'<small>'+kind+'</small><i>✦</i></div>';
+    return '<div class="skill-art skill-art-stat skill-art-'+option.id+'">'+visual+'<i>✦</i></div>';
   }
 
   function showOptionsModal(){
@@ -3745,7 +3743,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
         '<span class="level-type">'+(isInstant?"USO ÚNICO":isSkill?"HABILIDADE":"APRIMORAMENTO")+'</span></div>'+
         choiceArtwork(option)+'<div class="level-card-copy"><strong class="'+(option.id==="peony"?"peony-choice-name":"")+'">'+
         option.name+'</strong><p>'+option.desc+'</p></div><div class="level-card-footer"><span>'+
-        (isInstant?"USO IMEDIATO":(isSkill||isGlasses)?"NÍVEL "+level:"APRIMORAMENTO DA PARTIDA")+
+        (isInstant?"USO IMEDIATO":(isSkill||isGlasses)?"NÍVEL "+level:"ATÉ O FIM DA PARTIDA")+
         '</span><b>ESCOLHER</b></div></button>';
     }).join("");
     const testModeNote=save.testMode?'<p>Modo teste: escolha livremente entre todas as cartas disponíveis.</p>':'<p>Selecione uma melhoria para continuar a partida.</p>';
