@@ -1835,8 +1835,8 @@ function cropPermanentUpgradeIconSheet(image) {
 
   // Areia seca clara no interior; areia mais escura na faixa junto à água.
   // Tiles maiores ampliam cada ranhura e detalhe da textura no mapa.
-  // 224 px: 33% acima da escala anterior, sem alterar personagem ou hitbox.
-  const BEACH_SAND_TILE_SIZE = 224;
+  // 298 px: mais 33% sobre a escala anterior, sem alterar personagem ou hitbox.
+  const BEACH_SAND_TILE_SIZE = 298;
   const BEACH_SAND_TILE_FILES = [
     "./assets/Gemini_Generated_Image_97cb1d800f505708%20(1).jpeg?v=20261229-sand-center-light-v2",
     "./assets/Gemini_Generated_Image_97cb1d800f505708%20(3).jpeg?v=20261229-sand-detail-v2",
