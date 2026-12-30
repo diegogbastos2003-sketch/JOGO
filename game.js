@@ -7719,7 +7719,19 @@ function updateSkills(dt) {
 
   function drawProjectile(ctx,shot,camX,camY){
     const x=shot.x-camX,y=shot.y-camY-(shot.type==="tennis"?Math.abs(Math.sin(shot.hopPhase||0))*15:0);ctx.save();ctx.translate(x,y);ctx.scale(shot.areaScale||1,shot.areaScale||1);ctx.rotate(Math.atan2(shot.vy,shot.vx));
-    if(typeof shot.prevX==="number"){const trail=Math.min(48,Math.hypot(shot.prevX-shot.x,shot.prevY-shot.y)*3+15),color=shot.type==="note"?"rgba(211,128,151,.34)":shot.type==="venom"?"rgba(133,174,103,.4)":"rgba(177,166,220,.4)",g=ctx.createLinearGradient(-trail,0,4,0);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.62,color);g.addColorStop(1,"rgba(255,255,255,.84)");ctx.strokeStyle=g;ctx.lineWidth=shot.type==="note"?5:8;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-trail,0);ctx.lineTo(2,0);ctx.stroke();}
+    if(typeof shot.prevX==="number"){
+      const isHair=shot.type==="hairPellet";
+      const distance=Math.hypot(shot.prevX-shot.x,shot.prevY-shot.y);
+      const trail=isHair?Math.min(20,distance*1.25+7):Math.min(48,distance*3+15);
+      const color=shot.type==="note"?"rgba(211,128,151,.34)":shot.type==="venom"?"rgba(133,174,103,.4)":isHair?"rgba(113,73,55,.24)":"rgba(177,166,220,.4)";
+      const g=ctx.createLinearGradient(-trail,0,4,0);
+      g.addColorStop(0,"rgba(255,255,255,0)");
+      g.addColorStop(.62,color);
+      g.addColorStop(1,isHair?"rgba(208,157,122,.34)":"rgba(255,255,255,.84)");
+      ctx.strokeStyle=g;
+      ctx.lineWidth=shot.type==="note"?5:isHair?2:8;
+      ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-trail,0);ctx.lineTo(2,0);ctx.stroke();
+    }
     if(shot.type==="note"){
       // Nota musical em blocos, com contorno vinho e brilho rosado.
       ctx.shadowColor="#d889a4";ctx.shadowBlur=7;
