@@ -754,9 +754,9 @@
   const SKILL_ICON_SPRITES = Object.create(null);
   const SHARED_GEMINI_ART_URL = "./Gemini_Generated_Image%20(1).jpeg?v=20261229-letilca-hero-reference-v1";
   const LETILCA_HERO_ARTWORK_URL = "./assets/letilca-hero-character.webp?v=20261229-hero-alpha-cutout-v1";
-  const LETILCA_SPRITE_SHEET_URL = "./assets/letilca-spritesheet.png?v=20261229-actual-animation-frames-v2";
+  const LETILCA_SPRITE_SHEET_URL = "./assets/letilca-spritesheet.png?v=20261230-walk-frames-margin-12-v1";
   const LETILCA_SPRITE_GRID = Object.freeze({
-    sourceFrameWidth:80,sourceFrameHeight:107,framePadding:4,frameWidth:88,frameHeight:115,columns:7,rows:5,
+    sourceFrameWidth:80,sourceFrameHeight:107,framePadding:12,frameWidth:104,frameHeight:131,columns:7,rows:5,
     animations:Object.freeze({
       idle:Object.freeze({row:0,frames:6,fps:6,loop:true}),
       walk:Object.freeze({row:1,frames:7,fps:10,loop:true}),
@@ -766,13 +766,26 @@
     })
   });
 
-  // Âncoras visuais calculadas a partir da mesma escala e do recorte da sprite.
-  // Olhos, mãos e centro do corpo acompanham qualquer ajuste futuro no tamanho da personagem.
+  // Âncora única para o pé: todos os frames usam a dimensão integral da célula
+  // com margem transparente, sem reduzir a arte uma segunda vez.
   const PLAYER_VISUAL_SCALE = 0.9;
+  const PLAYER_SPRITE_BOTTOM_INSET = 3;
+  const PLAYER_SPRITE_ART_BOTTOM_Y =
+    LETILCA_SPRITE_GRID.framePadding +
+    LETILCA_SPRITE_GRID.sourceFrameHeight -
+    PLAYER_SPRITE_BOTTOM_INSET;
+  const PLAYER_SPRITE_DESTINATION = Object.freeze({
+    x:-LETILCA_SPRITE_GRID.frameWidth/2,
+    y:-PLAYER_SPRITE_ART_BOTTOM_Y,
+    width:LETILCA_SPRITE_GRID.frameWidth,
+    height:LETILCA_SPRITE_GRID.frameHeight
+  });
   function playerSpriteAnchorOffsetY(sourceY){
+    const grid=LETILCA_SPRITE_GRID;
+    const destination=PLAYER_SPRITE_DESTINATION;
     return PLAYER_VISUAL_SCALE*(
-      27-92.367+
-      ((sourceY+LETILCA_SPRITE_GRID.framePadding)/LETILCA_SPRITE_GRID.frameHeight)*100.8
+      27+destination.y+
+      ((sourceY+grid.framePadding)/grid.frameHeight)*destination.height
     );
   }
   const PLAYER_BODY_CENTER_OFFSET_Y = playerSpriteAnchorOffsetY(47);
@@ -922,7 +935,7 @@
     processed.src=LETILCA_HERO_ARTWORK_URL;
   }
 
-  // Cada quadro recebe uma margem transparente com extensão de 4 px nas bordas.
+  // Cada quadro recebe uma margem transparente de 12 px nas bordas.
   // Isso evita que capas e mãos encostadas no limite da célula pareçam serradas.
   function padLetilcaSpriteSheet(sourceSheet){
     const sourceWidth=LETILCA_SPRITE_GRID.sourceFrameWidth;
@@ -963,8 +976,8 @@
     return output;
   }
 
-  // Spritesheet real em grade 7×5; os quadros ganham uma pequena margem externa
-  // sem alterar a escala visual original nem a âncora inferior dos pés.
+  // Spritesheet real em grade 7×5; os quadros ganham margem externa ampla
+  // sem alterar a escala visual pretendida nem a âncora inferior dos pés.
   function loadLetilcaSpriteSheet(url){
     return new Promise(function(resolve,reject){
       const sheet=new Image();
@@ -1059,8 +1072,9 @@
 
     // A capa é desenhada somente pelos quadros originais do spritesheet.
 
-    // A folha tem células de 80×107; a âncora da sola fica sempre em y=0.
-    const destination={x:-38.7,y:-92.367,width:77.4,height:100.8};
+    // Desenha a célula completa na proporção original; só a escala global de 90% reduz a arte.
+    // A ponta da capa e os calcanhares ficam afastados do limite efetivo de desenho.
+    const destination=PLAYER_SPRITE_DESTINATION;
     const drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination);
     if(!drewSprite&&letilcaHeroArtwork){
       // Fallback apenas para falha de rede: mantém a arte aprovada, sem boneco genérico.
