@@ -3002,11 +3002,10 @@ body.adventure-themed-screen .wardrobe-entry-button:hover{filter:brightness(1.13
 .wardrobe-detail-empty strong{color:#fff0db;font:700 13px Georgia,serif}
 .wardrobe-detail-empty small{max-width:290px;color:#e9c7cf;font:10px/1.4 Inter,system-ui,sans-serif}
 .wardrobe-bottom-actions{
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;
+  display:flex;align-items:center;justify-content:flex-start;gap:14px;
   margin:16px 0 0;padding:10px 12px;border:3px solid #ce9478;background:linear-gradient(105deg,#75334f,#b65072,#76334e);
   box-shadow:inset 0 0 0 2px rgba(255,224,177,.13),4px 5px 0 #291832
 }
-.wardrobe-bottom-actions>span{text-align:center;color:#f4d0d3;font:10px Inter,system-ui,sans-serif}
 .wardrobe-back-button,.wardrobe-confirm-button{
   min-height:42px;padding:10px 18px;border:2px solid #f0c58b;background:linear-gradient(135deg,#7e3655,#542741);
   color:#ffebcf;font:900 11px Georgia,serif;letter-spacing:.07em;box-shadow:inset 0 1px 0 rgba(255,241,207,.18),3px 4px 0 #2b1832;cursor:pointer
@@ -3034,10 +3033,8 @@ body.adventure-themed-screen .wardrobe-entry-button:hover{filter:brightness(1.13
   .wardrobe-character-stage{min-height:390px}
   .wardrobe-inventory-grid{max-height:350px}
   .wardrobe-detail-panel{margin-top:0}
-  .wardrobe-bottom-actions{grid-template-columns:1fr 1fr;gap:8px}
-  .wardrobe-bottom-actions>span{grid-column:1/-1;grid-row:1}
-  .wardrobe-back-button{grid-column:1;grid-row:2}
-  .wardrobe-confirm-button{grid-column:2;grid-row:2}
+  .wardrobe-bottom-actions{gap:8px}
+      .wardrobe-confirm-button{grid-column:2;grid-row:2}
 }
 @media(max-width:440px){
   .wardrobe-hero{padding:8px}
