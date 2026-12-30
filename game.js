@@ -1289,6 +1289,22 @@
       ctx.fillStyle="#e2eafb";ctx.fillRect(-22,-21,2,2);ctx.fillRect(21,-4,2,2);ctx.fillRect(15,25,2,2);
       ctx.restore();return;
     }
+    if(type==="batTeleport"){
+      ctx.save();ctx.translate(0,-18);ctx.globalAlpha=.8*(1-p*.35);
+      ctx.strokeStyle="#b8c6e2";ctx.shadowColor="#aebde0";ctx.shadowBlur=8;ctx.lineWidth=2.2;
+      for(let i=0;i<3;i++){ctx.save();ctx.rotate(p*Math.PI*2/3+i*Math.PI/3);ctx.beginPath();ctx.ellipse(0,-18-i*3,8,19,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+      ctx.fillStyle="#e6ecfb";ctx.fillRect(-2,-25,4,4);ctx.fillRect(11,-8,2,2);ctx.fillRect(-13,4,2,2);
+      ctx.restore();return;
+    }
+    if(type==="rivotril"){
+      ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle-.16);
+      ctx.fillStyle="#755e98";ctx.strokeStyle="#40354f";ctx.lineWidth=1.3;
+      ctx.beginPath();ctx.roundRect(-7,-5,15,10,4);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#d8c4e9";ctx.fillRect(-2,-4,8,8);
+      ctx.fillStyle="#fff5e7";ctx.fillRect(-6,-2,3,4);
+      ctx.fillStyle="#e9d8f6";ctx.fillRect(2,-2,3,2);
+      ctx.restore();return;
+    }
     if(type==="special_fiat500"){
       ctx.save();ctx.translate(side*18,-24);ctx.rotate(localAngle-.18);
       ctx.fillStyle="#3d3542";ctx.strokeStyle="#d3b56e";ctx.lineWidth=1;
@@ -1337,6 +1353,26 @@
     ctx.strokeStyle="#9a6d65";ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(-11,6);ctx.lineTo(-13,15);ctx.moveTo(11,6);ctx.lineTo(13,15);ctx.stroke();
     ctx.restore();
+  }
+
+  function drawPaintOrbitBrushes(ctx,camX,camY){
+    if(!game||save.selectedAttack!=="paintOrbit")return;
+    const p=game.player;
+    const radius=124*(game.stats.area||1)*(game.stats.basicAttackArea||1);
+    const orbitSpeed=1.9*(game.stats.attackSpeed||1);
+    for(let i=0;i<2;i++){
+      const angle=game.elapsed*orbitSpeed+i*Math.PI;
+      const px=p.x+Math.cos(angle)*radius-camX;
+      const py=p.y+Math.sin(angle)*radius-camY;
+      ctx.save();ctx.translate(px,py);ctx.rotate(angle+Math.PI/2);
+      ctx.fillStyle="rgba(34,27,37,.22)";ctx.beginPath();ctx.ellipse(0,4,14,3,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="#4d3942";ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-8,7);ctx.lineTo(6,-5);ctx.stroke();
+      ctx.strokeStyle="#d5b37a";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-8,6);ctx.lineTo(6,-5);ctx.stroke();
+      ctx.fillStyle=i?"#ef8db5":"#68b5ce";ctx.strokeStyle="#4e4653";ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.moveTo(3,-5);ctx.lineTo(8,-15);ctx.lineTo(14,-17);ctx.lineTo(10,-7);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#fff0df";ctx.fillRect(8,-14,2,3);
+      ctx.restore();
+    }
   }
 
   function drawLetilcaSkateboard(ctx){
@@ -1436,6 +1472,14 @@
       const ratio=letilcaHeroArtwork.naturalWidth/letilcaHeroArtwork.naturalHeight;
       const height=82.8,width=height*ratio;
       ctx.drawImage(letilcaHeroArtwork,-width/2,-height,width,height);
+    }
+    if(!ghost&&game.skills.cuteGaze){
+      // Brilho rosa de foco nos olhos enquanto o feixe contínuo está ativo.
+      const gazePulse=.6+.4*Math.sin(now*13);
+      ctx.save();ctx.globalAlpha=gazePulse;ctx.fillStyle="#f6b5d1";
+      ctx.fillRect(13,-71,3,2);ctx.fillRect(17,-69,2,2);
+      ctx.fillStyle="#fff2f7";ctx.fillRect(14,-72,1,1);
+      ctx.restore();
     }
     if(!ghost&&motion&&!isDamage&&!isVictory){
       drawLetilcaActionProp(ctx,motion,aimX,motion.aimY||0,(now-motion.started)/Math.max(.12,motion.duration));
@@ -4622,6 +4666,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     }
     if(!dest){const near=nearestEnemy(),a=near?Math.atan2(oy-near.y,ox-near.x):Math.PI;dest={x:ox+Math.cos(a)*300,y:oy+Math.sin(a)*300};}
     game.effects.push({type:"batTeleport",x:ox,y:oy,toX:dest.x,toY:dest.y,radius:70,life:.55,max:.55});
+    triggerPlayerAction("batTeleport",.42,Math.atan2(dest.y-oy,dest.x-ox));
     p.x=dest.x;p.y=dest.y;p.invulnerable=true;p.hurtUntil=game.elapsed+.8;
     playSpecialCue("batman");burst(p.x,p.y,"#aeb7d8",14);toast("A Capa do Batman te teletransportou para longe dos monstros!");
   }
@@ -4633,6 +4678,7 @@ function updateSkills(dt) {
       if(game.elapsed>=game.nextRivotrilAt){
         game.rivotrilSlowUntil=game.elapsed+5;
         game.nextRivotrilAt=game.elapsed+30;
+        triggerPlayerAction("rivotril",.34,Math.atan2(p.facingY||game.aim.y,p.facingX||game.aim.x));
         playerSay("RIVOTRIL!");
         toast("Todos os monstros estão 50% mais lentos por 5 segundos.");
         burst(p.x,p.y,"#cbb5e8",18);
@@ -5919,6 +5965,7 @@ function updateSkills(dt) {
       drawStool(ctx,w/2,h/2,mount);
     }
     ctx.save();if(game.specialActive&&game.specialActive.id==="invisibility"&&game.elapsed<game.specialActive.until)ctx.globalAlpha=.28;drawPlayer(ctx,w/2,h/2);ctx.restore();
+    drawPaintOrbitBrushes(ctx,camX,camY);
     drawBeachPropsInPixelStyle(ctx, camX, camY, true);
     drawSkills(ctx, w / 2, h / 2 + PLAYER_BODY_CENTER_OFFSET_Y);
     game.particles.forEach(function (particle) {
