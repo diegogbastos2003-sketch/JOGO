@@ -1343,18 +1343,6 @@
     ctx.restore();
   }
 
-  function drawLetilcaBenchSeat(ctx){
-    if(!game||!game.player||!game.player.onStool)return;
-    ctx.save();ctx.translate(0,28);
-    ctx.fillStyle="rgba(28,24,31,.16)";ctx.beginPath();ctx.ellipse(0,10,19,4,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#673b55";ctx.strokeStyle="#302c37";ctx.lineWidth=1.4;
-    ctx.beginPath();ctx.roundRect(-17,0,34,6,2);ctx.fill();ctx.stroke();
-    ctx.fillStyle="#d6b16b";ctx.fillRect(-14,2,28,1);
-    ctx.strokeStyle="#9a6d65";ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(-11,6);ctx.lineTo(-13,15);ctx.moveTo(11,6);ctx.lineTo(13,15);ctx.stroke();
-    ctx.restore();
-  }
-
   function drawPaintOrbitBrushes(ctx,camX,camY){
     if(!game||save.selectedAttack!=="paintOrbit")return;
     const p=game.player;
@@ -1455,7 +1443,6 @@
     if(!ghost){
       drawLetilcaSkateboard(ctx);
       drawLetilcaRollerSkates(ctx);
-      drawLetilcaBenchSeat(ctx);
     }
     if(state==="walk"&&letilcaWalkSpriteSheetImage){
       const walkFrame=Math.floor(Math.max(0,stateElapsed)*10)%7;
