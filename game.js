@@ -1072,6 +1072,7 @@
     const type=motion.type;
     const selected=save.selectedAttack||"taylor";
     const handX=18,handY=-22;
+    const side=(aimX||0)>=0?1:-1;
     const localAngle=Math.atan2(aimY||0,Math.max(.18,Math.abs(aimX||1)));
     const p=Math.max(0,Math.min(1,progress||0));
     const pulse=Math.sin(Math.PI*p);
@@ -1357,6 +1358,22 @@
     ctx.restore();
   }
 
+  function drawLetilcaBenchSeat(ctx){
+    // Banco baixo com assento estofado em vinho e detalhes em madeira/dourado.
+    // Desenhado à frente das pernas para sugerir que Letilça está sentada.
+    ctx.save();
+    ctx.fillStyle="rgba(28,24,31,.20)";
+    ctx.beginPath();ctx.ellipse(0,15,22,4,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#5c3c36";ctx.strokeStyle="#2e2932";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.roundRect(-18,2,36,5,2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#8f5262";ctx.fillRect(-15,3,30,2);
+    ctx.fillStyle="#d9b773";ctx.fillRect(-16,2,32,1);
+    ctx.strokeStyle="#754d3c";ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.moveTo(-13,7);ctx.lineTo(-15,15);ctx.moveTo(13,7);ctx.lineTo(15,15);ctx.stroke();
+    ctx.fillStyle="#d9b773";ctx.fillRect(-16,14,4,1);ctx.fillRect(12,14,4,1);
+    ctx.restore();
+  }
+
   function drawLetilcaRollerSkates(ctx){
     const active=game&&game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until;
     if(!active)return;
@@ -1416,6 +1433,9 @@
     }else if(!ghost&&now<(p.levelUpUntil||0)){
       state="victory";
       stateElapsed=now-(p.levelUpStarted||now);
+    }else if(!ghost&&actionType==="special_bench"){
+      // O banquinho usa repouso; a antiga pose de conjuração não representa o gesto sentado.
+      state="idle";stateElapsed=now;
     }else if(!ghost&&motion&&(motion.type==="special_ciciSkates"||(motion.type==="skatePush"&&p.walking))){
       // Patins e arrancada usam os quadros de caminhada, não a pose de conjuração.
       state=p.walking?"walk":"idle";stateElapsed=p.walking?p.walkTime/12.5:now;
@@ -1471,6 +1491,7 @@
       const height=82.8,width=height*ratio;
       ctx.drawImage(letilcaHeroArtwork,-width/2,-height,width,height);
     }
+    if(!ghost&&actionType==="special_bench")drawLetilcaBenchSeat(ctx);
     if(!ghost&&game.skills.cuteGaze){
       // Brilho rosa de foco nos olhos enquanto o feixe contínuo está ativo.
       const gazePulse=.6+.4*Math.sin(now*13);
