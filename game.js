@@ -2621,6 +2621,18 @@ function cropPermanentUpgradeIconSheet(image) {
     const s = Math.floor(seconds % 60);
     return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
   }
+  function playerSay(message,duration){
+    if(!game||!game.player)return;
+    const text=String(message||"").trim();
+    if(!text)return;
+    const automaticDuration=Math.min(4.2,Math.max(1.7,1.5+text.length*.035));
+    game.playerSpeech={
+      text:text,
+      started:game.elapsed||0,
+      until:(game.elapsed||0)+Math.max(.8,Number(duration)||automaticDuration)
+    };
+  }
+
   function toast(message, duration) {
     const old = document.querySelector(".toast");
     if (old) old.remove();
@@ -3743,7 +3755,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
         });
         if (previousBoss && !previousBoss.dead) game.boss = previousBoss;
         burst(game.player.x, game.player.y, "#f5c3dc", 40);
-        toast("CHILIQUE! Todos os monstros foram eliminados.");
+        playerSay("CHILIQUE! TODOS OS MONSTROS FORAM ELIMINADOS!");
       } else if (option.id === "medkit") {
         const healed = Math.min(85, game.player.maxHp - game.player.hp);
         game.player.hp += healed;
@@ -3754,10 +3766,10 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       } else if (option.id === "fortune") {
         if (Math.random() < 0.5) {
           game.stats.damage *= 1.3;
-          game.fortuneOutcome = "luck"; toast("SORTE! +30% DE DANO ATÉ O FIM DA PARTIDA.", 4600);
+          game.fortuneOutcome = "luck"; playerSay("SORTE!"); toast("+30% de dano até o fim da partida.",4600);
         } else {
           game.stats.move *= 0.90;
-          game.fortuneOutcome = "badLuck"; toast("AZAR! -10% DE VELOCIDADE ATÉ O FIM DA PARTIDA.", 4600);
+          game.fortuneOutcome = "badLuck"; playerSay("AZAR!"); toast("-10% de velocidade até o fim da partida.",4600);
         }
       }
       return;
@@ -3816,15 +3828,15 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       game.effects.push({type:"special_"+id,x:ex,y:ey,angle:active.angle||0,radius:id==="barbie"?230:id==="pasta"?210:165,life:duration,max:duration});
     }
     playSpecialCue(id);
-    if(id==="bench"){game.player.onStool=true;toast("Banquinho da Superioridade!");}
+    if(id==="bench"){game.player.onStool=true;playerSay("BANQUINHO DA SUPERIORIDADE!");}
     else if(id==="badu")toast("Badu deixou todos os monstros 35% mais lentos por 15 segundos.");
-    else if(id==="letisla")toast("NÃO ME CHAMA ASSIM!");
-    else if(id==="pasta")toast("A macarronada está servida. Os monstros estão vindo!");
-    else if(id==="barbie")toast("É hora do desfile! Caminhe pela passarela.");
+    else if(id==="letisla")playerSay("NÃO ME CHAMA ASSIM!");
+    else if(id==="pasta")playerSay("A MACARRONADA ESTÁ SERVIDA! OS MONSTROS ESTÃO VINDO!");
+    else if(id==="barbie")playerSay("É HORA DO DESFILE! CAMINHE PELA PASSARELA.");
     else if(id==="batman")toast("A capa do Batman tirou Letilça do perigo!");
     else if(id==="invisibility")toast("Invisibilidade ativada por 6 segundos.");
-    else if(id==="xoxo")toast("XOXO — fofoca espalhada.");
-    else if(id==="fiat500")toast("FIAT 500 NA PISTA! SAI DA FRENTE!");
+    else if(id==="xoxo"){playerSay("XOXO!");toast("Fofoca espalhada.");}
+    else if(id==="fiat500")playerSay("FIAT 500 NA PISTA! SAI DA FRENTE!");
     updateGameHud();
   }
 
@@ -4499,7 +4511,8 @@ function updateSkills(dt) {
         if(level>=3){game.enemies.forEach(function(enemy){if(!enemy.dead&&enemy.type!=="fart"&&enemy.type!=="uber"&&Math.hypot(enemy.x-p.x,enemy.y-p.y)<transformRadius+enemy.r)damageEnemy(enemy,(9+level*4)*game.stats.damage*skillDamageScale("igual",level),12,false,"igual");});}
         burst(p.x, p.y, "#c99adf", 20);
         playTransformSound();
-        toast("IGUAL TU! · +"+Math.round((attackSpeedMultiplier-1)*100)+"% de velocidade de ataque.");
+        playerSay("IGUAL TU!");
+        toast("+"+Math.round((attackSpeedMultiplier-1)*100)+"% de velocidade de ataque.");
       }
       game.nextIgual = game.elapsed + Math.max(7.2, 10.2 - (game.skills.igual - 1) * 0.75);
     }
@@ -5299,7 +5312,7 @@ function updateSkills(dt) {
         }else if(item.type==="heal"||item.type==="food"){
           const healed=Math.min(item.value,p.maxHp-p.hp);
           p.hp+=healed;
-          if(healed>0){burst(item.x,item.y,item.type==="food"?"#a8c77b":"#ef8798",item.type==="food"?6:12);if(item.type==="heal"&&game.elapsed-(game.lastHealNoticeAt===undefined?-Infinity:game.lastHealNoticeAt)>=1.8){game.lastHealNoticeAt=game.elapsed;toast("+"+healed,850);}}
+          if(healed>0){burst(item.x,item.y,item.type==="food"?"#a8c77b":"#ef8798",item.type==="food"?6:12);if(item.type==="heal"&&game.elapsed-(game.lastHealNoticeAt===undefined?-Infinity:game.lastHealNoticeAt)>=1.8){game.lastHealNoticeAt=game.elapsed;toast("+"+healed+" de vida",850);}}
         }else{
           game.xp+=Math.round(item.value*mapXpRewardMultiplier(game.mapId));playXpSound();
           while(game.xp>=game.xpNext){game.xp-=game.xpNext;game.level+=1;game.player.levelUpStarted=game.elapsed;game.player.levelUpUntil=game.elapsed+.95;game.xpNextBase=Math.round((game.xpNextBase||32)*1.28+8);game.xpNext=Math.round(Math.round(game.xpNextBase*1.2)*.7225);queueChoice();}
@@ -5550,6 +5563,10 @@ function updateSkills(dt) {
       ctx.fillStyle=darkness;
       ctx.fillRect(0,0,w,h);
       ctx.restore();
+    }
+    if(game.playerSpeech){
+      if(game.elapsed<game.playerSpeech.until)drawPlayerSpeechBubble(ctx,w/2,h/2);
+      else game.playerSpeech=null;
     }
   }
 
@@ -7033,6 +7050,45 @@ function updateSkills(dt) {
     ctx.beginPath();ctx.moveTo(x-6,boxY+boxH-1);ctx.lineTo(x+6,boxY+boxH-1);ctx.lineTo(x,top);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle="#28262a";ctx.textAlign="center";ctx.textBaseline="middle";
     lines.forEach(function(item,index){ctx.fillText(item,x,boxY+padY+lineHeight*(index+.5));});
+    ctx.restore();
+  }
+
+  function drawPlayerSpeechBubble(ctx,x,y){
+    const speech=game&&game.playerSpeech;
+    if(!speech||game.elapsed>=speech.until)return;
+    const text=String(speech.text||"").trim();
+    if(!text)return;
+    ctx.save();
+    ctx.font="bold 12px 'Courier New', monospace";
+    const maxTextWidth=Math.min(226,Math.max(150,game.width-48));
+    const words=text.split(/\s+/),lines=[];
+    let line="";
+    words.forEach(function(word){
+      const test=line?line+" "+word:word;
+      if(line&&ctx.measureText(test).width>maxTextWidth){lines.push(line);line=word;}
+      else line=test;
+    });
+    if(line)lines.push(line);
+    const lineHeight=15,padX=10,padY=7;
+    const textWidth=Math.min(maxTextWidth,Math.max(0,...lines.map(function(item){return ctx.measureText(item).width;})));
+    const boxW=Math.max(54,textWidth+padX*2),boxH=lines.length*lineHeight+padY*2;
+    const anchorY=y+PLAYER_EYE_ORIGIN_OFFSET_Y-15;
+    const boxY=Math.max(8,anchorY-boxH-11);
+    const boxX=Math.max(8,Math.min(game.width-boxW-8,x-boxW/2));
+    const tailX=Math.max(boxX+14,Math.min(boxX+boxW-14,x));
+    ctx.shadowColor="rgba(18,25,32,.32)";ctx.shadowBlur=6;ctx.shadowOffsetY=2;
+    ctx.fillStyle="#fff8df";ctx.strokeStyle="#453b36";ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(tailX-7,boxY+boxH-2);
+    ctx.lineTo(tailX+7,boxY+boxH-2);
+    ctx.lineTo(x,anchorY);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.roundRect(boxX,boxY,boxW,boxH,7);ctx.fill();ctx.stroke();
+    ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    ctx.fillStyle="#28262a";ctx.textAlign="center";ctx.textBaseline="middle";
+    lines.forEach(function(item,index){
+      ctx.fillText(item,boxX+boxW/2,boxY+padY+lineHeight*(index+.5));
+    });
     ctx.restore();
   }
 
