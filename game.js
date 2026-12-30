@@ -759,10 +759,7 @@
     sourceFrameWidth:80,sourceFrameHeight:107,framePadding:12,frameWidth:104,frameHeight:131,columns:7,rows:5,
     animations:Object.freeze({
       idle:Object.freeze({row:0,frames:6,fps:6,loop:true}),
-      // A linha de caminhada original tem silhuetas inconsistentes: a ponta da capa
-      // e os calcanhares mudam de forma entre quadros. Usa os quadros completos do idle
-      // com o balanço de movimento do personagem, mantendo a silhueta inteira.
-      walk:Object.freeze({row:0,frames:6,fps:8,loop:true}),
+      walk:Object.freeze({row:1,frames:7,fps:10,loop:true}),
       cast:Object.freeze({row:2,frames:4,fps:12,loop:false}),
       damage:Object.freeze({row:3,frames:3,fps:13,loop:false}),
       victory:Object.freeze({row:4,frames:4,fps:8,loop:false})
