@@ -5934,6 +5934,28 @@ function updateSkills(dt) {
     // Faixa molhada entre o limite da areia seca e a linha de espuma.
     clipBeachPixelIslandBand(ctx,-camX,-camY,1.055,1.0);
 
+    // A faixa molhada parte da mesma areia clara da área seca.
+    // A textura úmida entra como uma camada de detalhe, não como uma placa opaca.
+    if(BEACH_SAND_TEXTURE_READY&&BEACH_SAND_TEXTURE_CANVAS){
+      if(BEACH_SAND_PATTERN_CONTEXT!==ctx||!BEACH_SAND_PATTERN){
+        BEACH_SAND_PATTERN=ctx.createPattern(BEACH_SAND_TEXTURE_CANVAS,"repeat");
+        BEACH_SAND_PATTERN_CONTEXT=ctx;
+      }
+      if(BEACH_SAND_PATTERN){
+        ctx.save();
+        ctx.translate(-camX,-camY);
+        ctx.fillStyle=BEACH_SAND_PATTERN;
+        ctx.fillRect(camX,camY,game.width,game.height);
+        ctx.restore();
+      }else{
+        ctx.fillStyle="#ebcc9b";
+        ctx.fillRect(0,0,game.width,game.height);
+      }
+    }else{
+      ctx.fillStyle="#ebcc9b";
+      ctx.fillRect(0,0,game.width,game.height);
+    }
+
     if(BEACH_WET_SAND_TEXTURE_CANVAS){
       if(BEACH_WET_SAND_PATTERN_CONTEXT!==ctx||!BEACH_WET_SAND_PATTERN){
         BEACH_WET_SAND_PATTERN=ctx.createPattern(BEACH_WET_SAND_TEXTURE_CANVAS,"repeat");
@@ -5942,24 +5964,25 @@ function updateSkills(dt) {
       if(BEACH_WET_SAND_PATTERN){
         ctx.save();
         ctx.translate(-camX,-camY);
-        ctx.globalAlpha=.92;
+        ctx.globalAlpha=.38;
         ctx.fillStyle=BEACH_WET_SAND_PATTERN;
         ctx.fillRect(camX,camY,game.width,game.height);
         ctx.restore();
       }
     }else{
-      ctx.globalCompositeOperation="multiply";
-      ctx.globalAlpha=.10;
-      ctx.fillStyle="#c5ad8d";
+      ctx.globalAlpha=.06;
+      ctx.fillStyle="#a98a68";
       ctx.fillRect(0,0,game.width,game.height);
+      ctx.globalAlpha=1;
     }
 
-    // Transição curta e discreta: preserva a textura molhada sem criar
-    // uma faixa marrom ou um anel escuro artificial.
+    // Transição mais larga: mistura a areia clara com o tom úmido aos poucos,
+    // sem formar um anel marrom marcado na divisão entre as duas áreas.
     const wetTransition=[
-      {width:126,color:"#d8bf9d",alpha:.055},
-      {width:82,color:"#c3a581",alpha:.045},
-      {width:42,color:"#a98c6b",alpha:.025}
+      {width:174,color:"#f0d9b5",alpha:.105},
+      {width:132,color:"#e8cca2",alpha:.085},
+      {width:88,color:"#d9b88d",alpha:.060},
+      {width:48,color:"#c9a47a",alpha:.035}
     ];
     ctx.save();
     ctx.lineJoin="miter";
