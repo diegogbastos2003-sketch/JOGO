@@ -3063,7 +3063,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       xp: { name: "Aprendizado Acelerado", icon:"", desc: "Todos os monstros deixam 10% mais XP por nível permanente.", base: 300, stat: "Experiência" }
     };
     const info = defs[id];
-    const previousPrice = Math.round(info.base * Math.pow(1.55, level));
+    const previousPrice = Math.round(info.base * Math.pow(1.20, level));
     return Object.assign({}, info, { level: level, price: Math.round(previousPrice * 3 * 0.70) });
   }
 
