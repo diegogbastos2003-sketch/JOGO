@@ -5713,14 +5713,14 @@ function updateSkills(dt) {
         const bright=n>.58;
         let center,mid;
         if(depth<1.58){
-          center=bright?"rgba(220,246,220,.25)":"rgba(33,139,139,.19)";
-          mid=bright?"rgba(161,222,202,.12)":"rgba(47,160,157,.09)";
+          center=bright?"rgba(145,198,184,.19)":"rgba(24,112,117,.18)";
+          mid=bright?"rgba(105,175,161,.10)":"rgba(33,128,137,.09)";
         }else if(depth<2.45){
-          center=bright?"rgba(151,211,207,.18)":"rgba(12,83,126,.19)";
-          mid=bright?"rgba(103,180,189,.10)":"rgba(31,112,151,.10)";
+          center=bright?"rgba(108,171,172,.15)":"rgba(8,65,104,.18)";
+          mid=bright?"rgba(73,143,158,.09)":"rgba(20,91,128,.10)";
         }else{
-          center=bright?"rgba(105,164,190,.14)":"rgba(5,38,75,.22)";
-          mid=bright?"rgba(66,126,163,.09)":"rgba(7,48,83,.12)";
+          center=bright?"rgba(75,129,158,.12)":"rgba(4,30,60,.21)";
+          mid=bright?"rgba(48,99,139,.08)":"rgba(5,38,69,.12)";
         }
         ctx.save();
         ctx.translate(x,y);
@@ -5756,10 +5756,10 @@ function updateSkills(dt) {
         const segments=3+Math.floor(beachPixelHash(wx,wy,salt+21)*3);
         const shimmer=.91+.09*Math.sin(phase+n*6.28);
         const near=depth<1.58;
-        const color=near?(n>.66?"#ccebd7":"#7fd0c5"):
-          depth<2.5?(n>.66?"#9dd4d0":"#58aebd"):
-          (n>.66?"#76afc1":"#3e83a5");
-        const shadow=depth<1.7?"#286f75":depth<2.6?"#164e70":"#082f55";
+        const color=near?(n>.66?"#9bc9bd":"#519f9d"):
+          depth<2.5?(n>.66?"#71aeb3":"#3c829a"):
+          (n>.66?"#578ba4":"#2b6388");
+        const shadow=depth<1.7?"#205a63":depth<2.6?"#123f60":"#062744";
         for(let k=0;k<segments;k++){
           const t=(k/(segments-1)-.5)*length;
           const bend=Math.round(Math.sin(k*.75+n*5.1)*2)*2;
@@ -5774,7 +5774,7 @@ function updateSkills(dt) {
           ctx.fillRect(px,py,dash,2);
           if(k%2===0){
             ctx.globalAlpha=(.07+n*.08)*shimmer;
-            ctx.fillStyle=near?"#e2f2df":"#b5dedb";
+            ctx.fillStyle=near?"#c5dfd2":"#8fbfc3";
             ctx.fillRect(px+3,py-2,Math.max(4,dash*.48),2);
           }
         }
@@ -5812,8 +5812,8 @@ function updateSkills(dt) {
         const pulse=.92+.08*Math.sin(phase+n*6.28);
         const near=depth<1.62;
         const mid=depth<2.5;
-        const crestColor=near?"#a8ded0":mid?"#7cbfc4":"#5b9bb7";
-        const shadeColor=near?"#367f7a":mid?"#286d84":"#174c70";
+        const crestColor=near?"#78b7aa":mid?"#559aa7":"#3f7899";
+        const shadeColor=near?"#2b6869":mid?"#20576f":"#123d5d";
         const opacity=(near?.17:mid?.14:.11)*pulse*(.78+n*.28);
         const bendAmount=2+beachPixelHash(wx,wy,salt+5)*2;
         ctx.save();
@@ -5843,7 +5843,7 @@ function updateSkills(dt) {
         }
         if(near&&n>.78){
           ctx.globalAlpha=opacity*.62;
-          ctx.fillStyle="#e4f2df";
+          ctx.fillStyle="#b9d6ca";
           const px=Math.round((worldX-camX)/2)*2;
           const py=Math.round((worldY-camY)/2)*2;
           ctx.fillRect(px-4,py-4,8,2);
@@ -6126,8 +6126,8 @@ function updateSkills(dt) {
   }
 
   function drawBeachDepthGradient(ctx,w,h,camX,camY){
-    // Profundidade contínua: água clara na borda, turquesa no raso e azul
-    // oceânico no horizonte, sem degraus ou anéis de cores muito marcados.
+    // Profundidade contínua com tons mais fechados: turquesa junto à costa
+    // e azul oceânico mais profundo no horizonte, sem anéis artificiais.
     const centerX=-camX;
     const centerY=-camY;
     const verticalScale=BEACH.rx/BEACH.ry;
@@ -6137,16 +6137,16 @@ function updateSkills(dt) {
     ctx.translate(centerX,centerY);
     ctx.scale(1,verticalScale);
     const ocean=ctx.createRadialGradient(0,0,shallowRadius,0,0,deepRadius);
-    ocean.addColorStop(0.00,"#9fdfca");
-    ocean.addColorStop(0.08,"#7bd4c4");
-    ocean.addColorStop(0.18,"#59c0b8");
-    ocean.addColorStop(0.31,"#3fa7ad");
-    ocean.addColorStop(0.45,"#3294aa");
-    ocean.addColorStop(0.60,"#287e9d");
-    ocean.addColorStop(0.74,"#216b8e");
-    ocean.addColorStop(0.87,"#175579");
-    ocean.addColorStop(0.96,"#0e4165");
-    ocean.addColorStop(1.00,"#082d4c");
+    ocean.addColorStop(0.00,"#78bfb1");
+    ocean.addColorStop(0.08,"#5daf9f");
+    ocean.addColorStop(0.18,"#459f99");
+    ocean.addColorStop(0.31,"#348a99");
+    ocean.addColorStop(0.45,"#2b7891");
+    ocean.addColorStop(0.60,"#236781");
+    ocean.addColorStop(0.74,"#1b5774");
+    ocean.addColorStop(0.87,"#154767");
+    ocean.addColorStop(0.96,"#103956");
+    ocean.addColorStop(1.00,"#092a41");
     ctx.fillStyle=ocean;
     ctx.fillRect(-centerX,-centerY/verticalScale,w,h/verticalScale);
     ctx.restore();
