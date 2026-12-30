@@ -3691,7 +3691,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
     const nextGlassesLevel=glassesLevel+1;
     const glassesTotalBonus=20+(nextGlassesLevel-1)*13.75;
     const glassesBonusText=Number(glassesTotalBonus.toFixed(2)).toString().replace(".",",");
-    const glassesOption=glassesLevel<5?[{id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"Nível "+nextGlassesLevel+": +"+glassesBonusText+"% no tamanho e alcance dos ataques básicos.",rarity:"Comum"}]:[];
+    const glassesOption=glassesLevel<5?[{id:"area",type:"stat",name:"Óculos de Grau",icon:"",desc:"+"+glassesBonusText+"% no tamanho e alcance dos ataques básicos.",rarity:"Comum"}]:[];
     const stats=[
       {id:"damage",type:"stat",name:"Treino de Pilates",icon:"",desc:"+20% de dano.",rarity:"Comum"},
       {id:"attackSpeed",type:"stat",name:"Barra de Chocolate",icon:"",desc:"+20% de velocidade de ataque.",rarity:"Comum"},
