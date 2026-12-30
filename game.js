@@ -1273,6 +1273,16 @@
       ctx.globalAlpha=.7;ctx.fillStyle="#fff0f6";ctx.fillRect(11,-13,2,2);ctx.fillRect(15,-7,2,2);
       ctx.restore();return;
     }
+    if(type==="tsukiSlash"){
+      ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle-.18+p*.7);
+      ctx.fillStyle="#4a3b50";ctx.strokeStyle="#292a38";ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.roundRect(-7,-4,10,11,3);ctx.fill();ctx.stroke();
+      ctx.strokeStyle="#d8cfec";ctx.lineWidth=2.2;ctx.lineCap="round";
+      for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(0,-5+i*4);ctx.quadraticCurveTo(14,-12+i*4,25,-7+i*8);ctx.stroke();}
+      ctx.strokeStyle="#f0e6fa";ctx.lineWidth=.8;
+      for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(1,-5+i*4);ctx.lineTo(23,-7+i*8);ctx.stroke();}
+      ctx.restore();return;
+    }
     if(type==="special_invisibility"){
       ctx.save();ctx.globalAlpha=.65*(1-p*.5);ctx.strokeStyle="#c3d4ec";ctx.shadowColor="#c9dbfa";ctx.shadowBlur=9;ctx.lineWidth=2;
       ctx.beginPath();ctx.moveTo(-15,-40);ctx.quadraticCurveTo(-27,-4,-26,26);ctx.quadraticCurveTo(0,38,26,26);ctx.quadraticCurveTo(27,-4,15,-40);ctx.stroke();
@@ -1285,11 +1295,6 @@
       ctx.beginPath();ctx.roundRect(-5,-8,12,15,3);ctx.fill();ctx.stroke();
       ctx.fillStyle="#f5d98e";ctx.beginPath();ctx.arc(2,-4,2,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle="#e9c978";ctx.beginPath();ctx.arc(3,10,7,-1.2,.5);ctx.stroke();
-      ctx.restore();return;
-    }
-    if(type==="special_ciciSkates"){
-      ctx.save();ctx.strokeStyle="#d6a6d1";ctx.fillStyle="#f0d6e7";ctx.lineWidth=1.2;
-      [-10,10].forEach(function(x){ctx.beginPath();ctx.roundRect(x-5,24,10,5,2);ctx.fill();ctx.stroke();for(let i=0;i<2;i++){ctx.fillStyle="#303641";ctx.beginPath();ctx.arc(x-3+i*6,31,2,0,Math.PI*2);ctx.fill();}});
       ctx.restore();return;
     }
     if(type==="tennisServe"){drawRacket(false);return;}
@@ -1336,6 +1341,7 @@
 
   function drawLetilcaSkateboard(ctx){
     if(!game||!(game.skills.skateboard||0))return;
+    if(game.specialActive&&game.specialActive.id==="ciciSkates"&&game.elapsed<game.specialActive.until)return;
     const p=game.player;
     const boost=game.elapsed<(game.skateBoostUntil||0);
     const roll=p.walking?Math.sin(p.walkTime*1.3):Math.sin(game.elapsed*4)*.03;
@@ -4932,6 +4938,7 @@ function updateSkills(dt) {
       const count=1+Math.floor((tsukiLevel-1)/2);
       for(let i=0;i<count;i++){
         const angle=[-.24,.12,.42][i%3]+(Math.random()-.5)*.18,length=760+tsukiLevel*45;
+        if(i===0)triggerPlayerAction("tsukiSlash",.38,angle);
         const scratchOrigin=getPlayerVisualPoint(0,0,PLAYER_BODY_CENTER_OFFSET_Y);
         game.effects.push({type:"tsukiScratch",x:scratchOrigin.x,y:scratchOrigin.y,angle:angle,radius:length,life:.62,max:.62});
         game.enemies.forEach(function(enemy){
