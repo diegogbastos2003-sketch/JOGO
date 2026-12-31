@@ -1,1 +1,0 @@
-Apply the phase 2 neo-16-bit visual patch.
