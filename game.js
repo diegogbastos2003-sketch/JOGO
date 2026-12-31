@@ -1044,14 +1044,18 @@
     return letilcaSpriteSheetLoading;
   }
 
-  function drawLetilcaSpriteSheetFrame(ctx,state,elapsedInState,destination,actionType){
+  function drawLetilcaSpriteSheetFrame(ctx,state,elapsedInState,destination,actionType,actionDuration){
     if(!letilcaSpriteSheetImage)return false;
     const baseAnimation=LETILCA_SPRITE_GRID.animations[state];
     if(!baseAnimation)return false;
     const spellGestures=["arcaneShot","jutsu","jutsuRelease","fairyPoint","sunflowerCast","igualCast","perfumeCast","special_barbie","special_letisla","special_xoxo","special_invisibility","batTeleport","rivotril"];
+    const weaponGestures=["waterSlashSwing","waterSpin","tsukiSlash","singShot","tennisServe"];
     const isExtendedCast=state==="action"&&spellGestures.includes(actionType);
+    const isExtendedWeapon=state==="action"&&weaponGestures.includes(actionType);
+    const frameCount=(isExtendedCast||isExtendedWeapon)?4:2;
+    const frameRate=isExtendedCast?10:(isExtendedWeapon?4/Math.max(.12,actionDuration||.35):12);
     const animation=state==="action"
-      ?{row:2,frames:isExtendedCast?4:2,fps:isExtendedCast?10:12,loop:false}
+      ?{row:2,frames:frameCount,fps:frameRate,loop:false}
       :baseAnimation;
     let frame=Math.floor(Math.max(0,elapsedInState)*animation.fps);
     frame=animation.loop?frame%animation.frames:Math.min(animation.frames-1,frame);
@@ -1077,43 +1081,156 @@
     const p=Math.max(0,Math.min(1,progress||0));
     const pulse=Math.sin(Math.PI*p);
     function drawMicrophone(){
-      ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle-.12);
-      ctx.strokeStyle="#453c49";ctx.lineWidth=4.2;ctx.lineCap="round";
-      ctx.beginPath();ctx.moveTo(-8,4);ctx.lineTo(4,-1);ctx.stroke();
-      ctx.fillStyle="#a85c7e";ctx.strokeStyle="#52394b";ctx.lineWidth=1.4;
-      ctx.beginPath();ctx.roundRect(1,-7,10,13,4);ctx.fill();ctx.stroke();
-      ctx.fillStyle="#eac3ce";ctx.beginPath();ctx.roundRect(3,-10,7,7,3);ctx.fill();ctx.stroke();
-      ctx.fillStyle="#fff0dc";ctx.fillRect(5,-8,2,2);
-      ctx.fillStyle="#c89a61";ctx.fillRect(3,4,7,2);
+      const windup=p<.24?1-p/.24:0;
+      const hit=p<.24?0:(p<.72?Math.sin(Math.PI*(p-.24)/.48):0);
+      const swing=p<.24?-.18+(p/.24)*.08:(p<.72?-.1+((p-.24)/.48)*.42:.32-((p-.72)/.28)*.13);
+      ctx.save();
+      ctx.translate(handX+windup*1.6-hit*.8,handY+windup*1.2-hit*1.1);
+      ctx.rotate(localAngle+swing);
+
+      // Cabo curto com punho de couro, fivela e anel de latão.
+      ctx.fillStyle="#2d2836";ctx.fillRect(-12,4,16,6);
+      ctx.fillStyle="#76465a";ctx.fillRect(-11,4,13,4);
+      ctx.fillStyle="#d6aa70";ctx.fillRect(-9,4,2,4);ctx.fillRect(-3,4,2,4);
+      ctx.fillStyle="#f6d6a0";ctx.fillRect(2,3,3,8);
+
+      // Corpo do microfone em vinho escuro, com ombro e ponta em degraus.
+      ctx.fillStyle="#30263a";ctx.strokeStyle="#292332";ctx.lineWidth=1.3;
+      ctx.beginPath();ctx.moveTo(3,-2);ctx.lineTo(5,-7);ctx.lineTo(8,-10);
+      ctx.lineTo(17,-10);ctx.lineTo(21,-7);ctx.lineTo(22,-2);
+      ctx.lineTo(20,5);ctx.lineTo(6,5);ctx.lineTo(3,1);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#8f4d70";
+      ctx.fillRect(6,-7,12,10);ctx.fillRect(9,-9,8,2);ctx.fillRect(4,-3,2,6);
+      ctx.fillStyle="#d8799c";ctx.fillRect(8,-6,8,2);ctx.fillRect(18,-4,2,5);
+      ctx.fillStyle="#f1b3c8";ctx.fillRect(9,-5,2,2);ctx.fillRect(14,1,3,1);
+
+      // Grade metálica facetada, com pequenas aberturas claras.
+      ctx.fillStyle="#b87895";ctx.fillRect(9,-13,8,4);
+      ctx.fillStyle="#51394f";ctx.fillRect(7,-12,12,2);ctx.fillRect(8,-14,10,2);
+      ctx.fillStyle="#e8c5d1";ctx.fillRect(9,-12,2,1);ctx.fillRect(13,-12,2,1);ctx.fillRect(17,-12,1,1);
+      ctx.fillStyle="#fff0dc";ctx.fillRect(11,-14,2,1);ctx.fillRect(16,-10,2,1);
+      ctx.fillStyle="#d8ad77";ctx.fillRect(6,3,13,2);ctx.fillRect(7,5,11,1);
+
+      if(hit>.16){
+        ctx.globalAlpha=.35+.45*hit;
+        ctx.fillStyle="#ffd7e5";ctx.fillRect(22,-12,2,2);ctx.fillRect(26,-4,2,2);
+        ctx.fillStyle="#ed9fbe";ctx.fillRect(23,7,2,2);
+      }
       ctx.restore();
     }
     function drawRacket(pingPong){
-      ctx.save();ctx.translate(handX,handY);if(pingPong)ctx.scale(1.18,1.18);ctx.rotate(localAngle+(pingPong?-.28:-.12)+Math.sin(p*Math.PI)*.25);
-      ctx.strokeStyle="#453b3d";ctx.lineWidth=pingPong?5.4:5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-10,7);ctx.lineTo(2,0);ctx.stroke();
-      ctx.strokeStyle="#bd9867";ctx.lineWidth=pingPong?3.2:3;ctx.beginPath();ctx.moveTo(-9,7);ctx.lineTo(1,1);ctx.stroke();
-      ctx.fillStyle=pingPong?"#c45b58":"#b6d0c7";ctx.strokeStyle="#473e49";ctx.lineWidth=1.7;
-      ctx.beginPath();ctx.ellipse(9,-3,pingPong?8.6:9,pingPong?6.4:7.2,-.22,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.strokeStyle=pingPong?"#f5c1a2":"#e8efe1";ctx.lineWidth=1.3;
-      ctx.beginPath();ctx.ellipse(9,-3,pingPong?5.5:6.2,pingPong?4:4.8,-.22,0,Math.PI*2);ctx.stroke();
-      if(!pingPong){ctx.fillStyle="#f0e5d1";ctx.beginPath();ctx.arc(9,-3,2.4,0,Math.PI*2);ctx.fill();}
+      const windup=p<.25?1-p/.25:0;
+      const impact=p<.25?0:(p<.72?Math.sin(Math.PI*(p-.25)/.47):0);
+      const swing=p<.25?-.58+(p/.25)*.16:(p<.7?-.42+((p-.25)/.45)*1.08:.66-((p-.7)/.3)*.24);
+      ctx.save();
+      ctx.translate(handX,handY+windup*1.5-impact*1.2);
+      ctx.rotate(localAngle+swing+(pingPong?-.14:0));
+      ctx.scale(1+impact*.08,1-impact*.035);
+
+      // Cabo em madeira escura, faixa de couro vinho e arremate dourado.
+      ctx.fillStyle="#382b3a";ctx.fillRect(-19,1,16,8);
+      ctx.fillStyle="#9c684f";ctx.fillRect(-18,2,13,5);
+      ctx.fillStyle="#e2bd7e";ctx.fillRect(-7,0,3,10);
+      ctx.fillStyle="#553849";
+      for(let i=0;i<4;i++)ctx.fillRect(-16+i*3,2+(i%2),2,2);
+      ctx.fillStyle="#f6d8a0";ctx.fillRect(-19,3,2,4);
+
+      // A cabeça tem contorno em degraus, não uma elipse lisa.
+      ctx.fillStyle=pingPong?"#4a2d42":"#344c4d";
+      ctx.strokeStyle="#302638";ctx.lineWidth=1.8;
+      ctx.beginPath();
+      ctx.moveTo(-3,-2);ctx.lineTo(0,-8);ctx.lineTo(6,-12);ctx.lineTo(14,-12);
+      ctx.lineTo(21,-7);ctx.lineTo(24,0);ctx.lineTo(21,7);ctx.lineTo(15,12);
+      ctx.lineTo(7,12);ctx.lineTo(1,8);ctx.lineTo(-3,3);ctx.closePath();
+      ctx.fill();ctx.stroke();
+
+      if(pingPong){
+        ctx.fillStyle="#b94f75";ctx.beginPath();
+        ctx.moveTo(-1,-2);ctx.lineTo(2,-7);ctx.lineTo(7,-10);ctx.lineTo(14,-10);
+        ctx.lineTo(20,-6);ctx.lineTo(22,0);ctx.lineTo(19,6);ctx.lineTo(14,10);
+        ctx.lineTo(7,10);ctx.lineTo(2,7);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#e77f9d";ctx.fillRect(5,-7,9,2);ctx.fillRect(16,-5,3,2);
+        ctx.fillStyle="#f4b5c6";ctx.fillRect(7,-4,10,2);ctx.fillRect(4,1,3,3);
+        // Pequeno brasão floral em pixels no centro da borracha.
+        ctx.fillStyle="#fff0dc";
+        ctx.fillRect(10,-3,3,3);ctx.fillRect(7,-1,3,3);ctx.fillRect(13,-1,3,3);ctx.fillRect(10,2,3,2);
+        ctx.fillStyle="#d99663";ctx.fillRect(11,-1,2,2);
+        ctx.fillStyle="#ffdce4";ctx.fillRect(3,-6,2,2);ctx.fillRect(18,3,2,2);
+      }else{
+        ctx.fillStyle="#b8d9cc";ctx.beginPath();
+        ctx.moveTo(0,-2);ctx.lineTo(3,-7);ctx.lineTo(8,-10);ctx.lineTo(14,-10);
+        ctx.lineTo(20,-6);ctx.lineTo(22,0);ctx.lineTo(19,6);ctx.lineTo(14,10);
+        ctx.lineTo(7,10);ctx.lineTo(2,6);ctx.closePath();ctx.fill();
+        ctx.strokeStyle="#e8f3df";ctx.lineWidth=.9;
+        for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(4+i*4,-8);ctx.lineTo(16+i,-5);ctx.moveTo(3+i*4,7);ctx.lineTo(16+i,5);ctx.stroke();}
+        for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(5+i*4,-8);ctx.lineTo(5+i*4,8);ctx.stroke();}
+        ctx.fillStyle="#f8e9c6";ctx.fillRect(5,-8,2,2);ctx.fillRect(17,4,2,2);
+      }
+
+      // Rastro curto e quente acompanha o impacto sem virar um borrão de luz.
+      if(impact>.08){
+        ctx.globalAlpha=.22+.35*impact;
+        ctx.strokeStyle=pingPong?"#f5a6bd":"#bce8d9";ctx.lineWidth=2;ctx.lineCap="square";
+        ctx.beginPath();ctx.moveTo(1,-14);ctx.quadraticCurveTo(19,-19,28,-4);ctx.stroke();
+        ctx.fillStyle=pingPong?"#ffe3e8":"#ecfff4";
+        ctx.fillRect(25,-9,2,2);ctx.fillRect(29,-3,2,2);
+      }
       ctx.restore();
     }
     if(type==="waterSlashSwing"||type==="waterSpin"){
-      const windup=p<.26?1-p/.26:0;
-      const follow=p<.26?0:Math.max(0,Math.min(1,(p-.26)/.74));
-      const swingAngle=localAngle-.88+windup*.55+follow*1.32;
-      ctx.save();ctx.translate(handX,handY+windup*2);ctx.rotate(swingAngle);
-      ctx.fillStyle="#5d473b";ctx.strokeStyle="#302f39";ctx.lineWidth=1.3;
-      ctx.beginPath();ctx.roundRect(-10,-2,12,4,1.5);ctx.fill();ctx.stroke();
-      ctx.fillStyle="#d9b66f";ctx.strokeStyle="#6d503a";ctx.lineWidth=1;
-      ctx.beginPath();ctx.roundRect(-1,-7,4,14,1.5);ctx.fill();ctx.stroke();
-      ctx.fillStyle="#315f78";ctx.strokeStyle="#263e54";ctx.lineWidth=1.3;
-      ctx.beginPath();ctx.moveTo(2,-3.8);ctx.lineTo(26,-3.1);ctx.lineTo(35,0);ctx.lineTo(26,3.1);ctx.lineTo(2,3.8);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle="#83d8e8";ctx.beginPath();ctx.moveTo(3,-2.4);ctx.lineTo(25,-2);ctx.lineTo(32,0);ctx.lineTo(25,1.2);ctx.lineTo(3,2);ctx.closePath();ctx.fill();
-      ctx.fillStyle="#f0ffff";ctx.fillRect(7,-1,21,1.3);ctx.fillRect(28,-1,4,1);
-      ctx.fillStyle="#d7bd82";ctx.fillRect(0,-5,2,10);
-      ctx.globalAlpha=.45+.5*pulse;ctx.fillStyle="#a8edf2";
-      ctx.fillRect(19,-8,3,2);ctx.fillRect(27,6,2,2);ctx.fillRect(34,-4,2,2);
+      const isSpin=type==="waterSpin";
+      const windup=p<.24?1-p/.24:0;
+      const impact=p<.24?0:(p<.72?Math.sin(Math.PI*(p-.24)/.48):0);
+      let swingAngle;
+      if(isSpin)swingAngle=localAngle-Math.PI+p*(Math.PI*2);
+      else if(p<.24)swingAngle=localAngle-1.24+(p/.24)*.18;
+      else if(p<.68){const t=(p-.24)/.44;const eased=t*t*(3-2*t);swingAngle=localAngle-1.06+eased*2.08;}
+      else swingAngle=localAngle+1.02-((p-.68)/.32)*.28;
+
+      ctx.save();
+      ctx.translate(handX,handY+windup*2.1-impact*1.5);
+      ctx.rotate(swingAngle);
+
+      // Fita de água desenhada atrás da lâmina: aparece no arranque e cresce no corte.
+      if(impact>.03||isSpin){
+        ctx.save();ctx.globalAlpha=isSpin?.34:.16+.56*impact;
+        ctx.lineCap="square";ctx.strokeStyle="#3abed4";ctx.lineWidth=4;
+        ctx.beginPath();ctx.moveTo(4,-8);ctx.quadraticCurveTo(20,-25,40,-15);ctx.stroke();
+        ctx.strokeStyle="#d6fbff";ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.moveTo(8,-9);ctx.quadraticCurveTo(23,-22,39,-14);ctx.stroke();
+        ctx.fillStyle="#a8edf3";ctx.fillRect(18,-22,3,2);ctx.fillRect(35,-18,2,2);ctx.fillRect(43,-10,2,2);
+        ctx.restore();
+      }
+
+      // Tsuka: cabo escuro com faixa de couro e pequenas amarrações.
+      ctx.fillStyle="#30283a";ctx.fillRect(-17,-3,18,7);
+      ctx.fillStyle="#765043";ctx.fillRect(-15,-2,14,5);
+      ctx.fillStyle="#c28a65";
+      ctx.fillRect(-13,-2,2,2);ctx.fillRect(-9,0,2,2);ctx.fillRect(-5,-2,2,2);
+      ctx.fillStyle="#f0d49b";ctx.fillRect(-19,-2,3,5);
+
+      // Tsuba dourada, com perfil de guarda de katana.
+      ctx.fillStyle="#4b3444";ctx.fillRect(0,-7,5,14);
+      ctx.fillStyle="#d5ae70";ctx.fillRect(1,-6,3,12);
+      ctx.fillStyle="#fff0bd";ctx.fillRect(2,-5,1,3);ctx.fillRect(2,3,1,2);
+
+      // Lâmina curva em três tons de azul, com dorso escuro e fio branco.
+      ctx.fillStyle="#263f58";ctx.strokeStyle="#203347";ctx.lineWidth=1.3;
+      ctx.beginPath();ctx.moveTo(4,-4);ctx.lineTo(31,-4);ctx.lineTo(42,-2);ctx.lineTo(49,0);
+      ctx.lineTo(42,2);ctx.lineTo(31,4);ctx.lineTo(4,3);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#4e98b0";
+      ctx.beginPath();ctx.moveTo(5,-2.8);ctx.lineTo(31,-3);ctx.lineTo(43,-1.3);ctx.lineTo(47,0);
+      ctx.lineTo(39,1.1);ctx.lineTo(30,2.3);ctx.lineTo(5,2);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#9ae5ec";
+      ctx.beginPath();ctx.moveTo(7,-1.7);ctx.lineTo(32,-1.8);ctx.lineTo(44,0);ctx.lineTo(32,1.4);ctx.lineTo(7,1.2);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#f3ffff";ctx.fillRect(10,1,29,1);ctx.fillRect(40,0,5,1);
+      ctx.fillStyle="#d8faff";ctx.fillRect(12,-2,15,1);ctx.fillRect(32,-2,5,1);
+
+      if(impact>.18||isSpin){
+        ctx.globalAlpha=isSpin?.72:.35+.55*impact;
+        ctx.fillStyle="#c9f7fa";ctx.fillRect(27,-8,3,2);ctx.fillRect(39,-5,2,2);
+        ctx.fillStyle="#fff7ed";ctx.fillRect(33,-7,2,2);
+      }
       ctx.restore();
       return;
     }
@@ -1134,11 +1251,23 @@
       ctx.restore();return;
     }
     if(type==="arcaneShot"){
-      ctx.save();ctx.translate(handX+Math.cos(localAngle)*5,handY+Math.sin(localAngle)*5);ctx.rotate(p*1.4);
-      ctx.fillStyle="rgba(181,157,238,.24)";ctx.strokeStyle="#8f7ac5";ctx.lineWidth=1.6;
-      ctx.beginPath();ctx.arc(0,0,7+pulse*2,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.fillStyle="#f7f1ff";ctx.beginPath();ctx.arc(0,0,3.1,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle="#d8c9fb";ctx.beginPath();ctx.moveTo(-11,0);ctx.lineTo(-5,0);ctx.moveTo(5,0);ctx.lineTo(11,0);ctx.moveTo(0,-11);ctx.lineTo(0,-5);ctx.moveTo(0,5);ctx.lineTo(0,11);ctx.stroke();
+      const cast=Math.sin(Math.PI*p);
+      ctx.save();ctx.translate(handX+Math.cos(localAngle)*5,handY+Math.sin(localAngle)*5);ctx.rotate(p*1.15);
+      // Aro quebrado em oito segmentos: aparência de selo, não uma esfera desfocada.
+      ctx.strokeStyle="#8f7ac5";ctx.lineWidth=1.4;
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4;ctx.save();ctx.rotate(a);
+        ctx.beginPath();ctx.moveTo(10,-2);ctx.lineTo(13,-2);ctx.lineTo(13,2);ctx.stroke();
+        ctx.restore();
+      }
+      // Cristal central de quatro faces, com contorno ameixa e facetas lilás.
+      ctx.fillStyle="#3c3154";ctx.strokeStyle="#29243e";ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(8,-3);ctx.lineTo(6,7);ctx.lineTo(0,11);ctx.lineTo(-7,5);ctx.lineTo(-8,-4);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#8f79c9";ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(5,-3);ctx.lineTo(1,1);ctx.lineTo(-5,-3);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#cdbdf3";ctx.beginPath();ctx.moveTo(-5,-2);ctx.lineTo(0,2);ctx.lineTo(-1,8);ctx.lineTo(-6,4);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#f7f0ff";ctx.beginPath();ctx.moveTo(1,2);ctx.lineTo(6,-1);ctx.lineTo(4,6);ctx.lineTo(0,9);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#fff7ef";ctx.fillRect(-1,-5,2,3);ctx.fillRect(2,2,2,2);
+      ctx.fillStyle="#e4d9ff";ctx.fillRect(-14,-2,2,2);ctx.fillRect(12,5,2,2);ctx.fillRect(-4,13,2,2);
       ctx.restore();return;
     }
     if(type==="sushiToss"){
@@ -1283,13 +1412,21 @@
       ctx.restore();return;
     }
     if(type==="tsukiSlash"){
-      ctx.save();ctx.translate(handX,handY);ctx.rotate(localAngle-.18+p*.7);
-      ctx.fillStyle="#4a3b50";ctx.strokeStyle="#292a38";ctx.lineWidth=1.2;
-      ctx.beginPath();ctx.roundRect(-7,-4,10,11,3);ctx.fill();ctx.stroke();
-      ctx.strokeStyle="#d8cfec";ctx.lineWidth=2.2;ctx.lineCap="round";
-      for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(0,-5+i*4);ctx.quadraticCurveTo(14,-12+i*4,25,-7+i*8);ctx.stroke();}
-      ctx.strokeStyle="#f0e6fa";ctx.lineWidth=.8;
-      for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(1,-5+i*4);ctx.lineTo(23,-7+i*8);ctx.stroke();}
+      const clawImpact=p<.18?0:(p<.75?Math.sin(Math.PI*(p-.18)/.57):0);
+      ctx.save();ctx.translate(handX,handY);
+      ctx.rotate(localAngle-.42+p*.92);
+      ctx.fillStyle="#382c43";ctx.strokeStyle="#241f34";ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.moveTo(-8,-5);ctx.lineTo(-1,-7);ctx.lineTo(5,-3);ctx.lineTo(4,5);ctx.lineTo(-3,8);ctx.lineTo(-9,3);ctx.closePath();ctx.fill();ctx.stroke();
+      const claws=[{y:-5,dy:-8},{y:0,dy:-2},{y:5,dy:4}];
+      claws.forEach(function(claw,i){
+        ctx.strokeStyle="#43334f";ctx.lineWidth=4.1;ctx.lineCap="square";
+        ctx.beginPath();ctx.moveTo(0,claw.y);ctx.quadraticCurveTo(13,claw.dy-2,28,claw.dy-4);ctx.stroke();
+        ctx.strokeStyle=i===1?"#d8c6f2":"#b7a5dc";ctx.lineWidth=2.2;
+        ctx.beginPath();ctx.moveTo(1,claw.y-1);ctx.quadraticCurveTo(14,claw.dy-3,27,claw.dy-5);ctx.stroke();
+        ctx.strokeStyle="#f4eaff";ctx.lineWidth=.9;
+        ctx.beginPath();ctx.moveTo(5,claw.y-2);ctx.lineTo(23,claw.dy-5);ctx.stroke();
+      });
+      if(clawImpact>.12){ctx.globalAlpha=.45+.4*clawImpact;ctx.fillStyle="#f5d9ff";ctx.fillRect(24,-13,2,2);ctx.fillRect(30,-2,2,2);ctx.fillRect(18,9,2,2);}
       ctx.restore();return;
     }
     if(type==="special_invisibility"){
@@ -1330,11 +1467,30 @@
       ctx.restore();return;
     }
     if(type==="jutsu"||type==="jutsuRelease"){
-      ctx.save();ctx.translate(0,-22);ctx.rotate((p-.5)*.45);
-      ctx.strokeStyle="rgba(193,173,237,.9)";ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.moveTo(-13,-3);ctx.lineTo(-4,4);ctx.lineTo(0,-4);ctx.lineTo(4,4);ctx.lineTo(13,-3);ctx.stroke();
-      ctx.fillStyle="#e4d8ff";ctx.fillRect(-2,-2,4,4);
-      ctx.strokeStyle="rgba(211,190,244,.6)";ctx.beginPath();ctx.arc(0,0,13+pulse*3,0,Math.PI*2);ctx.stroke();
+      const release=type==="jutsuRelease";
+      const sealPulse=release?1-p:Math.sin(Math.PI*p);
+      ctx.save();ctx.translate(0,-23+(release?pulse*2:0));ctx.rotate((p-.5)*.24);
+      // Mangas curtas e punhos em ameixa/dourado.
+      ctx.fillStyle="#392b49";ctx.fillRect(-19,-4,8,12);ctx.fillRect(11,-4,8,12);
+      ctx.fillStyle="#a85d7b";ctx.fillRect(-17,-2,5,8);ctx.fillRect(12,-2,5,8);
+      ctx.fillStyle="#e4bf82";ctx.fillRect(-18,5,7,2);ctx.fillRect(11,5,7,2);
+      // Mãos cruzadas em pixels claros para sugerir os selos tradicionais.
+      ctx.strokeStyle="#e9d6c9";ctx.lineWidth=3.2;ctx.lineCap="square";
+      ctx.beginPath();ctx.moveTo(-13,5);ctx.lineTo(-5,-3);ctx.lineTo(0,1);ctx.lineTo(7,-7);
+      ctx.moveTo(13,5);ctx.lineTo(5,-3);ctx.lineTo(0,2);ctx.lineTo(-7,-7);ctx.stroke();
+      ctx.strokeStyle="#fff0df";ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.moveTo(-8,1);ctx.lineTo(-2,-4);ctx.moveTo(8,1);ctx.lineTo(2,-4);ctx.stroke();
+      // Selo central em forma de diamante segmentado.
+      ctx.fillStyle="#3d3158";ctx.strokeStyle="#cbb8ef";ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(7,-1);ctx.lineTo(0,8);ctx.lineTo(-7,-1);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#f8edff";ctx.fillRect(-1,-4,2,6);ctx.fillRect(-3,-1,6,2);
+      if(release){
+        ctx.globalAlpha=.35+.45*sealPulse;
+        ctx.fillStyle="#e6cfff";ctx.fillRect(-20,-11,2,2);ctx.fillRect(18,-9,2,2);ctx.fillRect(-13,12,2,2);ctx.fillRect(12,12,2,2);
+      }else{
+        ctx.globalAlpha=.3+.3*sealPulse;ctx.strokeStyle="#cbb8ef";ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(-22,-10);ctx.lineTo(-17,-10);ctx.moveTo(17,-10);ctx.lineTo(22,-10);ctx.stroke();
+      }
       ctx.restore();
     }
   }
@@ -1490,7 +1646,7 @@
         destination.x+12,destination.y+10,80,107);
       drewSprite=true;
     }else{
-      drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination,actionType);
+      drewSprite=drawLetilcaSpriteSheetFrame(ctx,state,stateElapsed,destination,actionType,motion?motion.duration:null);
     }
     if(!drewSprite&&letilcaHeroArtwork){
       // Fallback apenas para falha de rede: mantém a arte aprovada, sem boneco genérico.
@@ -4564,7 +4720,7 @@ function renderItemIcon(id,large){if(PERMANENT_UPGRADE_ICON_ORDER.includes(id))r
       }
       const serveOrigin=getPlayerVisualPoint(angle,0,PLAYER_HAND_ORIGIN_OFFSET_Y);
       game.effects.push({ type: "pingpongServe", x: serveOrigin.x, y: serveOrigin.y, angle: angle, radius: 30*(game.stats.area||1)*(game.stats.basicAttackArea||1), life: 0.25, max: 0.25 });
-      triggerPlayerAction("singShot", 0.2, angle);
+      triggerPlayerAction("singShot", 0.28, angle);
       playPingPongRacketSound();
       if (game.skills.pepper) createPepperTrail(angle);
       game.shotTimer = 0.5 / game.stats.attackSpeed;
@@ -7189,7 +7345,14 @@ function updateSkills(dt) {
     const actionStep=actionPulse*(actionType==="waterSpin"||actionType==="special_pasta"?3.1:actionType==="roseStomp"?2.7:1.3);
     const step=p.walking?walkStep:actionStep;
     const bob=p.walking?Math.abs(Math.sin(p.walkTime))*1.25:Math.sin(game.elapsed*1.6)*.22-actionPulse*(actionType==="jutsu"||actionType==="arcaneShot"?2.3:0);
-    const recoil=actionType==="singShot"||actionType==="arcaneShot"?actionPulse*2.2:0;
+    const pingPongGesture=actionType==="singShot"&&save.selectedAttack==="pingpong";
+    const recoil=(actionType==="singShot"||actionType==="arcaneShot")&&!pingPongGesture?actionPulse*2.2:0;
+    const slashWindup=actionProgress<.24?1-actionProgress/.24:0;
+    const slashImpact=actionProgress<.24?0:(actionProgress<.7?Math.sin(Math.PI*(actionProgress-.24)/.46):0);
+    const pingWindup=actionProgress<.25?1-actionProgress/.25:0;
+    const pingImpact=actionProgress<.25?0:(actionProgress<.74?Math.sin(Math.PI*(actionProgress-.25)/.49):0);
+    const attackDrive=actionType==="waterSlashSwing"?(-2.8*slashWindup+4.6*slashImpact):
+      (pingPongGesture?(-1.4*pingWindup+3.1*pingImpact):0);
     let bodyTurn=p.walking?p.facingX*.025:0;
     if(actionType==="singShot")bodyTurn-=aimX*actionPulse*.055;
     if(actionType==="rhinitisCast")bodyTurn-=aimX*actionPulse*.13;
@@ -7198,13 +7361,15 @@ function updateSkills(dt) {
     if(actionType==="special_barbie")bodyTurn+=Math.sin(actionProgress*Math.PI)*.12;
     if(actionType==="special_letisla")bodyTurn-=side*actionPulse*.10;
     if(actionType==="special_ciciSkates")bodyTurn+=Math.sin(game.elapsed*8)*.035;
-    if(actionType==="waterSlashSwing")bodyTurn+=side*Math.sin(actionProgress*Math.PI)*.10;
+    if(actionType==="waterSlashSwing")bodyTurn+=-side*slashWindup*.13+side*slashImpact*.21;
+    if(pingPongGesture)bodyTurn+=-side*pingWindup*.075+side*pingImpact*.14;
+    if(actionType==="tsukiSlash")bodyTurn+=-side*(1-actionProgress)*.07+side*actionPulse*.11;
     if(actionType==="special_barbie")bodyTurn+=Math.sin(actionProgress*Math.PI)*.14;
     if(actionType==="special_letisla")bodyTurn-=side*actionPulse*.09;
     if(game.skills.skateboard&&!ghost&&p.walking)bodyTurn+=p.facingX*.13+Math.sin(p.walkTime*2)*.045;
     if(actionType==="skatePush")bodyTurn-=side*actionPulse*.17;
     const blink=game.elapsed<p.hurtUntil&&Math.floor(game.elapsed*18)%2===0;
-    ctx.save();ctx.translate(x-aimX*recoil,y+bob+actionPulse*(actionType==="roseStomp"?1.5:0)+(actionType==="special_bench"?benchMount*2:0));ctx.rotate(bodyTurn);if(blink)ctx.globalAlpha=.55;if(ghost)ctx.globalAlpha*=.48;
+    ctx.save();ctx.translate(x-aimX*recoil+aimX*attackDrive,y+aimY*attackDrive+bob+actionPulse*(actionType==="roseStomp"?1.5:0)+(actionType==="special_bench"?benchMount*2:0));ctx.rotate(bodyTurn);if(blink)ctx.globalAlpha=.55;if(ghost)ctx.globalAlpha*=.48;
     ctx.fillStyle="rgba(30,32,29,.32)";ctx.beginPath();ctx.ellipse(0,27,13.5,4.6,0,0,Math.PI*2);ctx.fill();
 
     // O impulso do Espresso aparece como movimento de ar quente junto aos pés.
@@ -7722,14 +7887,14 @@ function updateSkills(dt) {
     if(typeof shot.prevX==="number"){
       const isHair=shot.type==="hairPellet";
       const distance=Math.hypot(shot.prevX-shot.x,shot.prevY-shot.y);
-      const trail=isHair?Math.min(20,distance*1.25+7):Math.min(48,distance*3+15);
-      const color=shot.type==="note"?"rgba(211,128,151,.34)":shot.type==="venom"?"rgba(133,174,103,.4)":isHair?"rgba(113,73,55,.24)":"rgba(177,166,220,.4)";
+      const trail=shot.type==="tennis"?Math.min(23,distance*1.45+7):(isHair?Math.min(20,distance*1.25+7):Math.min(48,distance*3+15));
+      const color=shot.type==="note"?"rgba(211,128,151,.34)":shot.type==="venom"?"rgba(133,174,103,.4)":shot.type==="tennis"?"rgba(178,195,84,.34)":isHair?"rgba(113,73,55,.24)":"rgba(177,166,220,.4)";
       const g=ctx.createLinearGradient(-trail,0,4,0);
       g.addColorStop(0,"rgba(255,255,255,0)");
       g.addColorStop(.62,color);
-      g.addColorStop(1,isHair?"rgba(208,157,122,.34)":"rgba(255,255,255,.84)");
+      g.addColorStop(1,shot.type==="tennis"?"rgba(245,249,189,.72)":isHair?"rgba(208,157,122,.34)":"rgba(255,255,255,.84)");
       ctx.strokeStyle=g;
-      ctx.lineWidth=shot.type==="note"?5:isHair?2:8;
+      ctx.lineWidth=shot.type==="note"?5:shot.type==="tennis"?3:isHair?2:8;
       ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-trail,0);ctx.lineTo(2,0);ctx.stroke();
     }
     if(shot.type==="note"){
@@ -7746,10 +7911,19 @@ function updateSkills(dt) {
       ctx.fillRect(-10,-12,2,2);ctx.fillRect(12,8,2,2);
     }
     else if(shot.type==="zoltraak"){
-      ctx.shadowColor="#a99af0";ctx.shadowBlur=24;const glow=ctx.createRadialGradient(0,0,1,0,0,21);glow.addColorStop(0,"#fffdf5");glow.addColorStop(.28,"#e9dbff");glow.addColorStop(.68,"#a99be9");glow.addColorStop(1,"rgba(112,93,173,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle="#eee7ff";ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#7d70b9";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,23,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="rgba(255,255,255,.88)";ctx.lineWidth=1.3;
-      for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*15,Math.sin(a)*15);ctx.lineTo(Math.cos(a)*23,Math.sin(a)*23);ctx.stroke();}
-      ctx.rotate(Math.PI/8);ctx.strokeStyle="#d8c9fa";ctx.lineWidth=1.45;ctx.beginPath();ctx.moveTo(0,-21);ctx.lineTo(10,0);ctx.lineTo(0,21);ctx.lineTo(-10,0);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(7,0);ctx.lineTo(0,12);ctx.lineTo(-7,0);ctx.closePath();ctx.stroke();ctx.fillStyle="#fff9ed";ctx.beginPath();ctx.arc(0,0,3.2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+      // Fragmento arcano facetado com contorno ameixa; brilho concentrado, sem halo difuso.
+      ctx.shadowBlur=0;
+      ctx.fillStyle="#302943";ctx.strokeStyle="#2a243b";ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(6,-8);ctx.lineTo(-5,-10);ctx.lineTo(-12,-4);ctx.lineTo(-13,5);ctx.lineTo(-4,10);ctx.lineTo(7,7);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#7562ad";
+      ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(5,-6);ctx.lineTo(-4,-8);ctx.lineTo(-9,-3);ctx.lineTo(-8,4);ctx.lineTo(-2,7);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#b6a5e9";
+      ctx.beginPath();ctx.moveTo(5,-5);ctx.lineTo(-3,-7);ctx.lineTo(-7,-2);ctx.lineTo(0,0);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#ece3ff";ctx.fillRect(-2,-4,5,3);ctx.fillRect(2,1,3,2);
+      ctx.fillStyle="#fff8ed";ctx.fillRect(-1,-3,2,2);
+      // Pequenas runas quadradas acompanham o movimento do cristal.
+      ctx.fillStyle="#d9cdf8";ctx.fillRect(-15,-8,2,2);ctx.fillRect(9,9,2,2);ctx.fillRect(16,-4,2,2);
+      ctx.fillStyle="#f4eaff";ctx.fillRect(-11,11,2,2);ctx.fillRect(3,-13,2,2);
     }else if(shot.type==="pingpong"){
       // Bolinha de pingue-pongue pequena e legível, com seam de pixel claro.
       ctx.shadowColor="#d7e9a5";ctx.shadowBlur=5;
@@ -7786,12 +7960,17 @@ function updateSkills(dt) {
       ctx.strokeStyle="#9c715a";ctx.lineWidth=.8;ctx.lineCap="round";
       ctx.beginPath();ctx.moveTo(-6,-.65);ctx.quadraticCurveTo(1,-1.2,9,-.3);ctx.stroke();
     }else if(shot.type==="tennis"){
-      ctx.shadowColor="#c9dc55";ctx.shadowBlur=6;
-      ctx.fillStyle="#667538";ctx.strokeStyle="#43502f";ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.fillStyle="#c9dc55";ctx.beginPath();ctx.arc(-1,-1,7.3,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#e8f3a3";ctx.fillRect(-4,-5,3,2);ctx.fillRect(2,3,3,2);
-      ctx.strokeStyle="#fffce8";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(-1,0,6.5,-1.05,.95);ctx.stroke();ctx.beginPath();ctx.arc(1,0,6.5,Math.PI-.95,Math.PI+1.05);ctx.stroke();
-      ctx.fillStyle="#fbffe0";ctx.fillRect(-4,-4,2,1);
+      // Bola de tênis em neo-16-bit: volume em degraus e costuras limpas, sem halo borrado.
+      ctx.shadowBlur=0;
+      ctx.fillStyle="#52612d";ctx.strokeStyle="#35472a";ctx.lineWidth=1.25;
+      ctx.beginPath();ctx.moveTo(-3,-9);ctx.lineTo(3,-9);ctx.lineTo(7,-7);ctx.lineTo(9,-3);ctx.lineTo(9,3);ctx.lineTo(7,7);ctx.lineTo(3,9);ctx.lineTo(-3,9);ctx.lineTo(-7,7);ctx.lineTo(-9,3);ctx.lineTo(-9,-3);ctx.lineTo(-7,-7);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#c8d94f";
+      ctx.beginPath();ctx.moveTo(-3,-7);ctx.lineTo(3,-7);ctx.lineTo(6,-5);ctx.lineTo(7,-2);ctx.lineTo(7,3);ctx.lineTo(5,6);ctx.lineTo(2,7);ctx.lineTo(-3,7);ctx.lineTo(-6,5);ctx.lineTo(-7,2);ctx.lineTo(-7,-3);ctx.lineTo(-5,-6);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#e6f18e";ctx.fillRect(-5,-5,3,2);ctx.fillRect(2,3,3,2);ctx.fillRect(-2,-7,3,1);
+      ctx.strokeStyle="#fff8d9";ctx.lineWidth=1.25;ctx.lineCap="square";
+      ctx.beginPath();ctx.moveTo(-5,-5);ctx.quadraticCurveTo(1,-1,4,5);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(5,-5);ctx.quadraticCurveTo(-1,1,-4,5);ctx.stroke();
+      ctx.fillStyle="#fbffe2";ctx.fillRect(-4,-5,2,1);ctx.fillRect(3,4,2,1);
     }else if(shot.type==="venom"){ctx.shadowColor="#9fc875";ctx.shadowBlur=17;const g=ctx.createRadialGradient(-3,-3,1,0,0,11);g.addColorStop(0,"#eef5bd");g.addColorStop(.38,"#a8c879");g.addColorStop(1,"#557d4c");ctx.fillStyle=g;ctx.strokeStyle="#426b47";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(11,0);ctx.quadraticCurveTo(1,-12,-8,-5);ctx.quadraticCurveTo(-13,1,-5,8);ctx.quadraticCurveTo(4,12,11,0);ctx.fill();ctx.stroke();}
     else if(shot.type==="kunai"){ctx.shadowColor="#b6a3e8";ctx.shadowBlur=15;ctx.fillStyle="#d7d9e8";ctx.strokeStyle="#6e6d86";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-5,-5);ctx.lineTo(-12,0);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.stroke();}
     else if(shot.type==="bananinhaBottle"){ctx.shadowColor="#e2a66c";ctx.shadowBlur=15;ctx.fillStyle="#a85d39";ctx.strokeStyle="#f1d6ae";ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(-7,-13,14,26,4);ctx.fill();ctx.stroke();ctx.fillStyle="#e8c477";ctx.fillRect(-4,-17,8,5);}
@@ -7819,8 +7998,47 @@ function updateSkills(dt) {
     else if(effect.type==="sunbeam"){ctx.globalAlpha=1-progress*.3;const top=-Math.max(game.height+100,y+70),beam=ctx.createLinearGradient(0,top,0,0);beam.addColorStop(0,"rgba(255,244,181,0)");beam.addColorStop(.25,"rgba(255,241,178,.08)");beam.addColorStop(.75,"rgba(255,232,151,.42)");beam.addColorStop(1,"rgba(255,251,218,.92)");ctx.fillStyle=beam;ctx.shadowColor="#fff0a0";ctx.shadowBlur=35;ctx.beginPath();ctx.moveTo(-8,top);ctx.lineTo(8,top);ctx.lineTo(37,0);ctx.lineTo(-37,0);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,222,.78)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-3,top);ctx.lineTo(-15,0);ctx.moveTo(5,top);ctx.lineTo(14,0);ctx.stroke();const halo=ctx.createRadialGradient(0,0,2,0,0,effect.radius*1.7);halo.addColorStop(0,"rgba(255,255,229,.98)");halo.addColorStop(.3,"rgba(255,223,128,.48)");halo.addColorStop(1,"rgba(255,203,94,0)");ctx.fillStyle=halo;ctx.beginPath();ctx.arc(0,0,effect.radius*1.7,0,Math.PI*2);ctx.fill();}
     else if(effect.type==="rose"){ctx.globalAlpha=1-progress;ctx.strokeStyle="#c84e72";ctx.shadowColor="#e66f91";ctx.shadowBlur=15;ctx.lineWidth=5;for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.save();ctx.rotate(a);const h=effect.radius*(.55+progress*.5);ctx.beginPath();ctx.moveTo(0,10);ctx.quadraticCurveTo(-7,-h*.35,0,-h);ctx.lineTo(0,-h*.52);ctx.stroke();ctx.fillStyle="#80a96f";ctx.beginPath();ctx.ellipse(-7,-h*.44,8,3,-.45,0,Math.PI*2);ctx.ellipse(7,-h*.68,8,3,.45,0,Math.PI*2);ctx.fill();ctx.restore();}ctx.fillStyle="#f7bdcf";ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();}
     else if(effect.type==="impact"){ctx.globalAlpha=1-progress;ctx.fillStyle="#d4eafa";ctx.beginPath();ctx.arc(0,0,effect.radius*progress,0,Math.PI*2);ctx.fill();}
-    else if(effect.type==="zoltraakSeal"||effect.type==="jutsu"){ctx.globalAlpha=1-progress;ctx.rotate(effect.angle||(-progress*.45));const r=effect.radius||48;ctx.shadowColor=effect.type==="jutsu"?"#d79ac0":"#aa9be7";ctx.shadowBlur=19;ctx.strokeStyle=effect.type==="jutsu"?"#dc9fbd":"#c4b8f5";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r*(.68+progress*.18),0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,r*(.48+progress*.16),0,Math.PI*2);ctx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,-r*.48);ctx.lineTo(0,-r*.82);ctx.moveTo(-5,-r*.72);ctx.lineTo(5,-r*.72);ctx.stroke();ctx.restore();}ctx.beginPath();ctx.moveTo(0,-r*.45);ctx.lineTo(r*.34,0);ctx.lineTo(0,r*.45);ctx.lineTo(-r*.34,0);ctx.closePath();ctx.stroke();if(effect.type==="jutsu"){ctx.font="bold 18px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff4fa";ctx.fillText("印",0,1);}else{ctx.beginPath();ctx.moveTo(-r*.18,0);ctx.lineTo(0,-r*.2);ctx.lineTo(r*.18,0);ctx.lineTo(0,r*.2);ctx.closePath();ctx.stroke();}}
-    else if(effect.type==="cloneBurst"){ctx.globalAlpha=1-progress;ctx.strokeStyle="#c3a8e6";ctx.lineWidth=3;ctx.shadowColor="#c1a4e8";ctx.shadowBlur=17;for(let i=0;i<4;i++){const a=i*Math.PI/2+progress*.7;ctx.save();ctx.rotate(a);ctx.beginPath();ctx.ellipse(effect.radius*progress*.62,0,10,23,0,0,Math.PI*2);ctx.stroke();ctx.restore();}ctx.beginPath();ctx.arc(0,0,effect.radius*progress,0,Math.PI*2);ctx.stroke();}
+    else if(effect.type==="zoltraakSeal"||effect.type==="jutsu"){
+      ctx.globalAlpha=1-progress;
+      ctx.rotate(effect.angle||(-progress*.45));
+      const r=effect.radius||48;
+      const tone=effect.type==="jutsu"?"#d79ac0":"#aa9be7";
+      const edge=effect.type==="jutsu"?"#f3c6dd":"#d9ccff";
+      // Anel fragmentado em blocos, como um selo impresso no chão.
+      ctx.strokeStyle=tone;ctx.lineWidth=2.2;ctx.lineCap="square";
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4+progress*.18;
+        ctx.save();ctx.rotate(a);
+        ctx.beginPath();ctx.moveTo(0,-r*.68);ctx.lineTo(0,-r*.84);ctx.moveTo(-3,-r*.84);ctx.lineTo(3,-r*.84);ctx.stroke();
+        ctx.restore();
+      }
+      ctx.strokeStyle=edge;ctx.lineWidth=1.1;
+      ctx.beginPath();ctx.arc(0,0,r*(.45+progress*.08),0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle=effect.type==="jutsu"?"#ffe7f1":"#eee7ff";
+      for(let i=0;i<4;i++){
+        const a=i*Math.PI/2+progress*.35;
+        const x=Math.cos(a)*r*.55,y=Math.sin(a)*r*.55;
+        ctx.fillRect(Math.round(x)-2,Math.round(y)-2,4,4);
+      }
+      ctx.fillStyle=tone;ctx.fillRect(-3,-3,6,6);
+      ctx.fillStyle="#fff8f2";ctx.fillRect(-1,-2,2,4);ctx.fillRect(-2,-1,4,2);
+    }
+    else if(effect.type==="cloneBurst"){
+      ctx.globalAlpha=1-progress;ctx.strokeStyle="#c3a8e6";ctx.lineWidth=2.4;ctx.lineCap="square";
+      const r=effect.radius*progress;
+      // Quatro marcas de deslocamento em degraus apontam as saídas dos clones.
+      for(let i=0;i<4;i++){
+        const a=i*Math.PI/2+progress*.7;
+        ctx.save();ctx.rotate(a);
+        ctx.beginPath();ctx.moveTo(r*.28,-r*.48);ctx.lineTo(r*.55,-r*.48);ctx.lineTo(r*.68,-r*.26);
+        ctx.moveTo(r*.28,r*.48);ctx.lineTo(r*.55,r*.48);ctx.lineTo(r*.68,r*.26);ctx.stroke();
+        ctx.fillStyle="#f2e5ff";ctx.fillRect(Math.round(r*.72)-2,-2,4,4);
+        ctx.restore();
+      }
+      ctx.strokeStyle="#dfcafa";ctx.lineWidth=1.3;
+      ctx.beginPath();ctx.arc(0,0,r*.55,Math.PI*.08,Math.PI*.42);ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,r*.55,Math.PI*1.08,Math.PI*1.42);ctx.stroke();
+    }
     else if(effect.type==="snakeSpit"){ctx.globalAlpha=1-progress;ctx.rotate(effect.angle||0);ctx.fillStyle="#d9edaa";ctx.shadowColor="#a8cf7b";ctx.shadowBlur=13;ctx.beginPath();ctx.arc(0,0,effect.radius*(1+progress),0,Math.PI*2);ctx.fill();}
     else if(effect.type==="igualTransform"){ctx.globalAlpha=1-progress;ctx.strokeStyle="#d8a8d9";ctx.lineWidth=2.5;ctx.shadowColor="#f1c8e9";ctx.shadowBlur=20;for(let i=0;i<2;i++){ctx.beginPath();ctx.ellipse(0,0,effect.radius*(.38+progress*.52),effect.radius*(.75-progress*.2),i*Math.PI/2+progress*.5,0,Math.PI*2);ctx.stroke();}ctx.fillStyle="rgba(243,211,245,.35)";ctx.beginPath();ctx.arc(0,0,effect.radius*progress,0,Math.PI*2);ctx.fill();}
     else if(effect.type==="perfumeSpray"){
