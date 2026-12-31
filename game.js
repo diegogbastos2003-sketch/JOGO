@@ -6195,6 +6195,28 @@ function updateSkills(dt) {
       ctx.beginPath();ctx.moveTo(-8,-62);ctx.lineTo(-14,-54);ctx.lineTo(0,-62);ctx.fill();ctx.stroke();
       ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#b94e7b";ctx.fillText("XOXO",0,-74);
     }
+    const sparkleTone={
+      bench:"#e9c17f",tsuki:"#dac7f4",badu:"#efbdd6",letisla:"#f18c6d",
+      invisibility:"#c5daf5",batman:"#b5c4eb",pasta:"#efcf91",
+      barbie:"#f29ac9",xoxo:"#f2a8d0",fiat500:"#f3cf79"
+    }[id];
+    if(sparkleTone){
+      ctx.save();
+      const fade=.42+.28*Math.sin(t*6);
+      ctx.globalAlpha*=fade;
+      ctx.fillStyle=sparkleTone;
+      for(let i=0;i<6;i++){
+        const angle=t*.82+i*Math.PI/3;
+        const radius=35+Math.sin(t*3+i*1.4)*5;
+        const x=Math.round(Math.cos(angle)*radius);
+        const y=Math.round(Math.sin(angle)*radius*.72-8);
+        ctx.fillRect(x,y,2,2);
+        if(i%2===0)ctx.fillRect(x+3,y-3,1,3);
+      }
+      ctx.fillStyle="#fff5df";
+      ctx.fillRect(-1,-34,2,2);ctx.fillRect(29,-6,2,2);ctx.fillRect(-31,9,2,2);
+      ctx.restore();
+    }
     ctx.restore();
   }
 
@@ -7992,28 +8014,6 @@ function updateSkills(dt) {
     ctx.fillStyle="#f5ead9";ctx.beginPath();ctx.ellipse(-31,-24,5,2.5,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#f2eee4";ctx.strokeStyle="#81553e";ctx.lineWidth=.9;ctx.beginPath();ctx.roundRect(47,11,12,4,1);ctx.fill();ctx.stroke();
     ctx.fillStyle="#845345";ctx.font="bold 3.8px system-ui";ctx.textAlign="center";ctx.fillText("500",53,13.2);
-    const sparkleTone={
-      bench:"#e9c17f",tsuki:"#dac7f4",badu:"#efbdd6",letisla:"#f18c6d",
-      invisibility:"#c5daf5",batman:"#b5c4eb",pasta:"#efcf91",
-      barbie:"#f29ac9",xoxo:"#f2a8d0",fiat500:"#f3cf79"
-    }[id];
-    if(sparkleTone){
-      ctx.save();
-      const fade=.42+.28*Math.sin(t*6);
-      ctx.globalAlpha*=fade;
-      ctx.fillStyle=sparkleTone;
-      for(let i=0;i<6;i++){
-        const angle=t*.82+i*Math.PI/3;
-        const radius=35+Math.sin(t*3+i*1.4)*5;
-        const x=Math.round(Math.cos(angle)*radius);
-        const y=Math.round(Math.sin(angle)*radius*.72-8);
-        ctx.fillRect(x,y,2,2);
-        if(i%2===0)ctx.fillRect(x+3,y-3,1,3);
-      }
-      ctx.fillStyle="#fff5df";
-      ctx.fillRect(-1,-34,2,2);ctx.fillRect(29,-6,2,2);ctx.fillRect(-31,9,2,2);
-      ctx.restore();
-    }
     ctx.restore();
   }
 

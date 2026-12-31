@@ -1,1 +1,0 @@
-Apply the tested Fiat 500 special sparkle scope fix.
