@@ -4652,3 +4652,135 @@ body.game-active .arena-shell:-webkit-full-screen .canvas-wrap>.game-canvas{
     min-width:0!important;
   }
 }
+
+
+/* PHASE 3 — NEO-16 CARD REVEAL */
+#modalRoot .modal-backdrop.level-choice-backdrop{
+  animation:p3-choice-backdrop-in .22s steps(5,end) both;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(116,55,90,.18),transparent 58%),
+    rgba(5,12,20,.88);
+}
+#modalRoot .modal-backdrop.level-choice-backdrop>.level-modal{
+  transform-origin:50% 58%;
+  animation:p3-choice-modal-in .34s steps(7,end) both;
+  border-radius:13px!important;
+  border-color:rgba(227,186,135,.55)!important;
+  box-shadow:0 0 0 2px rgba(37,25,39,.8),0 24px 72px rgba(0,0,0,.72),
+    inset 0 1px 0 rgba(255,245,224,.12)!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-modal-heading{
+  position:relative;
+  padding:0 2px 11px;
+  border-bottom:1px solid rgba(219,177,130,.23);
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-modal-heading:after{
+  content:"";
+  position:absolute;
+  left:0;bottom:-2px;width:42px;height:3px;
+  background:#dc8db4;
+  box-shadow:46px 0 0 rgba(220,141,180,.2),92px 0 0 rgba(220,141,180,.1);
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-grid{
+  perspective:900px;
+  gap:13px;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-radius:8px!important;
+  border-width:2px!important;
+  min-height:245px;
+  opacity:0;
+  transform:translateY(14px) scale(.965);
+  animation:p3-choice-card-deal .42s steps(7,end) both;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.19),inset 0 -4px 0 rgba(8,12,22,.22),3px 4px 0 rgba(13,13,22,.78)!important;
+  transition:transform .16s steps(4,end),filter .16s steps(4,end),box-shadow .16s ease,border-color .16s ease!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(1){animation-delay:.04s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(2){animation-delay:.10s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(3){animation-delay:.16s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(4){animation-delay:.22s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(5){animation-delay:.28s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(6){animation-delay:.34s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:after{
+  content:"";
+  position:absolute;
+  z-index:5;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  background:linear-gradient(108deg,transparent 22%,rgba(255,255,255,.13) 46%,transparent 69%);
+  transform:translateX(-115%);
+  animation:p3-choice-card-glint .56s steps(7,end) both;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(1):after{animation-delay:.12s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(2):after{animation-delay:.18s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(3):after{animation-delay:.24s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(4):after{animation-delay:.30s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(5):after{animation-delay:.36s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:nth-child(6):after{animation-delay:.42s}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card .skill-art{
+  image-rendering:pixelated;
+  filter:drop-shadow(0 3px 0 rgba(22,14,26,.42));
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card .level-card-top{
+  min-height:23px;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card .level-card-copy strong{
+  text-shadow:0 1px 0 rgba(0,0,0,.48);
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card .level-card-footer{
+  border-top:1px solid rgba(255,255,255,.16);
+  padding-top:8px;
+  margin-top:auto;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:hover,
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:focus-visible{
+  opacity:1;
+  transform:translateY(-4px) scale(1.015);
+  filter:brightness(1.1) saturate(1.08);
+  outline:2px solid rgba(255,230,205,.8);
+  outline-offset:2px;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:active{
+  transform:translateY(1px) scale(.985);
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-rare{
+  box-shadow:inset 0 1px 0 rgba(231,252,255,.23),inset 0 -4px 0 rgba(7,34,54,.38),3px 4px 0 #14283c!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-epic{
+  box-shadow:inset 0 1px 0 rgba(255,237,255,.24),inset 0 -4px 0 rgba(36,17,57,.4),3px 4px 0 #211633!important;
+}
+#modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card.rarity-legendary{
+  box-shadow:inset 0 1px 0 rgba(255,250,218,.27),inset 0 -4px 0 rgba(50,31,8,.42),3px 4px 0 #2b2014!important;
+}
+@keyframes p3-choice-backdrop-in{
+  from{opacity:0}to{opacity:1}
+}
+@keyframes p3-choice-modal-in{
+  0%{opacity:0;transform:translateY(18px) scale(.94)}
+  72%{opacity:1;transform:translateY(-2px) scale(1.006)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes p3-choice-card-deal{
+  0%{opacity:0;transform:translateY(14px) scale(.965);filter:brightness(1.55)}
+  72%{opacity:1;transform:translateY(-2px) scale(1.006);filter:brightness(1.12)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}
+}
+@keyframes p3-choice-card-glint{
+  0%{opacity:0;transform:translateX(-115%)}
+  18%{opacity:.85}
+  100%{opacity:0;transform:translateX(115%)}
+}
+@media (prefers-reduced-motion:reduce){
+  #modalRoot .modal-backdrop.level-choice-backdrop,
+  #modalRoot .modal-backdrop.level-choice-backdrop>.level-modal,
+  #modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card,
+  #modalRoot .modal-backdrop.level-choice-backdrop .level-choice-card:after{
+    animation:none!important;
+    opacity:1!important;
+    transform:none!important;
+  }
+}
