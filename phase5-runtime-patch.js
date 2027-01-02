@@ -225,27 +225,12 @@
 ` ;
   replaceOne("  function drawProjectile(ctx,shot,camX,camY){",projectileBlock+"  function drawProjectile(ctx,shot,camX,camY){","projéteis hostis");
 
-  const oldHostileBlock = String.raw`    if (shot.fromEnemy) {
-      const poisonPulse = 0.55 + 0.25 * (0.5 + 0.5 * Math.sin(game.elapsed * 16 + projectilePhase));
-      ctx.save();
-      ctx.globalAlpha = poisonPulse;
-      ctx.strokeStyle = "#c4e49a";
-      ctx.lineWidth = 2;
-      ctx.shadowColor = "#a9d37e";
-      ctx.shadowBlur = 12;
-      ctx.beginPath();
-      ctx.ellipse(-3, 0, (shot.radius || 7) * 1.55, (shot.radius || 7) * 1.12, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-    if(shot.type==="note"){` ;
-  const newHostileBlock = String.raw`    if (shot.fromEnemy) {
-      drawEnemyProjectileCore(ctx,shot,projectilePulse);
-      ctx.restore();
-      return;
-    }
-    if(shot.type==="note"){` ;
-  replaceOne(oldHostileBlock,newHostileBlock,"renderização dos projéteis hostis");
+  const projectileStart = source.indexOf("  function drawProjectile(ctx,shot,camX,camY){");
+  const noteBranch = source.indexOf('    if(shot.type==="note"){', projectileStart);
+  if (projectileStart < 0 || noteBranch < 0) throw new Error("Fase 5: ponto de inserção dos projéteis hostis não encontrado.");
+  source = source.slice(0,noteBranch) +
+    "    if (shot.fromEnemy) {\n      drawEnemyProjectileCore(ctx,shot,projectilePulse);\n      ctx.restore();\n      return;\n    }\n" +
+    source.slice(noteBranch);
 
   replaceOne(
     "    if(effect.type===\"noteBurst\"){",
