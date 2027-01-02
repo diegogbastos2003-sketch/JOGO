@@ -1,29 +1,81 @@
-/* Phase 5 runtime patch.
- * Applies the verified enemy/boss animation refinements to the current game.js
- * before the game initializes. Kept separate so deployment does not depend on
- * transferring the full 700 KB game source through the GitHub contents API.
- */
+/* Phase 5 runtime patch: sprites, per-enemy motion, hit/death response and hostile projectiles.
+   It patches the source before the game initializes, preserving the original combat rules. */
 (function () {
   "use strict";
-
   const xhr = new XMLHttpRequest();
-  xhr.open("GET", "./game.js?phase5-runtime-source=20270101", false);
+  xhr.open("GET", "./game.js?phase5-runtime-source=20270101b", false);
   xhr.send(null);
-  if (xhr.status < 200 || xhr.status >= 300) {
-    throw new Error("Fase 5: não foi possível carregar game.js (" + xhr.status + ").");
-  }
-
+  if (xhr.status < 200 || xhr.status >= 300) throw new Error("Fase 5: não foi possível carregar game.js (" + xhr.status + ").");
   let source = xhr.responseText;
-  if (source.indexOf("ENEMY_MOTION_PROFILES") !== -1) {
-    new Function(source)();
-    return;
-  }
+  if (source.indexOf("ENEMY_MOTION_PROFILES") !== -1) { new Function(source)(); return; }
 
   function replaceOne(pattern, replacement, label) {
     const next = source.replace(pattern, replacement);
     if (next === source) throw new Error("Fase 5: ponto de integração não encontrado: " + label);
     source = next;
   }
+
+  const spriteBlock = String.raw`  const enemyCombatSpriteCache = Object.create(null);
+
+  function getEnemyCombatSprite(id) {
+    if (!id) return null;
+    const isCommon = MONSTER_ICON_ORDER.indexOf(id) >= 0;
+    const isZooLion = id === "zooLion";
+    const isElite = ELITE_ENEMY_ICON_ORDER.indexOf(id) >= 0;
+    if (!isCommon && !isZooLion && !isElite) return null;
+    if (isCommon && !monsterIconSheetRequested) preloadMonsterIconSheet();
+    if (isZooLion && !zooLionIconRequested) preloadZooLionIcon();
+    if (isElite && !eliteEnemyIconSheetRequested) preloadEliteEnemyIconSheet();
+    const source = isElite ? eliteEnemyIconSprites[id] : monsterIconSprites[id];
+    if (!source) return null;
+    let sprite = enemyCombatSpriteCache[id];
+    if (!sprite || sprite._enemySpriteSource !== source) {
+      sprite = new Image();
+      sprite.decoding = "async";
+      sprite._enemySpriteSource = source;
+      sprite.src = source;
+      enemyCombatSpriteCache[id] = sprite;
+    }
+    return sprite.complete && sprite.naturalWidth > 0 ? sprite : null;
+  }
+
+  function drawEnemyDeathSpriteEffect(ctx, effect, progress) {
+    const sprite = getEnemyCombatSprite(effect.spriteId);
+    const alpha = Math.max(0, 1 - progress);
+    const size = Math.max(30, (effect.radius || 14) * 2.65 * (effect.sizeMultiplier || 1));
+    const scale = 1 + progress * .12 - progress * progress * .48;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(0, -progress * 7);
+    ctx.rotate((effect.phase || 0) * progress * .18);
+    ctx.scale(scale, scale);
+    if (sprite) ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+    else {
+      ctx.fillStyle = "rgba(245,190,212," + (.72 * alpha) + ")";
+      ctx.beginPath();
+      ctx.arc(0, 0, (effect.radius || 14) * (1 - progress * .3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = (1 - progress) * .72;
+    ctx.strokeStyle = "#f4c3d9";
+    ctx.lineWidth = 2.2 * (1 - progress * .35);
+    ctx.shadowColor = "#f8d9e8";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(0, 0, (effect.radius || 14) * (.7 + progress * 1.15), 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const angle = i * Math.PI / 3 + (effect.phase || 0);
+      const distance = (effect.radius || 14) * (.55 + progress * 1.25);
+      ctx.fillStyle = i % 2 ? "#f8d9e8" : "#f4c3d9";
+      ctx.beginPath();
+      ctx.arc(Math.cos(angle) * distance, Math.sin(angle) * distance, 2.2 * (1 - progress), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+` ;
 
   const motionBlock = String.raw`  const ENEMY_MOTION_PROFILES = Object.freeze({
     hand:{frequency:8,bob:2.5,tilt:.075,squash:.035}, onion:{frequency:7.1,bob:3,tilt:.052,squash:.055},
@@ -41,46 +93,31 @@
   });
   const DEFAULT_ENEMY_MOTION = Object.freeze({frequency:6.2,bob:1.8,tilt:.04,squash:.025});
 
-  function drawEnemyCombatAura(ctx, enemy, size, phase) {
-    const colors = {
-      bananinhaBoss:"#e8b36c",handBoss:"#e8a0bd",tsukiBoss:"#d8b0f0",
-      snakeQueenBoss:"#a9cd78",claustrophobiaBoss:"#b9a5d6",ignoradorBoss:"#d5a4b8"
-    };
-    const elite = ELITE_ENEMY_ICON_ORDER.indexOf(enemy.type) >= 0;
-    if (!enemy.boss && !elite) return;
-    const color = colors[enemy.type] || (enemy.type === "zooElephant" ? "#b5c9d1" : "#e6adbd");
-    const pulse = .5 + .5 * Math.sin(game.elapsed * (enemy.boss ? 3.2 : 2.5) + phase);
-    ctx.save();
-    ctx.globalAlpha = enemy.boss ? .12 + pulse * .09 : .065 + pulse * .045;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = enemy.boss ? 2.2 : 1.6;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = enemy.boss ? 15 : 8;
-    ctx.beginPath();
-    ctx.ellipse(0,size*.29,size*(.49+pulse*.025),size*.16,0,0,Math.PI*2);
-    ctx.stroke();
-    if (enemy.boss) for (let i=0;i<3;i++) {
+  function drawEnemyCombatAura(ctx,enemy,size,phase) {
+    const colors={bananinhaBoss:"#e8b36c",handBoss:"#e8a0bd",tsukiBoss:"#d8b0f0",snakeQueenBoss:"#a9cd78",claustrophobiaBoss:"#b9a5d6",ignoradorBoss:"#d5a4b8"};
+    const elite=ELITE_ENEMY_ICON_ORDER.indexOf(enemy.type)>=0;
+    if(!enemy.boss&&!elite)return;
+    const color=colors[enemy.type]||(enemy.type==="zooElephant"?"#b5c9d1":"#e6adbd");
+    const pulse=.5+.5*Math.sin(game.elapsed*(enemy.boss?3.2:2.5)+phase);
+    ctx.save();ctx.globalAlpha=enemy.boss?.12+pulse*.09:.065+pulse*.045;
+    ctx.strokeStyle=color;ctx.lineWidth=enemy.boss?2.2:1.6;ctx.shadowColor=color;ctx.shadowBlur=enemy.boss?15:8;
+    ctx.beginPath();ctx.ellipse(0,size*.29,size*(.49+pulse*.025),size*.16,0,0,Math.PI*2);ctx.stroke();
+    if(enemy.boss)for(let i=0;i<3;i++){
       const a=game.elapsed*(.48+i*.05)+phase+i*Math.PI*2/3;
-      ctx.globalAlpha=.2+pulse*.2;
-      ctx.fillStyle=color;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a)*size*.52,Math.sin(a*1.15)*size*.31,1.8+pulse*.8,0,Math.PI*2);
-      ctx.fill();
+      ctx.globalAlpha=.2+pulse*.2;ctx.fillStyle=color;ctx.beginPath();
+      ctx.arc(Math.cos(a)*size*.52,Math.sin(a*1.15)*size*.31,1.8+pulse*.8,0,Math.PI*2);ctx.fill();
     }
     ctx.restore();
   }
 
-  function drawEnemyCombatSprite(ctx, enemy, sizeMultiplier) {
+  function drawEnemyCombatSprite(ctx,enemy,sizeMultiplier) {
     const sprite=getEnemyCombatSprite(enemy.type);
-    if (!sprite) return false;
+    if(!sprite)return false;
     const phase=Number.isFinite(enemy.phase)?enemy.phase:0;
     const profile=ENEMY_MOTION_PROFILES[enemy.type]||DEFAULT_ENEMY_MOTION;
-    const t=game.elapsed;
-    const gait=Math.sin(t*profile.frequency+phase);
-    const breathing=Math.sin(t*3.15+phase*.7);
+    const t=game.elapsed,gait=Math.sin(t*profile.frequency+phase),breathing=Math.sin(t*3.15+phase*.7);
     const hit=enemy.hitUntil>t?Math.max(0,Math.min(1,(enemy.hitUntil-t)/.16)):0;
-    const recoil=hit>0?Math.sin((1-hit)*Math.PI):0;
-    const hitAngle=Number.isFinite(enemy.hitAngle)?enemy.hitAngle:0;
+    const recoil=hit>0?Math.sin((1-hit)*Math.PI):0,hitAngle=Number.isFinite(enemy.hitAngle)?enemy.hitAngle:0;
     const size=Math.max(30,(enemy.r||14)*2.65*(sizeMultiplier||1));
     ctx.save();
     ctx.translate(Math.cos(hitAngle)*recoil*2.5,gait*profile.bob+Math.sin(hitAngle)*recoil*2.5-hit*.7);
@@ -88,31 +125,24 @@
     const squash=gait*profile.squash;
     ctx.scale((1+squash*.16)*(1-hit*.105),(1-squash*.12)*(1+breathing*.01+hit*.08));
     drawEnemyCombatAura(ctx,enemy,size,phase);
-    if (hit>.01 && "filter" in ctx) ctx.filter="brightness("+(1+hit*.78)+") saturate("+(1-hit*.42)+")";
+    if(hit>.01&&"filter" in ctx)ctx.filter="brightness("+(1+hit*.78)+") saturate("+(1-hit*.42)+")";
     ctx.drawImage(sprite,-size/2,-size/2,size,size);
-    if (enemy.type==="soap") {
-      ctx.save();
-      ctx.globalAlpha=.24+.12*(.5+.5*Math.sin(t*5+phase));
-      ctx.strokeStyle="#effffb";ctx.lineWidth=1.4;ctx.shadowColor="#baf4ed";ctx.shadowBlur=6;
-      for(let i=0;i<2;i++){
-        const a=t*2.1+phase+i*Math.PI;
-        ctx.beginPath();ctx.arc(Math.cos(a)*size*.33,Math.sin(a*1.4)*size*.27-size*.12,size*(.035+i*.009),0,Math.PI*2);ctx.stroke();
-      }
+    if(enemy.type==="soap"){
+      ctx.save();ctx.globalAlpha=.24+.12*(.5+.5*Math.sin(t*5+phase));ctx.strokeStyle="#effffb";ctx.lineWidth=1.4;ctx.shadowColor="#baf4ed";ctx.shadowBlur=6;
+      for(let i=0;i<2;i++){const a=t*2.1+phase+i*Math.PI;ctx.beginPath();ctx.arc(Math.cos(a)*size*.33,Math.sin(a*1.4)*size*.27-size*.12,size*(.035+i*.009),0,Math.PI*2);ctx.stroke();}
       ctx.restore();
-    } else if(enemy.type==="migraine"||enemy.type==="astigmatismo") {
-      const pulse=.5+.5*Math.sin(t*7+phase);
-      ctx.save();ctx.globalAlpha=.1+pulse*.12;ctx.strokeStyle=enemy.type==="migraine"?"#bd9cdb":"#9bcbd0";
-      ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,size*(.51+pulse*.025),size*(.47+pulse*.025),0,0,Math.PI*2);ctx.stroke();ctx.restore();
-    } else if(enemy.type==="professor"||enemy.type==="bodybuilder") {
-      const sparkle=.5+.5*Math.sin(t*5.4+phase);
-      ctx.save();ctx.globalAlpha=sparkle*.45;ctx.strokeStyle=enemy.type==="professor"?"#f7e6a7":"#f3c1d0";ctx.lineWidth=1.4;
+    } else if(enemy.type==="migraine"||enemy.type==="astigmatismo"){
+      const pulse=.5+.5*Math.sin(t*7+phase);ctx.save();ctx.globalAlpha=.1+pulse*.12;
+      ctx.strokeStyle=enemy.type==="migraine"?"#bd9cdb":"#9bcbd0";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.ellipse(0,0,size*(.51+pulse*.025),size*(.47+pulse*.025),0,0,Math.PI*2);ctx.stroke();ctx.restore();
+    } else if(enemy.type==="professor"||enemy.type==="bodybuilder"){
+      const sparkle=.5+.5*Math.sin(t*5.4+phase);ctx.save();ctx.globalAlpha=sparkle*.45;
+      ctx.strokeStyle=enemy.type==="professor"?"#f7e6a7":"#f3c1d0";ctx.lineWidth=1.4;
       ctx.beginPath();ctx.moveTo(size*.29,-size*.34);ctx.lineTo(size*.29,-size*.25);ctx.moveTo(size*.245,-size*.295);ctx.lineTo(size*.335,-size*.295);ctx.stroke();ctx.restore();
     }
     ctx.restore();
-    if(hit>.08){
-      ctx.save();ctx.globalAlpha=hit*.52;ctx.strokeStyle="#fff0d8";ctx.lineWidth=2;ctx.shadowColor="#fff0d8";ctx.shadowBlur=9;
-      ctx.beginPath();ctx.ellipse(0,0,(enemy.r||14)*1.18,(enemy.r||14)*1.08,0,0,Math.PI*2);ctx.stroke();ctx.restore();
-    }
+    if(hit>.08){ctx.save();ctx.globalAlpha=hit*.52;ctx.strokeStyle="#fff0d8";ctx.lineWidth=2;ctx.shadowColor="#fff0d8";ctx.shadowBlur=9;
+      ctx.beginPath();ctx.ellipse(0,0,(enemy.r||14)*1.18,(enemy.r||14)*1.08,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
     return true;
   }
 
@@ -123,9 +153,8 @@
     if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y))return;
     const dx=target.x-enemy.x,dy=target.y-enemy.y,progress=Math.max(0,Math.min(1,1-windup/duration));
     const pulse=.5+.5*Math.sin(game.elapsed*15),angle=Math.atan2(dy,dx);
-    ctx.save();ctx.globalAlpha=.13+progress*.12;ctx.strokeStyle=color;ctx.lineWidth=2;
-    ctx.setLineDash([5,8]);ctx.lineDashOffset=-game.elapsed*22;ctx.beginPath();
-    ctx.moveTo(Math.cos(angle)*((enemy.r||14)*.48),Math.sin(angle)*((enemy.r||14)*.48));ctx.lineTo(dx,dy);ctx.stroke();
+    ctx.save();ctx.globalAlpha=.13+progress*.12;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash([5,8]);ctx.lineDashOffset=-game.elapsed*22;
+    ctx.beginPath();ctx.moveTo(Math.cos(angle)*((enemy.r||14)*.48),Math.sin(angle)*((enemy.r||14)*.48));ctx.lineTo(dx,dy);ctx.stroke();
     ctx.setLineDash([]);ctx.globalAlpha=.48+pulse*.22;ctx.shadowColor=color;ctx.shadowBlur=10;
     ctx.beginPath();ctx.arc(dx,dy,9+pulse*2+progress*3,0,Math.PI*2);ctx.stroke();
     ctx.beginPath();ctx.moveTo(dx-5,dy);ctx.lineTo(dx+5,dy);ctx.moveTo(dx,dy-5);ctx.lineTo(dx,dy+5);ctx.stroke();ctx.restore();
@@ -133,10 +162,28 @@
 
 ` ;
 
+  replaceOne("  function drawEnemy(ctx, enemy, camX, camY) {",spriteBlock+motionBlock+"  function drawEnemy(ctx, enemy, camX, camY) {","integração dos sprites da Coleção");
+
   replaceOne(
-    /  function drawEnemyCombatSprite\(ctx, enemy, sizeMultiplier\) \{[\s\S]*?\n  \}\n\n  function drawEnemyDeathSpriteEffect/,
-    motionBlock + "  function drawEnemyDeathSpriteEffect",
-    "animação dos sprites"
+    "    ctx.translate(0, bob);\n    if(enemy.rhinitisUntil>game.elapsed){",
+    "    ctx.translate(0, bob);\n    drawEnemyAttackTelegraph(ctx,enemy);\n    if(enemy.rhinitisUntil>game.elapsed){",
+    "aviso visual dos ataques"
+  );
+
+  replaceOne(
+    "      if(enemy.type===\"tsukiBoss\"){",
+    "      if(!drawEnemyCombatSprite(ctx,enemy,1.28)){\n      if(enemy.type===\"tsukiBoss\"){",
+    "sprites dos chefes"
+  );
+  replaceOne(
+    "      else{ctx.scale(1.9,1.9);drawHandEnemy(ctx,enemy.phase);}\n      ctx.restore();",
+    "      else{ctx.scale(1.9,1.9);drawHandEnemy(ctx,enemy.phase);}\n      }\n      ctx.restore();",
+    "fechamento do fallback dos chefes"
+  );
+  replaceOne(
+    "    if(enemy.type===\"hand\"){ctx.rotate(Math.atan2(game.player.y-enemy.y,game.player.x-enemy.x)+Math.PI/2);drawHandEnemy(ctx,enemy.phase);}",
+    "    if(drawEnemyCombatSprite(ctx,enemy)) { /* arte da Coleção */ }\n    else if(enemy.type===\"hand\"){ctx.rotate(Math.atan2(game.player.y-enemy.y,game.player.x-enemy.x)+Math.PI/2);drawHandEnemy(ctx,enemy.phase);}",
+    "sprites dos monstros comuns"
   );
 
   const projectileBlock = String.raw`  function drawEnemyProjectileCore(ctx,shot,pulse) {
@@ -171,25 +218,12 @@
       ctx.globalAlpha=.5;ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(0,0,r*(.35+shimmer*.08),0,Math.PI*2);ctx.stroke();
       ctx.globalAlpha=.58;ctx.fillStyle="#e8d7fa";
       for(let i=0;i<4;i++){const a=game.elapsed*2.3+i*Math.PI/2;ctx.beginPath();ctx.arc(Math.cos(a)*r*1.12,Math.sin(a)*r*1.12,1.7,0,Math.PI*2);ctx.fill();}
-    } else {
-      ctx.fillStyle=shot.color||"#a7c879";ctx.shadowColor=shot.color||"#a7c879";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
-    }
+    } else {ctx.fillStyle=shot.color||"#a7c879";ctx.shadowColor=shot.color||"#a7c879";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();}
     ctx.restore();
   }
 
 ` ;
-
-  replaceOne(
-    "  function drawProjectile(ctx,shot,camX,camY){",
-    projectileBlock + "  function drawProjectile(ctx,shot,camX,camY){",
-    "projéteis especiais"
-  );
-
-  replaceOne(
-    "    ctx.translate(0, bob);\n    if(enemy.rhinitisUntil>game.elapsed){",
-    "    ctx.translate(0, bob);\n    drawEnemyAttackTelegraph(ctx,enemy);\n    if(enemy.rhinitisUntil>game.elapsed){",
-    "aviso visual de ataque"
-  );
+  replaceOne("  function drawProjectile(ctx,shot,camX,camY){",projectileBlock+"  function drawProjectile(ctx,shot,camX,camY){","projéteis hostis");
 
   const oldHostileBlock = String.raw`    if (shot.fromEnemy) {
       const poisonPulse = 0.55 + 0.25 * (0.5 + 0.5 * Math.sin(game.elapsed * 16 + projectilePhase));
@@ -211,12 +245,23 @@
       return;
     }
     if(shot.type==="note"){` ;
-  replaceOne(oldHostileBlock,newHostileBlock,"desenho de projéteis hostis");
+  replaceOne(oldHostileBlock,newHostileBlock,"renderização dos projéteis hostis");
 
   replaceOne(
-    "    enemy.hp -= amount;\n    enemy.hitUntil = game.elapsed + 0.16;\n    if (knockback) {\n      const angle = Math.atan2(enemy.y - game.player.y, enemy.x - game.player.x);",
+    "    if(effect.type===\"noteBurst\"){",
+    "    if(effect.type===\"enemyDeathSprite\"){drawEnemyDeathSpriteEffect(ctx,effect,progress);}\n    else if(effect.type===\"noteBurst\"){",
+    "animação de morte"
+  );
+
+  replaceOne(
+    "    enemy.hp -= amount;\n    if (knockback) {\n      const angle = Math.atan2(enemy.y - game.player.y, enemy.x - game.player.x);",
     "    enemy.hp -= amount;\n    enemy.hitUntil = game.elapsed + 0.16;\n    enemy.hitAngle = Math.atan2(enemy.y - game.player.y, enemy.x - game.player.x);\n    if (knockback) {\n      const angle = enemy.hitAngle;",
-    "recuo direcional ao receber dano"
+    "reação ao dano"
+  );
+  replaceOne(
+    "    if (enemy.hp <= 0) {\n      enemy.dead = true;",
+    "    if (enemy.hp <= 0) {\n      game.effects.push({type:\"enemyDeathSprite\",spriteId:enemy.type,x:enemy.x,y:enemy.y,radius:enemy.r,sizeMultiplier:enemy.boss?1.28:(enemy.sizeScale||1)*(enemy.tripleHealth?1.2:1),phase:enemy.phase||0,life:.38,max:.38});\n      enemy.dead = true;",
+    "efeito de morte dos sprites"
   );
 
   new Function(source)();
